@@ -1,0 +1,61 @@
+# Port Carver base map
+
+A starting layout for the city, built in the order a real New England port town grows and dies. Use it as the base for placing businesses, then hand it to Claude Code for the Godot world builder.
+
+| File | Use |
+| --- | --- |
+| `port_carver_map.png` | Labelled print map (4200 x 3600 px): districts, street names, lot numbers, the 30 places already in the bible |
+| `port_carver_growth.png` | How the city grew, 1700 to 2003 |
+| `port_carver.tmx` | **Tiled project.** Open in Tiled (free). Layers: base image, Water, Districts, Roads and rail, Lots, Landmarks, and an empty **Businesses (yours)** layer |
+| `port_carver_bg.png` | Plain background for Tiled, 1 px = 1 m |
+| `port_carver.svg` | Same map as vectors, for Inkscape or Illustrator. Each lot is a path with its lot ID |
+| `lots.csv` | Every lot: ID, district, era, zoning, state, area, centre, business, notes. Open in any spreadsheet |
+| `build_map.py` | Regenerates everything. Edit roads or districts here and rerun `python build_map.py` |
+
+**Scale:** 1 px = 1 m, north up. The map is 1.4 km by 1.2 km with 663 lots.
+
+## How the city grew (why it looks the way it does)
+
+1. **1690s, the village.** Fishermen settle where the Carver River meets a sheltered cove. Front Street and Water Street bend along the old shoreline. The lanes are narrow and crooked and the lots are tiny, because nothing was planned. The old village green is now Pump Square.
+2. **1702, the Old Post Road.** A cart track inland from the harbor. It's the only diagonal street in the city and still cuts across every later grid.
+3. **1834, the mills.** The river falls provided water power. A canal was dug along the west bank, and the Carver Woolen Mill and worker streets went up in Ironside on big industrial blocks.
+4. **1872, the railroad.** It comes in from the west, crosses the river and runs through the Rail Cut, a trench through what became Mercer Flats, down to the harbor.
+5. **1885 to 1915, the boom.**
+   - **Mercer Flats:** speculators laid out a rowhouse grid parallel to the shore, so it sits at an angle to everything else.
+   - **Downtown:** a square civic grid north of Carver Avenue, the old streetcar line.
+   - **Bayview:** captains' and mill owners' mansions along the bluff.
+   - **Carver Commons:** a park, set aside in 1896.
+6. **1952 to 1965, the suburbs.** Gilman Heights gets curving streets and cul-de-sacs on the hill northwest of the river, for families leaving the old city.
+7. **1962, the Harbor Expressway.** An elevated highway cut straight through between downtown and Bayview, then through the east edge of Mercer Flats. The blocks under it were cleared and are still parking and empty lots.
+8. **1974, the container port.** Landfill east of the old cove. The finger piers and the Old Harbor lost their trade.
+9. **1981 onward, the decline.**
+   - **Ironside:** the mill closed.
+   - **Downtown:** the bank failed in 1991, and the Carver Trust tower is empty.
+   - **Everywhere:** about a third of the old districts are boarded up, demolished or turned into parking.
+   - **Bayview:** got condos and a marina, dug in 1984.
+   - **The casino site:** the Seaborne casino is going up on the port.
+
+## Lot states and zoning
+
+- **States:**
+  - `occupied`
+  - `vacant` (a boarded-up building)
+  - `empty lot` (the building was demolished)
+  - `parking` (a building used to stand there)
+  - Decline is heaviest in Ironside and under the expressway.
+- **Zoning:**
+  - `mixed`: shop on the ground floor, flats above. Along Carver Avenue, the Post Road and the Old Harbor.
+  - `residential`, `commercial`, `industrial`, `estate` and `yard`
+  - `park` and `civic`
+
+## Placing businesses
+
+- **In Tiled:**
+  1. Open `port_carver.tmx`.
+  2. Select a lot in the Lots layer.
+  3. Fill its `business` property.
+  4. To mark a spot on its own, drop a point in the **Businesses (yours)** layer.
+- **In the spreadsheet:** fill the `business` and `notes` columns in `lots.csv`.
+- **Either way:** Claude Code can read both when it builds the world (`04_alife.md` blocks and businesses, `12_data_specs.md` world definitions).
+
+Lot IDs use a district code and a number: GH Gilman Heights, IR Ironside, CC Carver Commons, DT Downtown, MF Mercer Flats, OH Old Harbor, CP Container Port, BV Bayview.

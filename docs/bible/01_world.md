@@ -44,7 +44,7 @@ Time period: the sandbox opens on **Monday, March 3, 2003** and runs indefinitel
 
 ### Districts
 
-The full map is about 1.2 km across with six districts. **v1 ships Mercer Flats and the Docks.**
+The full map is 1.4 by 1.2 km with six districts (the Docks splits into the Old Harbor and the Container Port, and Carver Commons is the park). The base layout, its 663 lots and how the city grew from a 1690s fishing village are in `design/map/` (see its README). **v1 ships Mercer Flats and the Docks.**
 
 | District | Character | Main activities | Ships in |
 | --- | --- | --- | --- |
@@ -55,9 +55,13 @@ The full map is about 1.2 km across with six districts. **v1 ships Mercer Flats 
 | Downtown | Offices, City Hall, police HQ, pawn shops, the casino site | Laundering, gambling, mob work | Update 3 |
 | Bayview | Waterfront mansions, a marina, the yacht club | Heists, boats, the top of the ladder | Update 4 |
 
+![Port Carver base map](img/port_carver_map.jpg)
+
+![How Port Carver grew](img/port_carver_growth.jpg)
+
 ### Mercer Flats in detail (v1)
 
-Twelve blocks in a grid broken by a rail cut. Key places:
+About 30 rowhouse blocks on an angled 1885 grid, crossed by the diagonal Old Post Road and the 1872 Rail Cut, with the elevated Harbor Expressway along its east edge. Key places:
 
 - **The Carver Arms**, the player's starting apartment building: four floors, eight units, a broken buzzer, a landlord's office on the ground floor. Unit 3B is the player's. Mrs. Okafor lives in 2A.
 - **Lucky's Mart**, a 24-hour corner store (the first robbery target, security tier 1).

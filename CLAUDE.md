@@ -39,6 +39,7 @@ The full design lives in `docs/bible/`. It is the source of truth. When code and
 | `docs/bible/reference/print_run_v5.glsl` | Print Run shader reference (process color + grit, and the two-ink mode) |
 | `prototype/` | three.js look prototype. Reference only: never copy its code into the game, port the ideas |
 | `tools/npc_pipeline/` | Python reference pipeline for MakeHuman-based citizens and the wardrobe |
+| `design/map/` | City base map: Tiled project, lots table, growth history. The world builder imports this |
 | `game/` | The Godot project (created in Phase 0) |
 
 ## How to work
