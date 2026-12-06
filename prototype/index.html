@@ -18,7 +18,7 @@ const FLUORO = 1;
 // ---------------------------------------------------------------- scenes
 
 // ---- Print-baked textures: the print look painted into the albedo itself (world-pinned dots, inked edges, paper tooth)
-const BAKE = new URLSearchParams(location.search).has('bake');
+const BAKE = new URLSearchParams(location.search).has('bake'); const BAKE_MODE = new URLSearchParams(location.search).get('bake');
 function printBake(g,w,h,o={}){
   const id=g.getImageData(0,0,w,h), d=id.data, n=w*h, L=new Float32Array(n);
   for(let i=0;i<n;i++) L[i]=(0.299*d[i*4]+0.587*d[i*4+1]+0.114*d[i*4+2])/255;
@@ -34,6 +34,11 @@ function printBake(g,w,h,o={}){
     const gy=at(x-1,y+1)+2*at(x,y+1)+at(x+1,y+1)-at(x-1,y-1)-2*at(x,y-1)-at(x+1,y-1);
     const e=Math.sqrt(gx*gx+gy*gy);
     // flat tone steps, with halftone dots only across each step boundary
+    if(o.noTone){ const gx2=x/w, gy2=y/h; const gn=0.5+0.5*Math.sin(gx2*19.1+Math.sin(gy2*7.3)*2.0)*Math.sin(gy2*13.7+Math.sin(gx2*5.1)*2.3);
+      let r=d[i*4], gg=d[i*4+1], bb=d[i*4+2]; const m=(r+gg+bb)/3; r=m+(r-m)*sat; gg=m+(gg-m)*sat; bb=m+(bb-m)*sat;
+      const gm=1-(o.grime??0.18)*gn; r*=gm; gg*=gm*0.98; bb*=gm*0.95;
+      const a=Math.min(1,Math.max(0,(e-thr)*3))*la; r=r*(1-a)+ink[0]*a; gg=gg*(1-a)+ink[1]*a; bb=bb*(1-a)+ink[2]*a;
+      const hsh=Math.sin(x*12.9898+y*78.233)*43758.5453, gr=1-grain*(hsh-Math.floor(hsh)); d[i*4]=r*gr; d[i*4+1]=gg*gr; d[i*4+2]=bb*gr; continue; }
     const q=l*steps, b=Math.floor(q), f=q-b; let lv=b;
     if(f>1-band){ const t=(f-(1-band))/band; const u=(x*ca-y*sa)/cell, v=(x*sa+y*ca)/cell;
       const du=u-Math.floor(u)-0.5, dv=v-Math.floor(v)-0.5; const dist=Math.sqrt(du*du+dv*dv)/0.7071;
@@ -49,7 +54,7 @@ function printBake(g,w,h,o={}){
 function bakeImageTexture(img,o){ const c=document.createElement('canvas'); c.width=img.width; c.height=img.height; const g=c.getContext('2d'); g.drawImage(img,0,0); printBake(g,c.width,c.height,o);
   const t=new THREE.CanvasTexture(c); t.colorSpace=THREE.SRGBColorSpace; return t; }
 function canvasTex(w,h,draw,rx=1,ry=1){
-  const c=document.createElement('canvas'); const S=BAKE?2:1; c.width=w*S; c.height=h*S; const g=c.getContext('2d'); g.scale(S,S); draw(g,w,h); if(BAKE){ g.setTransform(1,0,0,1,0,0); printBake(g,w*S,h*S,{edge:0.3,lineAlpha:0.7,cell:5,band:0.5,soft:3,keepDetail:true}); }
+  const c=document.createElement('canvas'); const S=BAKE?2:1; c.width=w*S; c.height=h*S; const g=c.getContext('2d'); g.scale(S,S); draw(g,w,h); if(BAKE){ g.setTransform(1,0,0,1,0,0); printBake(g,w*S,h*S, BAKE_MODE==='ps2' ? {noTone:true,edge:0.32,lineAlpha:0.6,soft:2,sat:1.12,grain:0.1,grime:0.2} : {edge:0.3,lineAlpha:0.7,cell:5,band:0.5,soft:3,keepDetail:true}); }
   const t=new THREE.CanvasTexture(c); t.colorSpace=THREE.SRGBColorSpace; t.wrapS=t.wrapT=THREE.RepeatWrapping; t.repeat.set(rx,ry);
   t.anisotropy=1; return t; }
 function noiseFill(g,w,h,base,amt,r){ for(let y=0;y<h;y++) for(let x=0;x<w;x++){ const v=(r()-0.5)*amt; g.fillStyle=`rgb(${base[0]+v},${base[1]+v},${base[2]+v})`; g.fillRect(x,y,1,1);} }
@@ -84,7 +89,7 @@ const KIT={}; const KIT_IDS=['jacket','flannel','work']; const texLoader=new THR
 const ALL_KITS=await (await fetch('npc/index.json')).json();
 for(const id of ALL_KITS){ KIT[id]=await (await fetch(`npc/${id}/kit.json`)).json();
   for(const p of KIT[id].pieces){ p.map=await texLoader.loadAsync(`npc/${id}/${p.tex}`);
-    if(BAKE && !p.alpha){ const face=p.name==='head'||p.name==='body'||p.name==='eyes'; p.map=bakeImageTexture(p.map.image, face?{steps:9,band:0,cell:3,edge:0.6,lineAlpha:0.45,sat:1.06,grain:0.03,soft:1,keepDetail:true}:{steps:5,band:0.45,cell:3,edge:0.3,lineAlpha:0.7}); }
+    if(BAKE && !p.alpha){ const face=p.name==='head'||p.name==='body'||p.name==='eyes'; p.map=bakeImageTexture(p.map.image, BAKE_MODE==='ps2' ? (face?{noTone:true,edge:0.6,lineAlpha:0.4,soft:1,sat:1.04,grain:0.04,grime:0.06}:{noTone:true,edge:0.3,lineAlpha:0.6,soft:1,sat:1.1,grain:0.08,grime:0.14}) : face?{steps:9,band:0,cell:3,edge:0.6,lineAlpha:0.45,sat:1.06,grain:0.03,soft:1,keepDetail:true}:{steps:5,band:0.45,cell:3,edge:0.3,lineAlpha:0.7}); }
     p.map.colorSpace=THREE.SRGBColorSpace; p.map.anisotropy=1;
     const g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.Float32BufferAttribute(p.pos,3)); g.setAttribute('uv',new THREE.Float32BufferAttribute(p.uv,2)); g.setIndex(p.idx); g.computeVertexNormals(); p.geo=g; } }
 function makeKitNPC(scene, id, x, z, ry, fp=false){
@@ -687,9 +692,9 @@ const ps2Mat = new THREE.ShaderMaterial({ uniforms:{ tColor:{value:rtPS2.texture
     c = floor(c*31. + bayer(px)) / 31.;                                     // 15-bit colour, ordered dither
     gl_FragColor=vec4(c,1.); }`, depthTest:false, depthWrite:false });
 const hybridMat = new THREE.ShaderMaterial({ uniforms:{ tColor:{value:rtColor.texture}, tPlates:{value:rtPlates.texture}, res:{value:new THREE.Vector2(W,H)},
-    keyInk:{value:new THREE.Color('#18171c')}, paper:{value:new THREE.Color('#f2ece0')}, misreg:{value:1.4}, grit:{value:0.8} },
+    keyInk:{value:new THREE.Color('#18171c')}, paper:{value:new THREE.Color('#f2ece0')}, misreg:{value:1.4}, grit:{value:0.8}, grade:{value:0} },
   vertexShader:`varying vec2 vUv; void main(){ vUv=uv; gl_Position=vec4(position.xy,0.,1.); }`,
-  fragmentShader:`uniform sampler2D tColor, tPlates; uniform vec2 res; uniform vec3 keyInk, paper; uniform float misreg, grit; varying vec2 vUv;
+  fragmentShader:`uniform sampler2D tColor, tPlates; uniform vec2 res; uniform vec3 keyInk, paper; uniform float misreg, grit, grade; varying vec2 vUv;
   ${common}
   vec3 g(vec2 uv){ return pow(max(texture2D(tColor,uv).rgb,0.),vec3(1./2.2)); }
   void main(){ vec2 px=vUv*res, o=vec2(misreg/res.x*(res.y/900.),0.);
@@ -698,6 +703,13 @@ const hybridMat = new THREE.ShaderMaterial({ uniforms:{ tColor:{value:rtColor.te
     vec2 dp=floor(px/2.); float bay=fract(dot(dp,vec2(0.5,0.25))+0.125*mod(dp.y,2.));
     c=floor(c*48.+bay)/48.;                                                   // PS2-style banding, very light
     float fib=fbm(vec2(px.x/1.4,px.y/7.))*0.5+fbm(px/3.)*0.5; c*=mix(vec3(1.),paper,0.28)*(1.-grit*0.07*fib);
+    if(grade>0.5){                                                             // gritty grade: crushed blacks, teal shadows, sodium highlights, grain
+      float lg=dot(c,vec3(0.299,0.587,0.114));
+      c=pow(c,vec3(1.12)); c*=mix(vec3(0.90,0.98,1.04),vec3(1.06,1.0,0.88),smoothstep(0.15,0.8,lg));
+      c=mix(vec3(dot(c,vec3(0.299,0.587,0.114))),c,1.08);
+      c+= (hash(floor(px/1.5))-0.5)*0.075*grit + (fbm(px/90.)-0.5)*0.05*grit;
+      c*= 1.-0.25*smoothstep(0.82,0.98,fbm(px/22.+11.))*grit;                   // smudges
+    }
     float line=texture2D(tPlates,vUv).a; c=mix(c,keyInk,line*0.85);
     vec2 q=vUv-0.5; c*=1.-grit*0.12*smoothstep(0.45,0.85,length(q));
     gl_FragColor=vec4(c,1.); }`, depthTest:false, depthWrite:false });
@@ -739,7 +751,7 @@ window.renderShot = (cfg) => {
   if(cfg.proc){ print.uniforms.steps.value = cfg.steps ?? 5; print.uniforms.band.value = cfg.band ?? 0.6; plates.uniforms.blackStock.value=0; print.uniforms.blackStock.value=0; }
   else { print.uniforms.steps.value = 3; print.uniforms.band.value = 0.3; }
   quad.material = plates; renderer.setRenderTarget(rtPlates); renderer.render(fsScene, fsCam);
-  if(cfg.hybrid){ quad.material=hybridMat; renderer.setRenderTarget(null); renderer.render(fsScene, fsCam); return true; }
+  if(cfg.hybrid){ hybridMat.uniforms.grade.value=cfg.grade?1:0; hybridMat.uniforms.grit.value=cfg.grit??0.8; quad.material=hybridMat; renderer.setRenderTarget(null); renderer.render(fsScene, fsCam); return true; }
   const u = print.uniforms;
   u.misreg.value = cfg.misreg ?? 0.35; u.stable.value = cfg.screenSpace?0:1; u.mode.value = cfg.showPlates?1:0;
   const f = new THREE.Vector3(); camera.getWorldDirection(f);

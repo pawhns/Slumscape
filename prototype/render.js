@@ -26,6 +26,9 @@ if(set==='compare'){ const D={proc:true,paper:'#f2ece0',fluoro:'#ff2f8e'}, N={pr
 if(set==='hybrid'){ const D={proc:true,hybrid:true,paper:'#f2ece0',fluoro:'#ff2f8e'}, N={proc:true,hybrid:true,paper:'#f2ece0',fluoro:'#ff2f8e',night:true};
   const V=[['street',{}],['portrait',{portrait:true}],['close',{portrait:true,close:true}],['lineup',{lineup:['o9_flannel','o10_dockers','o11_wind','o12_leather']}],['fp',{fp:'fp_flannel'}]];
   shots=V.map(([n,v])=>[`c_${n}_hyb`,{...D,...v}]); shots.push(['c_night_hyb',{...N}]); }
+if(set==='grit'){ const D={proc:true,hybrid:true,grade:true,grit:1.0,paper:'#f2ece0',fluoro:'#ff2f8e'};
+  const V=[['street',{}],['portrait',{portrait:true}],['close',{portrait:true,close:true}],['lineup',{lineup:['o9_flannel','o10_dockers','o11_wind','o12_leather']}],['fp',{fp:'fp_flannel'}],['night',{night:true}],['nportrait',{night:true,portrait:true}],['nclose',{night:true,portrait:true,close:true}]];
+  shots=V.map(([n,v])=>[`g_${n}`,{...D,...v}]); }
 if(set==='portraits'){ shots=[['07_portrait',{...M,portrait:true}],['09_portrait_raw',{portrait:true,raw:true}],['08_portrait_night',{...N,portrait:true}],['01_day',{...M}],['10_close',{...M,portrait:true,close:true}],['11_close_raw',{portrait:true,close:true,raw:true}]]; }
 if(set==='turn'){ shots=[]; const n=150; for(let i=0;i<n;i++){ const t=i/(n-1); const e=t<0.5?2*t*t:1-Math.pow(-2*t+2,2)/2; const y=e*Math.PI*2;
   shots.push([`turn_day/f_${String(i).padStart(3,'0')}`,{...M,turn:true,yaw:y}]); } }
@@ -34,7 +37,7 @@ if(set==='turnnight'){ shots=[]; const n=150; for(let i=0;i<n;i++){ const t=i/(n
 (async()=>{const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
 const p=await b.newPage({viewport:{width:1600,height:900}});p.on('pageerror',e=>console.log('pageerror',e.message));
 p.on('console',m=>{const t=m.text(); if(!t.includes('GPU stall')) console.log('console',t.slice(0,400));});
-await p.goto('http://localhost:8771/index.html'+(set==='hybrid'?'?bake=1':''));await p.waitForFunction(()=>window.ready===true,null,{timeout:60000});
+await p.goto('http://localhost:8771/index.html'+(set==='hybrid'?'?bake=1':set==='grit'?'?bake=ps2':''));await p.waitForFunction(()=>window.ready===true,null,{timeout:60000});
 for(const d of ['renders','renders/turn_day','renders/turn_night']) fs.mkdirSync(path.join(root,d),{recursive:true});
 for(const [n,c] of shots){const t=Date.now();await p.evaluate(c=>window.renderShot(c),c);await p.locator('canvas').screenshot({path:path.join(root,'renders',n+'.png')});console.log('shot',n,Date.now()-t,'ms');}
 await b.close();server.close();})();

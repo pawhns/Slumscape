@@ -103,27 +103,29 @@ All of these live in `data/tuning/print_style.tres`, plus one `PrintInkSet` reso
 | Ink density variation | 6% | Uneven laydown |
 | Line fade | 18 to 45 m | Linework distance range |
 
-## The style lives in the assets (decided)
+## The look (decided): PS2 textures, inked lines, gritty color
 
-The print look is built into textures and environments first, and the post-process only finishes it. A post-only print fights the scene: it shifts colors (a purple jacket prints maroon, which breaks witness descriptions), muddies night lighting, and swims or speckles on small details. Painting the style into the albedo pins every dot and line to the world, keeps colors accurate, and costs nothing at runtime.
+Chosen after comparing PS2, the full-screen print and a halftone-baked hybrid. The winner keeps PS2 textures and lighting as they are, adds ink linework and grime, and grades the image gritty. No halftone dots in the main game view.
 
-**Texture authoring rules (every albedo in the game):**
-- **Flat tone steps:** 4 to 5 per material (9 for skin), with halftone dots only at the boundaries between steps. Dot cell about 5 texels at 256 px, screen angle 45 degrees. Dots are part of the texture, so they never swim.
-- **Ink lines painted on real edges:** mortar joints, cracks, seams, panel lines and folds, in key ink `#18171c`, about 1 texel wide at 256 px.
-- **Paper tooth baked in lightly:** 7% grain at most.
-- **Skin and faces:** no dots. Keep the photo detail, add light ink only on strong features.
-- **Start from clean shapes:** never run the bake over raw noise, which turns into white speckle. Author big shapes first, then bake.
-- **Saturation:** 1.1 to 1.15x before baking, so colors survive the paper tint.
+**Textures (baked at import, `printBake()` with `noTone`):**
+- PS2-style photo and painted textures at 128 to 256 px with nearest or bilinear filtering and no mipmap sharpening.
+- Saturation x1.1.
+- **Ink lines** painted on real edges (mortar, cracks, seams, folds) in key ink `#18171c`, at 60% strength. On skin, only strong features at 40%.
+- **Baked grime:** low-frequency darkening of up to 20%, slightly warm, plus 8 to 10% grain. Skin gets 6% and 4%.
+- Don't bake over raw noise. Author clean shapes first.
 
-**Environments:**
-- Vertex-color grime gradients at wall bases and under ledges.
-- Posters, ads and signage made as real print artifacts, with their misregistration baked in.
-- Decals for stains, tags and torn bills.
-- District palettes are applied in the textures, not the post.
+**Environment:** grime gradients in vertex color at wall bases and under ledges, stain and tag decals, real light pools at night (shop windows, sodium lamps, porch lights). Composition and lighting carry the mood: dark sky, warm practical lights, cool shadows.
 
-**What the post still does:** accurate color with a light saturation lift, silhouette linework from depth and normals, faint plate misregistration (about 1.4 px at 1080p), a 28% paper tint and fibre, very light PS2-style banding, and a slight edge burn. Night keeps its real light pools. The full process-color print (v5) and the two-ink print stay as full-screen effects for special screens: wanted posters, the Carver Ledger, flashbacks and the photo mode.
+**Post (light):**
+- **Silhouette lines:** linework from depth and normals at 85% opacity.
+- **Grade:** gamma 1.12 to crush blacks, teal shadows (0.90, 0.98, 1.04) and sodium highlights (1.06, 1.0, 0.88).
+- **Grain:** saturation x1.08 with film grain at 7.5%, plus low-frequency mottling and smudges.
+- **Print touches:** faint misregistration (1.4 px at 1080p) and an 18% paper tint.
+- **Corners:** edge burn darkens toward the corners.
 
-**Tooling:** `printBake()` in `prototype/index.html` is the reference filter. In production it becomes a Godot import plugin or a batch script (Python or Krita) that runs when textures are imported, with per-material settings: steps, dot cell, edge threshold, line strength, softening and keep-detail.
+**Kept as special effects:** the full four-color process print and the two-ink print, for wanted posters, the Carver Ledger, flashbacks and photo mode.
+
+![Final look](img/final_look.jpg)
 
 ![PS2, inked post-only and hybrid compared](img/style_comparison_3way.jpg)
 
