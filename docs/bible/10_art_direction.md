@@ -114,6 +114,28 @@ Chosen after comparing PS2, the full-screen print and a halftone-baked hybrid. T
 - **Baked grime:** low-frequency darkening of up to 20%, slightly warm, plus 8 to 10% grain. Skin gets 6% and 4%.
 - Don't bake over raw noise. Author clean shapes first.
 
+**Line strength per material (bake settings):**
+
+| Material | Line strength | Edge threshold | Grime | Grain |
+| --- | --- | --- | --- | --- |
+| Brick, trim, props | 0.60 | 0.32 | 0.20 | 0.10 |
+| Sidewalk | 0.40 | 0.36 | 0.22 | 0.10 |
+| Asphalt | 0.22 | 0.45 | 0.28 | 0.08 |
+| Clothing | 0.60 | 0.30 | 0.14 | 0.08 |
+| Skin, faces | 0.40 | 0.60 | 0.06 | 0.04 |
+
+Ground surfaces get the lightest lines, because cracks and seams inked as hard as brick read as cel-shaded comic art.
+
+**Grime decal kit (alpha decals, not baked):**
+- **Wall-base soot:** 2 m tall with a ragged top, black at the bottom fading out.
+- **Drips:** streaks under sills.
+- **Stains:** oil in the traffic lanes and stains on the sidewalk.
+- **Litter:** wrappers in the gutters.
+- **Density:** a sidewalk stain or litter piece every 4 to 11 m, oil in the lanes every 3 to 9 m.
+- **Rendering:** decals use polygon offset and don't write depth.
+
+**Day lighting:** late-afternoon sun (`#ffb870`, strength 3.0, low from the side), sky `#8fa6c4`, warm haze fog `#c9b49a` from 26 to 135 m, and a cool fill light from the opposite side. Shadows fall long and warm, which matches the night frames.
+
 **Environment:** grime gradients in vertex color at wall bases and under ledges, stain and tag decals, real light pools at night (shop windows, sodium lamps, porch lights). Composition and lighting carry the mood: dark sky, warm practical lights, cool shadows.
 
 **Post (light):**

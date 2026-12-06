@@ -53,12 +53,12 @@ function printBake(g,w,h,o={}){
 }
 function bakeImageTexture(img,o){ const c=document.createElement('canvas'); c.width=img.width; c.height=img.height; const g=c.getContext('2d'); g.drawImage(img,0,0); printBake(g,c.width,c.height,o);
   const t=new THREE.CanvasTexture(c); t.colorSpace=THREE.SRGBColorSpace; return t; }
-function canvasTex(w,h,draw,rx=1,ry=1){
-  const c=document.createElement('canvas'); const S=BAKE?2:1; c.width=w*S; c.height=h*S; const g=c.getContext('2d'); g.scale(S,S); draw(g,w,h); if(BAKE){ g.setTransform(1,0,0,1,0,0); printBake(g,w*S,h*S, BAKE_MODE==='ps2' ? {noTone:true,edge:0.32,lineAlpha:0.6,soft:2,sat:1.12,grain:0.1,grime:0.2} : {edge:0.3,lineAlpha:0.7,cell:5,band:0.5,soft:3,keepDetail:true}); }
+function canvasTex(w,h,draw,rx=1,ry=1,bo={}){
+  const c=document.createElement('canvas'); const S=BAKE?2:1; c.width=w*S; c.height=h*S; const g=c.getContext('2d'); g.scale(S,S); draw(g,w,h); if(BAKE && bo!==false){ g.setTransform(1,0,0,1,0,0); printBake(g,w*S,h*S, BAKE_MODE==='ps2' ? {noTone:true,edge:0.32,lineAlpha:0.6,soft:2,sat:1.12,grain:0.1,grime:0.2,...bo} : {edge:0.3,lineAlpha:0.7,cell:5,band:0.5,soft:3,keepDetail:true}); }
   const t=new THREE.CanvasTexture(c); t.colorSpace=THREE.SRGBColorSpace; t.wrapS=t.wrapT=THREE.RepeatWrapping; t.repeat.set(rx,ry);
   t.anisotropy=1; return t; }
 function noiseFill(g,w,h,base,amt,r){ for(let y=0;y<h;y++) for(let x=0;x<w;x++){ const v=(r()-0.5)*amt; g.fillStyle=`rgb(${base[0]+v},${base[1]+v},${base[2]+v})`; g.fillRect(x,y,1,1);} }
-const TEX = {};
+const TEX = {}; window.TEXD=TEX;
 function makeTextures(){
   const r = rng(11);
   TEX.brick = (col) => canvasTex(128,128,(g,w,h)=>{
@@ -67,14 +67,28 @@ function makeTextures(){
       const x = b*32 + (row%2)*16, y=row*8; const k=0.82+r()*0.3;
       g.fillStyle=`rgb(${col[0]*k},${col[1]*k},${col[2]*k})`; g.fillRect(x+1,y+1,30,6);
     }});
-  TEX.asphalt = canvasTex(128,128,(g,w,h)=>{ noiseFill(g,w,h,[78,78,84],26,r);
-    g.strokeStyle='rgba(30,30,34,0.8)'; g.lineWidth=1; for(let i=0;i<5;i++){ g.beginPath(); let x=r()*w,y=r()*h; g.moveTo(x,y); for(let k=0;k<6;k++){ x+= (r()-0.5)*30; y+= r()*20; g.lineTo(x,y);} g.stroke(); } }, 4, 60);
+  TEX.asphalt = canvasTex(256,256,(g,w,h)=>{ noiseFill(g,w,h,[92,91,94],20,r);
+    for(let i=0;i<6;i++){ const x=r()*w,y=r()*h,rw=30+r()*70,rh=20+r()*60; const pv=r()<0.5?44:104; g.fillStyle=`rgba(${pv},${pv},${pv+3},0.2)`; g.fillRect(x,y,rw,rh); }   // patch repairs
+    g.strokeStyle='rgba(20,20,22,0.55)'; g.lineWidth=2; g.beginPath(); g.moveTo(0,h*0.62); g.lineTo(w,h*0.6); g.stroke();      // tar seam
+    for(let i=0;i<9;i++){ const x=r()*w,y=r()*h,rr=4+r()*16; const gr=g.createRadialGradient(x,y,0,x,y,rr); gr.addColorStop(0,'rgba(18,16,20,0.55)'); gr.addColorStop(1,'rgba(18,16,20,0)'); g.fillStyle=gr; g.beginPath(); g.ellipse(x,y,rr*1.6,rr,r()*3,0,7); g.fill(); }   // oil drips
+    g.strokeStyle='rgba(34,34,38,0.6)'; g.lineWidth=1; for(let i=0;i<3;i++){ g.beginPath(); let x=r()*w,y=r()*h; g.moveTo(x,y); for(let k=0;k<5;k++){ x+=(r()-0.5)*26; y+=r()*16; g.lineTo(x,y);} g.stroke(); } }, 2, 30, {lineAlpha:0.22,edge:0.45,grime:0.28,grain:0.08});
   TEX.tag = (rr) => canvasTex(256,96,(g,w,h)=>{ g.lineCap='round'; g.lineJoin='round';
     const cols=['#e8e0d0','#1a1a1a','#c03a2a','#2a4aa0']; g.strokeStyle=cols[Math.floor(rr()*4)]; g.lineWidth=7;
     g.font='bold 64px Impact, Arial Black, sans-serif'; g.textAlign='center'; g.textBaseline='middle';
     const words=['MB','DEUCE','KESSLER','MERCER 4 LIFE','LOW TIDE']; g.save(); g.translate(w/2,h/2); g.rotate((rr()-0.5)*0.2);
     g.strokeText(words[Math.floor(rr()*words.length)],0,0); g.restore(); });
-  TEX.walk = canvasTex(64,64,(g,w,h)=>{ noiseFill(g,w,h,[168,162,150],18,r); g.strokeStyle='rgba(90,86,80,0.9)'; g.lineWidth=1; g.strokeRect(0.5,0.5,63,63); g.beginPath(); g.moveTo(0,32); g.lineTo(64,32); g.stroke(); }, 2, 110);
+  TEX.walk = canvasTex(128,128,(g,w,h)=>{ noiseFill(g,w,h,[164,158,146],14,r);
+    for(let i=0;i<4;i++){ const x=r()*w,y=r()*h,rr=8+r()*22; const gr=g.createRadialGradient(x,y,0,x,y,rr); gr.addColorStop(0,'rgba(70,62,52,0.35)'); gr.addColorStop(1,'rgba(70,62,52,0)'); g.fillStyle=gr; g.fillRect(x-rr,y-rr,rr*2,rr*2); }   // stains
+    for(let i=0;i<22;i++){ g.fillStyle=`rgba(${60+r()*40},${58+r()*30},${56+r()*30},0.7)`; g.beginPath(); g.arc(r()*w,r()*h,0.8+r()*1.6,0,7); g.fill(); }        // gum
+    g.strokeStyle='rgba(80,76,70,0.9)'; g.lineWidth=1.5; g.strokeRect(0.75,0.75,w-1.5,h-1.5); g.beginPath(); g.moveTo(0,h/2); g.lineTo(w,h/2); g.stroke();
+    g.strokeStyle='rgba(70,66,60,0.6)'; g.lineWidth=1; g.beginPath(); let x=r()*w,y=0; g.moveTo(x,y); for(let k=0;k<4;k++){ x+=(r()-0.5)*20; y+=h/8; g.lineTo(x,y);} g.stroke(); }, 1, 55, {lineAlpha:0.4,edge:0.36,grime:0.22});
+  // grime decals (alpha textures, not baked): wall-base soot, drip streaks, road stains, litter
+  TEX.wallGrime = canvasTex(256,64,(g,w,h)=>{ for(let x=0;x<w;x++){ const top=h*(0.05+0.35*Math.abs(Math.sin(x*0.05)*Math.sin(x*0.013+1))); const gr=g.createLinearGradient(0,h,0,top); gr.addColorStop(0,'rgba(10,8,6,1)'); gr.addColorStop(0.3,'rgba(16,12,8,0.85)'); gr.addColorStop(0.7,'rgba(26,20,14,0.4)'); gr.addColorStop(1,'rgba(40,34,28,0)'); g.fillStyle=gr; g.fillRect(x,top,1,h-top); }
+    for(let i=0;i<300;i++){ g.fillStyle=`rgba(20,16,12,${0.1+r()*0.25})`; g.fillRect(r()*w,h*0.5+r()*h*0.5,1+r()*2,1+r()*3); } }, 1, 1, false);
+  TEX.drip = canvasTex(64,128,(g,w,h)=>{ for(let i=0;i<10;i++){ const x=4+r()*(w-8), len=h*(0.3+r()*0.7), wd=2+r()*5; const gr=g.createLinearGradient(0,0,0,len); gr.addColorStop(0,'rgba(20,16,12,0.85)'); gr.addColorStop(1,'rgba(20,16,12,0)'); g.fillStyle=gr; g.fillRect(x,0,wd,len); } }, 1, 1, false);
+  TEX.stain = canvasTex(128,128,(g,w,h)=>{ for(let i=0;i<5;i++){ const x=w/2+(r()-0.5)*40,y=h/2+(r()-0.5)*40,rr=14+r()*34; const gr=g.createRadialGradient(x,y,0,x,y,rr); gr.addColorStop(0,'rgba(16,14,16,0.6)'); gr.addColorStop(0.7,'rgba(16,14,16,0.25)'); gr.addColorStop(1,'rgba(16,14,16,0)'); g.fillStyle=gr; g.beginPath(); g.ellipse(x,y,rr*1.3,rr,r()*3,0,7); g.fill(); } }, 1, 1, false);
+  TEX.litter = canvasTex(128,128,(g,w,h)=>{ const cols=['#d8d0be','#b03028','#e8c840','#3050a0','#f0ece4','#6a7a50'];
+    for(let i=0;i<14;i++){ g.save(); g.translate(r()*w,r()*h); g.rotate(r()*6.3); g.fillStyle=cols[Math.floor(r()*cols.length)]; const a=4+r()*10,b=3+r()*7; g.fillRect(-a/2,-b/2,a,b); g.strokeStyle='rgba(20,18,20,0.7)'; g.lineWidth=1; g.strokeRect(-a/2,-b/2,a,b); g.restore(); } }, 1, 1, false);
 }
 function textTex(lines, w, h, bg, fg, font){
   return canvasTex(w,h,(g)=>{ if(bg){ g.fillStyle=bg; g.fillRect(0,0,w,h);} g.fillStyle=fg; g.textAlign='center'; g.textBaseline='middle';
@@ -280,6 +294,19 @@ function street(cfg){
     box(0.3,0.3,300, lam(0xbab4a6), s*7,0.12,-40);
   }
   for(let z=100; z>-170; z-=6) box(0.18,0.02,2.6, lam(0xd8cc98), 0,0.02,z);
+  if(cfg.grime!==false){
+    const decal = (tex,op=1) => new THREE.MeshLambertMaterial({map:tex, transparent:true, depthWrite:false, opacity:op, polygonOffset:true, polygonOffsetFactor:-2, polygonOffsetUnits:-2});
+    const gm=decal(TEX.wallGrime), dm=decal(TEX.drip,1), sm=decal(TEX.stain), lm=decal(TEX.litter);
+    const flat=(m,x,y,z,sx,sz,rot)=>{ const o=new THREE.Mesh(new THREE.PlaneGeometry(sx,sz),m); o.rotation.set(-Math.PI/2,0,rot); o.position.set(x,y,z); scene.add(o); };
+    const gr=rng(91);
+    for(const sd of [-1,1]){
+      for(let z=100; z>-170; z-=8){ const o=new THREE.Mesh(new THREE.PlaneGeometry(8.2,2.0),gm); o.position.set(sd*10.95,1.22,z); o.rotation.y=-sd*Math.PI/2; scene.add(o); }   // soot at wall base
+      for(let z=100; z>-170; z-=3.2+gr()*5){ if(gr()<0.55){ const o=new THREE.Mesh(new THREE.PlaneGeometry(0.9+gr()*1.2,1.6+gr()*1.6),dm); o.position.set(sd*10.95,2.1+Math.floor(gr()*3)*3,z); o.rotation.y=-sd*Math.PI/2; scene.add(o); } }  // drips under sills
+      for(let z=100; z>-170; z-=4+gr()*7) flat(gr()<0.4?lm:sm, sd*(7.8+gr()*2.6), 0.235, z, 0.8+gr()*1.4, 0.8+gr()*1.4, gr()*6);       // sidewalk stains and litter
+      for(let z=100; z>-170; z-=5+gr()*9) flat(gr()<0.25?lm:sm, sd*(5.8+gr()*1.0), 0.004, z, 0.7+gr()*1.0, 0.6+gr()*1.0, gr()*6);      // gutter trash and stains
+    }
+    for(let z=100; z>-170; z-=3+gr()*6) flat(sm, (gr()-0.5)*8, 0.004, z, 1.2+gr()*2.4, 0.9+gr()*1.6, gr()*6);   // oil in the lanes
+  }
 
   // ---- brick palette: reds, browns, one painted building in a few
   const bricks = cfg.docks ? [[120,124,128],[92,100,104],[110,96,86]] : [[150,58,40],[124,48,34],[140,82,58],[104,52,40],[156,72,46]];
@@ -447,6 +474,8 @@ function street(cfg){
   // ---- light and air
   if(night){ scene.add(new THREE.AmbientLight(0x5a6488,1.1)); scene.add(new THREE.HemisphereLight(0x3a4468,0x2a2420,0.9)); scene.fog=new THREE.Fog(0x05050a,24,110); scene.background=new THREE.Color(0x05050a); }
   else if(cfg.dusk){ scene.add(new THREE.HemisphereLight(0xffd0a8,0x504060,1.7)); const d=new THREE.DirectionalLight(0xff9050,2.2); d.position.set(-30,10,-60); scene.add(d); scene.fog=new THREE.Fog(0xe0c8a8,20,110); scene.background=new THREE.Color(0xe0c8a8); }
+  else if(cfg.grade){ scene.add(new THREE.HemisphereLight(0xa8bcd4,0x7a5a40,2.0)); const d=new THREE.DirectionalLight(0xffb870,3.0); d.position.set(30,16,-8); scene.add(d);
+    const b=new THREE.DirectionalLight(0x6f8fc0,0.5); b.position.set(-20,10,20); scene.add(b); scene.fog=new THREE.Fog(0xc9b49a,26,135); scene.background=new THREE.Color(0x8fa6c4); }
   else if(cfg.proc){ scene.add(new THREE.HemisphereLight(0xbcd6f2,0x6a5444,2.1)); const d=new THREE.DirectionalLight(0xffe2b8,2.4); d.position.set(25,35,20); scene.add(d); scene.fog=new THREE.Fog(0x8fb4dc,30,150); scene.background=new THREE.Color(0x6f9fd8); }
   else { scene.add(new THREE.HemisphereLight(0xc8ccd4,0x50504c,1.7)); const d=new THREE.DirectionalLight(0xf0e6d4,1.4); d.position.set(10,40,30); scene.add(d); scene.fog=new THREE.Fog(0xd8d2c2,22,110); scene.background=new THREE.Color(0xd8d2c2); }
   return scene;
