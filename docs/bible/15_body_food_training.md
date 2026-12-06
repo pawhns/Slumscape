@@ -42,7 +42,7 @@ balance = fuel_eaten - fuel_burned          (fuel units, see Food)
 fat_points += clamp(balance * 0.12, -2.5, +2.0)
 ```
 
-- **Burned:** base 10 per day. Add walking and running (1 per km), sprint time, jobs (a scooter delivery shift is 3, a moving job is 6), and workouts (2 to 6 each).
+- **Burned:** base 10 per day. Add walking and running (1 per km), sprint time, jobs (a scooter delivery shift is 3, a pedicab shift is 7, a moving job is 6), and workouts (2 to 6 each).
 - **Daily cap:** the clamp makes gaining from Fat 1 to Fat 5 take about **40 in-game days** of eating far over your needs and never moving: a lot of ignoring it. Losing is a little faster than gaining, so a player who wants to come back can.
 - **Skipping meals** never speeds loss beyond the cap. Hunger under 25 still applies its penalties (slower stamina, shaky hands), so starving is always worse than eating normally.
 
@@ -164,7 +164,7 @@ A session is 3 sets, 2 to 4 minutes of real time, and advances the clock by 45 i
 | Golden Bod Fitness (Bayview) | Everything, nicer | $90 a month | Mirrors everywhere, rich regulars, good for networking legal businesses |
 | Ruiz Boxing Club | Heavy bag, sparring | $20 a month | Sparring with NPCs; unlocks the Boxing skill |
 
-### New skill: Boxing
+### New skill: Boxing (replaces Driving, since the player never drives)
 
 - **Improves by:** heavy bag, sparring and fights won.
 - **Effects per rank:** faster punches, a block window, rank 3 counter-punch, rank 5 one-hit knock-down on unaware targets.

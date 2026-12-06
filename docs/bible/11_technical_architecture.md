@@ -35,7 +35,7 @@ res://
     player/
     npc/
     props/
-    vehicles/
+    rides/          # bicycle, scooter, pedicab (no player cars)
     ui/
     debug/
   scripts/

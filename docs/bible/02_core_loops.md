@@ -32,8 +32,8 @@ Production and sales generate heat. Laundering and expansion are where the playe
 | --- | --- | --- |
 | 06:00 to 10:00 | Commuters, suppliers open, police shift change at 07:00 | Restock supplies, water plants, tend production |
 | 10:00 to 18:00 | Homes empty during work hours, stores busy | Burglary, fencing, legal jobs, managing fronts |
-| 18:00 to 23:00 | Peak customer demand, bars busy, people home | Selling, deliveries, taxi shift, social jobs |
-| 23:00 to 04:00 | Patrols thin out, docks active, bars close at 02:00 | Car theft, store robbery, smuggling, night burglary of sleeping homes |
+| 18:00 to 23:00 | Peak customer demand, bars busy, people home | Selling, deliveries, pedicab shift, social jobs |
+| 23:00 to 04:00 | Patrols thin out, docks active, bars close at 02:00 | Car stripping, store robbery, smuggling, night burglary of sleeping homes |
 
 ## Two ladders
 
@@ -41,8 +41,8 @@ The player climbs both at once. They feed each other.
 
 | Stage | Street ladder | Straight ladder | How they connect |
 | --- | --- | --- | --- |
-| Rep 1: Nobody | Muggings, burglary of empty homes, a two-plant closet grow, selling small bags yourself | Pizza delivery by scooter, night-shift taxi | Deliveries and fares show which homes are empty and who carries cash |
-| Rep 2: Hustler | A real grow room and a stove cook, selling to regulars, wholesaling to the Ferrante crew, fencing, store robbery | Tow truck and repo, night watchman, locksmith apprentice | Repo teaches car theft; the watchman job opens the warehouse you later rob or rent |
+| Rep 1: Nobody | Muggings, burglary of empty homes, a two-plant closet grow, selling small bags yourself | Pizza delivery by scooter, night-shift pedicab | Deliveries and fares show which homes are empty and who carries cash |
+| Rep 2: Hustler | A real grow room and a stove cook, selling to regulars, wholesaling to the Ferrante crew, fencing, store robbery | Parking boot crew, night watchman, locksmith apprentice | The boot crew shows which cars sit where all night; the watchman job opens the warehouse you later rob or rent |
 | Rep 3: Muscle | Mob collection jobs, protection, your first dealers on your own corners | Skip tracing for a bail bondsman | Both hunt people through the living city |
 | Rep 4: Supplier | Become the source: bulk production, selling to other crews, lending money | Owning fronts (laundromat, pawn shop, car wash) and running them well | Fronts launder the supply money and hide production space |
 | Rep 5: Kingpin | Heists, contract hits, lieutenants running districts | Landlord: buildings full of tenants, a nightclub, a car lot | Owned buildings hold stash units, grow floors and safe houses |

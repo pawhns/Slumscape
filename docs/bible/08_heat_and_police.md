@@ -29,7 +29,7 @@ Heat is three separate meters, because a cop chasing a speeding car and a detect
 | Burglary reported | +6 |
 | Store robbery | +15 |
 | Shots fired | +25 |
-| Car theft reported | +7 |
+| Car break-in or stripping reported | +5 |
 | Running from police | +10 |
 | A rival's crime in the district | Same values, applies to the district not the player |
 
@@ -45,14 +45,14 @@ Heat is three separate meters, because a cop chasing a speeding car and a detect
 - Patrols follow routes weighted by street heat and recent crime.
 - Officers react to what they see (see `05_npc_ai.md`): running, carrying a TV at 02:00, a broken car window, a description match.
 - **Response time** to an alarm or 911 call: Mercer Flats 120 s, Docks 150 s, Gilman Heights 70 s, Downtown 60 s. Krispy Kop break times add 30 s in nearby blocks.
-- **Pursuits** end when the player breaks line of sight for 4 s and the search of the last known position (30 s) fails. Changing clothes and vehicles drops description tags. No magic star timer.
+- **Pursuits** end when the player breaks line of sight for 4 s and the search of the last known position (30 s) fails. Changing clothes or ditching a bike or scooter drops description tags. No magic star timer.
 
 ## Stop and search
 
 1. An officer calls out and approaches.
-2. The player can comply, talk (show a pizza box, a taxi license, a legal job), or run.
+2. The player can comply, talk (show a pizza box, a pedicab vest, a legal job), or run.
 3. Complying with nothing illegal visible: a short questioning, then released. If the player matches a description, a search follows.
-4. **Search:** the officer checks pockets, then the bag. Each item has a **conspicuousness** value; hidden compartments (bag liners, car stash spots) reduce it. Found product or loot leads to arrest.
+4. **Search:** the officer checks pockets, then the bag. Each item has a **conspicuousness** value; hidden compartments (bag liners, the pedicab seat box, your driver's car) reduce it. Found product or loot leads to arrest.
 
 ## Arrest
 

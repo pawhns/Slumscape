@@ -80,20 +80,21 @@ Full remapping is required. Defaults:
 | Flashlight | L | Click right stick |
 | Pause menu | Esc | Menu button |
 
-### Vehicle controls
+### Getting around (no driving)
 
-| Action | Mouse and keyboard | Gamepad |
-| --- | --- | --- |
-| Accelerate / brake / reverse | W / S | Right trigger / left trigger |
-| Steer | A / D | Left stick |
-| Handbrake | Space | A |
-| Horn | H | Click left stick |
-| Headlights | L | D-pad up |
-| Radio station | R (cycle), hold R for off | D-pad left / right |
-| Look back | Hold mouse button 4 or C | Click right stick |
-| Exit vehicle | F | X |
+**The player never drives a car.** This is a design decision, not a missing feature: Port Carver is a dense, on-foot city where every building opens, so the map is built for walking, alleys and rooftops (see `design/map/`). Cars stay in the world as NPC traffic, police cruisers, parked loot and things you hire.
 
-Driving is first person from the driver's seat with a visible dashboard, mirrors that actually render (at low resolution), and a speedometer. The scooter has handlebars and a pizza box topper visible in view.
+| Way to travel | Speed | How | Notes |
+| --- | --- | --- | --- |
+| On foot | Walk 1.8, jog 3.6, sprint 6.0 m/s | Always | The default. Alleys, the Rail Cut, fences and fire escapes are the shortcut network |
+| Bicycle | 6.5 m/s | Buy at the swap meet, steal one off a rack | Fits down alleys and through the Rail Cut; quiet; a bike lock is a 2-pin lockpick |
+| Delivery scooter | 9 m/s, top out 11 | Big Tony's only, during a shift | Work vehicle, not yours. Taking it off route for crime is possible but Tony docks your pay if it comes back scratched |
+| Pedicab | 4.5 m/s loaded | Carver Pedicab Co., during a shift | The taxi job (see `06_activities.md`) |
+| City bus | Fixed routes, every 12 in-game minutes | $1.25 fare | Five routes linking the districts; buses are also where people talk |
+| Ride in a cab | Fast travel between hailing spots | $6 to $18 | You sit in the back. Cabbies talk, and the meter is a money sink early on |
+| Your driver | Call a car to any curb | Rep 4+, hired staff (`07_economy.md`) | Kingpin status: you ride in the back of your own Bulldozr H2. The driver moves bulk product and is a staff member who can be arrested or flip |
+
+**Riding controls** (bicycle, scooter, pedicab): W / S or the triggers to pedal or throttle and brake, A / D or the left stick to steer, Space or A to hop off, H for the bell or horn. First person, with handlebars in view; the scooter has the pizza box topper.
 
 ## Interaction model
 
@@ -118,7 +119,7 @@ Everything the player can use shows a small white dot that becomes a short label
 
 - **Pockets:** 6 slots, small items only.
 - **Bag:** volume-based. A backpack holds 20 L, a duffel 45 L, a hockey bag 70 L. Each item has a volume (L) and weight (kg). Over 25 kg total carried slows jog speed by 20%; over 40 kg forces walk.
-- **Vehicle trunks** are volume containers: scooter box 15 L, compact car 300 L, van 2,000 L, Bulldozr H2 900 L.
+- **Carriers** are volume containers: scooter pizza box 15 L, bicycle basket 10 L, pedicab seat locker 40 L, your driver's car trunk 900 L (Rep 4+).
 - Inventory screen is diegetic: the player looks down into the open bag in first person and items are laid out as low-poly objects with labels. A list view toggle exists for accessibility.
 
 ### Doors, windows and locks
@@ -141,9 +142,10 @@ Every task is physical and first person. No progress bars and no quick time even
 - Too much tension or too fast a movement drops pins. Breaking a pick happens only when tension is maxed while forcing a pin, and is telegraphed by a creaking sound first.
 - Time: about 6 s for a cheap lock by a novice, 2 s by a master.
 
-### Hot-wiring
+### Car break-ins
 
-- Pull the panel under the steering column (hold interact), then match colored wire pairs on a small board. Older cars: 3 pairs. Newer cars: 4 pairs and an immobilizer that requires a stolen key or a tow truck.
+- Slide a slim jim down the window seal and feel for the linkage: a short timing minigame with a click when you catch it. Older cars only; newer cars need a smashed window (loud, see `05_npc_ai.md` car alarm noise).
+- Once inside: the stereo, anything on the seats, the glovebox, and sometimes house keys or a garage opener. The player never drives the car away.
 
 ### Planting and tending
 
@@ -178,9 +180,9 @@ Skills improve through use, never through points. Six skills, five ranks each. E
 | --- | --- | --- |
 | Green Thumb | Tending, harvesting, trimming | Yield +5% per rank; reads plant problems a day earlier at rank 3; rank 5 unlocks cloning |
 | Chemistry | Cooking and pressing | Heat band widens per rank; rank 3 unlocks a second additive slot; rank 5 unlocks signature recipes |
-| Lockwork | Picking locks, hot-wiring | More pins forgiven, faster, rank 4 opens keypads with a reader, rank 5 cracks safes by ear |
+| Lockwork | Picking locks, car break-ins | More pins forgiven, faster, rank 4 opens keypads with a reader, rank 5 cracks safes by ear |
 | Stealth | Time spent undetected near NPCs | Footstep noise -8% per rank; rank 3 shows a subtle tension pulse when an NPC turns toward you |
-| Driving | Distance and clean driving | Handling, speed in chases; rank 4 lets you lose a tail faster |
+| Boxing | Heavy bag, sparring and fights won (`15_body_food_training.md`) | Faster punches, a block window, rank 3 counter-punch, rank 5 one-hit knock-down on unaware targets |
 | Haggling | Successful haggles | Wider window, better wholesale offers, rank 5 lets you re-negotiate a mob cut |
 
 Thresholds are tuning values. Target: rank 3 in most skills by about 15 hours of play.

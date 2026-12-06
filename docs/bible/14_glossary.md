@@ -15,7 +15,7 @@
 | **Street heat** | Per-district police attention, 0 to 100 |
 | **Case file** | Evidence a detective holds against the player; 100 means a warrant |
 | **Federal attention** | Citywide attention from large-scale crime (Update 3+) |
-| **Witness tags** | Clothes, vehicle, face and flavor details a witness remembers |
+| **Witness tags** | Clothes, ride (bike, scooter, pedicab), build, face and flavor details a witness remembers |
 | **Naming witness** | A witness who knows the player and names them directly |
 | **Temperament** | How an NPC reacts when they catch the player: Freezer, Fleer, Talker, Hero, Opportunist |
 | **Telegraph rule** | NPCs give at least two warnings before acting against the player |

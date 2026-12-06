@@ -202,7 +202,7 @@ class_name GigJobDef extends Resource
 @export var shift_hours: Vector2i          # 11, 23
 @export var base_pay: int
 @export var tip_range: Vector2i
-@export var vehicle: StringName            # veh_scooter_tony
+@export var ride: StringName               # ride_scooter_tony, ride_pedicab
 @export var reveals: StringName            # interiors, leads, schedules, keys
 @export var unlock_rep: int
 ```
@@ -298,7 +298,7 @@ v1 ships with at minimum:
 - 3 products, 4 strains, 2 cooking recipes, 7 additives, 6 combos.
 - 120 item definitions (loot, tools, supplies, food, clothing).
 - 3 factions active (Ferrante, Mercer Boys, police), Union present as contact only.
-- 3 gig jobs (pizza, taxi, dock day labor).
+- 3 gig jobs (pizza, pedicab, dock day labor).
 - 8 stores across security tiers 1 to 4.
 - 6 properties to rent or buy.
 
