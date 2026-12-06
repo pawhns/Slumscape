@@ -301,3 +301,33 @@ v1 ships with at minimum:
 - 3 gig jobs (pizza, taxi, dock day labor).
 - 8 stores across security tiers 1 to 4.
 - 6 properties to rent or buy.
+
+## Body, food and workouts (chapter 15)
+
+```gdscript
+class_name FoodDef extends Resource
+@export var id: StringName
+@export var display_name: String
+@export_enum("junk","takeout","home","lean","protein","booze") var type: String
+@export_range(0, 5) var fuel: int          # shown as pips, never as a number
+@export_range(0, 100) var hunger_fill: int
+@export var price: int
+@export var stamina_kick: float = 0.0      # junk and energy drinks
+@export var spoils_days: float = 0.0       # 0 = shelf stable
+
+class_name WorkoutDef extends Resource
+@export var id: StringName                 # curls, pushups, situps, bench, heavy_bag, pullups, run
+@export var minigame: PackedScene
+@export var reps_per_set: int = 20
+@export var sets: int = 3
+@export var session_gain: float = 1.0      # Fit points before quality and diminishing returns
+@export var fuel_burn: int = 3
+@export var muscle_group: StringName       # arms, chest, core, legs, cardio (for soreness)
+@export var fit_cap_level: int = 5         # home floor work caps at 3, home equipment at 4
+@export var place_tags: Array[StringName]  # home, park, gym, boxing
+
+# Runtime record, on the player and on every citizen (JSON in saves)
+# { "fat_pts": 22.0, "fit_pts": 8.5, "fat_lv": 2, "fit_lv": 1, "last_trained": {"arms": 41}, "fuel_today": 7 }
+```
+
+Tuning (`data/tuning/body.tres`): level thresholds, hysteresis 5, fat gain clamp (+2.0 / -2.5 per day), fuel to points factor 0.12, base burn 10, detrain delay 3 days and rate 0.4, diminishing-returns constant 115, Fit 5 gates.

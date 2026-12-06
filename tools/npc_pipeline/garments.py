@@ -55,6 +55,9 @@ def shell(V, BODY_T, BODY_UVT, R, sel, thick, smooth_it=4):
     for (a,b),c in ec.items():
         if c==1: bnd[a]=bnd[b]=True
     P=laplacian(P,Tn,bnd,it=smooth_it)
+    # smoothing pulls the shell inward over bellies and chests; never let it sit closer than 60% of its thickness to the body
+    B=V[used]; N=R['n'][used]; d=((P-B)*N).sum(1); need=0.75*thick[used]+0.012
+    P=P+N*np.maximum(need-d,0)[:,None]
     shell.bnd=bnd; shell.used=used
     return P, Tn, used
 
@@ -221,6 +224,7 @@ def make(name, V, BODY_T, R, **o):
         tl=np.clip(R['tleg'],0,1)
         th=o['thick']+o.get('flare',0.2)*tl**1.3
         if o.get('cuffTight'): th-= o['cuffTight']*smooth(0.85,1.0,tl)
+        th = th*(1-smooth(R['hipY']-0.6,R['hipY']+0.2,y)) + 0.03*smooth(R["hipY"]-0.6,R["hipY"]+0.2,y)   # snug waistband: tops always sit outside the jeans
         P,T,used=shell(V,BODY_T,None,R,sel,np.maximum(th,0.05).astype(np.float32),smooth_it=o.get('smooth',5))
         b=shell.bnd&(P[:,1]<R['hipY']-1.0); P[b,1]=R['hipY']-min(bottom,1.0)*(R['hipY']-R['ankY'])-0.05
         UV=uv_legs(P,used,R,top)

@@ -48,3 +48,7 @@
 | **Black stock** | The night print: inks printed light on dark paper |
 | **Misregistration** | Ink layers slightly out of alignment; grows with the player's adrenaline |
 | **Low Tide** | The project codename; also the tide mechanic exposing the Pier 9 outfall |
+
+| Fat / Fit | The two body tracks, 5 levels each, for the player and every NPC (chapter 15) |
+| Fuel | Hidden energy value of food; daily Fuel eaten minus Fuel burned moves Fat points at sleep |
+| Session quality | 0 to 1 score from a workout minigame's clean reps; multiplies Fit gain |

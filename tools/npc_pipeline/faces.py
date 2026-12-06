@@ -56,7 +56,7 @@ def paint_head(skin_path, Vm, T, UV, J, look, W=256, H=512, seed=0):
     A=np.asarray(crop).astype(float)
     rng=np.random.default_rng(seed)
     Lf=field(light,3); A*=Lf[...,None]
-    A*=(1-0.28*field(sock))[...,None]
+    A*=(1-0.14*field(sock))[...,None]          # gentle socket shade: heavier reads as bruised
     lf=field(lips); A=A*(1-lf[...,None]*0.35)+lf[...,None]*0.35*np.array(look['lip'])
     cf=field(cheek,4); A[...,0]*=1+0.10*cf; A[...,1]*=1-0.03*cf
     pores=np.asarray(Image.fromarray((rng.normal(128,40,(H,W))).clip(0,255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(0.7))).astype(float)

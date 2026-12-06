@@ -128,6 +128,9 @@ Part-time development roughly doubles this. Each phase ends with a tagged build 
 
 ## Phase 4: Embodied NPCs
 
+> Also in this phase (chapter 15): NPCs spawn with Fat and Fit levels; the 8 body blend shapes on the citizen rig and garments.
+
+
 **Read:** `05_npc_ai.md` in full.
 
 **Tasks**
@@ -147,6 +150,9 @@ Part-time development roughly doubles this. Each phase ends with a tagged build 
 ---
 
 ## Phase 5: Money, inventory, apartment, rent, saving
+
+> Also in this phase (chapter 15): food types and the fridge, daily Fuel balance and Fat points at sleep, the bathroom mirror.
+
 
 **Read:** `07_economy.md` (Two kinds of money, Costs of living), `11_technical_architecture.md` (Saving).
 
@@ -273,6 +279,9 @@ If the gate fails, the next phase is a redesign of whatever testers found weakes
 
 ## Phase 11: Gig jobs
 
+> Also in this phase (chapter 15): home workouts (push-ups, sit-ups, curls) with their minigames, the Fit track, running routes.
+
+
 **Read:** `06_activities.md` (Gig jobs).
 
 **Tasks**
@@ -344,6 +353,9 @@ If the gate fails, the next phase is a redesign of whatever testers found weakes
 ---
 
 ## Phase 15: v1 content, full
+
+> Also in this phase (chapter 15): Iron Pier Gym, bench and heavy bag, Boxing skill, NPC body drift in the A-Life sim, gym regulars and comments.
+
 
 **Read:** `01_world.md` (Mercer Flats and the Docks in detail), `10_art_direction.md`, `09_ui_audio.md`.
 

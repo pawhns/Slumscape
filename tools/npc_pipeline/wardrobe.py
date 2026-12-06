@@ -5,6 +5,7 @@ sys.argv=[sys.argv[0]]+sys.argv[1:]
 from mhkit import *
 import garments as G
 import faces as FX
+import bodytypes as BT
 TGT=T
 from PIL import ImageDraw
 
@@ -97,6 +98,9 @@ def mh_piece(path, Vm, part, R):
 def build_outfit(cid, char, items, fp=False):
     od=f'{OUT}/{cid}'; os.makedirs(od,exist_ok=True)
     ch=CHARS[char]; Vm=morph(ch)
+    if 'fat' in ch:
+        have={p.replace('data/targets/','').replace('.target','') for p in paths}
+        for t,wt in BT.body_targets(ch['fat'],ch['fit'],have): Vm=Vm+wt*TGT(t)
     NOFACE=os.environ.get('NOFACE')
     if not NOFACE:
         for t,wt in FX.face_targets(paths, ch['seed']): Vm=Vm+wt*TGT(t)
@@ -122,10 +126,16 @@ def build_outfit(cid, char, items, fp=False):
     if not has_head: extras.insert(0,('hair',ch['hair'],700,256,True,None))
     for nm,path,b,sz,al,tx in extras:
         px=load_proxy(path); A=fit(px,Vm); src=D+'/proxies/'+px['dir']+'/'+(tx or [t for t in px['tex'] if t][0])
+        if nm=='eyes':      # brighter sclera and a catchlight: dead flat eyes are the main source of the uncanny stare
+            from PIL import ImageDraw as _D, ImageEnhance as _E
+            ei=Image.open(src).convert('RGB'); ei=_E.Brightness(ei).enhance(1.12); W_,H_=ei.size; dd=_D.Draw(ei)
+            for cx,cy in ((0.29,0.70),(0.70,0.285)):     # iris centres in MakeHuman's eye texture
+                x0,y0=W_*(cx-0.035),H_*(cy-0.04); r_=W_*0.013; dd.ellipse((x0-r_,y0-r_,x0+r_,y0+r_),fill=(252,252,246))
+            src=f'{od}/_eye_src.png'; ei.save(src)
         wear.append((nm,A,px['T'],px['UV'],src,b,sz,al,True,None))
     posed=[(w, skinX(w[1])) for w in wear]
     from scipy.spatial import cKDTree
-    hide=np.zeros(len(P),bool)
+    hide=np.zeros(len(P),bool); raw_cover=np.zeros(len(P),int)
     for w,C in posed:
         if w[8]: continue
         T=w[2]; n=np.zeros_like(C); a,b,c=C[T[:,0]],C[T[:,1]],C[T[:,2]]; fn=np.cross(b-a,c-a)
@@ -133,9 +143,12 @@ def build_outfit(cid, char, items, fp=False):
         used=np.unique(T); n/=np.linalg.norm(n,axis=1,keepdims=True)+1e-9
         tree=cKDTree(C[used]); d,j=tree.query(P,k=1); j=used[j]
         covered=(d<0.05)&(((P-C[j])*n[j]).sum(1)<0.004)
+        raw_cover+=covered.astype(int)
         if w[9] is not None and w[9].any():   # skin within 6 cm of a cuff, hem or collar stays, so open ends never show daylight
             de,_=cKDTree(C[w[9]]).query(P,k=1); covered&=(de>0.06)|(P[:,1]<0.5)   # not at the ankles: shoes cover those
         hide|=covered
+    hide|=raw_cover>=2          # where two garments overlap (tee over jeans), the skin under both is never needed
+    del raw_cover
     hide|=P[:,1]<0.11            # feet are always inside shoes
     keep=~hide[BODY_T].all(1); hm=FX.split_head(BODY_T,BODY_UV,Vm,J) if not NOFACE else np.zeros(len(BODY_T),bool)
     bp,btr,buv=decimate(P,BODY_T[keep&~hm],BODY_UV[keep&~hm],(2600 if fp else 1000)+(1100 if NOFACE else 0))

@@ -189,6 +189,14 @@ PS2-era games built faces by photographing real people from the front (and somet
 
 ![Faces before and after refinement](img/faces_refined.jpg)
 
+
+**No ink inside faces (decided):** ink lines on faces and hands read as drawn-on features and push the photo-scan look into the uncanny. Rules:
+- Skin, head, eye, brow and lash textures are baked with no ink lines, 3% grime and 2.5% grain.
+- The post linework is masked by a skin mask: skin meshes render into a mask target (G channel of the fluoro target), the mask is eroded by about 1.6 px, and lines inside it drop to 5%. The outer silhouette of the head keeps its line, so heads still sit in the inked world.
+- Eye socket shading in the painted head texture is 14%. Heavier reads as bruising.
+- Eyes get brighter sclera and a small catchlight painted into the eye texture. Flat, dull eyes are the main source of the dead stare.
+- Eyelashes are tinted brown-grey with a higher alpha cutoff. Full black lashes at PS2 resolution read as eyeliner.
+
 **Gameplay tie-in:** a citizen's face texture is also their police sketch and their Carver Ledger photo, printed through the same ink system.
 
 ## Wardrobe
