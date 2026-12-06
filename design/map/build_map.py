@@ -93,7 +93,7 @@ rail_spur = LineString([(210, 772), (300, 700), (330, 600)])
 # Carver Avenue: the streetcar spine, 1888
 road('Carver Avenue', [(0, 600), (346, 600), (890, 600), (1000, 620), (1100, 640), (1180, 640)], 18, 'avenue', 1888, True)
 # Mercer Flats grid (1885-1915), laid parallel to the shore, so it sits at an angle to downtown
-def grid(region, origin, angle, sx, sy, width, prefix_v, prefix_h, year, names_v=None, names_h=None, skip_h=()):
+def grid(region, origin, angle, sx, sy, width, prefix_v, prefix_h, year, names_v=None, names_h=None, skip_h=(), alley=None):
     lines = []
     big = 1800; ox, oy = origin
     i = 0
@@ -114,19 +114,25 @@ def grid(region, origin, angle, sx, sy, width, prefix_v, prefix_h, year, names_v
         if not seg.is_empty and seg.length > 30:
             nm = (names_h[j] if names_h and j < len(names_h) else f'{prefix_h} {j + 1}'); j += 1
             lines.append((nm, seg))
-    for nm, seg in lines:
+    if alley:
+        for k in range(-12, 13):
+            ln = affinity.rotate(LineString([(ox - big, oy + k * sy + sy / 2), (ox + big, oy + k * sy + sy / 2)]), angle, origin=origin)
+            seg = ln.intersection(region)
+            if not seg.is_empty: lines.append((alley[0], seg, alley[1]))
+    for item in lines:
+        nm, seg = item[0], item[1]; wd = item[2] if len(item) > 2 else width; kd = 'alley' if len(item) > 2 else 'street'
         geoms = list(seg.geoms) if hasattr(seg, 'geoms') else [seg]
         for g in geoms:
             if g.geom_type == 'LineString' and g.length > 30:
-                roads.append(dict(name=nm, line=g, width=width, kind='street', year=year))
+                roads.append(dict(name=nm, line=g, width=wd, kind=kd, year=year))
 mercer_inner = D['mercer'].buffer(-2)
 grid(mercer_inner, (560, 760), -12, 82, 80, 11, 'St', 'St', 1885,
      names_v=['Second Street', 'Third Street', 'Mercer Street', 'Fourth Street', 'Fifth Street', 'Sixth Street', 'Seventh Street', 'Eighth Street'],
-     names_h=['Hale Street', 'Dorsey Street', 'Pike Street', 'Quarry Street', 'Lowell Street'], skip_h=(0,))
+     names_h=['Hale Street', 'Dorsey Street', 'Pike Street', 'Quarry Street', 'Lowell Street'], skip_h=(0,), alley=('service alley', 4))
 downtown_inner = D['downtown'].buffer(-2)
 grid(downtown_inner, (620, 380), 0, 76, 76, 13, 'St', 'St', 1895,
      names_v=['River Street', 'Court Street', 'State Street', 'Liberty Street', 'Exchange Street', 'Commerce Street', 'Union Street', 'Bank Street'],
-     names_h=['Granite Street', 'Elm Street', 'Pearl Street', 'Main Street', 'Market Street', 'Temple Street'])
+     names_h=['Granite Street', 'Elm Street', 'Pearl Street', 'Main Street', 'Market Street', 'Temple Street'], alley=('loading alley', 5))
 # Bayview: Shore Drive follows the bluff; Bluff Road is the carriage road behind it (1890s)
 bay_land = D['bayview']
 for off, nm, wdt in [(55, 'Shore Drive', 11), (175, 'Bluff Road', 10)]:
@@ -146,6 +152,14 @@ road('Maple Drive', [(40, 300), (60, 200), (120, 110), (220, 60), (330, 50), (41
 road('Birchwood Lane', [(170, 220), (180, 150), (230, 110)], 9, 'street', 1956, True)
 road('Juniper Way', [(250, 170), (270, 260), (330, 320), (350, 360)], 9, 'street', 1958, True)
 road('Gilman Road', [(0, 380), (350, 380)], 12, 'street', 1952)
+BRIDGES = [  # (name, pts, year, note) - the only ways across the Carver River besides the rail bridge
+    ('Gilman Bridge', [(330, 380), (410, 380)], 1953, 'Suburb to downtown. Commuter traffic jams 7-9 AM.'),
+    ('Falls Bridge', [(296, 470), (402, 470)], 1838, 'Iron truss over the falls. Closed for repairs until the Ironside update (district gate).'),
+    ('Carver Avenue Bridge', None, 1888, 'Streetcar bridge, the main crossing. Police roadblock point.'),
+    ('Harbor Swing Bridge', [(330, 885), (378, 903)], 1901, 'Swings open for boats on a timetable: a chase escape the player can learn.'),
+]
+for nm, pts, yr, note in BRIDGES:
+    if pts: road(nm, pts, 11, 'bridge', yr)
 culs = []
 for (a, b, nm) in [((90, 300), (110, 360), 'Robin Court'), ((120, 110), (60, 60), 'Aster Court'), ((330, 50), (330, 120), 'Dogwood Court'),
                    ((200, 380), (200, 300), 'Hemlock Court'), ((290, 380), (290, 320), 'Spruce Court'), ((60, 200), (140, 200), 'Larkspur Court')]:
@@ -270,6 +284,10 @@ for l in lots:
             if m is not l and not m['business'] and m['district'] == l['district'] and m['geom'].distance(l['geom']) < 3 and m['geom'].centroid.distance(l['geom'].centroid) < 40:
                 m.update(zoning='park', state='occupied', notes=f"part of {l['business']}")
 
+# skyline landmarks: visible from most streets, so the player navigates by them without the map (GTA IV skyline, Mafia's bridge)
+SKYLINE = [((262, 500), 'Mill smokestack (60 m)', 'chimney'), ((560, 380), 'Carver Trust tower (dark top floors)', 'tower'),
+           ((870, 1050), 'Container cranes', 'crane'), ((960, 960), 'Seaborne casino tower crane', 'crane'),
+           ((120, 140), 'Gilman water tower', 'tank'), ((640, 470), 'City Hall clock', 'clock'), ((450, 905), 'Pump Square harbor light', 'light')]
 # piers (old finger piers in the cove; Pier 9 is the westmost)
 piers = []
 for i, x in enumerate([600, 560, 520, 480, 440]):
@@ -333,9 +351,10 @@ def render(scale, labels=True, lot_ids=True, path=None):
     for r in sorted(roads, key=lambda r: r['width']):
         if r['kind'] == 'expressway': continue
         if r['kind'] == 'path': line(r['line'], (196, 186, 160), r['width']); continue
-        line(r['line'], (48, 42, 38), r['width'] + 1.4)
+        if r['kind'] == 'alley': line(r['line'], (120, 108, 96), r['width']); continue
+        line(r['line'], (48, 42, 38) if r['kind'] != 'bridge' else (20, 20, 24), r['width'] + (1.4 if r['kind'] != 'bridge' else 5))
     for r in sorted(roads, key=lambda r: r['width']):
-        if r['kind'] in ('expressway', 'path'): continue
+        if r['kind'] in ('expressway', 'path', 'alley'): continue
         line(r['line'], (246, 241, 228) if r['kind'] != 'avenue' else (250, 236, 196), r['width'])
     for c in culs: poly(c, fill=(246, 241, 228), outline=(48, 42, 38), width=0.7)
     # canal and river labels later; piers
@@ -386,6 +405,12 @@ def render(scale, labels=True, lot_ids=True, path=None):
         label('ATLANTIC', 1300, 700, 16, (40, 70, 90), True, -70)
         label('the Rail Cut (1872, trench)', 455, 805, 4.6, (30, 26, 24), True, -8)
         for nm, p in piers: label(nm, p.centroid.x, 1120, 4.2, (40, 30, 24))
+        for (x, y), nm, kind in SKYLINE:
+            d.polygon([(x * S, (y - 9) * S), ((x - 6) * S, (y + 4) * S), ((x + 6) * S, (y + 4) * S)], fill=(32, 60, 120), outline=(255, 246, 230))
+            label(nm, x, y + 11, 4.6, (32, 60, 120))
+        brs = [(r['line'], r['name']) for r in roads if r['kind'] == 'bridge'] + [(LineString([(330, 600), (380, 600)]), 'Carver Avenue Bridge')]
+        for ln, nm in brs:
+            c = ln.interpolate(0.5, normalized=True); label(nm, c.x, c.y - 12, 4.8, (20, 20, 24))
         label('storm outfall', outfall.x, outfall.y + 2, 4, (40, 70, 90)); d.ellipse(((outfall.x - 3) * S, (outfall.y - 9) * S, (outfall.x + 3) * S, (outfall.y - 3) * S), fill=(40, 40, 40))
         # named places: numbered markers + key
         named = [l for l in lots if l['business']]
@@ -459,6 +484,11 @@ for l in lots:
                        'state': l['state'], 'area_m2': int(l['geom'].area), 'business': l['business'], 'notes': l['notes']}, 'lot'); oid += 1
 layers.append(layer('Lots', '#c84a32', body, 5)); body = ''
 for nm, p in piers: body += tiled_poly(oid, nm, p, {'kind': 'pier'}, 'pier'); oid += 1
+for (x, y), nm, kind in SKYLINE:
+    body += f'  <object id="{oid}" name="{esc(nm)}" type="skyline" x="{x}" y="{y}"><point/></object>\n'; oid += 1
+for nm, pts, yr, note in BRIDGES:
+    p = pts[0] if pts else (355, 600)
+    body += f'  <object id="{oid}" name="{esc(nm)}" type="bridge" x="{p[0]}" y="{p[1]}"><properties><property name="note" value="{esc(note)}"/><property name="year" value="{yr}"/></properties><point/></object>\n'; oid += 1
 body += f'  <object id="{oid}" name="Storm outfall" type="landmark" x="{outfall.x}" y="{outfall.y}"><point/></object>\n'; oid += 1
 body += f'  <object id="{oid}" name="The Falls" type="landmark" x="{falls.x}" y="{falls.y}"><point/></object>\n'; oid += 1
 layers.append(layer('Landmarks', '#2050a0', body, 6))

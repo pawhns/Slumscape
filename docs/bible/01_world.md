@@ -44,7 +44,7 @@ Time period: the sandbox opens on **Monday, March 3, 2003** and runs indefinitel
 
 ### Districts
 
-The full map is 1.4 by 1.2 km with six districts (the Docks splits into the Old Harbor and the Container Port, and Carver Commons is the park). The base layout, its 663 lots and how the city grew from a 1690s fishing village are in `design/map/` (see its README). **v1 ships Mercer Flats and the Docks.**
+The full map is 1.4 by 1.2 km with six districts (the Docks splits into the Old Harbor and the Container Port, and Carver Commons is the park). The base layout, its 660 lots and how the city grew from a 1690s fishing village are in `design/map/` (see its README). **v1 ships Mercer Flats and the Docks.**
 
 | District | Character | Main activities | Ships in |
 | --- | --- | --- | --- |
