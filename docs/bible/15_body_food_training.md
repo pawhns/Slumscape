@@ -211,6 +211,7 @@ Every citizen is generated with a Fat and Fit level, weighted by district, age a
 
 ## Tech notes
 
+- **Fit reads as athletic, not bodybuilder:** shoulders, back and arms carry the change. The waist is never pinched and the chest stays nearly flat, because big pecs and a narrow waist on low-poly bodies read as grotesque.
 - **Body shapes:** the MakeHuman body uses per-level shape targets plus the macro weight and muscle sliders (`tools/npc_pipeline/bodytypes.py`). Level 5 pushes past MakeHuman's slider maximum on purpose, because levels must read at 20 m in a PS2-resolution game.
 - **Godot implementation:**
   - Export the 25 combinations as blend shapes on one rigged body: Fat 2 to 5 and Fit 2 to 5 as 8 shapes, combined at runtime.
