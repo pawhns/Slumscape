@@ -16,8 +16,40 @@ function rng(seed){let s=seed;return()=>{s=(s*16807)%2147483647;return (s-1)/214
 const FLUORO = 1;
 
 // ---------------------------------------------------------------- scenes
+
+// ---- Print-baked textures: the print look painted into the albedo itself (world-pinned dots, inked edges, paper tooth)
+const BAKE = new URLSearchParams(location.search).has('bake');
+function printBake(g,w,h,o={}){
+  const id=g.getImageData(0,0,w,h), d=id.data, n=w*h, L=new Float32Array(n);
+  for(let i=0;i<n;i++) L[i]=(0.299*d[i*4]+0.587*d[i*4+1]+0.114*d[i*4+2])/255;
+  // tone decisions use a softened copy, so noisy source textures give clean shapes instead of speckle
+  const B=new Float32Array(L); const blur=o.soft??2;
+  for(let p=0;p<blur;p++){ const T=new Float32Array(B); for(let y=0;y<h;y++) for(let x=0;x<w;x++){ let a=0; for(let j=-1;j<=1;j++) for(let k=-1;k<=1;k++) a+=T[((y+j+h)%h)*w+((x+k+w)%w)]; B[y*w+x]=a/9; } }
+  const steps=o.steps??4, cell=o.cell??4, band=o.band??0.45, thr=o.edge??0.22, la=o.lineAlpha??0.85, sat=o.sat??1.15, grain=o.grain??0.07;
+  const ink=o.ink??[22,24,38], ca=Math.cos(0.785), sa=Math.sin(0.785);
+  const at=(x,y)=>B[((y+h)%h)*w+((x+w)%w)];
+  for(let y=0;y<h;y++) for(let x=0;x<w;x++){
+    const i=y*w+x, l=B[i];
+    const gx=at(x+1,y-1)+2*at(x+1,y)+at(x+1,y+1)-at(x-1,y-1)-2*at(x-1,y)-at(x-1,y+1);
+    const gy=at(x-1,y+1)+2*at(x,y+1)+at(x+1,y+1)-at(x-1,y-1)-2*at(x,y-1)-at(x+1,y-1);
+    const e=Math.sqrt(gx*gx+gy*gy);
+    // flat tone steps, with halftone dots only across each step boundary
+    const q=l*steps, b=Math.floor(q), f=q-b; let lv=b;
+    if(f>1-band){ const t=(f-(1-band))/band; const u=(x*ca-y*sa)/cell, v=(x*sa+y*ca)/cell;
+      const du=u-Math.floor(u)-0.5, dv=v-Math.floor(v)-0.5; const dist=Math.sqrt(du*du+dv*dv)/0.7071;
+      lv = dist < Math.sqrt(1-t)*0.95 ? b : b+1; }
+    else if(band<0.01) lv=b+f;
+    const tgt=Math.min(1,(lv+0.35)/steps), k=(tgt+0.03)/(l+0.03)*(o.keepDetail? Math.pow((L[i]+0.03)/(l+0.03),0.6):1);
+    let r=d[i*4]*k, gg=d[i*4+1]*k, bb=d[i*4+2]*k; const m=(r+gg+bb)/3; r=m+(r-m)*sat; gg=m+(gg-m)*sat; bb=m+(bb-m)*sat;
+    const a=Math.min(1,Math.max(0,(e-thr)*3))*la; r=r*(1-a)+ink[0]*a; gg=gg*(1-a)+ink[1]*a; bb=bb*(1-a)+ink[2]*a;
+    const hsh=Math.sin(x*12.9898+y*78.233)*43758.5453, gr=1-grain*(hsh-Math.floor(hsh));
+    d[i*4]=r*gr; d[i*4+1]=gg*gr; d[i*4+2]=bb*gr; }
+  g.putImageData(id,0,0);
+}
+function bakeImageTexture(img,o){ const c=document.createElement('canvas'); c.width=img.width; c.height=img.height; const g=c.getContext('2d'); g.drawImage(img,0,0); printBake(g,c.width,c.height,o);
+  const t=new THREE.CanvasTexture(c); t.colorSpace=THREE.SRGBColorSpace; return t; }
 function canvasTex(w,h,draw,rx=1,ry=1){
-  const c=document.createElement('canvas'); c.width=w; c.height=h; const g=c.getContext('2d'); draw(g,w,h);
+  const c=document.createElement('canvas'); const S=BAKE?2:1; c.width=w*S; c.height=h*S; const g=c.getContext('2d'); g.scale(S,S); draw(g,w,h); if(BAKE){ g.setTransform(1,0,0,1,0,0); printBake(g,w*S,h*S,{edge:0.3,lineAlpha:0.7,cell:5,band:0.5,soft:3,keepDetail:true}); }
   const t=new THREE.CanvasTexture(c); t.colorSpace=THREE.SRGBColorSpace; t.wrapS=t.wrapT=THREE.RepeatWrapping; t.repeat.set(rx,ry);
   t.anisotropy=1; return t; }
 function noiseFill(g,w,h,base,amt,r){ for(let y=0;y<h;y++) for(let x=0;x<w;x++){ const v=(r()-0.5)*amt; g.fillStyle=`rgb(${base[0]+v},${base[1]+v},${base[2]+v})`; g.fillRect(x,y,1,1);} }
@@ -51,7 +83,9 @@ const BODY = await (await fetch('body.json')).json();
 const KIT={}; const KIT_IDS=['jacket','flannel','work']; const texLoader=new THREE.TextureLoader();
 const ALL_KITS=await (await fetch('npc/index.json')).json();
 for(const id of ALL_KITS){ KIT[id]=await (await fetch(`npc/${id}/kit.json`)).json();
-  for(const p of KIT[id].pieces){ p.map=await texLoader.loadAsync(`npc/${id}/${p.tex}`); p.map.colorSpace=THREE.SRGBColorSpace; p.map.anisotropy=1;
+  for(const p of KIT[id].pieces){ p.map=await texLoader.loadAsync(`npc/${id}/${p.tex}`);
+    if(BAKE && !p.alpha){ const face=p.name==='head'||p.name==='body'||p.name==='eyes'; p.map=bakeImageTexture(p.map.image, face?{steps:9,band:0,cell:3,edge:0.6,lineAlpha:0.45,sat:1.06,grain:0.03,soft:1,keepDetail:true}:{steps:5,band:0.45,cell:3,edge:0.3,lineAlpha:0.7}); }
+    p.map.colorSpace=THREE.SRGBColorSpace; p.map.anisotropy=1;
     const g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.Float32BufferAttribute(p.pos,3)); g.setAttribute('uv',new THREE.Float32BufferAttribute(p.uv,2)); g.setIndex(p.idx); g.computeVertexNormals(); p.geo=g; } }
 function makeKitNPC(scene, id, x, z, ry, fp=false){
   const grp=new THREE.Group();
@@ -639,6 +673,34 @@ const print = new THREE.ShaderMaterial({
     gl_FragColor = vec4(col, 1.);
   }`, depthTest:false, depthWrite:false });
 
+// PS2 reference mode: 512x448 internal frame, nearest upscale, 15-bit colour with 4x4 ordered dither, slight field blend
+const rtPS2 = new THREE.WebGLRenderTarget(512,448,{type:THREE.HalfFloatType, minFilter:THREE.NearestFilter, magFilter:THREE.NearestFilter, depthBuffer:true});
+const ps2Mat = new THREE.ShaderMaterial({ uniforms:{ tColor:{value:rtPS2.texture}, lowRes:{value:new THREE.Vector2(512,448)} },
+  vertexShader:`varying vec2 vUv; void main(){ vUv=uv; gl_Position=vec4(position.xy,0.,1.); }`,
+  fragmentShader:`uniform sampler2D tColor; uniform vec2 lowRes; varying vec2 vUv;
+  float bayer(vec2 p){ int x=int(mod(p.x,4.)), y=int(mod(p.y,4.)); int i=x+y*4;
+    float m[16]; m[0]=0.;m[1]=8.;m[2]=2.;m[3]=10.;m[4]=12.;m[5]=4.;m[6]=14.;m[7]=6.;m[8]=3.;m[9]=11.;m[10]=1.;m[11]=9.;m[12]=15.;m[13]=7.;m[14]=13.;m[15]=5.;
+    for(int k=0;k<16;k++) if(k==i) return m[k]/16.; return 0.; }
+  vec3 fetch(vec2 px){ return pow(max(texture2D(tColor,(floor(px)+0.5)/lowRes).rgb,0.),vec3(1./2.2)); }
+  void main(){ vec2 px=vUv*lowRes;
+    vec3 c = fetch(px)*0.75 + fetch(px+vec2(0.,1.))*0.25;                 // interlaced field blend
+    c = floor(c*31. + bayer(px)) / 31.;                                     // 15-bit colour, ordered dither
+    gl_FragColor=vec4(c,1.); }`, depthTest:false, depthWrite:false });
+const hybridMat = new THREE.ShaderMaterial({ uniforms:{ tColor:{value:rtColor.texture}, tPlates:{value:rtPlates.texture}, res:{value:new THREE.Vector2(W,H)},
+    keyInk:{value:new THREE.Color('#18171c')}, paper:{value:new THREE.Color('#f2ece0')}, misreg:{value:1.4}, grit:{value:0.8} },
+  vertexShader:`varying vec2 vUv; void main(){ vUv=uv; gl_Position=vec4(position.xy,0.,1.); }`,
+  fragmentShader:`uniform sampler2D tColor, tPlates; uniform vec2 res; uniform vec3 keyInk, paper; uniform float misreg, grit; varying vec2 vUv;
+  ${common}
+  vec3 g(vec2 uv){ return pow(max(texture2D(tColor,uv).rgb,0.),vec3(1./2.2)); }
+  void main(){ vec2 px=vUv*res, o=vec2(misreg/res.x*(res.y/900.),0.);
+    vec3 c=g(vUv); c.r=g(vUv+o).r; c.b=g(vUv-o*0.7+vec2(0.,o.x)).b;            // faint plate misregistration
+    float l=dot(c,vec3(0.299,0.587,0.114)); c=mix(vec3(l),c,1.12); c=clamp((c-0.5)*1.06+0.5,0.,1.);
+    vec2 dp=floor(px/2.); float bay=fract(dot(dp,vec2(0.5,0.25))+0.125*mod(dp.y,2.));
+    c=floor(c*48.+bay)/48.;                                                   // PS2-style banding, very light
+    float fib=fbm(vec2(px.x/1.4,px.y/7.))*0.5+fbm(px/3.)*0.5; c*=mix(vec3(1.),paper,0.28)*(1.-grit*0.07*fib);
+    float line=texture2D(tPlates,vUv).a; c=mix(c,keyInk,line*0.85);
+    vec2 q=vUv-0.5; c*=1.-grit*0.12*smoothstep(0.45,0.85,length(q));
+    gl_FragColor=vec4(c,1.); }`, depthTest:false, depthWrite:false });
 const quad = new THREE.Mesh(new THREE.PlaneGeometry(2,2));
 const fsScene = new THREE.Scene(); fsScene.add(quad);
 const fsCam = new THREE.OrthographicCamera(-1,1,1,-1,0,1);
@@ -659,6 +721,7 @@ window.renderShot = (cfg) => {
   else if(cfg.yaw){ camera.rotateY(cfg.yaw); }
   camera.layers.enable(FLUORO);
   camera.updateMatrixWorld(); camera.updateProjectionMatrix();
+  if(cfg.ps2){ const a=camera.aspect; renderer.setRenderTarget(rtPS2); renderer.render(scene, camera); quad.material=ps2Mat; renderer.setRenderTarget(null); renderer.render(fsScene, fsCam); return true; }
   if(cfg.raw){ renderer.setRenderTarget(null); renderer.render(scene, camera); return true; }
   renderer.setRenderTarget(rtColor); renderer.render(scene, camera);
   const fog = scene.fog, bg = scene.background;
@@ -676,6 +739,7 @@ window.renderShot = (cfg) => {
   if(cfg.proc){ print.uniforms.steps.value = cfg.steps ?? 5; print.uniforms.band.value = cfg.band ?? 0.6; plates.uniforms.blackStock.value=0; print.uniforms.blackStock.value=0; }
   else { print.uniforms.steps.value = 3; print.uniforms.band.value = 0.3; }
   quad.material = plates; renderer.setRenderTarget(rtPlates); renderer.render(fsScene, fsCam);
+  if(cfg.hybrid){ quad.material=hybridMat; renderer.setRenderTarget(null); renderer.render(fsScene, fsCam); return true; }
   const u = print.uniforms;
   u.misreg.value = cfg.misreg ?? 0.35; u.stable.value = cfg.screenSpace?0:1; u.mode.value = cfg.showPlates?1:0;
   const f = new THREE.Vector3(); camera.getWorldDirection(f);
@@ -686,15 +750,4 @@ window.renderShot = (cfg) => {
   return true;
 };
 window.ready = true;
-// Opened in a normal browser (not the headless renderer): show a shot, keys switch presets.
-if(!navigator.webdriver){
-  const P={proc:true,paper:'#f2ece0',fluoro:'#ff2f8e'};
-  const presets={'1':{...P},'2':{...P,portrait:true},'3':{...P,portrait:true,close:true},'4':{...P,proc:true,paper:'#b8ab92',night:true},
-    '5':{...P,lineup:['o9_flannel','o10_dockers','o11_wind','o12_leather']},'6':{...P,fp:'fp_flannel'},
-    '7':{paper:'#d6cbb2',key:'#161a2c',spot:'#8f3424',fluoro:'#ff2f8e',portrait:true},'8':{portrait:true,raw:true}};
-  window.renderShot(presets['2']);
-  addEventListener('keydown',e=>{ if(presets[e.key]) window.renderShot(presets[e.key]); });
-  const tip=document.createElement('div'); tip.textContent='1 street  2 portrait  3 close  4 night  5 wardrobe  6 first person  7 two-ink  8 raw';
-  tip.style.cssText='position:fixed;left:8px;bottom:8px;font:12px monospace;color:#fff;background:#0008;padding:4px 8px'; document.body.appendChild(tip);
-}
 </script></body></html>

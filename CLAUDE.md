@@ -4,7 +4,7 @@ This file tells Claude Code how to work on this project. Read it fully at the st
 
 ## What this project is
 
-**Possession With Intent** (codename **Low Tide**) is a single-player, first-person crime sandbox set in Port Carver, a fictional East Coast port city, in 2003. There is no plot. The player is a nameless, broke nobody who climbs two ladders at once: street crime and legal work. The city runs on its own through an A-Life simulation, and everything the player does leaves a lasting mark. The look is **Print Run**: PS2-era geometry and lighting, printed as gritty four-color process halftone over paper like a 2003 flyer (a two-ink spot mode remains for special screens), at native resolution up to 4K (see `10_art_direction.md`).
+**Possession With Intent** (codename **Low Tide**) is a single-player, first-person crime sandbox set in Port Carver, a fictional East Coast port city, in 2003. There is no plot. The player is a nameless, broke nobody who climbs two ladders at once: street crime and legal work. The city runs on its own through an A-Life simulation, and everything the player does leaves a lasting mark. The look is **Print Run**: PS2-era geometry and lighting, with the print style painted into every texture (flat tone steps, baked halftone, inked edges, paper tooth) and finished by a light post (linework, misregistration, paper). Full-screen process and two-ink prints are kept for special screens, at native resolution up to 4K (see `10_art_direction.md`).
 
 Engine: **Godot 4 (latest stable 4.x), GDScript with static typing.** Platform: Windows PC on Steam.
 

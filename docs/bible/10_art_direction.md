@@ -103,6 +103,30 @@ All of these live in `data/tuning/print_style.tres`, plus one `PrintInkSet` reso
 | Ink density variation | 6% | Uneven laydown |
 | Line fade | 18 to 45 m | Linework distance range |
 
+## The style lives in the assets (decided)
+
+The print look is built into textures and environments first, and the post-process only finishes it. A post-only print fights the scene: it shifts colors (a purple jacket prints maroon, which breaks witness descriptions), muddies night lighting, and swims or speckles on small details. Painting the style into the albedo pins every dot and line to the world, keeps colors accurate, and costs nothing at runtime.
+
+**Texture authoring rules (every albedo in the game):**
+- **Flat tone steps:** 4 to 5 per material (9 for skin), with halftone dots only at the boundaries between steps. Dot cell about 5 texels at 256 px, screen angle 45 degrees. Dots are part of the texture, so they never swim.
+- **Ink lines painted on real edges:** mortar joints, cracks, seams, panel lines and folds, in key ink `#18171c`, about 1 texel wide at 256 px.
+- **Paper tooth baked in lightly:** 7% grain at most.
+- **Skin and faces:** no dots. Keep the photo detail, add light ink only on strong features.
+- **Start from clean shapes:** never run the bake over raw noise, which turns into white speckle. Author big shapes first, then bake.
+- **Saturation:** 1.1 to 1.15x before baking, so colors survive the paper tint.
+
+**Environments:**
+- Vertex-color grime gradients at wall bases and under ledges.
+- Posters, ads and signage made as real print artifacts, with their misregistration baked in.
+- Decals for stains, tags and torn bills.
+- District palettes are applied in the textures, not the post.
+
+**What the post still does:** accurate color with a light saturation lift, silhouette linework from depth and normals, faint plate misregistration (about 1.4 px at 1080p), a 28% paper tint and fibre, very light PS2-style banding, and a slight edge burn. Night keeps its real light pools. The full process-color print (v5) and the two-ink print stay as full-screen effects for special screens: wanted posters, the Carver Ledger, flashbacks and the photo mode.
+
+**Tooling:** `printBake()` in `prototype/index.html` is the reference filter. In production it becomes a Godot import plugin or a batch script (Python or Krita) that runs when textures are imported, with per-material settings: steps, dot cell, edge threshold, line strength, softening and keep-detail.
+
+![PS2, inked post-only and hybrid compared](img/style_comparison_3way.jpg)
+
 ## NPC faces: PS2 photo-scan heads
 
 PS2-era games built faces by photographing real people from the front (and sometimes the side), projecting the photo onto a low-poly head, and shrinking the texture down. The result is the uncanny, slightly smeared realism the era is remembered for. This game uses the same method.
