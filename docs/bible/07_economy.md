@@ -66,7 +66,7 @@ A front can only launder what it could believably earn. **Believable revenue ris
 
 | Cost | Amount | When |
 | --- | --- | --- |
-| Starting apartment rent (Carver Arms 3B) | $120 | Weekly, Sunday 18:00 |
+| Starting rent (Harborview Motor Inn, room 12) | $95 | Weekly, Sunday 18:00 |
 | Starting debt to the Ferrantes | $8,000, 10% weekly interest on the unpaid balance after day 30 | Due day 30 |
 | Enrun power bill | $30 base + equipment use | Monthly |
 | Food | $3 to $12 per meal | As needed |
@@ -80,13 +80,33 @@ A front can only launder what it could believably earn. **Believable revenue ris
 3. Day 5: the landlord lets himself in "to check the radiator." If product, a grow or loot is visible, he becomes a witness.
 4. Day 8: eviction. Possessions on the curb for 24 in-game hours, where anyone can take them.
 
+## The home ladder
+
+Where you sleep is the clearest sign of how far you've come. There are four homes, each a real step up in comfort, customization and what you can get away with inside. Moving up needs money and, from the second step on, proof of a legal life, so housing ties the street ladder to the straight one.
+
+| Step | Home | Where | Rent | Move-in needs | Customize | What it does for you |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 | **Harborview Motor Inn, room 12** | Harbor Boulevard, under the expressway | $95/wk, paid at the office window | Nothing. This is where you start | **Nothing.** Bolted-down furniture, a TV on a chain, a painting of a sailboat you can't take down | Bed (save, sleep), a dresser drawer (20 L stash), a mini-fridge, a microwave. No stove, no grow space except one plant in the bathtub. **Housekeeping** knocks at 11:00 every day unless the Do Not Disturb sign is out, and the sign only holds 2 days before the manager comes in himself |
+| 2 | **Garage apartment** behind 1418 Dorsey Street | Mercer Flats, on the service alley | $130/wk + $400 deposit | Rep 1 milestone and the deposit | **Rearrange and add:** move furniture, buy secondhand pieces from the swap meet, hang things on the walls | Own door on the alley (customers can come by at night), a hot plate and a two-burner stove, a closet tent (2 plants), 80 L storage, a workbench. The landlord, old Mr. Dombrowski, lives in the house and naps from 13:00 to 15:00 |
+| 3 | **The Carver Arms, 4B** | Mercer Flats, Hale Street | $260/wk + $1,200 deposit | Two weeks of legal pay stubs (gig jobs or a front) and a reference | **Full:** furniture, paint, rugs, lighting, a real bed | The best building in Mercer Flats: a working buzzer (visitors are logged, raids are slowed), a kitchen with a full stove cook, a spare room for a 6-plant grow, 200 L storage, a hidden floor safe slot. Mrs. Okafor lives downstairs in 2A |
+| 4 | **Chandlery Lofts, penthouse** | Old Harbor, Water Street | $650/wk + $3,500 deposit | A legal business you own, case file evidence under 40, and laundered income that covers the rent | **Full, plus upgrades:** a wall safe, a hidden room, security cameras, a home gym, a view of the harbor | A converted 1840 ship chandlery, Harbor Light's first condo project: exposed brick, a doorman who stops cops at the desk for 30 seconds and tips you off, 400 L storage, a guest room for staff meetings, a balcony over the bar strip. Intimidation +1 for meetings held here. Status: NPCs who visit treat you as Rep 4 |
+
+**Rules for every home:**
+- **Moving:** pay the deposit at the new place, then haul your things or pay movers ($80). Anything you leave behind is gone in a day. You can only rent one home at a time; safe houses and workspaces are separate properties (below).
+- **Going backward:** miss rent at any step and the missed-rent escalation runs (above). An eviction drops you back to the motel, which always has a room.
+- **Lived-in buff:** a customized home gives a morning buff that grows with what you've made of it: stamina regen, a better mood line from visitors, a small bonus to workout quality at home. Step 1 has none, by design.
+- **Bayview later:** Update 4 adds houses on the bluff for sale, the step after the penthouse.
+
 ## Properties
 
 Every owned or rented property is a base: a bed (save, sleep), storage, workspace slots and a cork board.
 
 | Property | District | Price | Rent | Workspace | Staff slots |
 | --- | --- | --- | --- | --- | --- |
-| Carver Arms 3B (start) | Mercer Flats | Rented | $120/wk | Closet grow (2 plants), stove cook | 0 |
+| Harborview Motor Inn, room 12 (start) | Docks | Rented | $95/wk | 1 bathtub plant, microwave only | 0 |
+| Garage apartment, 1418 Dorsey | Mercer Flats | Rented | $130/wk | Closet grow (2 plants), hot plate cook, workbench | 1 |
+| Carver Arms 4B | Mercer Flats | Rented | $260/wk | Spare-room grow (6 plants), full stove cook, floor safe | 2 |
+| Chandlery Lofts penthouse | Old Harbor | Rented | $650/wk | Wall safe, hidden room, guest room for meetings | 3 |
 | Kessler Ave studio | Mercer Flats | Rented | $90/wk | 1 small room | 1 |
 | Rowhouse basement | Mercer Flats | $12,000 | n/a | 8-plant room or cook station | 2 |
 | St. Brendan's basement | Mercer Flats | Relationship with the parish | n/a | Large hidden room | 3 |

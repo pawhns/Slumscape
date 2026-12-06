@@ -111,16 +111,16 @@ Part-time development roughly doubles this. Each phase ends with a tagged build 
 **Read:** `04_alife.md` (Two levels), `11_technical_architecture.md` (World streaming, Materialization).
 
 **Tasks**
-- [ ] Graybox two blocks of Mercer Flats at real scale from the district plan: streets, rowhouses, Lucky's Mart, the Carver Arms, the rail cut.
+- [ ] Graybox two blocks of Mercer Flats at real scale from the district plan: streets, rowhouses, Lucky's Mart, the Carver Arms, the garage apartment on its service alley, the rail cut, and the Harborview Motor Inn on Harbor Boulevard.
 - [ ] Chunk streaming with threaded loading.
 - [ ] Map the Phase 1 test district data to these graybox buildings (replace the 2D plan with real positions).
-- [ ] Hero interior: Carver Arms (all 8 units, the landlord's office, stairs).
+- [ ] Hero interiors: the Harborview Motor Inn (office and two floors of rooms), and the Carver Arms (all 8 units, the landlord's office, stairs).
 - [ ] Procedural interior assembly from 4 room templates (kitchen, bedroom, living room, bathroom), seeded by unit id.
 - [ ] Materialization bridge: citizens within 120 m spawn as capsule NPCs at schedule-consistent spots and walk navmesh paths; leaving the radius writes them back.
 - [ ] Day and night: time-of-day lighting blend (graybox colors only).
 
 **Done when**
-- The player can walk both blocks and enter every unit of the Carver Arms with no loading screen.
+- The player can walk both blocks, the motel and every unit of the Carver Arms with no loading screen.
 - Following a citizen on foot from home to work and back across the online radius boundary never shows a pop-in or a duplicate.
 - A procedural unit looks identical on every visit and remembers a moved chair after leaving and returning.
 
@@ -159,7 +159,7 @@ Part-time development roughly doubles this. Each phase ends with a tagged build 
 **Tasks**
 - [ ] `Economy` autoload: dirty and clean money, physical cash items, transactions log.
 - [ ] Stashes as containers with search difficulty.
-- [ ] Apartment 3B as a property: bed (sleep, save), closet, fridge, stove, cork board placeholder.
+- [ ] The home ladder (`07_economy.md`): motel room 12 (no customization, housekeeping, Do Not Disturb), the garage apartment and Carver Arms 4B with furniture placement, moving and deposits. Chandlery Lofts can wait for Phase 13.
 - [ ] Rent cycle with the missed-rent escalation, the landlord as an A-Life NPC.
 - [ ] Hunger, eating, the 04:00 rule, sleep fast-forward with the offline sim running.
 - [ ] The starting debt with Rosa's due date and weekly interest.
@@ -244,7 +244,7 @@ Part-time development roughly doubles this. Each phase ends with a tagged build 
 **Goal:** prove the game is fun before building more.
 
 **Tasks**
-- [ ] Polish pass on the two graybox blocks: placeholder art upgraded to first-pass Print Run assets for the Carver Arms, Lucky's Mart and three homes.
+- [ ] Polish pass on the two graybox blocks: placeholder art upgraded to first-pass Print Run assets for the motel, the Carver Arms, Lucky's Mart and three homes.
 - [ ] Radio with one station of placeholder music and a dynamic news segment from the event log.
 - [ ] A 60-minute guided playtest script with no hand-holding.
 - [ ] Five outside playtesters.

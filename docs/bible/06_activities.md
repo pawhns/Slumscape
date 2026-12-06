@@ -49,7 +49,7 @@ Every batch has quality from 0 to 100.
 
 | Space | Plants | Notes |
 | --- | --- | --- |
-| Closet tent (starting apartment) | 2 | $400 kit from Wendell: tent, small lamp, 2 pots, timer |
+| Bathtub (motel) / closet tent (garage apartment) | 1 / 2 | $400 kit from Wendell: tent, small lamp, 2 pots, timer |
 | Bathroom grow | 4 | Needs a vent fan; humidity bonus |
 | Basement room | 8 | Rowhouse basement property; needs wiring upgrade |
 | Grow floor | 24 | An owned building floor; staff required to keep up |
@@ -91,7 +91,7 @@ Problems are always telegraphed visually at least one in-game day before they co
 
 ### Saltwater: cooking (fictional)
 
-- **Station:** a stove top in the apartment kitchen at first (smell and fire risk telegraphed), later a proper station in a rented space: mixing vessel, burner with heat dial, cooling tray, breaker.
+- **Station:** a hot plate in the garage apartment at first (the motel has only a microwave) (smell and fire risk telegraphed), later a proper station in a rented space: mixing vessel, burner with heat dial, cooling tray, breaker.
 - **Inputs:** fictional supplies bought from Wendell and later Teddy's dock contacts: **Base** (unmarked jugs), **Reagent** (sealed cans), **Binder** (a white powder in sacks). Additive brands are bought at corner stores.
 - **The cook (minigame):** follow the recipe card's order. Each step asks the player to add an input while holding a drifting heat needle inside a target band for a set time. Time in band sets quality. Leaving the band lowers quality; staying far out of band for 10 seconds scorches the batch (quality capped at Trash) with a visible smoke telegraph first. Nothing explodes.
 - **Batch size** scales with vessel tier: 10, 25, 60, 150 units.

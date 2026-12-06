@@ -156,7 +156,7 @@ class_name BuildingDef extends Resource
 @export var base_security_tier: int
 
 class_name UnitDef extends Resource
-@export var id: StringName                 # bld_carver_arms_3b
+@export var id: StringName                 # bld_harborview_motel_12
 @export var floor: int
 @export var rooms: Array[StringName]       # room template ids or hero room names
 @export var max_occupants: int

@@ -241,7 +241,10 @@ for l in lots:
 
 # ------------------------------------------------------------------ places already decided in the bible, plus landmarks
 PLACES = [
-    ('The Carver Arms (player apartment, 3B)', (470, 760), 'mercer', 'residential', 'occupied', 'Starting apartment. Mrs. Okafor in 2A.'),
+    ('Harborview Motor Inn (home 1, room 12)', (705, 920), 'port', 'yard', 'occupied', 'Player starts here. Weekly rates. Mrs. Okafor in room 11.'),
+    ('Garage apartment, 1418 Dorsey (home 2)', (520, 700), 'mercer', 'residential', 'occupied', 'Off the service alley. Landlord Mr. Dombrowski.'),
+    ('The Carver Arms (home 3, unit 4B)', (470, 640), 'mercer', 'residential', 'occupied', 'Best building in Mercer Flats. Mrs. Okafor later moves to 2A.'),
+    ('Chandlery Lofts (home 4, penthouse)', (585, 945), 'oldharbor', 'mixed', 'occupied', '1840 ship chandlery, Harbor Light condos. Doorman.'),
     ("Lucky's Mart (24 hr)", (602, 615), 'mercer', 'mixed', 'occupied', 'First robbery target, security tier 1.'),
     ("Big Tony's Pizza", (700, 640), 'mercer', 'mixed', 'occupied', 'Pizza job; scooter out back.'),
     ('Carver Pedicab Co. (under the expressway)', (820, 690), 'mercer', 'mixed', 'occupied', 'Pedicab job. Dispatcher Lou.'),

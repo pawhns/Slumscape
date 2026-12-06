@@ -63,7 +63,8 @@ The full map is 1.4 by 1.2 km with six districts (the Docks splits into the Old 
 
 About 30 rowhouse blocks on an angled 1885 grid, crossed by the diagonal Old Post Road and the 1872 Rail Cut, with the elevated Harbor Expressway along its east edge. Key places:
 
-- **The Carver Arms**, the player's starting apartment building: four floors, eight units, a broken buzzer, a landlord's office on the ground floor. Unit 3B is the player's. Mrs. Okafor lives in 2A.
+- **The Carver Arms**, the best building in Mercer Flats: four floors, eight units, a buzzer that actually works, a landlord who checks references. Unit 4B is the player's third home (see the home ladder in `07_economy.md`). Mrs. Okafor lives in 2A.
+- **The garage apartment** behind 1418 Dorsey Street, on the service alley: the player's second home, rented from old Mr. Dombrowski.
 - **Lucky's Mart**, a 24-hour corner store (the first robbery target, security tier 1).
 - **Big Tony's Pizza**, where the pizza job starts. The scooter lives out back.
 - **Carver Pedicab Co.**, a garage of bicycle rickshaws under the Harbor Expressway, licensed in 2001 to give the bar strip "a European feel".
@@ -76,6 +77,8 @@ About 30 rowhouse blocks on an angled 1885 grid, crossed by the diagonal Old Pos
 
 ### The Docks in detail (v1)
 
+- **The Harborview Motor Inn** on Harbor Boulevard, under the expressway: where the player starts, in room 12. Weekly rates, a manager behind bulletproof glass, housekeeping at 11:00.
+- **Chandlery Lofts** on Water Street: an 1840 ship chandlery Harbor Light turned into condos. The top of the home ladder, with a doorman and a view of the bar strip.
 - **Pier 9** and the **storm outfall** beneath it (accessible at low tide).
 - **The container yard** with a gatehouse, cranes, stacks that change daily with ship schedules.
 - **Local 214 Union Hall**, Teddy Bracco's office.
@@ -110,7 +113,7 @@ The Ferrantes are the player's first creditor and first distributor. Early on, t
 | Det. Gary Szabo | Recurring detective | Builds cases slowly; part-time wedding DJ | "I've got a wedding Saturday. Either you tell me something useful, or I spend my weekend thinking about you instead of the Electric Slide." |
 | Marisol Vega | Fence, owner of Marisol's Pawn & Loan | Exact change only; will sell the shop to a player she trusts | "Twenty-two fifty. Not twenty-two. Twenty-two fifty. I am not a charity and I am not a calculator." |
 | Teddy Bracco | Local 214 foreman | Controls dock hiring; wants a cut of everything | "Everything that comes off a boat in this city, I already touched it." |
-| Mrs. Adaeze Okafor | Neighbor in 2A | Fed the player when they were broke | Broke: "You eat. Pay me back when you're rich." After the player buys her building: "So you're rich now." |
+| Mrs. Adaeze Okafor | Long-term resident at the Harborview Motor Inn (room 11), later the Carver Arms 2A | Fed the player when they were broke | Broke: "You eat. Pay me back when you're rich." After the player buys her building: "So you're rich now." |
 | Dwayne "Deuce" Carter | Mercer Boys leader | Twenty years old, smart, tired | "You want this corner? It comes with my problems. All of them." |
 | Big Tony Russo | Pizza shop owner | Loves the player's punctuality, hates their scooter riding | "Thirty minutes or it's free, and if it's free it comes out of your check." |
 | Dispatcher Lou | Carver Pedicab Co. | Insults every rider over the walkie-talkie | "Legs. You're late, you're slow, and you smell like pepperoni. Two drunks outside the Anchor. Don't let them pedal." |

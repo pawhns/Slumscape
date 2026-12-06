@@ -100,7 +100,7 @@ Income roughly triples each tier while costs climb with it, keeping the next goa
 
 | Tier | Typical take per in-game day | Next big purchase |
 | --- | --- | --- |
-| Rep 1 | $80 to $250 | Weekly rent $120; the $8,000 debt; first grow tent $400 |
+| Rep 1 | $80 to $250 | Weekly motel rent $95; the $8,000 debt; first grow tent $400 |
 | Rep 2 | $500 to $1,500 | Rowhouse basement $12,000 |
 | Rep 3 | $2,000 to $5,000 | Laundromat $25,000 or a second grow property |
 | Rep 4 | $10,000 to $25,000 | Warehouse lab $110,000 |
