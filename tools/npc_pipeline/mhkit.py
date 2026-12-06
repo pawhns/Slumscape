@@ -48,6 +48,9 @@ def smooth(e0,e1,x): t=np.clip((x-e0)/(e1-e0),0,1); return t*t*(3-2*t)
 def rot(axis,ang):
     axis=np.array(axis,float); axis/=np.linalg.norm(axis); K=np.array([[0,-axis[2],axis[1]],[axis[2],0,-axis[0]],[-axis[1],axis[0],0]])
     return np.eye(3)+np.sin(ang)*K+(1-np.cos(ang))*K@K
+def rot_between(u,v):
+    u=u/np.linalg.norm(u); v=v/np.linalg.norm(v); ax=np.cross(u,v); n=np.linalg.norm(ax)
+    return np.eye(3) if n<1e-8 else rot(ax/n, np.arctan2(n, u@v))
 def apply(P,w,pivot,R): Q=(P-pivot)@R.T+pivot; return P+(Q-P)*w[:,None]
 def pose(V,X=None,fp=False):
     J={k:V[idx].mean(0) for k,idx in JG.items()}
@@ -68,8 +71,15 @@ def pose(V,X=None,fp=False):
             P=apply(P,wfa,el2,rot([1,0,0],-1.2)); P=apply(P,wfa,el2,rot([0,1,0],-s*0.4))
             P=apply(P,warm,sh,rot([1,0,0],-0.3))
         else:
-            P=apply(P,wfa,el,rot([1,0,0],0.45)); P=apply(P,wfa,el,rot([0,0,1],s*0.22))
-            P=apply(P,warm,sh+np.array([-0.15*s,0,0]),rot([0,0,1],-s*0.56))
+            # relaxed stand: upper arm hangs about 9 degrees off vertical, elbow soft and slightly forward,
+            # hand resting beside the thigh with the palm turned in
+            pv=sh+np.array([-0.06*s,-0.05,0])
+            Ru=rot_between(el-sh, np.array([s*0.155,-1.0,0.02]))
+            P=apply(P,warm,pv,Ru); el2=(el-pv)@Ru.T+pv; ha2=(ha-pv)@Ru.T+pv
+            Rf=rot_between(ha2-el2, np.array([s*0.05,-1.0,0.22]))
+            P=apply(P,wfa,el2,Rf)
+            L=np.linalg.norm(ha-el); tw=wfa*np.clip(along/L,0,1)
+            fa=(ha2-el2)@Rf.T; P=apply(P,tw,el2,rot(fa,-s*0.35))   # small twist so the palm faces the thigh
         hip=J[f'{sd}-upper-leg']; wl=((V[:,0]*s)>0.05)*smooth(hip[1]-0.1,hip[1]-1.1,y)
         P=apply(P,wl,hip,rot([0,0,1],-s*0.1))
     return P, J['ground'][1]
