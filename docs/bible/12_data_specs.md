@@ -1,0 +1,303 @@
+# 12. Data specs
+
+Definitions are Godot Resources under `data/`. Each schema below is a `class_name` script in `scripts/util/defs/`. Runtime state lives in records (`scripts/sim/records/`), shown after the definitions.
+
+Conventions:
+- Every definition has `@export var id: StringName` and `@export var display_name: String`.
+- Money is stored as `int` dollars. Weight in kg as `float`, volume in liters as `float`.
+- Percentages are `float` from 0.0 to 1.0.
+- References between definitions use ids (`StringName`), not resource paths, so saves stay stable.
+- Each class shown below lives in its own script file, even when two are shown in one block.
+
+## Item definitions
+
+```gdscript
+class_name ItemDef extends Resource
+@export var id: StringName
+@export var display_name: String
+@export var category: StringName          # tool, loot, food, supply, product, key, cash, document, weapon, clothing
+@export var weight_kg: float = 0.1
+@export var volume_l: float = 0.1
+@export var hands: int = 0                # 0 pocket, 1 one-handed, 2 two-handed
+@export var street_value: int = 0
+@export var conspicuousness: float = 0.0  # 0..1, used in police searches
+@export var illegal: bool = false
+@export var stack_max: int = 1
+@export var model: PackedScene
+@export var icon: Texture2D               # used only in the accessibility list view
+@export var tags: Array[StringName] = []  # e.g. "electronics", "jewelry", "hot_trackable"
+```
+
+Example: `data/items/loot_tv_crt_27.tres`
+
+| Field | Value |
+| --- | --- |
+| id | `loot_tv_crt_27` |
+| display_name | 27" CRT TV |
+| category | loot |
+| weight_kg | 30.0 |
+| volume_l | 90.0 |
+| hands | 2 |
+| street_value | 300 |
+| conspicuousness | 1.0 |
+| tags | electronics |
+
+## Product definitions
+
+```gdscript
+class_name ProductDef extends Resource
+@export var id: StringName                # product_green, product_saltwater, product_pearls
+@export var display_name: String
+@export var unit_name: String             # "gram", "bag", "pill"
+@export var base_street_price: int        # at Good quality
+@export var unlock_rep: int
+@export var unit_weight_kg: float
+@export var unit_volume_l: float
+@export var conspicuousness: float
+```
+
+```gdscript
+class_name StrainDef extends Resource
+@export var id: StringName                # strain_mercer_haze
+@export var display_name: String
+@export var seed_price: int
+@export var veg_days: Vector2i            # min, max
+@export var flower_days: Vector2i
+@export var yield_g: Vector2i             # per plant
+@export var quality_ceiling: int          # 0..100
+@export var smell_strength: float         # 0..1
+@export var temperature_band_c: Vector2   # ideal min, max
+@export var difficulty: float             # 0..1, narrows care bands
+@export var stage_meshes: Array[PackedScene]   # 5 growth stage meshes
+```
+
+```gdscript
+class_name RecipeDef extends Resource      # fictional cooking recipes only
+@export var id: StringName
+@export var output_product: StringName
+@export var steps: Array[RecipeStepDef]
+@export var base_quality: int
+@export var output_units_per_vessel_tier: Array[int]   # [10, 25, 60, 150]
+
+class_name RecipeStepDef extends Resource
+@export var input_supply: StringName      # supply_base, supply_reagent, supply_binder (fictional)
+@export var amount: int
+@export var heat_band: Vector2            # 0..1 gauge range to hold
+@export var hold_seconds: float
+@export var drift_speed: float
+```
+
+```gdscript
+class_name AdditiveDef extends Resource
+@export var id: StringName                # additive_mr_sleezy
+@export var display_name: String
+@export var effect_tag: StringName        # chatty, fizzy, wired, jittery, mellow, spicy, cut
+@export var price: int
+@export var quality_delta: int = 0
+@export var yield_multiplier: float = 1.0
+```
+
+```gdscript
+class_name ComboDef extends Resource
+@export var id: StringName                # combo_party_line
+@export var display_name: String          # "Party Line"
+@export var required_tags: Array[StringName]   # [chatty, wired]
+@export var price_multiplier: float = 1.15
+```
+
+## NPC definitions
+
+```gdscript
+class_name ArchetypeDef extends Resource
+@export var id: StringName                # arch_citizen, arch_clerk, arch_cop, arch_dealer
+@export var body_variants: Array[PackedScene]
+@export var outfit_pool: Array[StringName]
+@export var bark_set: StringName
+@export var temperament_weights: Dictionary   # {freezer: 0.4, fleer: 0.3, talker: 0.15, hero: 0.1, opportunist: 0.05}
+@export var base_hearing_mult: float = 1.0
+@export var base_sight_range_m: float = 25.0
+```
+
+```gdscript
+class_name BarkSetDef extends Resource
+@export var id: StringName
+@export var lines_unaware: Array[AudioStream]
+@export var lines_suspicious: Array[AudioStream]
+@export var lines_alerted: Array[AudioStream]
+@export var lines_spotted: Array[AudioStream]
+@export var subtitles: Dictionary          # stream path -> subtitle text
+```
+
+## World definitions
+
+```gdscript
+class_name DistrictDef extends Resource
+@export var id: StringName                 # district_mercer_flats
+@export var display_name: String
+@export var population_capacity: int       # 180 for Mercer Flats in v1
+@export var police_response_s: int         # 120
+@export var fog_colors: Dictionary         # time_of_day -> Color
+@export var chunk_scenes: Array[PackedScene]
+@export var blocks: Array[StringName]
+```
+
+```gdscript
+class_name BuildingDef extends Resource
+@export var id: StringName                 # bld_carver_arms
+@export var display_name: String
+@export var district: StringName
+@export var block: StringName
+@export var kind: StringName               # residential, business, mixed, industrial, civic
+@export var units: Array[UnitDef]
+@export var hero_interior: PackedScene     # null for procedural interiors
+@export var room_templates: Array[StringName]   # for procedural units
+@export var entry_points: Array[EntryPointDef]
+@export var base_price: int
+@export var base_security_tier: int
+
+class_name UnitDef extends Resource
+@export var id: StringName                 # bld_carver_arms_3b
+@export var floor: int
+@export var rooms: Array[StringName]       # room template ids or hero room names
+@export var max_occupants: int
+
+class_name EntryPointDef extends Resource
+@export var id: StringName
+@export var kind: StringName               # door, window, fire_escape, basement, pet_door, garage, roof
+@export var lock_tier: int                 # 0 none .. 5 safe-grade
+@export var discoverable: bool             # true for the "+1" explored route
+```
+
+```gdscript
+class_name RoomTemplateDef extends Resource
+@export var id: StringName                 # room_kitchen_small
+@export var scene: PackedScene             # shell with marker nodes for furniture slots
+@export var furniture_pools: Dictionary    # slot name -> Array[StringName] of prop ids, weighted by wealth
+@export var loot_pools: Dictionary         # container slot -> loot table id
+```
+
+## Factions
+
+```gdscript
+class_name FactionDef extends Resource
+@export var id: StringName                 # faction_ferrante
+@export var display_name: String
+@export var color: Color                   # turf tint on the debug and paper map
+@export var starting_treasury: int
+@export var starting_turf: Array[StringName]   # corner ids
+@export var goals: Dictionary              # goal -> weight
+@export var products_sold: Array[StringName]
+@export var wholesale_rate: float          # what they pay the player for product, e.g. 0.40
+@export var consignment_rate: float        # e.g. 0.60
+@export var contact_npc: StringName
+```
+
+## Jobs
+
+```gdscript
+class_name GigJobDef extends Resource
+@export var id: StringName                 # job_pizza
+@export var display_name: String
+@export var employer_building: StringName
+@export var shift_hours: Vector2i          # 11, 23
+@export var base_pay: int
+@export var tip_range: Vector2i
+@export var vehicle: StringName            # veh_scooter_tony
+@export var reveals: StringName            # interiors, leads, schedules, keys
+@export var unlock_rep: int
+```
+
+## Tuning resources
+
+| File | Holds |
+| --- | --- |
+| `data/tuning/player_movement.tres` | Speeds, acceleration, stamina, jump, mantle, fall damage |
+| `data/tuning/perception.tres` | Sight cones, ranges, hearing radii, wall multipliers, awareness rates |
+| `data/tuning/product_prices.tres` | Base prices, quality multipliers, demand ranges and recovery |
+| `data/tuning/grow.tres` | Care bands, factor weights, stage lengths, yield formula constants |
+| `data/tuning/heat.tres` | Heat sources, thresholds, decay rates, response times |
+| `data/tuning/economy.tres` | Rent, interest, fees, laundering caps, staff wages |
+| `data/tuning/reputation.tres` | Rep sources, tier ranges, saturation |
+| `data/tuning/sim.tres` | Online radius, tick rates, population caps, event probabilities |
+
+## Runtime records (sim)
+
+Records are plain classes (`RefCounted`) with `to_dict()` and `from_dict()` for saving.
+
+```gdscript
+class_name CitizenRecord extends RefCounted
+var id: StringName
+var name: String
+var age: int
+var archetype: StringName
+var home_unit: StringName
+var job_building: StringName
+var schedule: Array[ScheduleBlock]
+var wealth: int
+var traits: Array[StringName]
+var needs: Dictionary                      # money, social, product
+var relationships: Dictionary              # other citizen id -> {type, strength}
+var memory: Array[MemoryEntry]             # recent events involving them
+var possessions: Dictionary                # car, valuables, cash, keys
+var status: StringName                     # normal, injured, arrested, dead, moved_away
+var faction: StringName                    # empty for civilians
+var customer: CustomerProfile              # null unless a customer
+var location: StringName                   # current place id
+var activity: StringName                   # current schedule activity
+```
+
+```gdscript
+class_name CustomerProfile extends RefCounted
+var preferred_product: StringName
+var preferred_effects: Array[StringName]
+var budget_per_week: int
+var quality_floor: int
+var attention: float                       # notices short weight
+var loyalty: float
+var referral_chance: float
+var orders_per_week: int
+var supplier: StringName                   # "player", a faction id, or a dealer id
+var risk_flag: StringName                  # none, informant, undercover
+```
+
+```gdscript
+class_name PlantRecord extends RefCounted
+var id: StringName
+var strain: StringName
+var property: StringName
+var slot: int
+var stage: int                             # 0 seed .. 4 flowering, 5 harvested
+var stage_minutes: int
+var moisture: float
+var nutrients: float
+var temperature_c: float
+var pests: float
+var in_band_minutes: Dictionary            # factor -> minutes in band
+var total_minutes: int
+var trained: bool
+```
+
+```gdscript
+class_name BatchRecord extends RefCounted
+var id: StringName
+var product: StringName
+var units: int
+var quality: int
+var effects: Array[StringName]
+var stamp: StringName                      # Pearls only
+var created_day: int
+var location: StringName                   # container or inventory id
+```
+
+## Sample data set for v1
+
+v1 ships with at minimum:
+
+- 2 districts, 24 blocks, about 90 buildings (12 hero interiors).
+- 250 citizens generated from seed, 30 named NPCs.
+- 3 products, 4 strains, 2 cooking recipes, 7 additives, 6 combos.
+- 120 item definitions (loot, tools, supplies, food, clothing).
+- 3 factions active (Ferrante, Mercer Boys, police), Union present as contact only.
+- 3 gig jobs (pizza, taxi, dock day labor).
+- 8 stores across security tiers 1 to 4.
+- 6 properties to rent or buy.

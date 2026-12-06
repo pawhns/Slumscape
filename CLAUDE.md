@@ -1,0 +1,80 @@
+# CLAUDE.md: Possession With Intent
+
+This file tells Claude Code how to work on this project. Read it fully at the start of every session.
+
+## What this project is
+
+**Possession With Intent** (codename **Low Tide**) is a single-player, first-person crime sandbox set in Port Carver, a fictional East Coast port city, in 2003. There is no plot. The player is a nameless, broke nobody who climbs two ladders at once: street crime and legal work. The city runs on its own through an A-Life simulation, and everything the player does leaves a lasting mark. The look is **Print Run**: PS2-era geometry and lighting, printed as gritty four-color process halftone over paper like a 2003 flyer (a two-ink spot mode remains for special screens), at native resolution up to 4K (see `10_art_direction.md`).
+
+Engine: **Godot 4 (latest stable 4.x), GDScript with static typing.** Platform: Windows PC on Steam.
+
+## The design bible
+
+The full design lives in `docs/bible/`. It is the source of truth. When code and bible disagree, the bible wins unless the developer says otherwise, in which case update the bible in the same change.
+
+| File | Read it when you work on |
+| --- | --- |
+| `00_vision.md` | Anything, at least once per session |
+| `01_world.md` | Writing, names, places, brands, factions, radio, signage |
+| `02_core_loops.md` | Progression, reputation, the day cycle, income tuning |
+| `03_player_and_controls.md` | Player controller, input, camera, interaction, inventory, minigames |
+| `04_alife.md` | The simulation, citizens, factions, world events, persistence |
+| `05_npc_ai.md` | Perception, awareness, schedules, witnesses, behaviors |
+| `06_activities.md` | Any crime or job activity |
+| `07_economy.md` | Money, prices, properties, rent, staff, laundering |
+| `08_heat_and_police.md` | Heat meters, police, arrests, raids |
+| `09_ui_audio.md` | Diegetic UI, menus, sound, music, radio |
+| `10_art_direction.md` | Rendering, shaders, assets, budgets |
+| `11_technical_architecture.md` | Project structure, autoloads, saving, performance, tests |
+| `12_data_specs.md` | Resource schemas and sample data |
+| `13_production_plan.md` | What to build next, in what order, and when it is done |
+| `14_glossary.md` | Any term you are unsure of |
+
+## Repository map
+
+| Path | Contents |
+| --- | --- |
+| `docs/bible/` | Design bible (source of truth) |
+| `docs/bible/reference/print_run_v5.glsl` | Print Run shader reference (process color + grit, and the two-ink mode) |
+| `prototype/` | three.js look prototype. Reference only: never copy its code into the game, port the ideas |
+| `tools/npc_pipeline/` | Python reference pipeline for MakeHuman-based citizens and the wardrobe |
+| `game/` | The Godot project (created in Phase 0) |
+
+## How to work
+
+1. **Work one phase at a time.** `13_production_plan.md` lists phases in order. Find the current phase (the developer will tell you, or check `docs/PROGRESS.md`). Only build what that phase lists. If something from a later phase seems needed, stop and ask.
+2. **Read before you write.** Before a task, read the bible chapter for that system and the relevant data spec. Quote the section you are implementing in your plan.
+3. **Plan, then build, then prove.** For any task over about an hour of work: write a short plan, implement it, then show it working with a test, a debug view, or steps the developer can follow in the editor.
+4. **Data over code.** Content (items, NPC templates, buildings, jobs, prices) lives in Godot Resources under `data/`, following `12_data_specs.md`. Never hard-code tuning numbers in scripts; put them in a resource or in `data/tuning/`.
+5. **Systems talk through the event bus.** Systems never call each other directly except through the `Events` autoload or the `World` simulation API. See `11_technical_architecture.md`.
+6. **The simulation must run headless.** Anything in `scripts/sim/` must run without scenes, rendering or the player present. It gets unit tests.
+7. **Keep `docs/PROGRESS.md` current.** After each task, add a dated line: what changed, what is next, anything blocked.
+8. **Never widen scope on your own.** If you notice a missing feature, add it to `docs/IDEAS.md` and keep going.
+
+## Code conventions
+
+- GDScript with static types everywhere: `var speed: float = 3.6`, typed function signatures, typed arrays.
+- `snake_case` for files, functions and variables; `PascalCase` for `class_name` and node names; `SCREAMING_SNAKE_CASE` for constants.
+- One `class_name` per script. Scripts stay under about 400 lines; split by responsibility when they grow.
+- Signals are past tense: `crime_committed`, `door_opened`.
+- No `get_node()` paths across scene boundaries. Use exported node references, groups or the event bus.
+- Every random roll in the simulation uses a seeded `RandomNumberGenerator` owned by that system, so runs are reproducible.
+- Player saves never use `ResourceSaver` or load `.tres` files from the save folder, because resources can carry scripts. Saves are dictionaries written as JSON (see `11_technical_architecture.md`).
+- Comments explain why, not what.
+
+## Testing
+
+- Unit tests use **GUT** (Godot Unit Test) in `tests/unit/`.
+- Simulation soak tests live in `tests/soak/` and run headless: `godot --headless -s res://tests/soak/run_soak.gd -- --days=30 --seed=1234`.
+- A task is not done until its tests pass and the game still boots to the main scene with no errors in the output panel.
+
+## Writing style for in-game text
+
+- Never use em dashes. Use commas, colons or periods.
+- Characters are funny because they are sincere. No winking at the player.
+- Brand jokes live on signs, ads and packaging, not in dialogue.
+- The protagonist has no name. NPCs use nicknames (see `01_world.md`).
+
+## When unsure
+
+Ask the developer one specific question, offer your best guess, and say what you will do if they don't answer. Do not stall on small decisions: pick the option the bible's pillars favor and note it in `docs/PROGRESS.md`.

@@ -1,0 +1,338 @@
+# 10. Art direction: Print Run
+
+## The look in one line
+
+**Built like a PS2 game, printed like a 2003 flyer.**
+
+Port Carver is rendered with PS2-era geometry, baked lighting and fog, then **printed**: every frame is separated into a few spot inks laid over paper with halftone dots, slightly misregistered, like a photocopied show flyer, a Risograph zine or the front page of the Carver Ledger. The style is called **Print Run**.
+
+It is retro in two ways at once. The 3D (low polygon counts, vertex lighting, fog, small textures) feels like a 2003 console game. The surface (halftone, limited inks, paper, misprints) feels like the printed media of 2003: newspapers, flyers, mixtape covers, police sketches, pizza menus. Nothing else in the genre looks like it, and a single screenshot is recognizable.
+
+## What it is not
+
+| Avoid | Why |
+| --- | --- |
+| Pixelated, nearest-neighbor textures | The PS1 and HOOD look. Copies an existing game and a crowded trend |
+| Full cel shading with thick outlines | Jet Set Radio and Borderlands own it |
+| CRT scanlines and VHS filters as the identity | Generic retro; every indie horror game uses them |
+| Vertex wobble, affine warping | PS1 artifacts; wrong era |
+| Photoreal textures under a filter | The look must come from the assets, not hide them |
+
+## How a frame is made
+
+The print is built in **two full-screen passes** after the scene renders, like a real print shop: first make the plates, then print them.
+
+### Step 0: the scene
+
+Geometry and lighting render normally at the player's native resolution (up to 4K): low-poly models, vertex-baked lighting, at most one dynamic light per object, distance fog toward the paper color. Three cheap extra buffers come out of this step:
+
+| Buffer | Holds | Used for |
+| --- | --- | --- |
+| Color | The lit scene | Ink separation |
+| Depth | Scene depth | Linework, fog |
+| Normals | View-space normals | Linework at creases where depth doesn't change |
+| Fluoro mask | 1 where a material is flagged fluoro | The fluoro plate |
+
+### Pass 1: plates (separation and linework)
+
+For every pixel, the plates pass finds **how much key ink and spot ink, overprinted on this district's paper, best reproduces the rendered color**, and writes those coverages to a plates buffer (key, spot, fluoro, line).
+
+- **Ink fitting, not channel splitting.** Print shaders usually convert RGB to CMYK. With custom two-ink palettes that fails, so the pass solves for the two coverages directly: it models the overprint (`paper x spot x key`, multiplied as real ink films do) and searches for the coverage pair with the smallest error, weighted toward luminance so values stay right. A brick wall becomes mostly spot ink; asphalt becomes key ink; a red car on the Docks print becomes rust.
+- **In the game, this search becomes a lookup table.** For each district print, a 32 x 32 x 32 color LUT mapping RGB to (key, spot) is baked once at load (or offline) and sampled per pixel. This is free at runtime and lets artists hand-tweak the LUT.
+- **Black stock** uses the light-ink model instead (`1 - (1 - paper)(1 - key)(1 - spot)`), so night separation is fitted the same way.
+- **Linework** comes from depth discontinuities (relative to distance) plus normal discontinuities (creases), with a thickness that stays constant on a 1080p scale, fading out by 45 m so distant clutter never turns into noise.
+
+### Pass 2: print (dots, misregistration, paper)
+
+- **Rotated screens.** Each plate prints on its own angle, as in real printing, to avoid moiré: key 45 degrees, spot 15 degrees, fluoro 75 degrees.
+- **Dots colored from their cell centers.** Each dot reads its plate value once, at the center of its cell, so a dot is one solid ink drop that is never cut in half by an edge in the image.
+- **Neighbor dots merge like wet ink.** Each pixel checks its 3 x 3 neighboring cells and combines their dots with a smooth minimum, so dark areas fuse into solid ink instead of a grid of touching circles.
+- **Dot gain curve.** Mid-tones are pushed up slightly per plate, as printers compensate for ink spreading; fluoro gets more gain so it reads bold.
+- **Stochastic highlights.** Below 10% coverage, dots don't shrink to dust; a random share of them drop out entirely, like real highlight dots that fail to print. This removes the shimmering grid of tiny dots in bright areas.
+- **Ragged edges and press jitter.** Low-frequency noise roughens each dot's edge, and each dot is nudged a few percent off its grid position.
+- **Anti-aliasing.** Dot edges are smoothed over exactly one screen pixel using screen-space derivatives (`fwidth`), so dots stay crisp at 4K and don't alias at 1080p.
+- **Stabilized against camera turns.** Screen-space halftone "swims" over the world when the camera rotates. The grid is shifted by the camera's yaw and pitch, so dots stay pinned to the world while turning. This is the same goal Return of the Obra Dinn solved by mapping its dither to a sphere around the camera; the flat shifted grid avoids the curved dot rows a full sphere mapping produces at wide field of view. Translation still slides the pattern slightly, which reads as natural for print.
+- **Misregistration.** The spot and fluoro plates are offset from the key plate by a fraction of a dot, growing with adrenaline.
+- **Riso texture.** Ink density varies slightly over large areas (uneven drum laydown), and faint horizontal "starved" bands appear in the key ink, as on a Risograph or photocopier.
+- **Paper.** Paper color with a directional fiber texture and large, faint blotches. Fog fades to paper.
+- **Linework** is printed with the key ink, broken up by noise and wobbled slightly, like a photocopy losing detail.
+
+### Calm by default
+
+Playtesters must be able to look at this for hours. The default print is a **screenprint poster, not a newspaper photo**:
+
+- **Flat tints, not wall-to-wall dots.** Each plate is quantized into three flat tone steps (light tint, mid tint, solid). Halftone dots appear only in the narrow band (30% of a step) where one tone turns into the next, so gradients keep the print character while flat surfaces stay calm and readable.
+- **Darker, moodier stock.** Aged newsprint paper (`#d6cbb2`) instead of bright cream, near-black navy key ink, oxblood spot ink. Overcast days, fog toward the paper tone.
+- **Small dots, quiet effects.** Cell size 4.5 px at 900p. Misregistration defaults to 0.35 of a dot, rising only with adrenaline. No photocopy banding; paper grain and ink unevenness are subtle.
+- **Steadier linework.** Thicker, cleaner outlines with only slight breakup, which helps readability more than any other single change.
+- **Surface detail from textures, not dots.** Low-resolution brick, asphalt and sidewalk textures give surfaces their character; the print just inks them.
+
+### Process color (v5, the default)
+
+The two-ink version read as grey and washed out. The default print is now **four-color process with grit**: the frame is separated into cyan, magenta, yellow and black plates, like a cheap 2003 color flyer or a bootleg DVD sleeve. The district spot-ink look (two inks over paper) stays as a stylized option and as the treatment for flashbacks, wanted posters and the Carver Ledger.
+
+**Separation (plates pass):** saturation x1.7, contrast x1.12 with the mids lifted 0.04, then CMY = 1 - color with grey balance (M x0.80, Y x0.84) so neutral greys don't drift warm. Black comes from grey-component replacement, but only in deep shadows: K = 0.9 x smoothstep(0.45, 1.0, min(C,M,Y)) x min(C,M,Y). CMY are then reduced under the K.
+
+**Screens (print pass):** C 15 degrees, M 75 degrees, Y 0 degrees, K 45 degrees. Each plate has 5 flat tone steps, with dots only in a 60% band between steps. C, M and Y are each slightly out of register (about 1.6 px at 1080p).
+
+**Inks:** cyan `#22a8dc`, magenta `#e63a84`, yellow `#f8d820`, key `#18171c`, on paper `#f2ece0`. The fluoro plate still prints on top for neon.
+
+**Grit (one `grit` slider, default 1.0):** uneven ink density at two scales, pinholes in solids, paper tooth and fibre, rare toner specks, dust clumps, faint vertical hairline scratches, and edge burn toward the corners. All of these are screen-anchored noise except the dot grid, which stays pinned to the world.
+
+**Scene lighting for process color:** a blue-haze sky (`#6f9fd8`, fog `#8fb4dc` from 30 to 150 m), a cool hemisphere light and a warm key light from the side. The colors in the 3D scene now matter, because the print keeps them.
+
+![Print Run v5 process color](img/print_run_v5_process.jpg)
+
+### Tuning parameters
+
+All of these live in `data/tuning/print_style.tres`, plus one `PrintInkSet` resource per district and time of day.
+
+| Parameter | Prototype value | Effect |
+| --- | --- | --- |
+| Cell size | 4.5 px at 900p, scales with resolution | Dot size on screen; the Halftone size setting multiplies it |
+| Screen angles | 45, 15, 75 degrees | Key, spot, fluoro |
+| Dot radius at full coverage | 0.60 cell | How early dots touch |
+| Merge softness | 0.12 cell | How much neighboring dots fuse |
+| Dot gain | 0.10 key, 0.12 spot, 0.35 fluoro | Mid-tone boost per plate |
+| Highlight dropout below | 10% coverage | Where dots start dropping out |
+| Edge roughness | 0.16 cell | Ragged ink edges |
+| Press jitter | 0.10 cell | Dot position wobble |
+| Misregistration | 0.35 calm, up to 4.5 in a chase | Plate offset in dots |
+| Tone steps | 3 per plate | Flat tints per plate |
+| Transition band | 30% of a step | Where dots appear |
+| Ink density variation | 6% | Uneven laydown |
+| Line fade | 18 to 45 m | Linework distance range |
+
+## NPC faces: PS2 photo-scan heads
+
+PS2-era games built faces by photographing real people from the front (and sometimes the side), projecting the photo onto a low-poly head, and shrinking the texture down. The result is the uncanny, slightly smeared realism the era is remembered for. This game uses the same method.
+
+**The head**
+- Part of the single body mesh (see Bodies below), with 3 to 4 shape variants made by moving vertices (round, long, wide jaw, thin).
+- **UVs projected flat from the front**, exactly like a photo projection, so the sides of the head smear the edge of the photo. This smear is part of the look; don't fix it.
+- Face texture 128 x 160 px (256 x 320 for named contacts). Eyes and mouth stay readable under the print because they get solid key-ink shapes.
+- Hair, caps and glasses are painted into the texture or added as simple caps on top, never as separate hair geometry.
+
+**Where the faces come from**
+1. **Photos of real people who agree to it.** Friends, family, local actors. Front and profile photo against a plain wall, flat lighting, neutral expression. Get a short written release that lets you use their likeness in a commercial game. Never use photos of people found online or of public figures.
+2. **KeenTools FaceBuilder for Blender** builds a head from a handful of photos and outputs a UV-mapped texture you can downsize; [80 Level describes the workflow](https://80.lv/articles/bigmediumsmall-on-creating-3d-faces-from-photos-using-keentools-facebuilder-for-blender). Check its current license and price before relying on it.
+3. **Free route in Blender:** model the low-poly head once, use Project From View in front orthographic view on the front photo, then bake and downscale.
+4. **Generated faces** (like the prototype's code-painted faces) fill the crowd: about 40 faces mixed across skin tone, age, brows, stubble, glasses and caps cover 250 citizens when combined with outfit variety.
+
+**Bodies: build on free MakeHuman assets, don't model people from scratch.** Every citizen is assembled from MakeHuman's free asset library: the base body, its morph targets, photo skin textures, and fitted clothes, shoes, hair, eyes and eyebrows. MakeHuman released its base mesh and system assets as CC0 in 2020, so they are free for commercial use with no credit required. Download them fresh from the official MakeHuman asset packs and keep the license note with them. Community assets made by other people can carry other licenses (often CC-BY); check each one.
+
+- **Body shape:** morph targets set race mix, muscle, weight and height per citizen. One base mesh covers the whole city.
+- **Pose:** in production, use **MPFB2** (MakeHuman's Blender add-on). It builds the character with a game rig and fitted clothes, then exports glTF to Godot, where the citizen gets animated. The prototype poses a static stand in a script instead (`tools/npc_pipeline/mhkit.py`).
+- **Clothes:** the male casual suits (jacket over a striped shirt and jeans, denim shirt, striped shirt), the work overalls and the dress suit already look like 2003 street clothes. Some casual suits have the MakeHuman logo printed on the shirt; paint over it or swap in a parody brand from chapter 9. Clothes are fitted in the A-pose and then posed with the same weights as the body, so sleeves and cuffs follow the arms.
+- **Hidden skin:** body triangles that sit behind a garment are deleted, which avoids z-fighting and saves triangles.
+- **PS2 budget:** texture-aware decimation per piece. Body about 1,600 triangles, outfit 2,600, shoes 500, hair 700, eyes and brows about 350. That's about 5,800 for a hero citizen. Crowd LODs at 2,000 and 600.
+- **PS2 textures:** skin 512 px (the face ends up about 128 px, which is the photo-scan look), clothes 256 px, shoes 128 px, hair 256 px with alpha test.
+- **Variety:** mix about 20 skins (young, middle-aged and old in several ethnicities), around 8 outfits with color-shifted variants, 6 shoes, 8 hair styles and morph settings. That gives hundreds of distinct citizens from one asset set.
+
+![Before and after: hand-built body versus free MakeHuman bases](img/npc_bodies_v7.jpg)
+
+**Refinement (prototype, `tools/npc_pipeline/faces.py`):**
+- **Shape:** each citizen gets 16 random face-shape morphs (nose, mouth, chin, cheeks, eyes, brow, ears, jaw) from a fixed seed, so the same person always has the same face.
+- **Head texture:** the head has its own texture, the head area of the skin cropped and enlarged 2x to 256 x 512, so the face gets twice the pixels of the body.
+- **Painted details:** a baked key light, eye-socket shadow, lip tint, cheek and nose color, pores and stubble or a beard. They are placed from the 3D face, so they fit every face shape. The baked light is what makes the head read as a photo scan instead of a flat skin.
+- **Eyes and lashes:** eyelashes are added and the eye texture is doubled to 128 px.
+- **Budget:** head 1,100 triangles, body 1,000.
+
+![Faces before and after refinement](img/faces_refined.jpg)
+
+**Gameplay tie-in:** a citizen's face texture is also their police sketch and their Carver Ledger photo, printed through the same ink system.
+
+## Wardrobe
+
+Clothing is a gameplay system, not just decoration. The player sees their own sleeves and hands in first person, sees their full outfit in mirrors and shop windows, and witnesses describe what the player was wearing.
+
+**Slots:** head (team cap, trucker, beanie, bucket hat, hood up), top (tee, polo, sleeveless jersey, long sleeve, flannel, hoodie, track jacket, windbreaker, velour track top, bomber, leather jacket, puffer, field jacket, button-up, overalls), legs (baggy jeans, black jeans, carpenter jeans, cargos, cargo shorts, jorts, track pants, velour pants, sweatpants, khakis), shoes (sneakers, boots, dress shoes, beaters). The prototype has 38 items and 20 outfits. One item per slot in v1. Layering (a jacket over a tee) comes in an update.
+
+**Two sources for garments:**
+1. **MakeHuman garments** (CC0): button-ups, the field jacket, overalls, the suit, all the shoes. Full outfits are split at the waist so the top and the pants can be mixed freely.
+2. **Generated garments:** a region of the body pushed outward and smoothed, so they fit any body shape and pose the same way the body does. Each has its own fabric texture with seams, ribbing, pockets and folds, plus the print (`tools/npc_pipeline/garments.py`). Parameters per item: thickness, drape toward the hem, sleeve length, cuff grip, quilting (puffers), hood, flare (baggy jeans), length (shorts), brim (caps).
+
+**Budgets:** top 1,300 to 1,900 triangles, legs 900 to 1,300, hat about 450, 256 px texture per item. Prints are painted into the texture at 512 px and shrunk with it, so the logos soften like a cheap screen print.
+
+**First person:**
+- The first-person view uses a body with more triangles (about 3,400) so the hands hold up close to the camera. Sleeves come from the equipped top, so a hoodie, a puffer and bare forearms in a polo all read differently in the hands.
+- Hidden from the player's own camera: head, hair, eyebrows, eyes and hat (only the hat's shadow shows).
+- **No gaps at open ends:** every sleeve closes onto the arm over its last 12% (long sleeves by 85% of their thickness, short sleeves by 50%). Body skin within 6 cm of any cuff, hem or collar is never hidden, so the arm always continues into the sleeve with no daylight between them. The exception is the ankles, where shoes cover the opening and feet are always hidden.
+
+**Gameplay hooks:**
+- **Witnesses** record top color, any print and the hat (chapter 5). Changing tops or taking off the hat breaks the description match. A loud print like Mr. Sleezy is remembered twice as long.
+- **Uniforms** (Big Tony's polo and cap) unlock the gig job and make patrols ignore the scooter during a shift. Wearing the uniform off shift is a cheap disguise with the same effect at night.
+- **Puffers** hide carried product from pat-downs (one extra pocket slot) but slow sprinting by 5%.
+- **Shops:** clothes come from the swap meet, the Abercrummy store at the mall, and other people's closets (burglary loot).
+
+![Outfit lineup](img/wardrobe_lineup.jpg)
+
+![First-person sleeves and hands](img/wardrobe_first_person.jpg)
+
+![Fabric textures](img/wardrobe_textures.jpg)
+
+
+
+## Inks by district
+
+Each district has its own print: a paper stock, a key ink, a spot ink, and a fluoro accent. Crossing into a new district changes the inks over a 30-meter blend, so the map reads by color even with fog.
+
+| District | Paper | Key ink | Spot ink | Fluoro accent |
+| --- | --- | --- | --- | --- |
+| Mercer Flats | Aged newsprint (`#d6cbb2`) | Near-black navy (`#161a2c`) | Oxblood (`#8f3424`) | Fluoro pink |
+| The Docks | Cool gray-white | Deep teal | Rust orange | Safety yellow |
+| Ironside | Brown kraft | Black | Olive green | Fluoro orange |
+| Gilman Heights | Bright white | Slate blue | Lawn green | Fluoro cyan |
+| Downtown | Ivory | Black | Metallic gold (warm ochre) | Fluoro red |
+| Bayview | Pale blue-white | Midnight blue | Sea glass | Fluoro violet |
+
+### Time of day
+
+The print changes stock with the clock:
+
+| Time | Print |
+| --- | --- |
+| Day | Light paper, sparse dots, high contrast, crisp |
+| Dusk | Paper warms toward orange, spot ink heavier |
+| Night | **Black stock**: the paper goes dark and the inks print light on top of it, like silver and fluoro ink on black card. Streetlights become sodium-orange spot ink pools; signs glow in fluoro |
+| Dawn | Paper cools toward pale blue, key ink lightens |
+
+Night on black stock is the game's second signature image.
+
+### Interiors
+
+Interiors use the district print with an override by room type: grow rooms flood in fluoro magenta, police stations go blue and gray, the casino prints in gold on black, homes keep the district print with warmer paper.
+
+## Gameplay links
+
+The style carries information. Every rule here must stay readable.
+
+- **Darkness is ink.** Where the player stands in shadow, the world around them is dense key ink. Light pools print as open paper. The player reads hiding spots straight from the image. (NPC perception still uses the true light value from `05_npc_ai.md`.)
+- **Adrenaline is misregistration.** During an alarm, a chase or an armed confrontation, the spot ink drifts further out of register (up to 3 virtual pixels) and snaps back when the player is safe. It is a stress tell without a HUD meter. Accessibility can disable it.
+- **Fluoro means it matters.** Only interactables of high value, product, grow lamps, neon and police lights use fluoro ink. Players learn that fluoro is worth a look.
+- **People are printed like newspaper photos.** Faces use halftone-portrait textures, so every citizen looks like their own mugshot. Witness descriptions appear as printed police sketches pinned on the precinct wall and in the Carver Ledger.
+- **Your work in print.** The Carver Ledger front page, flyers for your dealers' corners, pill stamps and packaging all use the same ink system, so the player's brand lives in the same visual language as the city.
+
+## Assets in this style
+
+### Textures
+
+- Painted at low resolution (64 to 256 px), then converted by `tools/print_textures.py` into **two-tone halftone source**: luminance becomes key coverage, color becomes a spot-ink mask. The post shader handles final ink colors, so one texture works in every district and at every time of day.
+- Text and signage stay as solid ink shapes, never halftoned, so they remain legible.
+- Posters, packaging, newspapers and flyers are designed as real two-color print layouts.
+
+### Rendering rules
+
+| Feature | Rule | Godot implementation |
+| --- | --- | --- |
+| Resolution | Native, any aspect ratio, up to 3840 x 2160; resolution scale 50% to 100% | Render directly to the window; post shader on the final image |
+| Anti-aliasing | MSAA 2x default; no TAA (it smears the dots) | Project setting `msaa_3d` |
+| Texture filtering | Bilinear, mipmaps on | Project default |
+| Geometry | Characters 2,500 to 5,000 triangles, props 50 to 800, facade chunks 500 to 3,000 | Budgets below |
+| Lighting | Baked vertex colors; one dynamic light per object max; no shadow maps | Custom `print_lit` shader with `vertex_lighting` |
+| Shadows | Blob shadows printed as solid key-ink ovals | Decal or projected quad |
+| Fog | Fades to the district paper color | Per-material fog term in `print_lit` plus `Environment` fog |
+| Ink separation, halftone, misregistration, paper, linework | As described in "How a frame is made" | Two compute passes (plates, print) in one `CompositorEffect`; see Implementing it in Godot |
+| Fluoro mask | Materials flagged fluoro write a mask | A second camera rendering only the fluoro layer into a half-resolution `SubViewport`, sampled by the post shader |
+| Frame rate | 60 fps target; animations at 30 fps; an optional 12 fps "flipbook" print grain update | |
+| Reflections | Fake sphere maps on cars and glass, printed as spot-ink highlights | Matcap in shader |
+
+### Asset budgets
+
+| Asset class | Triangles | Texture | Notes |
+| --- | --- | --- | --- |
+| Hero NPC (contacts) | 4,000 to 5,000 | 256 px body, 128 px halftone face | 6 to 8 viseme blend shapes |
+| Generic citizen | 2,500 to 3,500 | 128 px | Modular: 4 bodies, 12 heads, 20 outfits, 8 skin tones at v1 |
+| First-person arms | 3,000 | 256 px | Largest texture of any asset; ink linework always on |
+| Small prop | 50 to 300 | 64 px | |
+| Medium prop | 200 to 800 | 128 px | |
+| Plant (by stage) | 300 to 1,200 | 128 px with alpha | Fluoro edge on leaves under grow lamps |
+| Vehicle | 2,000 to 4,000 | 256 px | Damage states: 2 |
+| Building facade chunk | 500 to 3,000 | 128 to 256 px tiling | Modular kit per district |
+
+### Text in the world
+
+- Important text (codes, addresses, schedules) is solid ink, never halftoned, at twice the normal texel density.
+- Any readable object can be picked up and brought close.
+- Brand signs are bold two-color shapes that read through fog.
+
+## UI in the same language
+
+- Diegetic devices (pager, phone, watch) keep their era-correct screens; the notebook, receipts, rent notices, the Ledger and the cork board's index cards are printed in the district inks.
+- Menus look like printed matter: the pause menu is a folded street map, settings are a printed form with pencil checkmarks, the title screen is the Carver Ledger front page with the game's title as the headline.
+- Fonts: a condensed newspaper serif for headlines, a typewriter face for documents, a bitmap face only on device screens.
+
+## Settings
+
+| Setting | Options |
+| --- | --- |
+| Halftone size | Fine, Standard, Coarse |
+| Ink intensity | Slider |
+| Misregistration | Off, Subtle, Full (default Full, follows adrenaline) |
+| Linework | On, Off |
+| Paper grain | On, Off |
+| Clean print | Removes halftone and misregistration, keeps inks and paper; for players sensitive to patterns |
+
+## Animation
+
+- Authored at 30 fps.
+- NPC locomotion: walk, jog, run, crouch, stairs, with simple root motion.
+- Short, generic interaction animations reused widely (reach high, reach low, open, sit, lie, phone call, smoke, argue).
+- First-person hands carry the minigames and must feel weighty.
+
+## Pipeline
+
+1. **Model in Blender** within budgets, at a fixed texel density (128 px per meter for props, 64 px per meter for buildings).
+2. **Bake vertex lighting** for buildings (four time-of-day sets).
+3. **Export glTF 2.0** into `assets/models/<category>/`.
+4. **Textures:** paint at normal resolution; `tools/print_textures.py` downsizes and splits them into key and spot channels.
+5. **Naming:** `category_name_variant` in snake case: `prop_tv_crt_27`, `veh_bulldozr_h2`, `bld_mercer_rowhouse_a`.
+
+## Reference board
+
+Collect references from printed matter, not games: 1990s and 2000s photocopied punk and hip-hop show flyers, Risograph zines, newspaper halftone photos, two-color screenprinted gig posters, police composite sketches, pizza menus, pharmacy receipts, 2003 transit maps. For the 3D underneath: the geometry density and lighting of GTA San Andreas, The Getaway, Manhunt and Silent Hill 2.
+
+## Implementing it in Godot
+
+1. **Extra buffers.** Use Godot's normal-roughness buffer (available to `CompositorEffect` in Forward+) for normals and the depth buffer for depth. Render fluoro objects on a dedicated visual layer to a half-resolution `SubViewport` mask with a second camera that copies the main camera's transform each frame.
+2. **Pass 1 and pass 2 as compute shaders** inside one `CompositorEffect` (`scripts/world/print_compositor.gd`), writing the plates to an intermediate image. A full-screen `CanvasLayer` quad with two `ShaderMaterial` passes is the fallback.
+3. **LUT bake.** `PrintInkSet.bake_lut()` runs the fitting search once per ink set into a 32 x 32 x 32 `Texture3D`. Blend between two LUTs when crossing districts or as the time of day changes.
+4. **Camera uniforms.** Pass the camera's yaw, pitch and pixels-per-radian each frame for stabilization.
+5. **Budget.** 2.5 ms at 4K on the 4K target GPU for both passes. The 3 x 3 neighbor loop is the main cost; if it runs over, compute the dot field at half resolution and upsample the coverage, keeping the anti-aliased edge at full resolution.
+
+The working WebGL prototype of both passes is in `reference/print_post_prototype.glsl`.
+
+## Prototype frames
+
+From the v4 WebGL prototype: a detailed graybox street (framed windows, fire escapes, storefronts, street furniture), procedural textures and PS2-style face-scan NPCs. They show the direction, not final art.
+
+![Contact sheet](img/print_run_contact_sheet.jpg)
+
+| Frame | Shows |
+| --- | --- |
+| ![](img/06_raw.jpg) | The raw low-poly 3D before printing |
+| ![](img/01_day.jpg) | Overcast day: flat tints, dots only in transitions, readable signage |
+| ![](img/03_night.jpg) | Night on black stock with street and window light |
+| ![](img/04_turn_back.jpg) | The same street, looking the other way |
+| ![](img/05_closet.jpg) | An interior print: violet room, fluoro plants under the grow lamp |
+| ![](img/07_portrait.jpg) | PS2-style projected faces on low-poly heads |
+| ![](img/08_portrait_night.jpg) | The same faces at night |
+
+A 360-degree turn video of the earlier two-ink version was delivered in the planning chat; re-render one for v5 with `npm run render` in `prototype/` after adding a turn preset.
+
+## Sources consulted
+
+- [Stefan Gustavson, WebGL shader tutorial](https://itn-web.it.liu.se/~stegu76/webglshadertutorial/shadertutorial.html): anti-aliased halftone dots with derivatives, noise for irregular edges, fading to flat tone when dots get too small.
+- [Maxime Heckel, Shades of Halftone](https://blog.maximeheckel.com/posts/shades-of-halftone/): rotated screens per ink, radius from the square root of coverage, sampling at cell centers, 3 x 3 neighbor lookups and smooth-min merging.
+- [Paper Design, retro print CMYK halftone shader](https://paper.design/blog/retro-print-cmyk-halftone-shader): grid jitter, ink bleed, gain and flood controls, warm custom inks instead of pure primaries.
+- [Codrops, risograph grain light effect](https://tympanus.net/codrops/2022/03/07/creating-a-risograph-grain-light-effect-in-three-js/): grain driven by lighting.
+- [Rune Skovbo Johansen, Surface-Stable Fractal Dithering](https://runevision.com/tech/dither3d): why screen-space patterns swim, and how Obra Dinn pins dither to camera rotation but not translation. A candidate upgrade path if translation swimming ever bothers testers.
+
+## Style test (Phase 2)
+
+Before any final art, build one street corner of Mercer Flats in graybox and print it. The style passes when:
+
+- A screenshot is recognizable as this game with the HUD removed and no context.
+- Day, dusk and night on black stock all read clearly, and a tester can point to where it is darkest and safest.
+- 1080p and 4K screenshots look like the same print.
+- It runs at 60 fps at 4K on the target GPU.

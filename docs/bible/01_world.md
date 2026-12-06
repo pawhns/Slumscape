@@ -1,0 +1,184 @@
+# 01. World
+
+## Theme
+
+**Everybody in Port Carver is collecting on a debt, and the only difference between a criminal and a businessman is the paperwork.**
+
+The player climbs two ladders, street and straight, and the quiet argument of the game is that both lead to the same roof. The landlord at the top of the legal ladder evicts, extorts and launders too; he just has lawyers. The player feels this through systems, not speeches: the first hours are paying rent, the late game is collecting it.
+
+### The spine: debt
+
+Every relationship is a debt. The player owes the loan shark, the landlord, the payday store, the bail bondsman. Later, people owe the player. The arc of any playthrough is moving from debtor to creditor.
+
+### Motifs
+
+- **Keys.** The player starts by stealing keys off hooks and ends holding the master keys to whole buildings. Keys are a real item class, and key rings are a status object.
+- **Ledgers.** Every faction keeps books. The player's ledger starts as a spiral notebook and ends as a bound accounts book. Stealing and reading other people's ledgers reveals who really runs the city.
+- **Countdowns.** The casino billboard, the debt due date, rent day, a bond deadline, the police ETA on the watch. Everyone is on a clock someone else set.
+- **The tide.** When the tide goes out at the docks, the old storm outfall under Pier 9 is exposed: an unguarded route into the container yard twice a day. When the water drops, you see what was underneath.
+
+## The player
+
+The protagonist has no name, face on screen or fixed backstory beyond the premise. A Ferrante shakedown closed the warehouse where they worked. They owe a loan shark $8,000, due in 30 days. Nobody in Port Carver is hiring.
+
+**Nicknames.** Voiced characters never say a name. They use nicknames the world gives the player:
+
+| Trigger | Nickname examples |
+| --- | --- |
+| Start | "Hey." "You." "Kid." |
+| Pizza job | "Pepperoni" |
+| Taxi job | "Cabbie" |
+| Known for burglary | "Housekey," "Second Story" |
+| Known for product quality | "Chef," "Green Thumb" |
+| Known for violence | "Hammer" |
+| Known for paying debts on time | "Clockwork" |
+| Owns a building | "Landlord," "Boss" |
+
+The nickname with the highest underlying stat wins; contacts who knew the player early keep using the early nickname, which is a running joke and a small emotional beat.
+
+## Port Carver
+
+A city that already lost and is pretending it didn't. The city seal says *Ever Forward*. The mill closed in 1992. The docks are down to two shifts. Every bus bench carries a countdown billboard for the **Seaborne Casino and Residences**: *Grand Opening in 212 Days.* When the countdown ends, Downtown and Bayview change for good (see `04_alife.md`, World events).
+
+Time period: the sandbox opens on **Monday, March 3, 2003** and runs indefinitely.
+
+### Districts
+
+The full map is about 1.2 km across with six districts. **v1 ships Mercer Flats and the Docks.**
+
+| District | Character | Main activities | Ships in |
+| --- | --- | --- | --- |
+| Mercer Flats | Brick rowhouses, corner stores, laundromats, a check-cashing place, a bus depot. The starting district. | Selling, small grows, burglary, muggings, store robbery, pizza and taxi | v1 |
+| The Docks | Container yard, Pier 9, union hall, two bars, a fish market, the old storm outfall | Smuggling routes, cargo theft, dock day labor, fencing | v1 |
+| Ironside | The closed mill, scrapyards, body shops, empty warehouses | Chop shop, big grow ops, scrap | Update 1 |
+| Gilman Heights | Suburban cul-de-sacs, a strip mall, a high school, a church | High-value burglary, suburban customers | Update 2 |
+| Downtown | Offices, City Hall, police HQ, pawn shops, the casino site | Laundering, gambling, mob work | Update 3 |
+| Bayview | Waterfront mansions, a marina, the yacht club | Heists, boats, the top of the ladder | Update 4 |
+
+### Mercer Flats in detail (v1)
+
+Twelve blocks in a grid broken by a rail cut. Key places:
+
+- **The Carver Arms**, the player's starting apartment building: four floors, eight units, a broken buzzer, a landlord's office on the ground floor. Unit 3B is the player's. Mrs. Okafor lives in 2A.
+- **Lucky's Mart**, a 24-hour corner store (the first robbery target, security tier 1).
+- **Big Tony's Pizza**, where the pizza job starts. The scooter lives out back.
+- **Carver Cab Co.**, a dispatch office over a tire shop.
+- **Suds 'n' Duds Laundromat**, the first front the player can buy.
+- **Cash Hustle Payday Advance**, a legal loan shark.
+- **The Rail Cut**, a trench of tracks under the streets, used as a shortcut and a hiding place.
+- **Mercer Park**, two benches, a basketball court, a corner the Mercer Boys hold.
+- **Wendell's apartment** above a vacuum repair shop. The first supplier.
+- **St. Brendan's**, a closed church with a usable basement.
+
+### The Docks in detail (v1)
+
+- **Pier 9** and the **storm outfall** beneath it (accessible at low tide).
+- **The container yard** with a gatehouse, cranes, stacks that change daily with ship schedules.
+- **Local 214 Union Hall**, Teddy Bracco's office.
+- **The Anchor** and **Rusty's**, two bars. Rusty's has a back room card game.
+- **Harbor Fish Market**, open 4 AM to noon. Ice trucks are perfect for moving product.
+- **Marisol's Pawn & Loan**, the fence, on the street between the docks and Mercer Flats.
+- **The Seaborne construction site** fence line at the district's south edge, visible from everywhere.
+
+## Factions
+
+Each faction is a version of the American dream with a cost attached. Factions are simulated actors (see `04_alife.md`).
+
+| Faction | Base | Business | Their dream | What it costs them | In v1 |
+| --- | --- | --- | --- | --- | --- |
+| The Mercer Boys | Mercer Flats | Street dealing, muggings | Respect, right now | They will be dead or in prison before 25 and they know it | Yes |
+| The Ferrante crew | Downtown, with a presence everywhere | Loansharking, gambling, distribution, protection | Old money that finally looks clean | Rosa wants out; her father won't let the name go | Yes (creditor, distributor) |
+| The Union (Local 214) | The Docks | Cargo theft, smuggling, hiring control | Solidarity and a fair shake | They are selling out to the developers one contract at a time | Partial (Teddy as contact) |
+| Ironside Salvage Co. | Ironside | Car theft, scrap, chop shops | A family business to hand down | The family is the business, so every betrayal is personal | No |
+| Harbor Light Development | Downtown offices | The casino, condos, buying the waterfront | Pure capital | Nothing, which is the point. They never break a law on screen | Background only |
+
+### The Ferrante crew and the player's product
+
+The Ferrantes are the player's first creditor and first distributor. Early on, they are the safest way to move product in bulk: they buy at wholesale or take it on consignment for a cut. The price is dependence. They set quotas, take a bigger cut when the player needs them more, and treat the player as a rival once the player's own dealers start cutting into their corners. This is the central relationship of the early and mid game. See `06_activities.md`, Product.
+
+## Characters
+
+| Character | Role | Hook | Voice sample |
+| --- | --- | --- | --- |
+| Wendell Pruss | First supplier of seeds, gear and supplies | Sells vacuum cleaners door to door; paranoid about everything except the obvious | "Never trust a man with a clean van. Clean van means he's got a reason." |
+| Rosa Ferrante | Ferrante lieutenant, holds the player's debt, runs distribution | Polite, patient, wants out of the family business | "My father thinks debt is about money. It's about knowing where someone sleeps." |
+| Sal Ferrante | Head of the Ferrante crew | Rarely seen; speaks through Rosa | "Tell the kid the interest doesn't care about his feelings." |
+| Det. Gary Szabo | Recurring detective | Builds cases slowly; part-time wedding DJ | "I've got a wedding Saturday. Either you tell me something useful, or I spend my weekend thinking about you instead of the Electric Slide." |
+| Marisol Vega | Fence, owner of Marisol's Pawn & Loan | Exact change only; will sell the shop to a player she trusts | "Twenty-two fifty. Not twenty-two. Twenty-two fifty. I am not a charity and I am not a calculator." |
+| Teddy Bracco | Local 214 foreman | Controls dock hiring; wants a cut of everything | "Everything that comes off a boat in this city, I already touched it." |
+| Mrs. Adaeze Okafor | Neighbor in 2A | Fed the player when they were broke | Broke: "You eat. Pay me back when you're rich." After the player buys her building: "So you're rich now." |
+| Dwayne "Deuce" Carter | Mercer Boys leader | Twenty years old, smart, tired | "You want this corner? It comes with my problems. All of them." |
+| Big Tony Russo | Pizza shop owner | Loves the player's punctuality, hates their driving | "Thirty minutes or it's free, and if it's free it comes out of your check." |
+| Dispatcher Lou | Carver Cab Co. | Insults every driver over the radio | "Pepperoni. You're late, you're slow, and you smell like pepperoni. Fare at the Marriott. Don't talk to him." |
+| Buck Danvers | WCRV morning host | Outraged at everything, especially the player's crimes | "Another liquor store hit on Kessler Avenue. I blame video games, the fluoride, and whoever keeps letting these people have cars." |
+| Agent Lyle Pruitt | Federal task force lead | Arrives only when federal attention runs high (Update 3+) | "Detective Szabo builds cases. I build careers." |
+
+Contacts have **threads**: three to five jobs that permanently change their situation. Threads are optional and the A-Life simulation can end them first. Examples:
+
+- **Wendell:** expands his supply line, gets watched by police, and either gets busted or retires to Florida depending on whether the player warns him.
+- **Marisol:** gets robbed by a rival crew, asks for protection, and sells the pawn shop to the player if the player handles it.
+- **Szabo:** works a case against the player or a rival. The player can feed him tips. He gets promoted, transferred, or bought.
+
+## Moments the sandbox should produce
+
+These are not scripted. The systems are tuned so they happen often, and writing exists to make them land.
+
+- **The debtor you know.** Mob collection jobs draw from the city's debtor pool, which includes people the player has met: a pizza regular, a former coworker, a customer.
+- **Mrs. Okafor's rent.** She is a real tenant. If the player buys the Carver Arms, she is behind on rent like everyone else, and the game remembers she fed the player.
+- **The casino opens.** A world event, not a story beat. Downtown and Bayview shift permanently whether the player fought it, joined it or ignored it.
+- **A rival falls.** A dealer gets arrested, a crew boss gets shot by his own lieutenant, and corners are suddenly up for grabs.
+- **The mob notices.** The player's own dealers start outselling the Ferrante crew on a block, and Rosa calls to "talk about the arrangement."
+
+## Satire targets
+
+The satire aims at hypocrisy wherever it sits: corporate fraud dressed as innovation, tough-on-crime politicians invested in the casino, color-coded terror alerts on every TV, reality shows, the condo boom, payday lenders, rent-to-own, and the drug war as a funding stream. No group of ordinary people is the punchline; institutions and the powerful are.
+
+## Parody brands
+
+Every brand mocks something true about its target and does something in the game.
+
+| Brand | Mocks | Tagline | In-game use |
+| --- | --- | --- | --- |
+| Mr. Sleezy | Dr Pepper and its 23 flavors | 23 flavors. All of them inappropriate. | Vending soda; product additive (Chatty effect) |
+| Choke-a-Cola | Coca-Cola and the Pop Rocks legend | Now with Fizz Rocks. Swallow responsibly. | Cheapest additive (Fizzy effect); a shaken can thrown bursts loudly as a distraction |
+| ThermaSlim | Ephedra diet pills | Lose 30 pounds or die trying. | Gas station shelf item; additive (Jittery effect) |
+| Bull Rush Energy | Energy drink ads | Wings not included. | Additive (Wired effect); restores stamina |
+| Mama Pearl's Baby Powder | Talc brands | So gentle you'll forget the lawsuit. | Cut for product: raises yield, lowers quality |
+| Enrun Power and Light | Enron | Ask Why. Then stop asking. | The utility. Bills track equipment power use; rolling blackouts cut alarms in a district on a schedule |
+| Fleece Bank | Fleet Bank and fees | Your money. Our fees. | Holds clean money; large cash deposits get reported |
+| Blockhead Video | Blockbuster late fees | Be kind. Rewind. Pay $4.99. | Bootleg DVDs undercut it |
+| Krispy Kop | Krispy Kreme hype | Hot now. Cops always. | Patrol officers take breaks here, opening gaps in nearby patrols |
+| America Offline | AOL trial CDs | 1,000 free hours. Zero free minutes. | A home on dial-up cannot call 911 while someone is online |
+| Nokio Brick | Nokia 3310 | Survives everything except texting. | The player's first phone and the burner model |
+| Bulldozr H2 | Hummer H2 | Seats five. Parks in three. | Status car with a huge trunk; witnesses always remember it |
+| Musk Body Spray | Axe ads | They'll smell you coming. | Customers like it; witnesses add "smelled like Musk" to descriptions |
+| iPlod | iPod silhouette ads | 1,000 songs in your pocket. None in your wallet. | High-value burglary loot |
+| Own-It-Never | Rent-to-own stores | Pay for it three times. Own it once. Maybe. | Repo job targets |
+| Cash Hustle Payday Advance | Payday lenders | Short-term loans. Long-term relationships. | Legal competitor to the player's lending |
+| Coughin' Nails | Marlboro cowboy ads | Smooth all the way down. | Cigarettes are currency in holding and jail |
+| Sudz Light | Bud Light "Whassup" ads | Whassup with your liver. | Drunk NPCs make worse witnesses |
+| GreenGenie Hydro | Grow shop catalogs | For tomatoes. Obviously. | The grow supply store; buying a lot raises suspicion with its clerk |
+| Abercrummy & Fitch | Mall brands with shirtless greeters | Smells like the store. | Mall clothing store; its long-sleeve tees are the "respectable" look for meetings with suppliers |
+| No Clue | No Fear slogan tees | Life is a game. I didn't read the rules. | Cheap tees at the swap meet |
+| Quitters | Starter team jackets | For fans who left at halftime. | Port Carver track jackets; the local team is famously bad |
+| Big Tony's Pizza | Every neighborhood pizza uniform | Thirty minutes or it's free. | The pizza job uniform (polo and cap) |
+
+## Radio and press
+
+| Outlet | Format | Purpose |
+| --- | --- | --- |
+| WCRV 1180 AM, "The Morning Grind with Buck Danvers" | Talk and call-in | Reacts to the previous night's crimes the next morning, using real sim events |
+| WPLS 98.3 The Pulse | Hip-hop and R&B | News breaks, ads for Mr. Sleezy and Cash Hustle |
+| WRCK 103.9 The Wreck | Rock and nu-metal | A DJ fired four times who keeps coming back on air |
+| The Carver Ledger | Daily newspaper | Front page and police blotter generated from the sim's event log; a paper box on most corners |
+
+Ads follow the city's state. While the docks are dying, ads sell payday loans and rent-to-own. As condos go up, they sell the Seaborne.
+
+## Voice rules for all writing
+
+- Characters are funny because they are completely sincere. Nobody winks at the camera.
+- The joke is never on the stakes, only on the people.
+- Brand jokes live on signs, ads and packaging, not in dialogue.
+- Short lines. Most dialogue lines are under 15 words. Barks are under 6.
+- No em dashes anywhere in game text.
+- Every interior tells one small story without words: a strike poster from 1998 in a bar window, foreclosure notices stacked inside a door, a kid's height marks on a doorframe in an apartment about to be burgled.

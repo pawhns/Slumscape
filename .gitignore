@@ -1,0 +1,10 @@
+# Godot
+game/.godot/
+game/export/
+*.import
+# prototype / pipeline
+prototype/node_modules/
+prototype/renders/
+tools/npc_pipeline/assets/
+__pycache__/
+.DS_Store

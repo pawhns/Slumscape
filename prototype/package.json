@@ -1,0 +1,11 @@
+{
+  "name": "pwi-look-prototype",
+  "private": true,
+  "description": "three.js reference for the Print Run look and the NPC kits. Not game code: the game is Godot.",
+  "scripts": {
+    "serve": "npx http-server -p 8080 -c-1 .",
+    "render": "node render.js proc",
+    "render:all": "node render.js proc && node render.js wardrobe && node render.js facecu"
+  },
+  "dependencies": { "three": "0.170.0", "playwright": "^1.48.0" }
+}

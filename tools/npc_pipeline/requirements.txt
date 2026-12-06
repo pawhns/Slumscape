@@ -1,0 +1,5 @@
+numpy
+scipy
+pillow
+pymeshlab
+fast-simplification

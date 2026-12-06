@@ -1,0 +1,425 @@
+# 13. Production plan
+
+This is the build order. Each phase has a goal, the chapters to read, tasks, and a **done when** list. Do not start a phase until the previous one is done. Do not build anything a later phase owns.
+
+The order follows one principle: **build the foundation that everything stands on first, prove it is fun early, and only then make content.** The A-Life simulation and the product loop are the foundation.
+
+## Timeline at a glance
+
+| Phase | Name | Est. weeks (solo, full time) |
+| --- | --- | --- |
+| 0 | Project setup | 1 |
+| 1 | A-Life core, headless, with a debug map | 5 |
+| 2 | Player controller, interaction and the Print Run style test | 3 |
+| 3 | Graybox block, streaming and materialization | 4 |
+| 4 | Embodied NPCs: perception, awareness, schedules, homes | 5 |
+| 5 | Money, inventory, apartment, rent, saving | 3 |
+| 6 | Product I: growing Green and selling it yourself | 5 |
+| 7 | Heat I: witnesses, police, stop and search, arrest | 4 |
+| 8 | Burglary and fencing | 4 |
+| 9 | **Vertical slice gate** | 3 |
+| 10 | Product II: cooking, additives, the Ferrante arrangement | 5 |
+| 11 | Gig jobs: pizza, taxi, dock labor | 3 |
+| 12 | Store robbery and mugging | 3 |
+| 13 | Staff, cork board, dealers, Pearls, fronts and laundering | 6 |
+| 14 | Factions and world events live | 4 |
+| 15 | v1 content: Mercer Flats and the Docks, full | 12 |
+| 16 | Hardening, accessibility, Steam, demo | 6 |
+| 17 | Early Access launch | 2 |
+| | **Total** | **about 78 weeks** |
+
+Part-time development roughly doubles this. Each phase ends with a tagged build (`phase-N-done`) and a line in `docs/PROGRESS.md`.
+
+---
+
+## Phase 0: Project setup
+
+**Read:** `CLAUDE.md`, `00_vision.md`, `11_technical_architecture.md`.
+
+**Tasks**
+- [ ] Create the Godot project with the folder structure in chapter 11.
+- [ ] Pin the Godot version. Set Jolt physics, Forward+ renderer, linear texture filtering with mipmaps.
+- [ ] Add GUT. Create one passing test.
+- [ ] Create autoload stubs: `Events`, `GameClock`, `World`, `Economy`, `Heat`, `SaveManager`, `Settings`, `AudioDirector`, `Debug`.
+- [ ] Implement `GameClock` fully (minutes, hours, days, weeks, time scale, signals) with tests.
+- [ ] Create `docs/PROGRESS.md` and `docs/IDEAS.md`.
+- [ ] Set up Git with LFS for `assets/`.
+- [ ] Create a `main.tscn` that boots, shows a test cube and a clock label.
+
+**Done when**
+- The project boots with no errors.
+- `GameClock` tests pass: 1 real second equals 1 in-game minute at time scale 1, weeks roll over Monday 00:00, signals fire in order.
+
+---
+
+## Phase 1: A-Life core (headless) and the debug map
+
+**Read:** `04_alife.md`, `05_npc_ai.md` (Schedules), `12_data_specs.md` (records).
+
+**Goal:** a city that lives with no player and no 3D. If a week of it is interesting to watch, the game's foundation works.
+
+**Tasks**
+- [ ] Records and stores: `CitizenRecord`, `BuildingRecord`, `BlockRecord`, `BusinessRecord`, `FactionRecord`, `EventLog`, with `to_dict` and `from_dict`.
+- [ ] A data-only test district: 6 blocks, 30 buildings (as `BuildingDef` stubs with units and positions on a 2D plan), 2 businesses per block.
+- [ ] Citizen generator: seeded, assigns homes, jobs, traits, wealth, relationships, schedules.
+- [ ] `ScheduleSystem`: citizens move between locations by schedule each in-game minute (abstract travel time by distance).
+- [ ] `LifeEventSystem`: daily life events from `04_alife.md`.
+- [ ] `CrimeSystem` (offline): rival burglars and dealers acting on the same building and customer pools.
+- [ ] `PoliceSystem` (offline): pressure per block, interruption chances, simple cases.
+- [ ] `FactionSystem`: two factions (Ferrante, Mercer Boys) with treasury, turf, weekly strategic turn using utility scoring.
+- [ ] `EconomySim`: business health, closings, vacancies, block values.
+- [ ] `RumorSystem`: gossip spreads one hop per day along relationships.
+- [ ] Sim debug map scene: dots, turf tints, inspector, time controls up to 100x, event log viewer.
+- [ ] Soak runner with the invariants from `04_alife.md`.
+
+**Done when**
+- A 30-day headless soak run with seed 1234 completes in under 60 seconds and passes all invariants.
+- Over 30 days the event log shows at least: 20 rival crimes, 3 arrests, 1 business closing, 1 turf change, 5 citizens changing jobs or moving.
+- The developer watches 7 in-game days on the debug map at 100x and can describe three things that "happened" in the city.
+- Running the same seed twice produces an identical event log.
+
+---
+
+## Phase 2: Player controller, interaction and the Print Run style test
+
+**Read:** `03_player_and_controls.md`, `10_art_direction.md`.
+
+**Tasks**
+- [ ] First-person controller with all movement states, stamina, lean, mantle, fall damage, values from `player_movement.tres`.
+- [ ] Input map with every default binding for mouse and keyboard and gamepad; remapping UI stub.
+- [ ] Interaction system: the dot and label, tap vs hold for every interactable, a base `Interactable` component.
+- [ ] Doors (all states, careful open), drawers, windows, light switches.
+- [ ] Holding and carrying: one-handed, two-handed with walk speed and view blocking, throwing with charge.
+- [ ] Inventory: pockets and a volume-based bag, with the diegetic bag view and a list view.
+- [ ] Rendering: native-resolution pipeline up to 4K, the `print_lit` and `print_unlit` material shaders (vertex lighting, fog to paper), the fluoro mask pass, and the two-pass print `CompositorEffect` (plates pass with LUT ink fitting and linework; print pass with stabilized, merging, anti-aliased dots, misregistration and paper), porting `reference/print_post_prototype.glsl`, with the Mercer Flats inks and all four times of day.
+- [ ] The style test from `10_art_direction.md`: one graybox street corner of Mercer Flats, printed.
+- [ ] Noise events: the player emits typed sound events with radii (surface multipliers included) through `Events`.
+- [ ] A test room ("the gym") with every interactable type, surfaces and lighting cases.
+
+**Done when**
+- Movement feels weighty and responsive in the gym on both input devices.
+- Every door, drawer and window obeys the tap and hold rule.
+- A TV can be picked up, carried two-handed through a door that is ajar, and thrown.
+- The debug noise overlay shows correct radii by speed and surface.
+- 60 fps at native 4K in the gym on the 4K target hardware, and 1080p on the minimum hardware.
+- The style test in `10_art_direction.md` passes: recognizable with no HUD, readable day and night, the same print at 1080p and 4K.
+
+---
+
+## Phase 3: Graybox block, streaming and materialization
+
+**Read:** `04_alife.md` (Two levels), `11_technical_architecture.md` (World streaming, Materialization).
+
+**Tasks**
+- [ ] Graybox two blocks of Mercer Flats at real scale from the district plan: streets, rowhouses, Lucky's Mart, the Carver Arms, the rail cut.
+- [ ] Chunk streaming with threaded loading.
+- [ ] Map the Phase 1 test district data to these graybox buildings (replace the 2D plan with real positions).
+- [ ] Hero interior: Carver Arms (all 8 units, the landlord's office, stairs).
+- [ ] Procedural interior assembly from 4 room templates (kitchen, bedroom, living room, bathroom), seeded by unit id.
+- [ ] Materialization bridge: citizens within 120 m spawn as capsule NPCs at schedule-consistent spots and walk navmesh paths; leaving the radius writes them back.
+- [ ] Day and night: time-of-day lighting blend (graybox colors only).
+
+**Done when**
+- The player can walk both blocks and enter every unit of the Carver Arms with no loading screen.
+- Following a citizen on foot from home to work and back across the online radius boundary never shows a pop-in or a duplicate.
+- A procedural unit looks identical on every visit and remembers a moved chair after leaving and returning.
+
+---
+
+## Phase 4: Embodied NPCs
+
+**Read:** `05_npc_ai.md` in full.
+
+**Tasks**
+- [ ] Sight (cones, light level sampling, three-point raycasts) and hearing (typed sound events, wall occlusion).
+- [ ] Awareness model with the telegraph rule and barks (placeholder text-to-speech or text bubbles are fine).
+- [ ] Behavior state machine: Routine, Suspicious, Alerted, Fleeing, Confronting, Searching, Calling Police.
+- [ ] Home behavior: Empty, Asleep, Awake, wake rules, TV masking, dogs.
+- [ ] Environmental suspicion (opened doors, lights, missing items in their own home).
+- [ ] Temperaments.
+- [ ] Debug overlays: sight cones, awareness numbers, light level.
+
+**Done when**
+- A sleeping resident wakes from a loud noise but not from careful movement, every time, predictably.
+- A resident who comes home to an open window investigates it.
+- A tester who has played 20 minutes can predict when an NPC will notice them.
+
+---
+
+## Phase 5: Money, inventory, apartment, rent, saving
+
+**Read:** `07_economy.md` (Two kinds of money, Costs of living), `11_technical_architecture.md` (Saving).
+
+**Tasks**
+- [ ] `Economy` autoload: dirty and clean money, physical cash items, transactions log.
+- [ ] Stashes as containers with search difficulty.
+- [ ] Apartment 3B as a property: bed (sleep, save), closet, fridge, stove, cork board placeholder.
+- [ ] Rent cycle with the missed-rent escalation, the landlord as an A-Life NPC.
+- [ ] Hunger, eating, the 04:00 rule, sleep fast-forward with the offline sim running.
+- [ ] The starting debt with Rosa's due date and weekly interest.
+- [ ] `SaveManager` with JSON saves, versioning, atomic writes, and save/load for every system so far.
+- [ ] Save round-trip test from chapter 11.
+
+**Done when**
+- The player can survive a week: eat, sleep, pay rent from a cash stash, and see the debt countdown.
+- Missing rent runs the full escalation through eviction.
+- Saving and loading mid-week restores everything, and the round-trip determinism test passes.
+
+---
+
+## Phase 6: Product I: growing Green and selling it yourself
+
+**Read:** `06_activities.md` (Product: Green, Channel 1), `07_economy.md` (Prices and demand), `03_player_and_controls.md` (Planting and tending, Bagging, Haggling, Counting cash).
+
+**Tasks**
+- [ ] Wendell as a supplier (seeds, closet tent kit, pots, soil, nutrients, watering can, timer).
+- [ ] Plants as physical objects with `PlantRecord`, stages, the five care factors, visible problem telegraphs, and stage meshes (placeholders fine).
+- [ ] Growth runs offline when the player is away (the plant record advances with the clock).
+- [ ] Harvest, drying line, trimming minigame, curing jars, quality calculation.
+- [ ] Bagging minigame with scale and weight.
+- [ ] Customers: A-Life citizens with `CustomerProfile`, pager orders, meeting spots, the handoff, payment, counting cash, short weight checks.
+- [ ] Free samples and referrals.
+- [ ] Demand per district and quality-based pricing.
+- [ ] Grow smell and the Nosy neighbor rumor.
+- [ ] Reputation tracking (tiers 1 to 2).
+
+**Done when**
+- From a fresh save, the player can buy a kit, grow two plants to harvest in about 2 hours of play, and sell the crop to at least 5 customers.
+- Neglecting water for a day shows drooping leaves before quality drops.
+- Quality visibly changes price and customer reactions.
+- A customer refers a friend after a Premium sale.
+
+---
+
+## Phase 7: Heat I
+
+**Read:** `08_heat_and_police.md`, `05_npc_ai.md` (Witnesses, Police officer behavior).
+
+**Tasks**
+- [ ] Street heat per district with thresholds and decay.
+- [ ] Witness descriptions (clothes, vehicle, face, flavor), naming witnesses, reports.
+- [ ] Patrol officers (on foot first) that react to what they see.
+- [ ] Stop and search with conspicuousness and hidden compartments.
+- [ ] Pursuit and losing pursuit.
+- [ ] Arrest flow: confiscation, holding cell, phone call, bail, release.
+- [ ] Case file and Det. Szabo with a basic evidence model (no raids yet).
+- [ ] Witness management: pay, intimidate, persuade.
+
+**Done when**
+- Selling in view of a Nosy neighbor leads, over a few days, to a visible change in patrols.
+- The player can be stopped, searched, arrested, bailed out, and continue playing.
+- Changing clothes after a witnessed crime prevents a description match.
+
+---
+
+## Phase 8: Burglary and fencing
+
+**Read:** `06_activities.md` (Burglary, Fencing), `03_player_and_controls.md` (Lockpicking).
+
+**Tasks**
+- [ ] Lockpicking minigame for lock tiers 1 to 3.
+- [ ] Entry points on buildings, keys as items, keys on hooks and under mats.
+- [ ] Casing: watching a home fills its schedule in the notebook.
+- [ ] Loot tables per room template and wealth; hot goods tagging.
+- [ ] Home alarms (with fake stickers) and the 30-second entry delay.
+- [ ] Marisol's Pawn & Loan with appraisal and hot-goods pricing.
+- [ ] Burglary victims respond through A-Life (change locks, buy a dog, gossip).
+- [ ] Three hand-built burglary targets that meet the 2 + 1 rule.
+
+**Done when**
+- Each hand-built target can be done at least two ways plus one discovered route.
+- A burgled victim's home changes on the next visit (new lock or dog).
+- Stolen loot can be fenced, and hot goods visibly pay less.
+
+---
+
+## Phase 9: Vertical slice gate
+
+**Goal:** prove the game is fun before building more.
+
+**Tasks**
+- [ ] Polish pass on the two graybox blocks: placeholder art upgraded to first-pass Print Run assets for the Carver Arms, Lucky's Mart and three homes.
+- [ ] Radio with one station of placeholder music and a dynamic news segment from the event log.
+- [ ] A 60-minute guided playtest script with no hand-holding.
+- [ ] Five outside playtesters.
+
+**Done when (gate)**
+- At least four of five testers keep playing past 45 minutes without being asked.
+- At least three describe a moment the simulation created that they found memorable.
+- The developer decides go, change, or cut, and records it in `docs/PROGRESS.md`.
+
+If the gate fails, the next phase is a redesign of whatever testers found weakest, not Phase 10.
+
+---
+
+## Phase 10: Product II: cooking, additives, the Ferrante arrangement
+
+**Read:** `06_activities.md` (Saltwater, Additives, Channel 2), `01_world.md` (The Ferrante crew and the player's product).
+
+**Tasks**
+- [ ] Cook station (stove-top tier and a proper station), fictional recipes, the heat band minigame, scorching.
+- [ ] Additives and effect tags; combos discovered and recorded in the notebook.
+- [ ] Customer effect preferences.
+- [ ] Rosa and the arrangement: wholesale, consignment, standing orders, quotas.
+- [ ] Dependency tracking and Rosa's rising cut.
+- [ ] The Mercer Boys as a second, worse buyer.
+- [ ] Packaging types.
+
+**Done when**
+- The player can choose, for the same batch, between selling it themselves, wholesaling to Rosa, or consigning it, and each choice has a visible tradeoff.
+- Relying on Rosa for most income triggers a cut increase within two in-game weeks.
+
+---
+
+## Phase 11: Gig jobs
+
+**Read:** `06_activities.md` (Gig jobs).
+
+**Tasks**
+- [ ] Scooter (first vehicle) with first-person driving.
+- [ ] Pizza job: tickets, deliveries, doors, tips, the notebook interior log.
+- [ ] Taxi: the cab, fares, the meter, leads from passengers.
+- [ ] Dock day labor (optional for v1).
+- [ ] Legal wages as clean money.
+
+**Done when**
+- A pizza shift reveals at least three useful interiors and pays enough to cover a week's rent over three shifts.
+- A taxi shift produces at least one actionable lead on average.
+
+---
+
+## Phase 12: Store robbery and mugging
+
+**Read:** `06_activities.md` (Store robbery, Mugging), `05_npc_ai.md` (Store clerk behavior).
+
+**Tasks**
+- [ ] Security tiers 1 to 4 with their rules, the VHS tape, the silent alarm, armed clerks.
+- [ ] The police countdown on the watch.
+- [ ] Register, safe and back room loot.
+- [ ] Chain-wide tier bump after robberies.
+- [ ] Mugging with wealth cues and temperaments.
+
+**Done when**
+- Each tier requires a different approach to succeed.
+- A store robbed repeatedly can close through A-Life.
+
+---
+
+## Phase 13: Staff, cork board, dealers, Pearls, fronts and laundering
+
+**Read:** `07_economy.md` (Laundering, Properties, Staff), `06_activities.md` (Channel 3, Pearls, Production staff).
+
+**Tasks**
+- [ ] Property purchases (rowhouse basement, laundromat, fish market cold room) and upgrades (wiring, power limit, carbon filter).
+- [ ] Enrun power bills.
+- [ ] Staff hiring through contacts, the cork board, status tags, wages, loyalty, ambition, grudge timers.
+- [ ] Growers, cooks, runners, clerks.
+- [ ] Dealers and corners: neutral and faction corners, restocking, collection, skimming.
+- [ ] Pill press and stamps with stamp reputation.
+- [ ] The laundromat front: running it (the legal minigame), believable revenue, laundering steps, audits.
+- [ ] Fleece Bank and deposit reporting.
+
+**Done when**
+- The player can run a basement grow staffed by a grower, supply two dealers through a runner, and launder the proceeds through the laundromat, managed entirely from cork boards.
+- Paying staff late visibly leads to a skimming event within a week.
+
+---
+
+## Phase 14: Factions and world events live
+
+**Read:** `04_alife.md` (Factions, World events), `08_heat_and_police.md` (Raids).
+
+**Tasks**
+- [ ] Faction strategic turns react to the player: expansion into the player's corners, raids on the player's properties, phone calls with offers and threats.
+- [ ] Power vacuums and new crews.
+- [ ] World events for v1: crackdown, rolling blackout, gang war (Mercer Boys vs a new crew).
+- [ ] Raids with the warning window.
+- [ ] The Carver Ledger front page and WCRV morning segment fully driven by the event log.
+- [ ] Rep tiers 3 to 4 content in v1 districts.
+
+**Done when**
+- In a 30-day playthrough, the factions take at least one action against the player that the player did not provoke directly.
+- A crackdown can be triggered and survived.
+
+---
+
+## Phase 15: v1 content, full
+
+**Read:** `01_world.md` (Mercer Flats and the Docks in detail), `10_art_direction.md`, `09_ui_audio.md`.
+
+**Tasks**
+- [ ] Full art pass for Mercer Flats (12 blocks) and the Docks.
+- [ ] 12 hero interiors; room templates for every minor unit type.
+- [ ] 250 citizens, 30 named NPCs, all v1 contacts with their threads (Wendell, Rosa, Marisol, Szabo, Big Tony, Lou, Deuce, Mrs. Okafor, Teddy).
+- [ ] All three radio stations with music, ads and news templates.
+- [ ] Voice recording for named characters and bark sets.
+- [ ] Parody brand signage, packaging, billboards, the Seaborne countdown.
+- [ ] Low tide and the Pier 9 outfall route.
+- [ ] Long-term goals and the retire screen.
+
+**Done when**
+- Every element in the v1 column of `12_data_specs.md` (Sample data set for v1) exists.
+- A full playthrough from a fresh save to Rep 4 is possible in v1 districts.
+
+---
+
+## Phase 16: Hardening, accessibility, Steam, demo
+
+**Tasks**
+- [ ] Performance pass to the budgets in chapter 11 on the target hardware.
+- [ ] 90-day soak test passes.
+- [ ] Save migrations framework tested.
+- [ ] All accessibility features from chapter 3.
+- [ ] Settings menu complete; the title screen and pause menu.
+- [ ] Steamworks: achievements (one per long-term goal plus 20 more), cloud saves.
+- [ ] A 60-minute demo build for a Steam Next Fest.
+- [ ] Crash logging.
+
+**Done when**
+- No crash in 10 hours of mixed testing.
+- 60 fps on the target hardware in the busiest area of Mercer Flats at night.
+
+---
+
+## Phase 17: Early Access launch
+
+- [ ] Store page, trailer, screenshots (the printed look, especially night on black stock, sells itself in short clips).
+- [ ] Roadmap posted publicly: Updates 1 to 4.
+- [ ] Day-one patch window and a bug report channel.
+
+---
+
+## After launch: updates
+
+| Update | District | New activities |
+| --- | --- | --- |
+| 1 | Ironside | Car theft and chop shop, mob collection, bounties, tow and repo, night watchman, locksmith, bootlegs |
+| 2 | Gilman Heights | Protection and turf, lending, landlord buildings, security tier 5, high-value burglary |
+| 3 | Downtown | Counterfeiting, gambling, smuggling, federal task force, the casino opening, Rusty's front |
+| 4 | Bayview | Heists, contract hits, boats, Rep 5 content |
+| Later | | Co-op (if the architecture held), more strains and recipes, modding support |
+
+## Scope levers
+
+If time runs short, cut in this order: dock day labor, Pearls (move to Update 1), the jail sequence (replace with a time skip), the fish market cold room, dynamic radio news (replace with fixed segments), voice for minor contacts.
+
+**Never cut:** the A-Life simulation, growing and selling product, the Ferrante arrangement, the living citizens in their homes, rent and the apartment, heat. Those are the game.
+
+## Risk register
+
+| Risk | Likelihood | Impact | Mitigation |
+| --- | --- | --- | --- |
+| Scope overruns | High | High | Phase gates, scope levers, Early Access with two districts |
+| A-Life is not fun to watch | Medium | High | It is Phase 1, tested before any 3D content exists |
+| Sim performance at 600 citizens | Medium | High | Offline abstraction, budgets, move hot loops to C# if needed |
+| Procedural interiors feel samey | Medium | Medium | More templates per district, one unique object per unit |
+| Automation gets hard to debug for players | Medium | High | Cork board status tags from the first staff feature |
+| Steam content review for a drug-dealing game | Low | High | Fictional products and recipes; comparable games already on Steam |
+| Print Run style tires the eye or hurts readability | Medium | High | Style test in Phase 2 with outside testers; halftone size, misregistration and clean print settings |
+| Solo burnout | High | High | Fixed weekly hours, monthly playtests, outsource music and voice |
+
+## How to start a phase with Claude Code
+
+Paste this, replacing N:
+
+> We are starting Phase N of `docs/bible/13_production_plan.md`. Read `CLAUDE.md`, then the chapters listed under Phase N. Write a short plan listing each task in order with the files you will create or change. Wait for my go-ahead, then implement task by task, running tests after each, and update `docs/PROGRESS.md` as you go.
