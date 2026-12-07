@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/util/defs/item_def.gd" id="1_wv32h"]
+
+[resource]
+script = ExtResource("1_wv32h")
+id = &"tool_flashlight"
+display_name = "Flashlight"
+category = &"tool"
+weight_kg = 0.4
+volume_l = 0.4
+street_value = 15
+conspicuousness = 0.1
+graybox_size = Vector3(0.04, 0.04, 0.2)
+graybox_color = Color(0.15, 0.15, 0.15, 1)

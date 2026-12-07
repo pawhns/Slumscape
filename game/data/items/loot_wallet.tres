@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/util/defs/item_def.gd" id="1_4hkip"]
+
+[resource]
+script = ExtResource("1_4hkip")
+id = &"loot_wallet"
+display_name = "Wallet"
+category = &"loot"
+weight_kg = 0.15
+volume_l = 0.2
+street_value = 40
+conspicuousness = 0.1
+graybox_size = Vector3(0.11, 0.02, 0.09)
+graybox_color = Color(0.3, 0.2, 0.12, 1)

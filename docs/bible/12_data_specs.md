@@ -26,6 +26,8 @@ class_name ItemDef extends Resource
 @export var model: PackedScene
 @export var icon: Texture2D               # used only in the accessibility list view
 @export var tags: Array[StringName] = []  # e.g. "electronics", "jewelry", "hot_trackable"
+@export var graybox_size: Vector3 = Vector3(0.2, 0.2, 0.2)  # box stand-in until the model exists
+@export var graybox_color: Color = Color(0.5, 0.5, 0.5)
 ```
 
 Example: `data/items/loot_tv_crt_27.tres`
@@ -326,7 +328,8 @@ Standing is a player stat beside Reputation; its sources and tier thresholds liv
 
 | File | Holds |
 | --- | --- |
-| `data/tuning/player_movement.tres` | Speeds, acceleration, stamina, jump, mantle, fall damage |
+| `data/tuning/player_movement.tres` | Speeds, acceleration, stamina, jump, mantle, fall damage, footstep noise per state and surface, camera, interaction and throw (`PlayerMovementTuning`) |
+| `data/tuning/light_day.tres`, `light_night.tres` | Sun, sky, ambient, fog, streetlight and grade values per time of day (`LightPreset`) |
 | `data/tuning/perception.tres` | Sight cones, ranges, hearing radii, wall multipliers, awareness rates |
 | `data/tuning/product_prices.tres` | Base prices, quality multipliers, demand ranges and recovery |
 | `data/tuning/grow.tres` | Care bands, factor weights, stage lengths, yield formula constants |

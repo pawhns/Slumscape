@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/util/defs/item_def.gd" id="1_0bm5k"]
+
+[resource]
+script = ExtResource("1_0bm5k")
+id = &"key_gym_door"
+display_name = "Key (gym office)"
+category = &"key"
+weight_kg = 0.02
+volume_l = 0.01
+graybox_size = Vector3(0.05, 0.01, 0.02)
+graybox_color = Color(0.8, 0.7, 0.3, 1)

@@ -1,0 +1,8 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/remap_menu.gd" id="1"]
+
+[node name="RemapMenu" type="PanelContainer"]
+offset_right = 580.0
+offset_bottom = 620.0
+script = ExtResource("1")

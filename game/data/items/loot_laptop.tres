@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/util/defs/item_def.gd" id="1_xjeeg"]
+
+[resource]
+script = ExtResource("1_xjeeg")
+id = &"loot_laptop"
+display_name = "Laptop"
+category = &"loot"
+weight_kg = 2.6
+volume_l = 3.0
+hands = 1
+street_value = 250
+conspicuousness = 0.6
+tags = Array[StringName]([&"electronics"])
+graybox_size = Vector3(0.34, 0.04, 0.26)
+graybox_color = Color(0.25, 0.25, 0.28, 1)

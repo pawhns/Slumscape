@@ -182,7 +182,7 @@ The low poly counts and vertex lighting make native 4K cheap compared with moder
 
 ## Debugging tools (built early)
 
-- **Sim debug map** (`scenes/debug/sim_map.tscn`): top-down view of districts, citizens as dots, faction turf tints, police pressure, inspector on click, time controls up to 100x. Runs without the 3D world.
+- **Sim debug map** (`scenes/debug/sim_debug_map.tscn`): top-down view of districts, citizens as dots, faction turf tints, police pressure, inspector on click, time controls up to 100x. Runs without the 3D world.
 - **In-game console** (backtick key in debug builds): `time set 23:00`, `money add dirty 5000`, `heat set street mercer 60`, `spawn npc archetype_clerk`, `sim run_days 7`, `teleport lucky_mart`, `plant grow_all 1`.
 - **Overlays:** noise radius rings, NPC awareness numbers above heads, sight cones, light level at the player, navmesh.
 - **Event log viewer** in game and in the sim map.

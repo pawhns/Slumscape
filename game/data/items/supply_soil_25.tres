@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/util/defs/item_def.gd" id="1_dchsr"]
+
+[resource]
+script = ExtResource("1_dchsr")
+id = &"supply_soil_25"
+display_name = "Grow medium (25 kg)"
+category = &"supply"
+weight_kg = 25.0
+volume_l = 40.0
+hands = 2
+conspicuousness = 0.2
+graybox_size = Vector3(0.55, 0.15, 0.4)
+graybox_color = Color(0.3, 0.25, 0.2, 1)

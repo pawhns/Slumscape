@@ -1,0 +1,6 @@
+[gd_resource type="Resource" script_class="PlayerMovementTuning" format=3]
+
+[ext_resource type="Script" path="res://scripts/util/defs/player_movement_tuning.gd" id="1_aetyb"]
+
+[resource]
+script = ExtResource("1_aetyb")

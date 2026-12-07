@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/util/defs/item_def.gd" id="1_icr0c"]
+
+[resource]
+script = ExtResource("1_icr0c")
+id = &"junk_bottle"
+display_name = "Empty bottle"
+category = &"loot"
+weight_kg = 0.4
+volume_l = 0.8
+hands = 1
+graybox_size = Vector3(0.08, 0.28, 0.08)
+graybox_color = Color(0.2, 0.45, 0.25, 1)

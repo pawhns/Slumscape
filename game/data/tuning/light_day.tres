@@ -1,0 +1,8 @@
+[gd_resource type="Resource" script_class="LightPreset" format=3]
+
+[ext_resource type="Script" path="res://scripts/util/defs/light_preset.gd" id="1_lp"]
+
+[resource]
+script = ExtResource("1_lp")
+streetlight_energy = 0.0
+shop_energy = 0.0

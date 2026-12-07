@@ -119,7 +119,7 @@ Everything the player can use shows a small white dot that becomes a short label
 - **Pockets:** 6 slots, small items only.
 - **Bag:** volume-based. A backpack holds 20 L, a duffel 45 L, a hockey bag 70 L. Each item has a volume (L) and weight (kg). Over 25 kg total carried slows jog speed by 20%; over 40 kg forces walk.
 - **Vehicle trunks** are volume containers: scooter box 15 L, compact car 300 L, van 2,000 L, Bulldozr H2 900 L.
-- Inventory screen is diegetic: the player looks down into the open bag in first person and items are laid out as low-poly objects with labels. A list view toggle exists for accessibility.
+- Inventory screen is diegetic: the player looks down into the open bag in first person and items are laid out as low-poly objects with labels. A list view toggle exists for accessibility (secondary action while the bag is open).
 
 ### Doors, windows and locks
 

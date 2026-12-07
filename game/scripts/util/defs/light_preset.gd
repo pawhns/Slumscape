@@ -1,0 +1,45 @@
+class_name LightPreset
+extends Resource
+## Day/night lighting values from docs/bible/10_art_direction.md ("Day preset", "Night preset").
+## Data, not code: tune in data/tuning/light_*.tres.
+
+@export_group("Environment")
+@export var background_color: Color = Color("b4c2d2")
+@export var ambient_color: Color = Color("a8bcd4")
+@export var ambient_energy: float = 0.75
+@export var tonemap_mode: Environment.ToneMapper = Environment.TONE_MAPPER_LINEAR
+@export var fog_color: Color = Color("c9b49a")
+@export var fog_begin: float = 35.0
+@export var fog_end: float = 160.0
+@export var fog_curve: float = 1.4
+@export var ssao_radius: float = 0.8
+@export var ssao_intensity: float = 1.2
+@export var glow_enabled: bool = false
+@export var glow_threshold: float = 1.2
+@export var glow_intensity: float = 0.6
+
+@export_group("Sun")
+@export var sun_color: Color = Color("ffb870")
+@export var sun_energy: float = 1.9  # 0 = no sun (night)
+@export var sun_from: Vector3 = Vector3(30, 16, -8)  # where the sun sits, aimed at the origin
+@export var sun_shadow_distance: float = 90.0
+
+@export_group("Fill")
+@export var fill_color: Color = Color("6f8fc0")
+@export var fill_energy: float = 0.35  # 0 = no fill
+@export var fill_from: Vector3 = Vector3(-20, 10, 20)
+
+@export_group("Streetlight")
+@export var streetlight_color: Color = Color("ffa04a")
+@export var streetlight_energy: float = 14.0  # 0 = lamps off (day)
+@export var streetlight_range: float = 14.0
+@export var streetlight_cone_angle: float = 58.0
+@export var streetlight_attenuation: float = 0.8
+@export var streetlight_height: float = 5.6
+@export var streetlight_spacing: float = 16.0
+@export var streetlight_shadow_distance: float = 40.0  # lamps closer than this to the player cast shadows
+
+@export_group("Shop window")
+@export var shop_color: Color = Color("f6eccc")
+@export var shop_energy: float = 4.0
+@export var shop_range: float = 10.0

@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/util/defs/item_def.gd" id="1_0evhf"]
+
+[resource]
+script = ExtResource("1_0evhf")
+id = &"junk_brick"
+display_name = "Brick"
+category = &"loot"
+weight_kg = 2.3
+volume_l = 1.2
+hands = 1
+conspicuousness = 0.1
+graybox_size = Vector3(0.2, 0.06, 0.1)
+graybox_color = Color(0.6, 0.25, 0.18, 1)

@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/util/defs/item_def.gd" id="1_o4oct"]
+
+[resource]
+script = ExtResource("1_o4oct")
+id = &"loot_tv_crt_27"
+display_name = "27\" CRT TV"
+category = &"loot"
+weight_kg = 30.0
+volume_l = 90.0
+hands = 2
+street_value = 300
+conspicuousness = 1.0
+tags = Array[StringName]([&"electronics"])
+graybox_size = Vector3(0.68, 0.52, 0.5)
+graybox_color = Color(0.18, 0.18, 0.2, 1)

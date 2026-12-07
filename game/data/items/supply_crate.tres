@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/util/defs/item_def.gd" id="1_8hhdx"]
+
+[resource]
+script = ExtResource("1_8hhdx")
+id = &"supply_crate"
+display_name = "Wooden crate"
+category = &"supply"
+weight_kg = 12.0
+volume_l = 60.0
+hands = 2
+conspicuousness = 0.3
+graybox_size = Vector3(0.6, 0.4, 0.4)
+graybox_color = Color(0.55, 0.4, 0.25, 1)
