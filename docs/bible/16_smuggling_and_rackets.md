@@ -2,6 +2,15 @@
 
 Port Carver is a port, so its crime runs on the port. Almost everything illegal in the city came in on a ship, goes out on one, or pays someone who decides which containers get opened. This chapter rebuilds the criminal world around that fact: who runs which racket, how goods move, what the player does at each rung, and the overseas black market the player unlocks later.
 
+## Your product stays the core loop
+
+Growing Green, cooking Saltwater and pressing Pearls (`06_activities.md`) are still the heart of the player's money. Smuggling surrounds that loop; it never replaces it. The port changes what home production means:
+
+- **Homegrown is immune to the port.** The player's product never pays the dock tax and never gets seized at a gate. When a Quintero or Vosko shipment is seized and street prices spike, local supply is the only supply, and it sells high.
+- **The catalog feeds production.** Most of the Book's sections (Genetics, Grow, Lab, Press) exist to make the player's own product better: stronger seeds, quieter grow rooms, a higher quality ceiling, custom pill stamps.
+- **The rackets give product somewhere to go.** The Ferrante arrangement, the Mercer Boys' corners and the Quinteros' customers are all channels for what the player makes. At Rep 4, Ines Quintero's offer is a choice between selling her imports or competing against them with your own.
+- **The player's own imports** at Rep 4 are mainly inputs and equipment for bigger production, plus bulk Goods to run through fronts.
+
 It is grounded in how East Coast port crime worked around 2003, and gamified on top of that. Nothing here is a how-to. Routes, risks and paperwork are abstracted into game systems.
 
 ## What 2003 looked like (the real picture we borrow from)
