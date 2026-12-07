@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="FactionDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/util/defs/faction_def.gd" id="1_4yhg8"]
+
+[resource]
+script = ExtResource("1_4yhg8")
+id = &"faction_ferrante"
+display_name = "the Ferrante family"
+color = Color(0.62, 0.12, 0.14, 1)
+starting_treasury = 12000
+starting_turf = Array[StringName]([&"corner_kessler_7th", &"corner_dock_7th", &"corner_mercer_7th"])
+starting_members = 7
+goals = {
+"defend": 0.5,
+"expand": 0.4,
+"get_rich": 0.6,
+"lie_low": 0.2
+}

@@ -1,0 +1,6 @@
+[gd_resource type="Resource" script_class="SimTuning" format=3]
+
+[ext_resource type="Script" path="res://scripts/util/defs/sim_tuning.gd" id="1_nm2y5"]
+
+[resource]
+script = ExtResource("1_nm2y5")

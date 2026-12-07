@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="NamePoolDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/util/defs/name_pool_def.gd" id="1_2fbwy"]
+
+[resource]
+script = ExtResource("1_2fbwy")
+first_names = PackedStringArray("Darnell", "Maria", "Tommy", "Angela", "Ray", "Denise", "Luis", "Kim", "Frank", "Tasha", "Eddie", "Rosa", "Mike", "Linda", "Andre", "Carol", "Vinny", "Nadia", "Joe", "Brenda", "Hector", "Pam", "Terrence", "Gina", "Walt", "Yolanda", "Sean", "Irina", "Curtis", "Donna", "Paulie", "Keisha", "Stan", "Marisol", "Dmitri", "Sheila", "Reggie", "Theresa", "Kevin", "Lorraine")
+last_names = PackedStringArray("Hughes", "Delgado", "Kowalski", "Brennan", "Okafor", "Russo", "Mendez", "Walsh", "Petrov", "Jackson", "Santos", "Murphy", "DiNapoli", "Washington", "Novak", "Rivera", "O\'Hara", "Chen", "Grady", "Vasquez", "Lindqvist", "Morales", "Byrne", "Tate", "Castillo", "Fitzgerald", "Ivanov", "Reyes", "Sullivan", "Moretti")
+nicknames = PackedStringArray("Dice", "Peanut", "Bones", "Lefty", "Smalls", "Junior", "Moose", "Dutch", "Specs", "Biscuit", "Sticks", "Red", "Boo", "Tiny", "Slim", "Cheese")
+car_models = PackedStringArray("\'94 Crown Vic", "\'98 Camry", "\'91 Cutlass", "\'99 Civic", "\'96 Caprice", "\'01 Altima", "\'89 Bonneville", "\'97 Explorer")
+street_names = PackedStringArray("Kessler Street", "8th Avenue", "Tanner Row", "Dock Street", "Mercer", "Gilman Court")
+crew_suffixes = PackedStringArray("Kings", "Boys", "Crew", "Posse", "Lords")
+business_names = {
+&"bar": PackedStringArray("Rusty\'s", "The Low Tide Tavern", "Shamrock Lounge"),
+&"barber": PackedStringArray("Fades by Andre", "Sal\'s Barbershop"),
+&"bodega": PackedStringArray("Sunny Deli Grocery", "Reyes Bodega", "Quick Stop Food Mart"),
+&"check_cashing": PackedStringArray("Ca$h Now", "Check Express"),
+&"diner": PackedStringArray("Big Tony\'s", "The Anchor Diner", "Mel\'s Breakfast"),
+&"laundromat": PackedStringArray("Suds N Duds", "Kessler Wash Center"),
+&"liquor_store": PackedStringArray("Liquor Locker", "Mercer Wine & Spirits"),
+&"pawn_shop": PackedStringArray("Gold & Loan", "Carver Pawn"),
+&"pizzeria": PackedStringArray("Pizza Pete\'s", "Napoli Slice")
+}

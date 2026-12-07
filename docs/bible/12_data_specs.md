@@ -153,7 +153,20 @@ class_name DistrictDef extends Resource
 @export var police_response_s: int         # 120
 @export var fog_colors: Dictionary         # time_of_day -> Color
 @export var chunk_scenes: Array[PackedScene]
-@export var blocks: Array[StringName]
+@export var blocks: Array[BlockDef]        # held directly so a district loads as one resource
+@export var buildings: Array[BuildingDef]
+@export var businesses: Array[BusinessDef]
+```
+
+```gdscript
+class_name BlockDef extends Resource
+@export var id: StringName                 # block_0
+@export var display_name: String
+@export var rect: Rect2                    # meters on the 2D city plan
+@export var corners: Array[StringName]     # corner_kessler_8th: where dealers stand and turf is counted
+@export var corner_positions: Array[Vector2]
+@export var base_rent: int                 # $ per unit per month before crime and value drift
+@export var base_property_value: int
 ```
 
 ```gdscript
@@ -164,6 +177,7 @@ class_name BuildingDef extends Resource
 @export var block: StringName
 @export var kind: StringName               # residential, business, mixed, industrial, civic
 @export var units: Array[UnitDef]
+@export var plan_position: Vector2         # meters on the 2D city plan (x east, y south)
 @export var hero_interior: PackedScene     # null for procedural interiors
 @export var room_templates: Array[StringName]   # for procedural units
 @export var entry_points: Array[EntryPointDef]
@@ -200,6 +214,8 @@ class_name FactionDef extends Resource
 @export var color: Color                   # turf tint on the debug and paper map
 @export var starting_treasury: int
 @export var starting_turf: Array[StringName]   # corner ids
+@export var starting_members: int          # soldiers and dealers drawn from local citizens at new game
+@export var street_crimes: Array[StringName]   # offline crimes its soldiers commit: mugging, robbery
 @export var goals: Dictionary              # goal -> weight
 @export var products_sold: Array[StringName]
 @export var wholesale_rate: float          # what they pay the player for product, e.g. 0.40
@@ -292,7 +308,11 @@ class_name JobRankDef extends Resource
 
 class_name BusinessDef extends Resource
 @export var id: StringName                 # biz_suds_n_duds
+@export var display_name: String
+@export var kind: StringName               # bodega, diner, bar, laundromat, pawn_shop, ...
 @export var building: StringName
+@export var daily_costs: int               # sim businesses: health moves with revenue vs costs
+@export var shift_start_hour: int          # staff schedules start here
 @export var price: int
 @export var legal_income_range: Vector2i   # per day at quality 70
 @export var staff_roles: Array[StringName]
@@ -317,7 +337,7 @@ Standing is a player stat beside Reputation; its sources and tier thresholds liv
 
 ## Runtime records (sim)
 
-Records are plain classes (`RefCounted`) with `to_dict()` and `from_dict()` for saving.
+Records are plain classes (`RefCounted`) with `to_dict()` and `from_dict()` for saving. They extend `SimRecord`, which serializes every script var generically, so a new field needs no serializer code. Phase 1 added runtime fields beyond the schema below: `nickname`, `home_building`, `haunts`, travel state and `next_wake` on citizens, and the `BuildingRecord`, `BlockRecord`, `BusinessRecord`, `FactionRecord` and `CaseRecord` classes in `scripts/sim/records/`.
 
 ```gdscript
 class_name CitizenRecord extends RefCounted

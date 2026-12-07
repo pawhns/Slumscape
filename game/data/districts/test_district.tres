@@ -1,0 +1,1036 @@
+[gd_resource type="Resource" script_class="DistrictDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/util/defs/block_def.gd" id="1_8urcn"]
+[ext_resource type="Script" path="res://scripts/util/defs/building_def.gd" id="2_dslk6"]
+[ext_resource type="Script" path="res://scripts/util/defs/unit_def.gd" id="3_6s1gq"]
+[ext_resource type="Script" path="res://scripts/util/defs/business_def.gd" id="4_aeby5"]
+[ext_resource type="Script" path="res://scripts/util/defs/district_def.gd" id="5_svwnj"]
+
+[sub_resource type="Resource" id="Resource_ifdrg"]
+script = ExtResource("1_8urcn")
+id = &"block_0"
+display_name = "Kessler to Dock, 7th to 8th"
+rect = Rect2(10, 10, 90, 70)
+corners = Array[StringName]([&"corner_kessler_7th"])
+corner_positions = Array[Vector2]([Vector2(0, 0)])
+base_rent = 351
+base_property_value = 45630
+
+[sub_resource type="Resource" id="Resource_vpaom"]
+script = ExtResource("1_8urcn")
+id = &"block_1"
+display_name = "Dock to Mercer, 7th to 8th"
+rect = Rect2(120, 10, 90, 70)
+corners = Array[StringName]([&"corner_dock_7th"])
+corner_positions = Array[Vector2]([Vector2(110, 0)])
+base_rent = 454
+base_property_value = 59020
+
+[sub_resource type="Resource" id="Resource_ulgyw"]
+script = ExtResource("1_8urcn")
+id = &"block_2"
+display_name = "Mercer to Tanner, 7th to 8th"
+rect = Rect2(230, 10, 90, 70)
+corners = Array[StringName]([&"corner_mercer_7th", &"corner_tanner_7th", &"corner_tanner_8th"])
+corner_positions = Array[Vector2]([Vector2(220, 0), Vector2(330, 0), Vector2(330, 90)])
+base_rent = 484
+base_property_value = 62920
+
+[sub_resource type="Resource" id="Resource_w21mg"]
+script = ExtResource("1_8urcn")
+id = &"block_3"
+display_name = "Kessler to Dock, 8th to 9th"
+rect = Rect2(10, 100, 90, 70)
+corners = Array[StringName]([&"corner_kessler_8th", &"corner_kessler_9th"])
+corner_positions = Array[Vector2]([Vector2(0, 90), Vector2(0, 180)])
+base_rent = 362
+base_property_value = 47060
+
+[sub_resource type="Resource" id="Resource_kd7qw"]
+script = ExtResource("1_8urcn")
+id = &"block_4"
+display_name = "Dock to Mercer, 8th to 9th"
+rect = Rect2(120, 100, 90, 70)
+corners = Array[StringName]([&"corner_dock_8th", &"corner_dock_9th"])
+corner_positions = Array[Vector2]([Vector2(110, 90), Vector2(110, 180)])
+base_rent = 427
+base_property_value = 55510
+
+[sub_resource type="Resource" id="Resource_o6yef"]
+script = ExtResource("1_8urcn")
+id = &"block_5"
+display_name = "Mercer to Tanner, 8th to 9th"
+rect = Rect2(230, 100, 90, 70)
+corners = Array[StringName]([&"corner_mercer_8th", &"corner_mercer_9th", &"corner_tanner_9th"])
+corner_positions = Array[Vector2]([Vector2(220, 90), Vector2(220, 180), Vector2(330, 180)])
+base_rent = 505
+base_property_value = 65650
+
+[sub_resource type="Resource" id="Resource_crj3h"]
+script = ExtResource("3_6s1gq")
+id = &"bld_b0_0_1A"
+floor = 1
+max_occupants = 4
+
+[sub_resource type="Resource" id="Resource_h0c17"]
+script = ExtResource("3_6s1gq")
+id = &"bld_b0_0_1B"
+floor = 1
+
+[sub_resource type="Resource" id="Resource_51k3i"]
+script = ExtResource("3_6s1gq")
+id = &"bld_b0_0_2A"
+floor = 2
+max_occupants = 3
+
+[sub_resource type="Resource" id="Resource_oh0mv"]
+script = ExtResource("3_6s1gq")
+id = &"bld_b0_0_2B"
+floor = 2
+max_occupants = 4
+
+[sub_resource type="Resource" id="Resource_iqp54"]
+script = ExtResource("3_6s1gq")
+id = &"bld_b0_0_3A"
+floor = 3
+
+[sub_resource type="Resource" id="Resource_5pdr8"]
+script = ExtResource("2_dslk6")
+id = &"bld_b0_0"
+display_name = "192 Kessler St"
+district = &"district_test"
+block = &"block_0"
+kind = &"residential"
+units = Array[ExtResource("3_6s1gq")]([SubResource("Resource_crj3h"), SubResource("Resource_h0c17"), SubResource("Resource_51k3i"), SubResource("Resource_oh0mv"), SubResource("Resource_iqp54")])
+plan_position = Vector2(25, 28)
+base_price = 136890
+base_security_tier = 1
+
+[sub_resource type="Resource" id="Resource_adi3s"]
+script = ExtResource("3_6s1gq")
+id = &"bld_b0_1_1A"
+floor = 1
+max_occupants = 3
+
+[sub_resource type="Resource" id="Resource_ha7um"]
+script = ExtResource("3_6s1gq")
+id = &"bld_b0_1_1B"
+floor = 1
+
+[sub_resource type="Resource" id="Resource_i3ovp"]
+script = ExtResource("3_6s1gq")
+id = &"bld_b0_1_2A"
+floor = 2
+
+[sub_resource type="Resource" id="Resource_f6w7k"]
+script = ExtResource("3_6s1gq")
+id = &"bld_b0_1_2B"
+floor = 2
+max_occupants = 1
+
+[sub_resource type="Resource" id="Resource_svmdi"]
+script = ExtResource("2_dslk6")
+id = &"bld_b0_1"
+display_name = "102 Kessler St"
+district = &"district_test"
+block = &"block_0"
+kind = &"residential"
+units = Array[ExtResource("3_6s1gq")]([SubResource("Resource_adi3s"), SubResource("Resource_ha7um"), SubResource("Resource_i3ovp"), SubResource("Resource_f6w7k")])
+plan_position = Vector2(55, 28)
+base_price = 182520
+base_security_tier = 1
+
+[sub_resource type="Resource" id="Resource_53w6o"]
+script = ExtResource("3_6s1gq")
+id = &"bld_b0_2_1A"
+floor = 1
+max_occupants = 1
+
+[sub_resource type="Resource" id="Resource_kfq2h"]
+script = ExtResource("3_6s1gq")
+id = &"bld_b0_2_1B"
+floor = 1
+max_occupants = 3
+
+[sub_resource type="Resource" id="Resource_a0j78"]
+script = ExtResource("3_6s1gq")
+id = &"bld_b0_2_2A"
+floor = 2
+max_occupants = 3
+
+[sub_resource type="Resource" id="Resource_ufk1j"]
+script = ExtResource("3_6s1gq")
+id = &"bld_b0_2_2B"
+floor = 2
+max_occupants = 4
+
+[sub_resource type="Resource" id="Resource_d5flr"]
+script = ExtResource("2_dslk6")
+id = &"bld_b0_2"
+display_name = "158 Kessler St"
+district = &"district_test"
+block = &"block_0"
+kind = &"residential"
+units = Array[ExtResource("3_6s1gq")]([SubResource("Resource_53w6o"), SubResource("Resource_kfq2h"), SubResource("Resource_a0j78"), SubResource("Resource_ufk1j")])
+plan_position = Vector2(85, 28)
+base_price = 228150
+
+[sub_resource type="Resource" id="Resource_75n8w"]
+script = ExtResource("3_6s1gq")
+id = &"bld_b0_3_1A"
+floor = 1
+
+[sub_resource type="Resource" id="Resource_vm22n"]
+script = ExtResource("3_6s1gq")
+id = &"bld_b0_3_1B"
+floor = 1
+
+[sub_resource type="Resource" id="Resource_rvqew"]
+script = ExtResource("2_dslk6")
+id = &"bld_b0_3"
+display_name = "Sunny Deli Grocery"
+district = &"district_test"
+block = &"block_0"
+kind = &"mixed"
+units = Array[ExtResource("3_6s1gq")]([SubResource("Resource_75n8w"), SubResource("Resource_vm22n")])
+plan_position = Vector2(35, 62)
+base_price = 91260
+
+[sub_resource type="Resource" id="Resource_iwk2i"]
+script = ExtResource("2_dslk6")
+id = &"bld_b0_4"
+display_name = "Big Tony's"
+district = &"district_test"
+block = &"block_0"
+kind = &"business"
+plan_position = Vector2(75, 62)
+base_price = 91260
+base_security_tier = 2
+
+[sub_resource type="Resource" id="Resource_ouubv"]
+script = ExtResource("3_6s1gq")
+id = &"bld_b1_0_1A"
+floor = 1
+max_occupants = 1
+
+[sub_resource type="Resource" id="Resource_tqwp4"]
+script = ExtResource("3_6s1gq")
+id = &"bld_b1_0_1B"
+floor = 1
+
+[sub_resource type="Resource" id="Resource_6ba3g"]
+script = ExtResource("3_6s1gq")
+id = &"bld_b1_0_2A"
+floor = 2
+max_occupants = 4
+
+[sub_resource type="Resource" id="Resource_hfl56"]
+script = ExtResource("3_6s1gq")
+id = &"bld_b1_0_2B"
+floor = 2
+
+[sub_resource type="Resource" id="Resource_1n2w7"]
+script = ExtResource("2_dslk6")
+id = &"bld_b1_0"
+display_name = "110 Dock St"
+district = &"district_test"
+block = &"block_1"
+kind = &"residential"
+units = Array[ExtResource("3_6s1gq")]([SubResource("Resource_ouubv"), SubResource("Resource_tqwp4"), SubResource("Resource_6ba3g"), SubResource("Resource_hfl56")])
+plan_position = Vector2(135, 28)
+base_price = 177060
+base_security_tier = 1
+
+[sub_resource type="Resource" id="Resource_66a8o"]
+script = ExtResource("3_6s1gq")
+id = &"bld_b1_1_1A"
+floor = 1
+max_occupants = 4
+
+[sub_resource type="Resource" id="Resource_8m4gl"]
+script = ExtResource("3_6s1gq")
+id = &"bld_b1_1_1B"
+floor = 1
+max_occupants = 4
+
+[sub_resource type="Resource" id="Resource_emrex"]
+script = ExtResource("3_6s1gq")
+id = &"bld_b1_1_2A"
+floor = 2
+
+[sub_resource type="Resource" id="Resource_rcokg"]
+script = ExtResource("3_6s1gq")
+id = &"bld_b1_1_2B"
+floor = 2
+
+[sub_resource type="Resource" id="Resource_qqmbp"]
+script = ExtResource("3_6s1gq")
+id = &"bld_b1_1_3A"
+floor = 3
+
+[sub_resource type="Resource" id="Resource_83lll"]
+script = ExtResource("2_dslk6")
+id = &"bld_b1_1"
+display_name = "170 Dock St"
+district = &"district_test"
+block = &"block_1"
+kind = &"residential"
+units = Array[ExtResource("3_6s1gq")]([SubResource("Resource_66a8o"), SubResource("Resource_8m4gl"), SubResource("Resource_emrex"), SubResource("Resource_rcokg"), SubResource("Resource_qqmbp")])
+plan_position = Vector2(165, 28)
+base_price = 295100
+base_security_tier = 2
+
+[sub_resource type="Resource" id="Resource_gkrc4"]
+script = ExtResource("3_6s1gq")
+id = &"bld_b1_2_1A"
+floor = 1
+max_occupants = 1
+
+[sub_resource type="Resource" id="Resource_m7uob"]
+script = ExtResource("3_6s1gq")
+id = &"bld_b1_2_1B"
+floor = 1
+max_occupants = 1
+
+[sub_resource type="Resource" id="Resource_xyext"]
+script = ExtResource("3_6s1gq")
+id = &"bld_b1_2_2A"
+floor = 2
+
+[sub_resource type="Resource" id="Resource_f707g"]
+script = ExtResource("2_dslk6")
+id = &"bld_b1_2"
+display_name = "218 Dock St"
+district = &"district_test"
+block = &"block_1"
+kind = &"residential"
+units = Array[ExtResource("3_6s1gq")]([SubResource("Resource_gkrc4"), SubResource("Resource_m7uob"), SubResource("Resource_xyext")])
+plan_position = Vector2(195, 28)
+base_price = 295100
+base_security_tier = 1
+
+[sub_resource type="Resource" id="Resource_ycsae"]
+script = ExtResource("3_6s1gq")
+id = &"bld_b1_3_1A"
+floor = 1
+max_occupants = 1
+
+[sub_resource type="Resource" id="Resource_fv17p"]
+script = ExtResource("3_6s1gq")
+id = &"bld_b1_3_1B"
+floor = 1
+
+[sub_resource type="Resource" id="Resource_c1r0e"]
+script = ExtResource("2_dslk6")
+id = &"bld_b1_3"
+display_name = "The Low Tide Tavern"
+district = &"district_test"
+block = &"block_1"
+kind = &"mixed"
+units = Array[ExtResource("3_6s1gq")]([SubResource("Resource_ycsae"), SubResource("Resource_fv17p")])
+plan_position = Vector2(145, 62)
+base_price = 118040
+base_security_tier = 2
+
+[sub_resource type="Resource" id="Resource_1xml4"]
+script = ExtResource("2_dslk6")
+id = &"bld_b1_4"
+display_name = "Kessler Wash Center"
+district = &"district_test"
+block = &"block_1"
+kind = &"business"
+plan_position = Vector2(185, 62)
+base_price = 295100
+
+[sub_resource type="Resource" id="Resource_vb1tg"]
+script = ExtResource("3_6s1gq")
+id = &"bld_b2_0_1A"
+floor = 1
+
+[sub_resource type="Resource" id="Resource_7j4ed"]
+script = ExtResource("3_6s1gq")
+id = &"bld_b2_0_1B"
+floor = 1
+
+[sub_resource type="Resource" id="Resource_5kuj2"]
+script = ExtResource("3_6s1gq")
+id = &"bld_b2_0_2A"
+floor = 2
+max_occupants = 1
+
+[sub_resource type="Resource" id="Resource_fqbyh"]
+script = ExtResource("2_dslk6")
+id = &"bld_b2_0"
+display_name = "140 Mercer St"
+district = &"district_test"
+block = &"block_2"
+kind = &"residential"
+units = Array[ExtResource("3_6s1gq")]([SubResource("Resource_vb1tg"), SubResource("Resource_7j4ed"), SubResource("Resource_5kuj2")])
+plan_position = Vector2(245, 28)
+base_price = 251680
+base_security_tier = 1
+
+[sub_resource type="Resource" id="Resource_kmv30"]
+script = ExtResource("3_6s1gq")
+id = &"bld_b2_1_1A"
+floor = 1
+
+[sub_resource type="Resource" id="Resource_8fqlg"]
+script = ExtResource("3_6s1gq")
+id = &"bld_b2_1_1B"
+floor = 1
+
+[sub_resource type="Resource" id="Resource_dg7do"]
+script = ExtResource("3_6s1gq")
+id = &"bld_b2_1_2A"
+floor = 2
+
+[sub_resource type="Resource" id="Resource_urdj0"]
+script = ExtResource("2_dslk6")
+id = &"bld_b2_1"
+display_name = "180 Mercer St"
+district = &"district_test"
+block = &"block_2"
+kind = &"residential"
+units = Array[ExtResource("3_6s1gq")]([SubResource("Resource_kmv30"), SubResource("Resource_8fqlg"), SubResource("Resource_dg7do")])
+plan_position = Vector2(275, 28)
+base_price = 188760
+base_security_tier = 2
+
+[sub_resource type="Resource" id="Resource_d26pa"]
+script = ExtResource("3_6s1gq")
+id = &"bld_b2_2_1A"
+floor = 1
+max_occupants = 3
+
+[sub_resource type="Resource" id="Resource_qrn2x"]
+script = ExtResource("3_6s1gq")
+id = &"bld_b2_2_1B"
+floor = 1
+
+[sub_resource type="Resource" id="Resource_thtvy"]
+script = ExtResource("3_6s1gq")
+id = &"bld_b2_2_2A"
+floor = 2
+
+[sub_resource type="Resource" id="Resource_62d1e"]
+script = ExtResource("3_6s1gq")
+id = &"bld_b2_2_2B"
+floor = 2
+max_occupants = 3
+
+[sub_resource type="Resource" id="Resource_g6h80"]
+script = ExtResource("3_6s1gq")
+id = &"bld_b2_2_3A"
+floor = 3
+max_occupants = 3
+
+[sub_resource type="Resource" id="Resource_i3ocf"]
+script = ExtResource("2_dslk6")
+id = &"bld_b2_2"
+display_name = "212 Mercer St"
+district = &"district_test"
+block = &"block_2"
+kind = &"residential"
+units = Array[ExtResource("3_6s1gq")]([SubResource("Resource_d26pa"), SubResource("Resource_qrn2x"), SubResource("Resource_thtvy"), SubResource("Resource_62d1e"), SubResource("Resource_g6h80")])
+plan_position = Vector2(305, 28)
+base_price = 125840
+
+[sub_resource type="Resource" id="Resource_u58xe"]
+script = ExtResource("3_6s1gq")
+id = &"bld_b2_3_1A"
+floor = 1
+
+[sub_resource type="Resource" id="Resource_skg7g"]
+script = ExtResource("3_6s1gq")
+id = &"bld_b2_3_1B"
+floor = 1
+max_occupants = 4
+
+[sub_resource type="Resource" id="Resource_330y5"]
+script = ExtResource("2_dslk6")
+id = &"bld_b2_3"
+display_name = "Gold & Loan"
+district = &"district_test"
+block = &"block_2"
+kind = &"mixed"
+units = Array[ExtResource("3_6s1gq")]([SubResource("Resource_u58xe"), SubResource("Resource_skg7g")])
+plan_position = Vector2(255, 62)
+base_price = 188760
+
+[sub_resource type="Resource" id="Resource_dpos6"]
+script = ExtResource("2_dslk6")
+id = &"bld_b2_4"
+display_name = "Fades by Andre"
+district = &"district_test"
+block = &"block_2"
+kind = &"business"
+plan_position = Vector2(295, 62)
+base_price = 125840
+base_security_tier = 2
+
+[sub_resource type="Resource" id="Resource_dy8sd"]
+script = ExtResource("3_6s1gq")
+id = &"bld_b3_0_1A"
+floor = 1
+max_occupants = 3
+
+[sub_resource type="Resource" id="Resource_kw407"]
+script = ExtResource("3_6s1gq")
+id = &"bld_b3_0_1B"
+floor = 1
+
+[sub_resource type="Resource" id="Resource_tg8tn"]
+script = ExtResource("3_6s1gq")
+id = &"bld_b3_0_2A"
+floor = 2
+max_occupants = 4
+
+[sub_resource type="Resource" id="Resource_l8iwk"]
+script = ExtResource("3_6s1gq")
+id = &"bld_b3_0_2B"
+floor = 2
+max_occupants = 1
+
+[sub_resource type="Resource" id="Resource_tjvk8"]
+script = ExtResource("3_6s1gq")
+id = &"bld_b3_0_3A"
+floor = 3
+max_occupants = 3
+
+[sub_resource type="Resource" id="Resource_5vk1u"]
+script = ExtResource("2_dslk6")
+id = &"bld_b3_0"
+display_name = "150 Kessler St"
+district = &"district_test"
+block = &"block_3"
+kind = &"residential"
+units = Array[ExtResource("3_6s1gq")]([SubResource("Resource_dy8sd"), SubResource("Resource_kw407"), SubResource("Resource_tg8tn"), SubResource("Resource_l8iwk"), SubResource("Resource_tjvk8")])
+plan_position = Vector2(25, 118)
+base_price = 141180
+base_security_tier = 2
+
+[sub_resource type="Resource" id="Resource_l3yvc"]
+script = ExtResource("3_6s1gq")
+id = &"bld_b3_1_1A"
+floor = 1
+max_occupants = 4
+
+[sub_resource type="Resource" id="Resource_q41ky"]
+script = ExtResource("3_6s1gq")
+id = &"bld_b3_1_1B"
+floor = 1
+max_occupants = 1
+
+[sub_resource type="Resource" id="Resource_l1ipr"]
+script = ExtResource("3_6s1gq")
+id = &"bld_b3_1_2A"
+floor = 2
+max_occupants = 1
+
+[sub_resource type="Resource" id="Resource_wlsyl"]
+script = ExtResource("3_6s1gq")
+id = &"bld_b3_1_2B"
+floor = 2
+max_occupants = 4
+
+[sub_resource type="Resource" id="Resource_vwml1"]
+script = ExtResource("2_dslk6")
+id = &"bld_b3_1"
+display_name = "198 Kessler St"
+district = &"district_test"
+block = &"block_3"
+kind = &"residential"
+units = Array[ExtResource("3_6s1gq")]([SubResource("Resource_l3yvc"), SubResource("Resource_q41ky"), SubResource("Resource_l1ipr"), SubResource("Resource_wlsyl")])
+plan_position = Vector2(55, 118)
+base_price = 235300
+base_security_tier = 2
+
+[sub_resource type="Resource" id="Resource_2r6wn"]
+script = ExtResource("3_6s1gq")
+id = &"bld_b3_2_1A"
+floor = 1
+max_occupants = 1
+
+[sub_resource type="Resource" id="Resource_381oo"]
+script = ExtResource("3_6s1gq")
+id = &"bld_b3_2_1B"
+floor = 1
+max_occupants = 3
+
+[sub_resource type="Resource" id="Resource_15vk2"]
+script = ExtResource("3_6s1gq")
+id = &"bld_b3_2_2A"
+floor = 2
+max_occupants = 1
+
+[sub_resource type="Resource" id="Resource_smne7"]
+script = ExtResource("3_6s1gq")
+id = &"bld_b3_2_2B"
+floor = 2
+
+[sub_resource type="Resource" id="Resource_v2kff"]
+script = ExtResource("3_6s1gq")
+id = &"bld_b3_2_3A"
+floor = 3
+max_occupants = 1
+
+[sub_resource type="Resource" id="Resource_yguf4"]
+script = ExtResource("2_dslk6")
+id = &"bld_b3_2"
+display_name = "192 Kessler St"
+district = &"district_test"
+block = &"block_3"
+kind = &"residential"
+units = Array[ExtResource("3_6s1gq")]([SubResource("Resource_2r6wn"), SubResource("Resource_381oo"), SubResource("Resource_15vk2"), SubResource("Resource_smne7"), SubResource("Resource_v2kff")])
+plan_position = Vector2(85, 118)
+base_price = 94120
+base_security_tier = 1
+
+[sub_resource type="Resource" id="Resource_ir0ir"]
+script = ExtResource("3_6s1gq")
+id = &"bld_b3_3_1A"
+floor = 1
+max_occupants = 1
+
+[sub_resource type="Resource" id="Resource_ek5d8"]
+script = ExtResource("3_6s1gq")
+id = &"bld_b3_3_1B"
+floor = 1
+max_occupants = 1
+
+[sub_resource type="Resource" id="Resource_ougsf"]
+script = ExtResource("2_dslk6")
+id = &"bld_b3_3"
+display_name = "Mercer Wine & Spirits"
+district = &"district_test"
+block = &"block_3"
+kind = &"mixed"
+units = Array[ExtResource("3_6s1gq")]([SubResource("Resource_ir0ir"), SubResource("Resource_ek5d8")])
+plan_position = Vector2(35, 152)
+base_price = 235300
+base_security_tier = 2
+
+[sub_resource type="Resource" id="Resource_m3pg7"]
+script = ExtResource("2_dslk6")
+id = &"bld_b3_4"
+display_name = "Napoli Slice"
+district = &"district_test"
+block = &"block_3"
+kind = &"business"
+plan_position = Vector2(75, 152)
+base_price = 235300
+base_security_tier = 1
+
+[sub_resource type="Resource" id="Resource_ywkjs"]
+script = ExtResource("3_6s1gq")
+id = &"bld_b4_0_1A"
+floor = 1
+max_occupants = 3
+
+[sub_resource type="Resource" id="Resource_nfcw7"]
+script = ExtResource("3_6s1gq")
+id = &"bld_b4_0_1B"
+floor = 1
+max_occupants = 4
+
+[sub_resource type="Resource" id="Resource_emj0t"]
+script = ExtResource("3_6s1gq")
+id = &"bld_b4_0_2A"
+floor = 2
+max_occupants = 1
+
+[sub_resource type="Resource" id="Resource_6heii"]
+script = ExtResource("3_6s1gq")
+id = &"bld_b4_0_2B"
+floor = 2
+max_occupants = 1
+
+[sub_resource type="Resource" id="Resource_wckih"]
+script = ExtResource("3_6s1gq")
+id = &"bld_b4_0_3A"
+floor = 3
+max_occupants = 4
+
+[sub_resource type="Resource" id="Resource_b3r2w"]
+script = ExtResource("2_dslk6")
+id = &"bld_b4_0"
+display_name = "118 Dock St"
+district = &"district_test"
+block = &"block_4"
+kind = &"residential"
+units = Array[ExtResource("3_6s1gq")]([SubResource("Resource_ywkjs"), SubResource("Resource_nfcw7"), SubResource("Resource_emj0t"), SubResource("Resource_6heii"), SubResource("Resource_wckih")])
+plan_position = Vector2(135, 118)
+base_price = 111020
+base_security_tier = 1
+
+[sub_resource type="Resource" id="Resource_5na23"]
+script = ExtResource("3_6s1gq")
+id = &"bld_b4_1_1A"
+floor = 1
+
+[sub_resource type="Resource" id="Resource_wx7oc"]
+script = ExtResource("3_6s1gq")
+id = &"bld_b4_1_1B"
+floor = 1
+max_occupants = 3
+
+[sub_resource type="Resource" id="Resource_7exhx"]
+script = ExtResource("3_6s1gq")
+id = &"bld_b4_1_2A"
+floor = 2
+max_occupants = 3
+
+[sub_resource type="Resource" id="Resource_3wsnv"]
+script = ExtResource("2_dslk6")
+id = &"bld_b4_1"
+display_name = "106 Dock St"
+district = &"district_test"
+block = &"block_4"
+kind = &"residential"
+units = Array[ExtResource("3_6s1gq")]([SubResource("Resource_5na23"), SubResource("Resource_wx7oc"), SubResource("Resource_7exhx")])
+plan_position = Vector2(165, 118)
+base_price = 111020
+base_security_tier = 2
+
+[sub_resource type="Resource" id="Resource_7r60v"]
+script = ExtResource("2_dslk6")
+id = &"bld_b4_2"
+display_name = "Mercer Park court"
+district = &"district_test"
+block = &"block_4"
+kind = &"civic"
+plan_position = Vector2(195, 118)
+base_price = 222040
+
+[sub_resource type="Resource" id="Resource_l31o2"]
+script = ExtResource("3_6s1gq")
+id = &"bld_b4_3_1A"
+floor = 1
+
+[sub_resource type="Resource" id="Resource_i0a2p"]
+script = ExtResource("3_6s1gq")
+id = &"bld_b4_3_1B"
+floor = 1
+max_occupants = 1
+
+[sub_resource type="Resource" id="Resource_h5m2u"]
+script = ExtResource("2_dslk6")
+id = &"bld_b4_3"
+display_name = "The Low Tide Tavern"
+district = &"district_test"
+block = &"block_4"
+kind = &"mixed"
+units = Array[ExtResource("3_6s1gq")]([SubResource("Resource_l31o2"), SubResource("Resource_i0a2p")])
+plan_position = Vector2(145, 152)
+base_price = 277550
+
+[sub_resource type="Resource" id="Resource_8pxl0"]
+script = ExtResource("2_dslk6")
+id = &"bld_b4_4"
+display_name = "Ca$h Now"
+district = &"district_test"
+block = &"block_4"
+kind = &"business"
+plan_position = Vector2(185, 152)
+base_price = 111020
+base_security_tier = 2
+
+[sub_resource type="Resource" id="Resource_gan66"]
+script = ExtResource("3_6s1gq")
+id = &"bld_b5_0_1A"
+floor = 1
+
+[sub_resource type="Resource" id="Resource_y8t6n"]
+script = ExtResource("3_6s1gq")
+id = &"bld_b5_0_1B"
+floor = 1
+
+[sub_resource type="Resource" id="Resource_eeo14"]
+script = ExtResource("3_6s1gq")
+id = &"bld_b5_0_2A"
+floor = 2
+
+[sub_resource type="Resource" id="Resource_dwkgw"]
+script = ExtResource("3_6s1gq")
+id = &"bld_b5_0_2B"
+floor = 2
+
+[sub_resource type="Resource" id="Resource_c834y"]
+script = ExtResource("3_6s1gq")
+id = &"bld_b5_0_3A"
+floor = 3
+max_occupants = 4
+
+[sub_resource type="Resource" id="Resource_lijxv"]
+script = ExtResource("2_dslk6")
+id = &"bld_b5_0"
+display_name = "158 Mercer St"
+district = &"district_test"
+block = &"block_5"
+kind = &"residential"
+units = Array[ExtResource("3_6s1gq")]([SubResource("Resource_gan66"), SubResource("Resource_y8t6n"), SubResource("Resource_eeo14"), SubResource("Resource_dwkgw"), SubResource("Resource_c834y")])
+plan_position = Vector2(245, 118)
+base_price = 262600
+base_security_tier = 2
+
+[sub_resource type="Resource" id="Resource_4acd1"]
+script = ExtResource("3_6s1gq")
+id = &"bld_b5_1_1A"
+floor = 1
+max_occupants = 4
+
+[sub_resource type="Resource" id="Resource_xjjb7"]
+script = ExtResource("3_6s1gq")
+id = &"bld_b5_1_1B"
+floor = 1
+
+[sub_resource type="Resource" id="Resource_ft6lc"]
+script = ExtResource("3_6s1gq")
+id = &"bld_b5_1_2A"
+floor = 2
+max_occupants = 4
+
+[sub_resource type="Resource" id="Resource_5oitw"]
+script = ExtResource("3_6s1gq")
+id = &"bld_b5_1_2B"
+floor = 2
+max_occupants = 1
+
+[sub_resource type="Resource" id="Resource_dnxs1"]
+script = ExtResource("2_dslk6")
+id = &"bld_b5_1"
+display_name = "162 Mercer St"
+district = &"district_test"
+block = &"block_5"
+kind = &"residential"
+units = Array[ExtResource("3_6s1gq")]([SubResource("Resource_4acd1"), SubResource("Resource_xjjb7"), SubResource("Resource_ft6lc"), SubResource("Resource_5oitw")])
+plan_position = Vector2(275, 118)
+base_price = 262600
+base_security_tier = 2
+
+[sub_resource type="Resource" id="Resource_yrdmq"]
+script = ExtResource("3_6s1gq")
+id = &"bld_b5_2_1A"
+floor = 1
+max_occupants = 1
+
+[sub_resource type="Resource" id="Resource_ilndi"]
+script = ExtResource("3_6s1gq")
+id = &"bld_b5_2_1B"
+floor = 1
+max_occupants = 1
+
+[sub_resource type="Resource" id="Resource_i0h0m"]
+script = ExtResource("3_6s1gq")
+id = &"bld_b5_2_2A"
+floor = 2
+max_occupants = 3
+
+[sub_resource type="Resource" id="Resource_1rfvs"]
+script = ExtResource("3_6s1gq")
+id = &"bld_b5_2_2B"
+floor = 2
+max_occupants = 1
+
+[sub_resource type="Resource" id="Resource_vx4iw"]
+script = ExtResource("3_6s1gq")
+id = &"bld_b5_2_3A"
+floor = 3
+max_occupants = 3
+
+[sub_resource type="Resource" id="Resource_g6xgg"]
+script = ExtResource("2_dslk6")
+id = &"bld_b5_2"
+display_name = "218 Mercer St"
+district = &"district_test"
+block = &"block_5"
+kind = &"residential"
+units = Array[ExtResource("3_6s1gq")]([SubResource("Resource_yrdmq"), SubResource("Resource_ilndi"), SubResource("Resource_i0h0m"), SubResource("Resource_1rfvs"), SubResource("Resource_vx4iw")])
+plan_position = Vector2(305, 118)
+base_price = 131300
+base_security_tier = 2
+
+[sub_resource type="Resource" id="Resource_xheiy"]
+script = ExtResource("3_6s1gq")
+id = &"bld_b5_3_1A"
+floor = 1
+max_occupants = 4
+
+[sub_resource type="Resource" id="Resource_8rmum"]
+script = ExtResource("3_6s1gq")
+id = &"bld_b5_3_1B"
+floor = 1
+
+[sub_resource type="Resource" id="Resource_6tlqr"]
+script = ExtResource("2_dslk6")
+id = &"bld_b5_3"
+display_name = "Quick Stop Food Mart"
+district = &"district_test"
+block = &"block_5"
+kind = &"mixed"
+units = Array[ExtResource("3_6s1gq")]([SubResource("Resource_xheiy"), SubResource("Resource_8rmum")])
+plan_position = Vector2(255, 152)
+base_price = 196950
+base_security_tier = 1
+
+[sub_resource type="Resource" id="Resource_dk14b"]
+script = ExtResource("2_dslk6")
+id = &"bld_b5_4"
+display_name = "Mel's Breakfast"
+district = &"district_test"
+block = &"block_5"
+kind = &"business"
+plan_position = Vector2(295, 152)
+base_price = 131300
+
+[sub_resource type="Resource" id="Resource_d5atu"]
+script = ExtResource("4_aeby5")
+id = &"biz_bld_b0_3"
+display_name = "Sunny Deli Grocery"
+kind = &"bodega"
+building = &"bld_b0_3"
+price = 91260
+legal_income_range = Vector2i(260, 380)
+daily_costs = 300
+shift_start_hour = 7
+staff_roles = Array[StringName]([&"staff", &"staff", &"staff"])
+
+[sub_resource type="Resource" id="Resource_43qna"]
+script = ExtResource("4_aeby5")
+id = &"biz_bld_b0_4"
+display_name = "Big Tony's"
+kind = &"diner"
+building = &"bld_b0_4"
+price = 91260
+legal_income_range = Vector2i(320, 460)
+daily_costs = 380
+shift_start_hour = 6
+staff_roles = Array[StringName]([&"staff", &"staff", &"staff", &"staff", &"staff"])
+
+[sub_resource type="Resource" id="Resource_331be"]
+script = ExtResource("4_aeby5")
+id = &"biz_bld_b1_3"
+display_name = "The Low Tide Tavern"
+kind = &"bar"
+building = &"bld_b1_3"
+price = 118040
+legal_income_range = Vector2i(300, 520)
+daily_costs = 390
+shift_start_hour = 16
+staff_roles = Array[StringName]([&"staff", &"staff", &"staff", &"staff"])
+
+[sub_resource type="Resource" id="Resource_n2wax"]
+script = ExtResource("4_aeby5")
+id = &"biz_bld_b1_4"
+display_name = "Kessler Wash Center"
+kind = &"laundromat"
+building = &"bld_b1_4"
+price = 295100
+legal_income_range = Vector2i(160, 240)
+daily_costs = 190
+shift_start_hour = 8
+staff_roles = Array[StringName]([&"staff", &"staff"])
+
+[sub_resource type="Resource" id="Resource_h6vh3"]
+script = ExtResource("4_aeby5")
+id = &"biz_bld_b2_3"
+display_name = "Gold & Loan"
+kind = &"pawn_shop"
+building = &"bld_b2_3"
+price = 188760
+legal_income_range = Vector2i(200, 360)
+daily_costs = 260
+shift_start_hour = 10
+staff_roles = Array[StringName]([&"staff", &"staff"])
+
+[sub_resource type="Resource" id="Resource_pwa37"]
+script = ExtResource("4_aeby5")
+id = &"biz_bld_b2_4"
+display_name = "Fades by Andre"
+kind = &"barber"
+building = &"bld_b2_4"
+price = 125840
+legal_income_range = Vector2i(150, 230)
+daily_costs = 180
+staff_roles = Array[StringName]([&"staff", &"staff", &"staff"])
+
+[sub_resource type="Resource" id="Resource_8b0go"]
+script = ExtResource("4_aeby5")
+id = &"biz_bld_b3_3"
+display_name = "Mercer Wine & Spirits"
+kind = &"liquor_store"
+building = &"bld_b3_3"
+price = 235300
+legal_income_range = Vector2i(280, 400)
+daily_costs = 320
+shift_start_hour = 11
+staff_roles = Array[StringName]([&"staff", &"staff", &"staff"])
+
+[sub_resource type="Resource" id="Resource_klhrl"]
+script = ExtResource("4_aeby5")
+id = &"biz_bld_b3_4"
+display_name = "Napoli Slice"
+kind = &"pizzeria"
+building = &"bld_b3_4"
+price = 235300
+legal_income_range = Vector2i(300, 420)
+daily_costs = 350
+shift_start_hour = 11
+staff_roles = Array[StringName]([&"staff", &"staff", &"staff", &"staff", &"staff"])
+
+[sub_resource type="Resource" id="Resource_txydr"]
+script = ExtResource("4_aeby5")
+id = &"biz_bld_b4_3"
+display_name = "The Low Tide Tavern"
+kind = &"bar"
+building = &"bld_b4_3"
+price = 277550
+legal_income_range = Vector2i(300, 520)
+daily_costs = 390
+shift_start_hour = 16
+staff_roles = Array[StringName]([&"staff", &"staff", &"staff", &"staff"])
+
+[sub_resource type="Resource" id="Resource_ssw8i"]
+script = ExtResource("4_aeby5")
+id = &"biz_bld_b4_4"
+display_name = "Ca$h Now"
+kind = &"check_cashing"
+building = &"bld_b4_4"
+price = 111020
+legal_income_range = Vector2i(220, 320)
+daily_costs = 260
+staff_roles = Array[StringName]([&"staff", &"staff"])
+
+[sub_resource type="Resource" id="Resource_gcd4h"]
+script = ExtResource("4_aeby5")
+id = &"biz_bld_b5_3"
+display_name = "Quick Stop Food Mart"
+kind = &"bodega"
+building = &"bld_b5_3"
+price = 196950
+legal_income_range = Vector2i(260, 380)
+daily_costs = 300
+shift_start_hour = 7
+staff_roles = Array[StringName]([&"staff", &"staff", &"staff"])
+
+[sub_resource type="Resource" id="Resource_wrs5i"]
+script = ExtResource("4_aeby5")
+id = &"biz_bld_b5_4"
+display_name = "Mel's Breakfast"
+kind = &"diner"
+building = &"bld_b5_4"
+price = 131300
+legal_income_range = Vector2i(320, 460)
+daily_costs = 380
+shift_start_hour = 6
+staff_roles = Array[StringName]([&"staff", &"staff", &"staff", &"staff", &"staff"])
+
+[resource]
+script = ExtResource("5_svwnj")
+id = &"district_test"
+display_name = "Test District"
+population_capacity = 154
+blocks = Array[ExtResource("1_8urcn")]([SubResource("Resource_ifdrg"), SubResource("Resource_vpaom"), SubResource("Resource_ulgyw"), SubResource("Resource_w21mg"), SubResource("Resource_kd7qw"), SubResource("Resource_o6yef")])
+buildings = Array[ExtResource("2_dslk6")]([SubResource("Resource_5pdr8"), SubResource("Resource_svmdi"), SubResource("Resource_d5flr"), SubResource("Resource_rvqew"), SubResource("Resource_iwk2i"), SubResource("Resource_1n2w7"), SubResource("Resource_83lll"), SubResource("Resource_f707g"), SubResource("Resource_c1r0e"), SubResource("Resource_1xml4"), SubResource("Resource_fqbyh"), SubResource("Resource_urdj0"), SubResource("Resource_i3ocf"), SubResource("Resource_330y5"), SubResource("Resource_dpos6"), SubResource("Resource_5vk1u"), SubResource("Resource_vwml1"), SubResource("Resource_yguf4"), SubResource("Resource_ougsf"), SubResource("Resource_m3pg7"), SubResource("Resource_b3r2w"), SubResource("Resource_3wsnv"), SubResource("Resource_7r60v"), SubResource("Resource_h5m2u"), SubResource("Resource_8pxl0"), SubResource("Resource_lijxv"), SubResource("Resource_dnxs1"), SubResource("Resource_g6xgg"), SubResource("Resource_6tlqr"), SubResource("Resource_dk14b")])
+businesses = Array[ExtResource("4_aeby5")]([SubResource("Resource_d5atu"), SubResource("Resource_43qna"), SubResource("Resource_331be"), SubResource("Resource_n2wax"), SubResource("Resource_h6vh3"), SubResource("Resource_pwa37"), SubResource("Resource_8b0go"), SubResource("Resource_klhrl"), SubResource("Resource_txydr"), SubResource("Resource_ssw8i"), SubResource("Resource_gcd4h"), SubResource("Resource_wrs5i")])

@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="FactionDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/util/defs/faction_def.gd" id="1_uaa3j"]
+
+[resource]
+script = ExtResource("1_uaa3j")
+id = &"faction_mercer_boys"
+display_name = "the Mercer Boys"
+color = Color(0.95, 0.75, 0.15, 1)
+starting_treasury = 4000
+starting_turf = Array[StringName]([&"corner_kessler_9th", &"corner_dock_9th", &"corner_mercer_9th", &"corner_tanner_9th"])
+starting_members = 9
+goals = {
+"defend": 0.3,
+"expand": 0.6,
+"lie_low": 0.1,
+"retaliate": 0.5
+}
+street_crimes = Array[StringName]([&"mugging", &"robbery"])
