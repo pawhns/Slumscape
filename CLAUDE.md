@@ -1,10 +1,10 @@
-# CLAUDE.md: Possession With Intent
+# CLAUDE.md: Slumscape
 
 This file tells Claude Code how to work on this project. Read it fully at the start of every session.
 
 ## What this project is
 
-**Possession With Intent** (codename **Low Tide**) is a single-player, first-person crime sandbox set in Port Carver, a fictional East Coast port city, in 2003. There is no plot. Home is a four-step ladder: a motel room, a garage apartment, the Carver Arms, and a harbor penthouse (`07_economy.md`). The player is a nameless, broke nobody who climbs two ladders at once: street crime and legal work. The city runs on its own through an A-Life simulation, and everything the player does leaves a lasting mark. The look is **Print Run**: PS2 textures and lighting with baked ink linework and grime, finished by a gritty grade (crushed blacks, teal shadows, sodium highlights, grain) and post silhouette lines. Halftone prints are only for special screens, at native resolution up to 4K (see `10_art_direction.md`).
+**Slumscape** (codename **Low Tide**) is a single-player, first-person crime sandbox set in Port Carver, a fictional East Coast port city, in 2003. There is no plot. Home is a four-step ladder: a motel room, a garage apartment, the Carver Arms, and a harbor penthouse (`07_economy.md`). The player is a nameless, broke nobody who climbs two ladders at once: street crime and legal work. The city runs on its own through an A-Life simulation, and everything the player does leaves a lasting mark. The look is **Print Run**: PS2 textures and lighting with baked ink linework and grime, finished by a gritty grade (crushed blacks, teal shadows, sodium highlights, grain) and post silhouette lines. Halftone prints are only for special screens, at native resolution up to 4K (see `10_art_direction.md`).
 
 Engine: **Godot 4 (latest stable 4.x), GDScript with static typing.** Platform: Windows PC on Steam.
 
@@ -36,9 +36,11 @@ The full design lives in `docs/bible/`. It is the source of truth. When code and
 | Path | Contents |
 | --- | --- |
 | `docs/bible/` | Design bible (source of truth) |
-| `docs/bible/reference/print_run_v5.glsl` | Print Run shader reference (process color + grit, and the two-ink mode) |
+| `docs/bible/reference/` | `print_run_post.gdshader` and `skin.gdshader` (the main look), `print_run_v5.glsl` (halftone prints for special screens) |
 | `prototype/` | three.js look prototype. Reference only: never copy its code into the game, port the ideas |
 | `tools/npc_pipeline/` | Python reference pipeline for MakeHuman-based citizens and the wardrobe |
+| `tools/texture_bake/` | Bakes the look (ink edges, grime, grain) into albedo textures; run on every imported texture |
+| `reference/godot_look_test/` | Tested Godot 4.5 project with the post shader, skin shader and day and night light presets. Start Phase 2 from here |
 | `design/map/` | City base map: Tiled project, lots table, growth history. The world builder imports this |
 | `game/` | The Godot project (created in Phase 0) |
 

@@ -6,6 +6,7 @@
 <script type="module">
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { GLTFExporter } from 'three/addons/exporters/GLTFExporter.js';
 
 const W = 1600, H = 900;
 const renderer = new THREE.WebGLRenderer({antialias:false, preserveDrawingBuffer:true});
@@ -754,6 +755,13 @@ const fsScene = new THREE.Scene(); fsScene.add(quad);
 const fsCam = new THREE.OrthographicCamera(-1,1,1,-1,0,1);
 const camera = new THREE.PerspectiveCamera(72, W/H, 0.1, 300);
 
+window.exportGLB = async (cfg) => {
+  const scene = street(cfg);
+  const drop=[]; scene.traverse(o=>{ if(o.isLight) drop.push(o); if(o.isMesh){ if(o.userData.skin) o.name='SKIN_'+(o.name||'m'); if(o.material && o.material.transparent && !o.material.map) drop.push(o); } });
+  drop.forEach(o=>o.parent && o.parent.remove(o)); scene.fog=null; scene.background=null;
+  const ab = await new GLTFExporter().parseAsync(scene, {binary:true, maxTextureSize:1024});
+  const b=new Uint8Array(ab); let s=''; for(let i=0;i<b.length;i+=0x8000) s+=String.fromCharCode.apply(null,b.subarray(i,i+0x8000)); return btoa(s);
+};
 window.renderShot = (cfg) => {
   const scene = cfg.closet ? growCloset() : street(cfg);
   if(cfg.closet){ camera.position.set(0.6,1.6,1.8); camera.lookAt(-0.9,1.1,-3.2 + 0); }

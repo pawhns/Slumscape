@@ -2,7 +2,7 @@
 
 ## The game in one paragraph
 
-Possession With Intent is a first-person crime sandbox set in Port Carver, a dying East Coast port city, in 2003. You play a nameless nobody with an $8,000 debt and no job. You grow and cook product and get it onto the streets, first through the mob for a cut and later through your own dealers. You rob homes and stores, steal cars, collect debts, work humiliating gig jobs that double as scouting, and slowly buy your way into owning the buildings you used to rent in. The city lives on its own: citizens work and sleep, rival crews deal and get arrested, factions go to war, police chase whoever is loudest. Everything you do changes it for good. It is built like a PS2 game and printed like a 2003 flyer.
+Slumscape is a first-person crime sandbox set in Port Carver, a dying East Coast port city, in 2003. You play a nameless nobody with an $8,000 debt and no job. You grow and cook product and get it onto the streets, first through the mob for a cut and later through your own dealers. You rob homes and stores, steal cars, collect debts, work humiliating gig jobs that double as scouting, and slowly buy your way into owning the buildings you used to rent in. The city lives on its own: citizens work and sleep, rival crews deal and get arrested, factions go to war, police chase whoever is loudest. Everything you do changes it for good. It is built like a PS2 game and printed like a 2003 flyer.
 
 ## Elevator pitch
 
@@ -83,6 +83,7 @@ These are the working rules this bible is built on. They are paraphrased from wi
 
 ## Working title and naming
 
-- Title: **Possession With Intent**. Abbreviation in code and files: `pwi`.
+- Title: **Slumscape**. Abbreviation in code and files: `slumscape` (folders, project name) and `ss_` only where a short prefix is needed.
+- Meaning: the game is a portrait of a city's worst blocks and what the player builds on top of them. The view changes as you climb, from the motel window to the penthouse balcony, but it's the same slum.
 - Codename and internal tide motif: **Low Tide**.
-- The title's double meaning (possession of product, possession of property) is the theme: see `01_world.md`.
+- Name check (Dec 2026): no game, Steam or itch.io listing named Slumscape was found. Before spending money on it (store page, domain, trademark), search the USPTO trademark database and register the domain and Steam app name together.

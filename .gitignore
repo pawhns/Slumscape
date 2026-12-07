@@ -8,3 +8,5 @@ prototype/renders/
 tools/npc_pipeline/assets/
 __pycache__/
 .DS_Store
+reference/godot_look_test/assets/*.glb
+reference/godot_look_test/.godot/

@@ -151,6 +151,27 @@ Ground surfaces get the lightest lines, because cracks and seams inked as hard a
 
 ![PS2, inked post-only and hybrid compared](img/style_comparison_3way.jpg)
 
+## Godot implementation (tested)
+
+The locked look runs in Godot 4.5.1 (Forward+). The test project is `reference/godot_look_test/`: it loads the prototype street (exported from the three.js prototype as glTF with baked textures) and renders day and night frames headlessly. These are the values to start from.
+
+**Post (`print_run_post.gdshader`):** a 2 by 2 quad parented to the camera, with an unshaded spatial shader that reads the screen, depth and normal-roughness buffers.
+- **Ink lines:** where depth jumps more than 6% or normals turn more than about 55 degrees, sampled 1.6 px apart at 1080p. Lines fade to 30% by 70 m and are broken slightly with noise so they look hand-inked.
+- **Skin mask:** skin materials write `ROUGHNESS = 0.13` (`skin.gdshader`). The post erodes that mask by one sample and drops lines inside it to 5%, so faces and hands get only their outer silhouette.
+- **Grade:** gamma 1.12, teal shadows (0.90, 0.98, 1.04), sodium highlights (1.06, 1.00, 0.88), saturation 1.08, 64-step banding with a 2 px dither, 18% paper tint, paper fibre, 3.5% grain in 2 px cells, rare smudges, 12% corner burn, 1.4 px red and blue misregistration.
+
+**Materials:** standard materials with nearest filtering and mipmaps, Lambert diffuse and no specular. Roughness is 1.0 everywhere except skin.
+
+**Day preset:** linear tonemap; background `#b4c2d2`; ambient `#a8bcd4` at 0.75; depth fog `#c9b49a` from 35 to 160 m (curve 1.4, sky unaffected); sun `#ffb870` at 1.9 from low east with shadows to 90 m; a cool fill `#6f8fc0` at 0.35 from the opposite side; SSAO radius 0.8, intensity 1.2.
+
+**Night preset:** background `#05050a`; ambient `#3a4468` at 0.45; depth fog from 20 to 110 m; glow on (threshold 1.2). Streetlights are downward spotlights (`#ffa04a`, energy 14, range 14 m, 58 degree cone), every 16 m on both sides, with shadows within 40 m of the player. Shop windows get an omni light (`#f6eccc`, energy 4, range 10 m).
+
+**Texture bake (`tools/texture_bake/print_bake.py`):** bakes ink on real edges, grime and grain into every albedo at 2x, with presets by material (the line-strength table above). Run it as a batch before import or wrap it in an editor import script. Skin is baked without ink.
+
+**Performance note:** the quad post is simple and costs one full-screen pass. If profiling at 4K shows it is too slow, move the same math into a `CompositorEffect` compute pass; the numbers stay the same.
+
+![three.js prototype and Godot 4.5 side by side](img/godot_look_test.jpg)
+
 ## NPC faces: PS2 photo-scan heads
 
 PS2-era games built faces by photographing real people from the front (and sometimes the side), projecting the photo onto a low-poly head, and shrinking the texture down. The result is the uncanny, slightly smeared realism the era is remembered for. This game uses the same method.

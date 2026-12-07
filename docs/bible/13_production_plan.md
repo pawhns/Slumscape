@@ -38,7 +38,7 @@ Part-time development roughly doubles this. Each phase ends with a tagged build 
 
 **Tasks**
 - [ ] Create the Godot project with the folder structure in chapter 11.
-- [ ] Pin the Godot version. Set Jolt physics, Forward+ renderer, linear texture filtering with mipmaps.
+- [ ] Pin the Godot version (4.5 or newer; the look test runs on 4.5.1). Set Jolt physics, Forward+ renderer (the post needs the normal-roughness buffer), nearest texture filtering with mipmaps for the PS2 texel look.
 - [ ] Add GUT. Create one passing test.
 - [ ] Create autoload stubs: `Events`, `GameClock`, `World`, `Economy`, `Heat`, `SaveManager`, `Settings`, `AudioDirector`, `Debug`.
 - [ ] Implement `GameClock` fully (minutes, hours, days, weeks, time scale, signals) with tests.
@@ -91,8 +91,8 @@ Part-time development roughly doubles this. Each phase ends with a tagged build 
 - [ ] Doors (all states, careful open), drawers, windows, light switches.
 - [ ] Holding and carrying: one-handed, two-handed with walk speed and view blocking, throwing with charge.
 - [ ] Inventory: pockets and a volume-based bag, with the diegetic bag view and a list view.
-- [ ] Rendering: native-resolution pipeline up to 4K, the `print_lit` and `print_unlit` material shaders (vertex lighting, fog to paper), the fluoro mask pass, and the two-pass print `CompositorEffect` (plates pass with LUT ink fitting and linework; print pass with stabilized, merging, anti-aliased dots, misregistration and paper), porting `reference/print_post_prototype.glsl`, with the Mercer Flats inks and all four times of day.
-- [ ] The style test from `10_art_direction.md`: one graybox street corner of Mercer Flats, printed.
+- [ ] Rendering, from the tested look (`reference/godot_look_test/`, chapter 10 "Godot implementation"): `print_run_post.gdshader` on the player camera, `skin.gdshader` on all skin materials, the texture bake (`tools/texture_bake/print_bake.py`) run on every imported albedo, the day and night light and environment presets, native resolution up to 4K. The halftone process and two-ink prints (`print_run_v5.glsl`) are only needed later for wanted posters, the Ledger and photo mode.
+- [ ] The style test: rebuild the look test's day and night frames in the game project and match `docs/bible/img/godot_look_test.jpg`.
 - [ ] Noise events: the player emits typed sound events with radii (surface multipliers included) through `Events`.
 - [ ] A test room ("the gym") with every interactable type, surfaces and lighting cases.
 
@@ -376,6 +376,9 @@ If the gate fails, the next phase is a redesign of whatever testers found weakes
 ---
 
 ## Phase 16: Hardening, accessibility, Steam, demo
+
+> Before the Steam page: confirm the name. Search the USPTO trademark database for "Slumscape" in class 9 and 41, check Steam and itch.io again, and register the domain and social handles the same week.
+
 
 **Tasks**
 - [ ] Performance pass to the budgets in chapter 11 on the target hardware.
