@@ -23,6 +23,7 @@ var _skin_mat: ShaderMaterial
 ## as in the reference (a lit shop at noon read as a white billboard).
 var _night_lit: Array[MeshInstance3D] = []
 var _window_rng: RandomNumberGenerator = RandomNumberGenerator.new()
+var _shop_front: MeshInstance3D
 
 
 func _ready() -> void:
@@ -60,6 +61,7 @@ func set_night(on: bool) -> void:
 	var lit: StandardMaterial3D = _lit_mat()
 	for m: MeshInstance3D in _night_lit:
 		m.material_overlay = lit if on else null
+	_shop_front.material_override = _mat(Color("8a5e3a")) if on else _mat(Color("3a4048"))  # lit by the shop light, not self-lit
 
 
 func _mat(c: Color) -> StandardMaterial3D:
@@ -123,7 +125,7 @@ func _building(side: int, seg: Array, c: Color, storefront: bool) -> void:
 				_night_lit.append(pane)
 			_box(Vector3(0.35, 0.12, 1.4), Vector3(facade_x - side * 0.15, y - 0.9, z), c.lightened(0.2), root)  # sill: edge for the ink
 	if storefront:
-		_night_lit.append(_box(Vector3(0.1, 2.4, w - 1.5), Vector3(facade_x - side * 0.03, SIDEWALK_TOP + 1.5, zc), Color("3a4048"), root))
+		_shop_front = _box(Vector3(0.1, 2.4, w - 1.5), Vector3(facade_x - side * 0.03, SIDEWALK_TOP + 1.5, zc), Color("3a4048"), root)
 		_box(Vector3(1.4, 0.25, w - 0.5), Vector3(facade_x - side * 0.7, SIDEWALK_TOP + 3.0, zc), Color("5a2a2a"), root)  # awning
 
 
@@ -135,7 +137,7 @@ func _lit_mat() -> StandardMaterial3D:
 		return _lit_cache
 	var m := StandardMaterial3D.new()
 	_lit_cache = m
-	m.albedo_color = Color("f6eccc")
+	m.albedo_color = Color("f2c672")  # amber, as the concept night windows
 	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST_WITH_MIPMAPS
 	return m

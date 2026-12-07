@@ -78,9 +78,9 @@ The locked look runs in Godot 4.5.1 (Forward+). The test project is `reference/g
 
 **Materials:** standard materials with nearest filtering and mipmaps, Lambert diffuse and no specular. Roughness is 1.0 everywhere except skin.
 
-**Day preset:** linear tonemap; background `#b4c2d2`; ambient `#a8bcd4` at 0.75; depth fog `#c9b49a` from 35 to 160 m (curve 1.4, sky unaffected); sun `#ffb870` at 1.9 from low east with shadows to 90 m; a cool fill `#6f8fc0` at 0.35 from the opposite side; SSAO radius 0.8, intensity 1.2.
+**Day preset:** linear tonemap; background `#bcc8d2`; ambient `#b3aea6` (neutral, so day shadows read grey-brown as in `final_look.jpg`) at 0.75; depth fog `#c9b49a` from 35 to 160 m (curve 1.4, sky unaffected); sun `#ffb870` at 1.9 from low east with shadows to 90 m; a neutral fill `#98a0aa` at 0.35 from the opposite side; SSAO radius 0.8, intensity 1.2.
 
-**Night preset:** background `#05050a`; ambient `#3a4468` at 0.45; depth fog from 20 to 110 m; glow on (threshold 1.2). Streetlights are downward spotlights (`#ffa04a`, energy 14, range 14 m, 58 degree cone), every 16 m on both sides, with shadows within 40 m of the player. Shop windows get an omni light (`#f6eccc`, energy 4, range 10 m).
+**Night preset:** background `#05050a`; ambient `#333547` at 0.45; depth fog from 20 to 110 m; glow on (threshold 1.2). Streetlights are downward spotlights (`#ffa04a`, energy 18, range 14 m, 58 degree cone), every 16 m on both sides, with shadows within 40 m of the player. Shop windows get an omni light (`#f6eccc`, energy 4, range 10 m). Lit apartment windows are amber (`#f2c672`), not white.
 
 **Texture bake (`tools/texture_bake/print_bake.py`):** bakes ink on real edges, grime and grain into every albedo at 2x, with presets by material (the line-strength table above). Run it as a batch before import or wrap it in an editor import script. Skin is baked without ink.
 
@@ -406,6 +406,42 @@ Claude builds most 3D assets directly in Blender on the developer's PC, through 
 6. Claude places it in the Godot test scene under day and night presets and screenshots it in the final look before calling it done.
 
 **Setup (once, on the desktop):** install Blender 4.x, install the `blender-mcp` add-on and its MCP server, add the server to Claude Code, open Blender and start the add-on's connection, then check that Claude Code can list the scene. MPFB2 goes into the same Blender install.
+
+## Building the city (decided)
+
+Port Carver is built the way open-world studios build cities: blockout for scale first, then passes that each add one layer. No street gets detail until the whole city stands in white boxes and feels right to move through. Each pass has an owner (a Claude agent with one goal), a brief, and a review before the next pass starts.
+
+### The passes
+
+| # | Pass | What it adds | Proven when |
+| --- | --- | --- | --- |
+| 1 | **Whitebox** | Every building on the launch map as a plain mass at real size from `design/map/lots_v2.json`: footprints, floor counts, street and sidewalk widths, alleys, the rail cut, the waterfront. No textures | Walking the city at jog speed feels like the right size: a block takes about as long as the map says, landmarks are visible from where they should be |
+| 2 | **Layout and flow** | Routes and reasons to move: shortcuts, back alleys that connect, fences to climb, rooftops reachable from fire escapes, dead ends that pay off, police sightlines, chase loops, hiding spots. Uses the Phase 2 movement metrics (mantle 0.5 to 1.6 m, door 0.9 m) | A chase can be broken in every block; no alley is empty for no reason |
+| 3 | **Architecture** | The modular kit and hero buildings replace the masses: facades, storefronts, stoops, fire escapes, roofs | The skyline and each street read as Port Carver without signs |
+| 4 | **Set dressing** | Street furniture, clutter, decals, cracks, stains, trash, parked cars, fences | No 10 m stretch of street is bare |
+| 5 | **Lived in** | What residents leave behind, by who lives there in the sim: laundry lines, window AC units, varied curtains, kids' bikes, satellite dishes, notes on doors, a chair on the stoop | Two buildings of the same model never look alike |
+| 6 | **Stories** | Small scenes that tell what happened without words: an eviction pile, a burned-out store boarded up, a memorial on a pole, a car on blocks, a rival crew's tags crossed out. Sim history drives the ones that change (closures, arrests, turf) | Every block has at least three scenes a player would stop to look at |
+| 7 | **Signs and brands** | Store signs, parody brands, posters for in-world events, graffiti by faction turf, street names, house numbers (chapter 01) | Every storefront has a name and every block has a tag |
+| 8 | **Light and mood** | Per-place light: lit windows that follow who is home, shop hours, neon, flicker, dark spots that are safe to hide in | Day and night both pass the style test; a tester can find the darkest spot on the block |
+| 9 | **Exploration** | Rewards for poking around: rooftop stashes, a loose fence plank, a hidden way into a yard, overheard spots, views worth the climb. Ties into systems (stash spots, fence contacts, burglary targets) rather than collectibles for their own sake | A playtester who leaves the main street finds something worth it within two minutes in every block |
+
+### The agents
+
+Each pass after the whitebox is run by an agent with one goal, working street by street and alley by alley. An agent writes a brief per block in `design/blocks/<block_id>.md` (what it will add and why, with references), then builds it, then hands screenshots to the critic.
+
+| Agent | Goal | Owns passes |
+| --- | --- | --- |
+| Surveyor | Scale and accuracy: real measurements, map fidelity, traversal metrics, budgets | 1, and checks every later pass for scale and budget |
+| Runner | Flow and fun of movement: routes, shortcuts, chases, rooftops, hiding | 2, 9 |
+| Architect | The kit and hero buildings, each district's palette | 3 |
+| Dresser | Props, clutter and decals in the district's grime level | 4 |
+| Resident | The people who live here: what their homes and stoops say about them, from sim data | 5 |
+| Storyteller | Scenes, history, and the ones that change with the sim | 6 |
+| Sign painter | Signs, brands, posters, graffiti, all in chapter 01's voice (no em dashes, sincere not winking) | 7 |
+| Gaffer | Lighting and mood | 8 |
+| Critic | Plays the block at player height, day and night, against `final_look.jpg` and the "proven when" column; sends work back with notes | Reviews every pass |
+
+Agents run in parallel on different blocks, never two on the same block in the same pass. The developer reviews each block after pass 9 and can send any pass back. Placements live as data (scenes per block under `scenes/world/blocks/`, props and scenes listed per lot) so the sim can swap a story scene when the world changes.
 
 ## Reference board
 

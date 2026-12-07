@@ -4,8 +4,8 @@ extends Resource
 ## Data, not code: tune in data/tuning/light_*.tres.
 
 @export_group("Environment")
-@export var background_color: Color = Color("b4c2d2")
-@export var ambient_color: Color = Color("a8bcd4")
+@export var background_color: Color = Color("bcc8d2")
+@export var ambient_color: Color = Color("b3aea6")
 @export var ambient_energy: float = 0.75
 @export var tonemap_mode: Environment.ToneMapper = Environment.TONE_MAPPER_LINEAR
 @export var fog_color: Color = Color("c9b49a")
@@ -25,7 +25,7 @@ extends Resource
 @export var sun_shadow_distance: float = 90.0
 
 @export_group("Fill")
-@export var fill_color: Color = Color("6f8fc0")
+@export var fill_color: Color = Color("98a0aa")
 @export var fill_energy: float = 0.35  # 0 = no fill
 @export var fill_from: Vector3 = Vector3(-20, 10, 20)
 
