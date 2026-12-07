@@ -10,3 +10,6 @@ __pycache__/
 .DS_Store
 reference/godot_look_test/assets/*.glb
 reference/godot_look_test/.godot/
+
+# Demo videos are large; shared directly, not versioned
+docs/demo/

@@ -54,8 +54,9 @@ func _draw_rings() -> void:
 		mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 		_mesh.material_override = mat
 		scene.add_child(_mesh)
-	for l: Label3D in _labels:
-		l.queue_free()
+	for l: Variant in _labels:
+		if is_instance_valid(l): # freed already when the scene they lived in changed
+			(l as Label3D).queue_free()
 	_labels.clear()
 	_imesh.clear_surfaces()
 	if _rings.is_empty():
