@@ -6,7 +6,7 @@ Almost all UI lives in the world as objects the player holds or looks at. The de
 
 - A center dot (crosshair), white, 3 px at 1080p.
 - An interaction label under the dot when looking at something usable.
-- Captions: stamped letter tiles with voice blips (see Audio, Voice).
+- Captions: a tinted box with words appearing as they are spoken, and voice blips (see Audio, Voice).
 
 Everything else is diegetic. A **flat HUD** accessibility option mirrors time, money, heat and the current order on screen.
 
@@ -94,35 +94,32 @@ Three stations play in cars, homes and businesses with radios. All music is orig
 
 ### Voice: there is none (captions carry every line)
 
-Slumscape has no voice acting. Every spoken line is printed on screen as it is spoken, one letter at a time, and each speaker has a **voice blip**: a short sound per letter that gives them a pitch, a speed and a temperament without words. It follows the games that made this work: Animal Crossing's babble, Undertale's per-character text sounds, Banjo-Kazooie's gibberish, Celeste's voice blips. Reference mockup: `reference/captions_mockup.png` (built from `reference/captions_mockup.html`).
+Slumscape has no voice acting. Every spoken line is printed on screen as it is spoken, one word at a time, and each speaker has a **voice blip**: short sounds per letter that give them a pitch, a speed and a temperament without words. It follows the games that made this work: Animal Crossing's babble, Undertale's per-character text sounds, Banjo-Kazooie's gibberish, Celeste's voice blips. Reference mockup: `reference/captions_mockup.png` (built from `reference/captions_mockup.html`).
 
 This cuts the largest outsourced cost in the budget, lets every line be rewritten until launch, and lets the A-Life sim generate dialogue (gossip, news, customer texts) that a recorded game could never voice.
 
-#### The look: stamped tiles
+#### The look: a tinted box, words appearing
 
-Every letter sits in its own sharp-cornered box, like a label stamped one character at a time, inked to match Print Run. The tiles sit inside one larger black box, which keeps them readable on any frame.
+Captions are deliberately plain so they never fight the inked, gritty frame. A line sits in a tinted black box and its words appear one at a time as the character speaks. When the line finishes, the player's replies appear in boxes underneath.
 
 | Element | Spec |
 | --- | --- |
-| Container | One black box (#0E0E0E) per line, square corners, a hard 5 px shadow, a faint paper-colored inner rule 6 px in. Lines are left-aligned inside it. Main dialogue boxes are 1180 px wide at 1080p and sit low and centered |
-| Tile | Paper color (#ECE2C8), 2 px ink border (#151515), square corners, a 3 px hard ink drop shadow down and right, a faint red misregistration edge on the left (1 px). Width from the glyph's advance plus padding; narrow glyphs (I, punctuation) get narrow tiles |
-| Letters | Archivo Black (OFL), uppercase, ink color. Size: 25 px tiles at 1080p on Medium |
-| Jitter | Each tile gets a small seeded rotation (±1.6°) and vertical offset (±1.2 px). The seed is the line id, so a line always looks the same when replayed |
-| Words | 3 px between tiles in a word, 16 px between words; lines wrap on whole words, left-aligned, at most 3 rows |
-| Speaker tag | A paper tab overlapping the box's top-left edge: name in Anton, ink letters, with an 8 px stripe in the speaker's faction color (Ferrante red, police blue, Quintero green, Vosko orange, neutral gray). The color is never the only cue: the name is always there |
-| Emphasis | Words marked `*` in the script print as ink tiles with amber borders and letters |
-| Shouting | Red tiles (#B3261E) with paper letters, double jitter, faster blips |
-| Whispering | Small gray tiles, no drop shadow, no blips, a soft breath sound per word |
-| Barks | Small, dimmer tiles in a small black box placed toward the speaker. If the speaker is off screen, the line sits at the nearest screen edge with a direction tab (◀ ▶ ▲ ▼) pointing at them |
-| Radio, TV, phone | A blue label-maker strip (embossed light letters, slight tilt) in a black box at the top left, so speech from a device never reads as someone in the room |
-| Player choices | The silent protagonist's replies print as small full lines in a black box at the lower right, numbered with amber keys, with no blips. The selected one is paper; the others are dimmed |
+| Box | Black at 74% opacity, square corners, a hairline inner edge (white at 6%). A 5 px stripe on the left edge in the speaker's faction color. 1040 px wide at 1080p, low and centered, text left-aligned |
+| Speaker name | Anton, letter-spaced, in the faction color, above the text inside the box (Ferrante red, police blue, Quintero green, Vosko orange, neutral gray). The name is always shown, so color is never the only cue |
+| Text | Fira Sans SemiBold (OFL), sentence case, warm off-white (#F1EAD8). 31 px at 1080p on Medium. At most 3 rows; longer lines split |
+| Emphasis | Words marked `*` in the script print in amber (#E8A33D) |
+| Shouting | The box stripe and text flash red for a beat, the text is set in capitals, and words appear faster |
+| Whispering | Smaller, dimmer text in a lighter tint; no blips, a soft breath per word |
+| Replies | After the line finishes, each reply appears in its own tinted box under the line, numbered. The selected reply gets an amber left edge and amber number. A small tag on the right shows what a reply touches (PROMISE, $400, REP 2). Silent choices are bracketed: [Say nothing.] |
+| Barks | One short line in a small tinted box, no stripe, the speaker's role in gray caps (NEIGHBOR, COP). Placed toward the speaker; off screen, it sits at the nearest edge with a direction arrow (◀ ▶ ▲ ▼) |
+| Radio, TV, phone | A small tinted box at the top left with a blue stripe and the source in blue caps (WCRV 1180), so device speech never reads as someone in the room |
 
 #### How a line plays
 
-1. The speaker tag appears.
-2. Letters stamp in left to right. Each new tile lands at 125% size and -6° and settles in 80 ms, with the speaker's blip.
-3. Punctuation pauses the stamping: comma 120 ms, period, question and exclamation 300 ms, ellipsis 500 ms.
-4. A finished line holds for `max(2.0 s, 0.06 s per character)`, then lifts away in one frame (no fade; fades look modern).
+1. The box and speaker name appear.
+2. Words appear left to right. Each word fades in over 60 ms with the speaker's blips for that word.
+3. Punctuation pauses: comma 120 ms, period, question and exclamation 300 ms, ellipsis 500 ms.
+4. A finished line holds for `max(2.0 s, 0.06 s per character)`, then fades out over 120 ms. If the player must answer, the line stays and the replies appear under it.
 5. Interact finishes the current line instantly; interact again skips to the next.
 
 #### Voice blips
@@ -140,28 +137,28 @@ Each speaker has a `VoiceProfile`:
 
 - Vowels blip a little higher than consonants, so a line has a melody instead of a buzz.
 - Emphasized words blip louder and higher. Questions rise in pitch over the last word.
-- Blips are **spatialized** at the speaker's head and occluded like any sound, so a conversation through a wall is muffled tiles with muffled blips.
+- Blips are **spatialized** at the speaker's head and occluded like any sound, so a conversation through a wall is dimmed text with muffled blips.
 - Named contacts get a unique profile. Civilians draw from 6 profiles per gender at v1, varied by pitch per citizen so no two neighbors sound alike.
 - Barks use one or two longer syllables (a grunt, a "huh?") instead of per-letter blips.
 
 #### Sound captions
 
-Threat sounds that matter to stealth are captioned for players who can't hear them: `[FOOTSTEPS]`, `[DOOR]`, `[SIREN]`, `[DOG BARKING]`, `[GLASS BREAKS]`. They use the small dim tiles with a direction tab, on by default, and can be turned off.
+Threat sounds that matter to stealth are captioned for players who can't hear them: `[FOOTSTEPS]`, `[DOOR]`, `[SIREN]`, `[DOG BARKING]`, `[GLASS BREAKS]`. They use the small bark box with a direction arrow, on by default, and can be turned off.
 
 #### Readability and settings
 
 - **Caption size:** Small, Medium, Large, Extra Large.
-- **Caption style:** Stamped (default), or **Plain**: standard text on a dark box, for anyone who finds the tiles hard to read.
-- **Typing:** Stamp (default) or Instant.
+- **Typing:** Word by word (default) or Instant.
+- **Box opacity:** 50% to 100%.
 - **Blip volume:** its own slider, under Dialogue.
 - **The log:** every line the player has heard is saved in the notebook's Conversations page, searchable by speaker. With no voice, players need a way to reread what they missed.
 
 #### Implementation notes
 
 - Captions draw on a `CanvasLayer` above the post-process quad, so the ink lines, grain and grade never touch them. Readability first.
-- One `CaptionLine` Control draws tiles with `draw_rect` and `draw_char` in `_draw()`, which is cheaper and more controllable than one Label per letter. A `CaptionDirector` autoload queues lines, places barks, and resolves overlaps (at most one main line and three barks on screen).
-- Script lines live in `DialogueLine` resources with the text, emphasis marks, mood and speaker id. Blips are triggered from the same tick that stamps a tile, so sound and letter never drift apart.
-- Localization: tile width comes from the glyph advance, so accented Latin works as is. CJK uses wider square tiles and every-other-character blips.
+- One `CaptionLine` Control wraps a `RichTextLabel` and reveals words by raising `visible_characters` word by word; a small custom `RichTextEffect` handles the per-word fade and the amber emphasis. A `CaptionDirector` autoload queues lines, places barks, and resolves overlaps (at most one main line and three barks on screen).
+- Script lines live in `DialogueLine` resources with the text, emphasis marks, mood and speaker id. Blips are triggered from the same tick that reveals a word, so sound and text never drift apart.
+- Localization: Fira Sans covers Latin, Greek and Cyrillic; CJK falls back to Noto Sans CJK and reveals per character instead of per word.
 
 ### Music outside the radio
 

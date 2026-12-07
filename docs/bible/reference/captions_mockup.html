@@ -1,71 +1,52 @@
 <!DOCTYPE html><html><head><meta charset="utf-8"><style>
-@font-face{font-family:Archivo;src:url('file:///usr/share/fonts/truetype/google-fonts/ofl/archivoblack/ArchivoBlack-Regular.ttf')}
+@font-face{font-family:Fira;src:url('file:///usr/share/fonts/truetype/google-fonts/ofl/firasans/FiraSans-SemiBold.ttf')}
+@font-face{font-family:FiraM;src:url('file:///usr/share/fonts/truetype/google-fonts/ofl/firasans/FiraSans-Medium.ttf')}
 @font-face{font-family:Anton;src:url('file:///usr/share/fonts/truetype/google-fonts/ofl/anton/Anton-Regular.ttf')}
-body{margin:0;background:#111;font-family:Archivo;width:1600px}
-.panel{position:relative;width:1600px;height:840px;background-size:1600px 840px;image-rendering:pixelated;overflow:hidden}
-.lbl{position:absolute;left:0;top:0;background:#111;color:#e8a33d;font:16px Archivo;padding:6px 12px;letter-spacing:1px;z-index:5}
-.cap{position:absolute;left:50%;transform:translateX(-50%);bottom:60px;width:1180px;text-align:left}
-.box{background:#0e0e0e;border:2px solid #0e0e0e;outline:1px solid rgba(236,226,200,.18);outline-offset:-6px;padding:18px 22px 20px;box-shadow:5px 5px 0 rgba(0,0,0,.6);position:relative}
-.cap .box{padding-top:26px}
-.cap .tag{position:absolute;top:-16px;left:18px;margin:0}
-.tag{display:inline-block;background:#ece2c8;color:#151515;border:2px solid #0e0e0e;font:20px Anton;letter-spacing:3px;padding:3px 12px 2px;border-left:8px solid var(--c);margin-bottom:8px;box-shadow:3px 3px 0 rgba(0,0,0,.55)}
-.line{display:flex;flex-wrap:wrap;justify-content:flex-start;gap:10px 16px}
-.w{display:inline-flex;gap:3px}
-.t{display:inline-block;width:30px;height:40px;line-height:42px;text-align:center;font-size:25px;color:#151515;background:#ece2c8;
- border:2px solid #151515;box-shadow:3px 3px 0 #000, -1px 0 0 rgba(200,40,40,.45);position:relative}
-.t.n{width:20px}
-.t.inv{background:#0e0e0e;color:#e8a33d;border-color:#e8a33d;box-shadow:3px 3px 0 #000}
-.t.red{background:#b3261e;color:#f1e6cc}
-.t.new{transform:scale(1.25) rotate(-6deg)!important;box-shadow:5px 5px 0 #0d0d0d}
-.t.ghost{opacity:.0}
-.t.cur{background:#151515;width:8px;border-color:#151515;animation:none}
-.small .t{width:20px;height:27px;line-height:29px;font-size:16px;border-width:1.5px;box-shadow:2px 2px 0 #0d0d0d}
-.small .t.n{width:13px}
-.bark{position:absolute}
-.arrow{display:inline-block;background:#ece2c8;color:#0e0e0e;font:18px Archivo;padding:2px 8px;margin-right:6px;vertical-align:top;height:27px;line-height:29px}
-.dim .t{background:#b9b09a;color:#2a2a2a}
-.choice{display:flex;flex-direction:column;align-items:flex-start;gap:10px;position:absolute;right:80px;bottom:150px}
-.choice .row{display:flex;align-items:center;gap:10px}
-.key{background:#e8a33d;color:#151515;font:18px Archivo;border:2px solid #151515;width:28px;height:28px;line-height:30px;text-align:center;box-shadow:2px 2px 0 #0d0d0d}
-.radio{position:absolute;left:40px;top:70px}
-.dym{display:inline-flex;gap:2px;background:#1c3a7a;padding:5px 8px;box-shadow:3px 3px 0 #000;transform:rotate(-1.2deg)}
-.dym span{color:#e9eef7;font:18px Anton;letter-spacing:2px;text-shadow:1px 1px 0 #0d1a3a}
-.note{position:absolute;right:20px;top:14px;color:#efe5cc;font:14px Archivo;background:rgba(0,0,0,.65);padding:6px 10px;max-width:420px;line-height:1.35}
+@font-face{font-family:Archivo;src:url('file:///usr/share/fonts/truetype/google-fonts/ofl/archivoblack/ArchivoBlack-Regular.ttf')}
+body{margin:0;background:#0b0b0b;width:1600px}
+.p{position:relative;width:1600px;height:840px;background-size:1600px 840px;overflow:hidden}
+.lbl{position:absolute;left:0;top:0;background:#0b0b0b;color:#e8a33d;font:18px Archivo;padding:7px 14px;z-index:9}
+.sub{position:absolute;left:0;top:38px;background:rgba(11,11,11,.8);color:#ddd3bb;font:14px Archivo;padding:6px 14px;max-width:560px;line-height:1.35;z-index:9}
+.wrap{position:absolute;left:50%;transform:translateX(-50%);bottom:56px;width:1040px}
+.box{background:rgba(6,6,6,.74);border:2px solid rgba(232,163,61,.0);padding:20px 28px 22px;position:relative;
+ box-shadow:inset 0 0 0 1px rgba(255,255,255,.06)}
+.box::before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:var(--c)}
+.name{font:22px Anton;letter-spacing:3px;color:var(--c);margin-bottom:6px}
+.text{font:31px Fira;color:#f1ead8;line-height:42px}
+.text .w{display:inline}
+.text .em{color:#e8a33d}
+.text .fade{opacity:.35}
+.text .gone{opacity:0}
+.opts{margin-top:10px;display:flex;flex-direction:column;gap:6px}
+.o{background:rgba(6,6,6,.62);padding:9px 18px 9px 12px;font:24px FiraM;color:#c9c1ad;display:flex;align-items:center;gap:14px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.05)}
+.o .k{font:18px Archivo;color:#0b0b0b;background:#8b8476;width:28px;height:28px;line-height:30px;text-align:center}
+.o.sel{color:#f1ead8;background:rgba(6,6,6,.8);box-shadow:inset 3px 0 0 #e8a33d, inset 0 0 0 1px rgba(232,163,61,.35)}
+.o.sel .k{background:#e8a33d}
+.o .tag{margin-left:auto;font:15px Archivo;letter-spacing:1px;color:#8b8476}
+.bark{position:absolute;background:rgba(6,6,6,.7);padding:8px 14px;font:22px Fira;color:#d8d0bc}
+.bark b{font:17px Anton;letter-spacing:2px;color:#8b8476;margin-right:10px;font-weight:normal}
+.radio{position:absolute;left:30px;top:100px;background:rgba(6,6,6,.7);padding:9px 16px;font:21px Fira;color:#d8d0bc;box-shadow:inset 4px 0 0 #3d6fb6}
+.radio b{font:16px Anton;letter-spacing:2px;color:#6f9be0;margin-right:10px;font-weight:normal}
 </style></head><body>
-<div class="panel" style="background-image:url(day.png)"><div class="lbl">1. DIALOGUE, MID-LINE (DAY)</div>
-<div class="note">Letters stamp in one at a time with a voice blip each. The newest tile lands big and tilted, then settles. Bold words flip to ink with amber letters. Everything sits in one black box.</div>
-<div class="cap"><div class="box"><div class="tag" style="--c:#c0392b">ROSA</div>
-<div class="line" id="l1"></div></div></div></div>
 
-<div class="panel" style="background-image:url(night.png)"><div class="lbl">2. SHOUT + OFF-SCREEN BARK (NIGHT)</div>
-<div class="note">Shouts print red and jitter. Barks are small, dimmer tiles at the screen edge facing the speaker, with a direction tab.</div>
-<div class="bark small dim box" style="left:30px;top:320px;padding:10px 14px"><span class="arrow">&#9664;</span><span class="line" id="b1" style="display:inline-flex"></span></div>
-<div class="cap"><div class="box"><div class="tag" style="--c:#3d6fb6">COP</div><div class="line" id="l2"></div></div></div></div>
+<div class="p" style="background-image:url(day.png)"><div class="lbl">1. LINE APPEARING, WORD BY WORD</div>
+<div class="sub">Tinted black box, plain readable type. Each word fades in with the speaker's blip; the newest word is still coming in.</div>
+<div class="wrap"><div class="box" style="--c:#c0392b"><div class="name">ROSA</div>
+<div class="text" id="t1"></div></div></div></div>
 
-<div class="panel" style="background-image:url(nport.png)"><div class="lbl">3. REPLY CHOICES + RADIO</div>
-<div class="note">The silent protagonist's choices print as full lines, no blips. Radio and TV use a label-maker strip so off-screen speech never reads as someone in the room.</div>
-<div class="radio box" style="padding:12px 14px"><div class="dym" id="r1"></div></div>
-<div class="choice box" id="ch"></div></div>
+<div class="p" style="background-image:url(night.png)"><div class="lbl">2. LINE DONE, REPLIES UNDERNEATH</div>
+<div class="sub">When the line finishes, your replies appear in boxes under it. Amber marks the selected one; tags show what a reply touches.</div>
+<div class="bark" style="left:30px;top:330px"><b>&#9664; NEIGHBOR</b>Who's out there?</div>
+<div class="wrap"><div class="box" style="--c:#c0392b"><div class="name">ROSA</div>
+<div class="text">You're late again. My father thinks debt is about money. It's about <span class="em">knowing where someone sleeps.</span></div></div>
+<div class="opts">
+<div class="o sel"><span class="k">1</span>I'll have it Friday.<span class="tag">PROMISE</span></div>
+<div class="o"><span class="k">2</span>Pay half now.<span class="tag">$400</span></div>
+<div class="o"><span class="k">3</span>[Say nothing.]</div>
+<div class="o"><span class="k">4</span>Your father doesn't scare me.<span class="tag">REP 2</span></div>
+</div></div></div>
+
 <script>
-function tiles(el, words, opt={}){
-  let seed=opt.seed||1; const rnd=()=>{seed=(seed*9301+49297)%233280;return seed/233280};
-  let total=words.join(' ').replace(/ /g,'').length, shown=opt.shown??total, k=0;
-  words.forEach(w=>{const wd=document.createElement('span');wd.className='w';
-    let inv=w.startsWith('*'); if(inv) w=w.slice(1);
-    for(const ch of w){ if(k>=shown) break; const t=document.createElement('span');
-      t.className='t'+(/[.,'!?I1]/.test(ch)?' n':'')+(inv?' inv':'')+(opt.red?' red':'')+(k==shown-1&&opt.stamp?' new':'');
-      const r=(rnd()-.5)*(opt.red?7:3.2), y=(rnd()-.5)*(opt.red?6:2.5);
-      t.style.transform=`translateY(${y}px) rotate(${r}deg)`; t.textContent=ch; wd.appendChild(t); k++; }
-    if(wd.children.length) el.appendChild(wd);
-  });
-  if(opt.cursor){const c=document.createElement('span');c.className='t cur';el.appendChild(c)}
-}
-tiles(document.getElementById('l1'),"YOU'RE LATE AGAIN. MY FATHER THINKS DEBT IS ABOUT MONEY. IT'S ABOUT *KNOWING *WHERE".split(' '),{seed:7,stamp:true,cursor:true});
-tiles(document.getElementById('l2'),"HEY! HANDS WHERE I CAN SEE 'EM!".split(' '),{seed:3,red:true});
-tiles(document.getElementById('b1'),"WHO'S THERE?".split(' '),{seed:5});
-const r=document.getElementById('r1');"WCRV 1180  BUCK: I BLAME THE FLUORIDE.".split('').forEach(c=>{const s=document.createElement('span');s.textContent=c==' '?' ':c;r.appendChild(s)});
-const ch=document.getElementById('ch');
-[["1","TELL HER YOU'LL HAVE IT FRIDAY."],["2","SAY NOTHING."],["3","PAY HALF NOW."]].forEach(([k,t],i)=>{const row=document.createElement('div');row.className='row';
- row.innerHTML=`<span class="key">${k}</span>`; const l=document.createElement('span');l.className='line small'+(i?' dim':'');l.style.display='inline-flex';
- tiles(l,t.split(' '),{seed:11+i}); row.appendChild(l); ch.appendChild(row)});
+const ws="You're late again. My father thinks debt is about money. It's about *knowing *where".split(' ');
+const t=document.getElementById('t1');ws.forEach((w,i)=>{const s=document.createElement('span');s.className='w'+(w[0]=='*'?' em':'')+(i==ws.length-1?' fade':'');s.textContent=w.replace('*','')+' ';t.appendChild(s)});
 </script></body></html>

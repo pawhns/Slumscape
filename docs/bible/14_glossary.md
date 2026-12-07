@@ -69,6 +69,6 @@
 | Name | Hidden underworld standing from contract work; brings better contracts and counter-contracts |
 | Counter-contract | A contract someone takes out on the player |
 | The Hitman | One of the eight ways to live (`02_core_loops.md`) |
-| Stamped tiles | The caption style: each letter in its own sharp-edged inked box, stamped in as it is spoken |
+| Caption box | The tinted black box dialogue appears in, word by word, with replies underneath |
 | Voice blip | The short per-letter sound that gives a speaker a voice without voice acting |
 | VoiceProfile | A speaker's blip syllables, pitch, rate and timbre |
