@@ -109,19 +109,40 @@ Every piece of on-screen text uses one component: a small pager LCD. Dialogue, r
 | LCD module | Unlit gray-green panel (#A3AD8C) with dark ink (#1B2416). A 3 px black frame, square corners, a hard 4 px shadow. A faint 4 px pixel-grid dot pattern over the panel, a slight top-to-bottom sheen, and text that casts a 2 px shadow onto the panel the way real LCD text does |
 | Backlight | After dusk, or in dark interiors, the module lights up: green panel (#56997D), darker ink, a soft glow around the frame. Switches with the day cycle's light level, over 0.5 s, like pressing a pager's light button |
 | Font | VT323 (OFL), a dot-matrix pixel font, uppercase. 30 px dialogue text at 1080p on Medium |
-| Dialogue | An 800 px module low and centered. Header row: the speaker's name in an inverted block on the left, their faction or role on the right (FERRANTE, MERCER BOYS, POLICE). Text below, at most 3 rows |
+| Dialogue | Shown in the clip or the thread (see Layout below). Header row: the speaker's name in an inverted block on the left, their faction or role on the right (FERRANTE, MERCER BOYS, POLICE). Text below, at most 3 rows |
 | Emphasis | Words marked `*` print inverted (ink block, panel-colored letters) |
 | Typing | Characters appear one at a time like a page scrolling in, with the speaker's voice blips; a block cursor (`_`) leads the text |
 | Shouting | The module flashes inverted once, then the text types faster with the cursor blinking |
 | Whispering | Text at 55% contrast, no blips |
-| Replies | A second module directly under the line, styled as a pager menu: one reply per row, the selected row inverted with a `>` cursor, a tag on the right of each row showing what it touches (PROMISE, $400, REP 2). Silent choices are bracketed: [SAY NOTHING.] |
+| Replies | Directly under the line, inside the same module, styled as a pager menu: one reply per row, the selected row inverted with a `>` cursor, a tag on the right of each row showing what it touches (PROMISE, $400, REP 2). Silent choices are bracketed: [SAY NOTHING.] |
 | Barks | A one-row module placed toward the speaker. Off screen, it sits at the nearest edge with `<` `>` `^` `v` pointing at them |
 | Radio, TV, phone | A one-row module at the top left with the source inverted (WCRV, TV, PHONE) |
-| Page alert | When a page or text arrives, a two-row module slides in at the top left: `PAGE` and the number. The message itself is only on the physical pager or phone, so reading it still means raising the device (with flat HUD on, the full message shows) |
+| Page alert | When a page or text arrives, the clip's status row shows an envelope count (✉1) and the row flashes inverted once, with a pager chirp. The message itself is only on the physical pager or phone, so reading it still means raising the device (with flat HUD on, the full message shows) |
 | Interaction chip | A one-row module under the crosshair: `[E] TALK`, `[E] PICK LOCK` |
-| Status strip | Time, money and heat (as five segment bars) in a one-row module at the top right. It shows for 4 s whenever one of them changes, and stays up with flat HUD on |
+| Status row | Time, money, heat (five segment bars) and unread messages, as the inverted top row of the clip. It shows for 4 s whenever one of them changes or a message arrives, and stays up with flat HUD on. In the thread it moves into the phone header, with heat drawn as signal bars |
 
 Color is never the only cue: faction is written in the header, and inversion marks selection and emphasis in both lit and unlit modes.
+
+#### Layout: the clip and the thread
+
+Two layouts work together. Mockup: `reference/captions_mockup.png` (top: the clip by day; bottom: the thread at night).
+
+**The clip (default).** One pager-shaped stack in the bottom-left corner, 560 px wide at 1080p, 28 px from the edges. Top to bottom: the status row, the current line, then the reply menu when there is one. Everything else on screen stays clean. The clip handles barks answered by the player, single lines, quick transactions (a customer buying, a clerk at a counter, a cop's question at a stop), and every line spoken while the player is moving or in danger.
+
+**The thread (conversations).** A phone-shaped column on the right, 430 px wide, anchored 28 px from the bottom-right corner, growing upward to at most 70% of the screen height. The header holds heat as signal bars, the time and money; the conversation scrolls as a thread with older lines fading to 50%; the reply menu sits at the bottom with soft keys (SELECT, up and down, BACK) underneath. When the thread is open, the clip shrinks to its status row only.
+
+| The thread opens when | Why |
+| --- | --- |
+| A conversation with a named contact starts (Rosa, Wendell, Teddy, Hollis, Sully...) | Deals, threats and thread jobs need context the player can reread |
+| An exchange passes two back-and-forths with anyone | Long talks become a readable history instead of lines replacing each other |
+| A phone call or text conversation is active (Rep 2+, the Nokio) | It is the phone; texts arrive as thread bubbles |
+| The player presses Thread (T / R3) during any conversation | Player choice |
+
+The thread closes when the conversation ends, the player walks more than 6 m away, or danger starts (a weapon drawn, a chase, a police countdown). The conversation then drops back into the clip, so the player is never reading a tall column during a fight.
+
+**Always in place, in both layouts:** barks at the screen edge toward the speaker, the interaction chip under the crosshair, and radio or TV lines in a one-row module at the top left.
+
+**Setting:** Conversation layout: Auto (default), Always clip, Always thread.
 
 #### How a line plays
 
@@ -159,6 +180,7 @@ Threat sounds that matter to stealth are captioned for players who can't hear th
 - **Caption size:** Small, Medium, Large, Extra Large.
 - **Typing:** Character by character (default) or Instant.
 - **Backlight:** Auto (default), Always unlit, Always lit.
+- **Conversation layout:** Auto (default), Always clip, Always thread.
 - **High contrast:** black panel with white text and no grid, for anyone who finds the LCD hard to read.
 - **Blip volume:** its own slider, under Dialogue.
 - **The log:** every line the player has heard is saved in the notebook's Conversations page, searchable by speaker. With no voice, players need a way to reread what they missed.

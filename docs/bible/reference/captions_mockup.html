@@ -3,61 +3,91 @@
 @font-face{font-family:Archivo;src:url('file:///usr/share/fonts/truetype/google-fonts/ofl/archivoblack/ArchivoBlack-Regular.ttf')}
 body{margin:0;background:#0b0b0b;width:1600px}
 .p{position:relative;width:1600px;height:840px;background-size:1600px 840px;overflow:hidden}
-.lbl{position:absolute;left:0;top:0;background:#0b0b0b;color:#e8a33d;font:18px Archivo;padding:7px 14px;z-index:9}
-.sub{position:absolute;left:0;top:38px;background:rgba(11,11,11,.82);color:#ddd3bb;font:14px Archivo;padding:6px 14px;max-width:600px;line-height:1.35;z-index:9}
-
-/* the LCD module: one component used everywhere */
-.lcd{--bg:#a3ad8c;--ink:#1b2416;--ghost:rgba(27,36,22,.07);
- position:absolute;background:var(--bg);color:var(--ink);font-family:VT;
- border:3px solid #101010;box-shadow:0 0 0 1px #2b2b2b, 4px 4px 0 rgba(0,0,0,.55);
- background-image:
-  linear-gradient(var(--bg),var(--bg)),
-  radial-gradient(var(--ghost) 1.1px,transparent 1.2px);
- background-size:100% 100%,4px 4px;background-blend-mode:normal;}
-.lcd::after{content:"";position:absolute;inset:0;pointer-events:none;
- background:radial-gradient(var(--ghost) 1.1px,transparent 1.3px) 0 0/4px 4px, linear-gradient(180deg,rgba(255,255,255,.10),transparent 30%,rgba(0,0,0,.06));}
-.lcd .t{text-shadow:2px 2px 0 rgba(0,0,0,.13)}
-.lcd.night{--bg:#56997d;--ink:#0b1a12;--ghost:rgba(11,26,18,.08);box-shadow:0 0 0 1px #2b2b2b,0 0 26px rgba(95,168,137,.35),4px 4px 0 rgba(0,0,0,.55)}
-.inv{background:var(--ink);color:var(--bg);padding:0 6px;text-shadow:none}
-.dim{opacity:.55}
-
-/* dialogue */
-.dlg{left:50%;transform:translateX(-50%);bottom:48px;width:800px;padding:6px 12px 8px;font-size:30px;line-height:29px}
-.dlg .hd{display:flex;justify-content:space-between;font-size:24px;line-height:24px;margin-bottom:6px}
-.dlg .hd .fac{letter-spacing:2px}
-.menu{left:50%;transform:translateX(-50%);width:800px;padding:5px 12px 7px;font-size:27px;line-height:28px}
-.menu .r{display:flex;justify-content:space-between;padding:0 6px}
-.menu .r.sel{background:var(--ink);color:var(--bg)}
-.menu .r .tg{opacity:.75}
-.bark{font-size:26px;line-height:26px;padding:4px 10px 5px}
-.chip{font-size:24px;line-height:22px;padding:3px 8px 4px;left:50%;transform:translateX(-50%)}
-.hud{right:24px;top:22px;font-size:28px;line-height:26px;padding:5px 10px 6px;display:flex;gap:18px}
-.seg{letter-spacing:-2px}
-.toast{left:24px;top:96px;font-size:26px;line-height:25px;padding:5px 10px 7px;width:360px}
-.radio{font-size:24px;line-height:24px;padding:4px 10px 5px}
+.lbl{position:absolute;left:50%;transform:translateX(-50%);top:0;background:#0b0b0b;color:#e8a33d;font:18px Archivo;padding:7px 14px;z-index:9;white-space:nowrap}
+.sub{position:absolute;left:50%;transform:translateX(-50%);top:36px;background:rgba(11,11,11,.82);color:#ddd3bb;font:14px Archivo;padding:6px 14px;width:640px;line-height:1.35;z-index:9;text-align:center}
+.lcd{--bg:#a3ad8c;--ink:#1b2416;--ghost:rgba(27,36,22,.08);position:absolute;background:var(--bg);color:var(--ink);font-family:VT;
+ border:3px solid #101010;box-shadow:0 0 0 1px #2b2b2b,4px 4px 0 rgba(0,0,0,.55)}
+.lcd::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(var(--ghost) 1.1px,transparent 1.3px) 0 0/4px 4px,linear-gradient(180deg,rgba(255,255,255,.10),transparent 30%,rgba(0,0,0,.06))}
+.lcd *{text-shadow:2px 2px 0 rgba(0,0,0,.12)}
+.night{--bg:#56997d;--ink:#0b1a12;--ghost:rgba(11,26,18,.08);box-shadow:0 0 0 1px #2b2b2b,0 0 26px rgba(86,153,125,.35),4px 4px 0 rgba(0,0,0,.55)}
+.inv{background:var(--ink);color:var(--bg);padding:0 5px;text-shadow:none}
+.dim{opacity:.5}
+.row{display:flex;justify-content:space-between;gap:16px}
+.sel{background:var(--ink);color:var(--bg)}
+.sel *{text-shadow:none}
 .cross{position:absolute;left:50%;top:50%;width:4px;height:4px;background:#fff;margin:-2px;box-shadow:0 0 0 1px #000}
+.rule{border-top:2px solid var(--ink);opacity:.6;margin:4px 0}
 </style></head><body>
 
-<div class="p" style="background-image:url(day.png)"><div class="lbl">1. DAY: UNLIT LCD</div>
-<div class="sub">Every piece of HUD is the same small pager LCD: dialogue, barks, pages, the status strip and the interaction chip. Thin black frame, pixel grid, the faint shadow real LCD text casts.</div>
-<div class="lcd hud"><span class="t">11:42A</span><span class="t">$1,240</span><span class="t">HEAT <span class="seg">&#9646;&#9646;&#9646;&#9647;&#9647;</span></span></div>
-<div class="lcd toast"><div class="t"><span class="inv">PAGE</span> 555-0142<br>*2 GRN @ LUCKYS 9P</div></div>
-<div class="lcd bark" style="left:24px;top:420px"><span class="t">&lt; WHO'S OUT THERE?</span></div>
+<!-- V1: PAGER CLIP (bottom-left cluster) -->
+<div class="p" style="background-image:url(day.png)"><div class="lbl">V1. PAGER CLIP: ONE DEVICE IN THE CORNER</div>
+<div class="sub">Everything lives in one pager-shaped stack bottom left: status on top, the line, then replies. The rest of the screen stays clean.</div>
 <div class="cross"></div>
-<div class="lcd chip" style="top:470px"><span class="t">[E] TALK</span></div>
-<div class="lcd dlg"><div class="hd t"><span class="inv">ROSA</span><span class="fac">FERRANTE</span></div>
-<div class="t">YOU'RE LATE AGAIN. MY FATHER THINKS DEBT IS ABOUT MONEY. IT'S ABOUT <span class="inv">KNOWING</span> <span class="dim">W_</span></div></div></div>
+<div class="lcd" style="left:50%;top:468px;transform:translateX(-50%);font-size:22px;padding:2px 8px">[E] TALK</div>
+<div class="lcd" style="right:24px;top:300px;font-size:24px;padding:3px 9px">WHO'S OUT THERE? &gt;</div>
+<div class="lcd" style="left:28px;bottom:28px;width:560px;font-size:26px;line-height:25px;padding:0">
+ <div class="row inv" style="padding:3px 10px;font-size:22px"><span>11:42A</span><span>$1,240</span><span>HEAT &#9646;&#9646;&#9646;&#9647;&#9647;</span><span>&#9993;1</span></div>
+ <div style="padding:6px 10px 4px"><span class="inv">ROSA</span> <span class="dim" style="font-size:20px">FERRANTE</span><br>YOU'RE LATE AGAIN. MY FATHER THINKS DEBT IS ABOUT MONEY. IT'S ABOUT <span class="inv">KNOWING WHERE</span> SOMEONE SLEEPS.</div>
+ <div class="rule"></div>
+ <div style="padding:0 10px 6px;font-size:24px;line-height:24px">
+  <div class="row sel" style="padding:0 4px"><span>&gt; I'LL HAVE IT FRIDAY.</span><span>PROMISE</span></div>
+  <div class="row" style="padding:0 4px"><span>&nbsp; PAY HALF NOW.</span><span>$400</span></div>
+  <div class="row" style="padding:0 4px"><span>&nbsp; [SAY NOTHING.]</span><span></span></div>
+  <div class="row" style="padding:0 4px"><span>&nbsp; YOUR FATHER DOESN'T SCARE ME.</span><span>REP 2</span></div>
+ </div></div></div>
 
-<div class="p" style="background-image:url(night.png)"><div class="lbl">2. NIGHT: BACKLIT LCD, REPLIES AS A PAGER MENU</div>
-<div class="sub">After dark the screens light up green like a pager backlight. Replies appear underneath as a menu; the selected row inverts, like scrolling pages.</div>
-<div class="lcd night hud"><span class="t">11:42P</span><span class="t">$1,240</span><span class="t">HEAT <span class="seg">&#9646;&#9646;&#9646;&#9646;&#9647;</span></span></div>
-<div class="lcd night radio" style="left:24px;top:96px"><span class="t"><span class="inv">WCRV</span> BUCK: I BLAME THE FLUORIDE.</span></div>
-<div class="lcd night dlg" style="bottom:200px"><div class="hd t"><span class="inv">ROSA</span><span class="fac">FERRANTE</span></div>
-<div class="t">YOU'RE LATE AGAIN. MY FATHER THINKS DEBT IS ABOUT MONEY. IT'S ABOUT <span class="inv">KNOWING WHERE</span> SOMEONE SLEEPS.</div></div>
-<div class="lcd night menu" style="bottom:48px">
-<div class="r sel t"><span>&gt; I'LL HAVE IT FRIDAY.</span><span class="tg">PROMISE</span></div>
-<div class="r t"><span>&nbsp; PAY HALF NOW.</span><span class="tg">$400</span></div>
-<div class="r t"><span>&nbsp; [SAY NOTHING.]</span><span class="tg"></span></div>
-<div class="r t"><span>&nbsp; YOUR FATHER DOESN'T SCARE ME.</span><span class="tg">REP 2</span></div>
+<!-- V2: TICKER (full-width strip) -->
+<div class="p" style="background-image:url(night.png)"><div class="lbl">V2. TICKER: A STRIP ACROSS THE BOTTOM</div>
+<div class="sub">One thin full-width LCD strip like a bus-stop sign. Status sits at its left end, the line scrolls through the middle, replies pop up above it as chips.</div>
+<div class="cross"></div>
+<div class="lcd night" style="left:50%;top:468px;transform:translateX(-50%);font-size:22px;padding:2px 8px">[E] TALK</div>
+<div class="lcd night" style="left:24px;top:110px;font-size:24px;padding:3px 9px"><span class="inv">WCRV</span> BUCK: I BLAME THE FLUORIDE.</div>
+<div style="position:absolute;left:24px;right:24px;bottom:84px;display:flex;gap:12px;justify-content:center">
+ <div class="lcd night" style="position:relative;font-size:26px;padding:3px 12px" ><span class="sel" style="padding:0 6px">1 I'LL HAVE IT FRIDAY.</span></div>
+ <div class="lcd night" style="position:relative;font-size:26px;padding:3px 12px">2 PAY HALF NOW. $400</div>
+ <div class="lcd night" style="position:relative;font-size:26px;padding:3px 12px">3 [SAY NOTHING.]</div>
+ <div class="lcd night" style="position:relative;font-size:26px;padding:3px 12px">4 YOUR FATHER DOESN'T SCARE ME. REP2</div>
+</div>
+<div class="lcd night" style="left:0;right:0;bottom:0;border-left:0;border-right:0;font-size:30px;line-height:30px;padding:8px 16px 9px;display:flex;gap:18px;align-items:center">
+ <span style="font-size:22px;line-height:20px;white-space:nowrap">11:42P<br>$1,240</span><span style="font-size:22px;line-height:20px;white-space:nowrap">HEAT<br>&#9646;&#9646;&#9646;&#9646;&#9647;</span>
+ <span style="border-left:2px solid var(--ink);height:40px;opacity:.6"></span>
+ <span><span class="inv">ROSA</span> ...ABOUT MONEY. IT'S ABOUT <span class="inv">KNOWING WHERE</span> SOMEONE SLEEPS.</span></div></div>
+
+<!-- V3: FLOATING TAGS (near the speaker) -->
+<div class="p" style="background-image:url(day.png)"><div class="lbl">V3. FLOATING: LINES PINNED TO WHO SAID THEM</div>
+<div class="sub">The line hangs beside the speaker on a short leader line, replies sit right of the crosshair, status is a stack of tiny modules top left.</div>
+<div class="cross"></div>
+<div class="lcd" style="left:24px;top:96px;font-size:24px;padding:2px 8px">11:42A</div>
+<div class="lcd" style="left:24px;top:132px;font-size:24px;padding:2px 8px">$1,240</div>
+<div class="lcd" style="left:24px;top:168px;font-size:24px;padding:2px 8px">HEAT &#9646;&#9646;&#9646;&#9647;&#9647;</div>
+<div class="lcd" style="left:24px;top:204px;font-size:24px;padding:2px 8px"><span class="inv">PAGE</span> 555-0142</div>
+<svg style="position:absolute;left:0;top:0" width="1600" height="840"><polyline points="760,200 820,200 850,170" fill="none" stroke="#101010" stroke-width="3"/><circle cx="760" cy="200" r="5" fill="#101010"/></svg>
+<div class="lcd" style="left:850px;top:90px;width:440px;font-size:26px;line-height:25px;padding:5px 10px 7px"><span class="inv">ROSA</span> <span class="dim" style="font-size:20px">FERRANTE</span><br>YOU'RE LATE AGAIN. MY FATHER THINKS DEBT IS ABOUT MONEY. IT'S ABOUT <span class="inv">KNOWING WHERE</span> SOMEONE SLEEPS.</div>
+<div class="lcd" style="left:830px;top:440px;width:420px;font-size:24px;line-height:25px;padding:4px 8px 6px">
+  <div class="row sel" style="padding:0 4px"><span>&gt; I'LL HAVE IT FRIDAY.</span><span>PROMISE</span></div>
+  <div class="row" style="padding:0 4px"><span>&nbsp; PAY HALF NOW.</span><span>$400</span></div>
+  <div class="row" style="padding:0 4px"><span>&nbsp; [SAY NOTHING.]</span><span></span></div>
+  <div class="row" style="padding:0 4px"><span>&nbsp; YOUR FATHER DOESN'T...</span><span>REP 2</span></div></div>
+<div class="lcd" style="left:24px;top:420px;font-size:24px;padding:3px 9px">&lt; WHO'S OUT THERE?</div></div>
+
+<!-- V4: NOKIO THREAD (right column like a phone) -->
+<div class="p" style="background-image:url(night.png)"><div class="lbl">V4. NOKIO THREAD: A PHONE SCREEN ON THE RIGHT</div>
+<div class="sub">A tall column like the phone in your pocket. Heat is the signal bars, the conversation scrolls as a thread with older lines fading, and replies use soft keys.</div>
+<div class="cross"></div>
+<div class="lcd night" style="left:50%;top:468px;transform:translateX(-50%);font-size:22px;padding:2px 8px">[E] TALK</div>
+<div class="lcd night" style="left:24px;top:420px;font-size:24px;padding:3px 9px">&lt; WHO'S OUT THERE?</div>
+<div class="lcd night" style="right:28px;bottom:28px;width:430px;font-size:24px;line-height:24px;padding:0;display:flex;flex-direction:column">
+ <div class="row" style="padding:5px 10px;border-bottom:2px solid var(--ink)"><span>HEAT <span style="letter-spacing:-1px">&#9601;&#9602;&#9603;&#9605;&#9607;</span></span><span>11:42P</span><span>$1,240</span></div>
+ <div style="padding:8px 10px;flex:1;display:flex;flex-direction:column;justify-content:flex-end;gap:10px">
+  <div class="dim"><span class="inv">YOU</span> [HANDS OVER $200]</div>
+  <div class="dim"><span class="inv">ROSA</span> THAT'S NOT EIGHT HUNDRED.</div>
+  <div style="font-size:26px;line-height:25px"><span class="inv">ROSA</span> <span style="font-size:20px">FERRANTE</span><br>YOU'RE LATE AGAIN. MY FATHER THINKS DEBT IS ABOUT MONEY. IT'S ABOUT <span class="inv">KNOWING WHERE</span> SOMEONE SLEEPS.</div>
+ </div>
+ <div style="border-top:2px solid var(--ink);padding:6px 10px">
+  <div class="row sel" style="padding:0 4px"><span>&gt; I'LL HAVE IT FRIDAY.</span><span>PROMISE</span></div>
+  <div class="row" style="padding:0 4px"><span>&nbsp; PAY HALF NOW.</span><span>$400</span></div>
+  <div class="row" style="padding:0 4px"><span>&nbsp; [SAY NOTHING.]</span><span></span></div>
+  <div class="row" style="padding:0 4px"><span>&nbsp; YOUR FATHER DOESN'T...</span><span>REP 2</span></div></div>
+ <div class="row inv" style="padding:3px 12px"><span>SELECT</span><span>&#9650;&#9660;</span><span>BACK</span></div>
 </div></div>
 </body></html>

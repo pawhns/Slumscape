@@ -136,7 +136,7 @@ Part-time development roughly doubles this. Each phase ends with a tagged build 
 **Tasks**
 - [ ] Sight (cones, light level sampling, three-point raycasts) and hearing (typed sound events, wall occlusion).
 - [ ] Awareness model with the telegraph rule and barks.
-- [ ] The caption system's first version (`09_ui_audio.md`, Voice): `CaptionDirector`, the `LcdPanel` component with day and backlit modes, `CaptionLine` character reveal, edge placement with direction markers, a placeholder blip set. Barks are its first user.
+- [ ] The caption system's first version (`09_ui_audio.md`, Voice): `CaptionDirector`, the `LcdPanel` component with day and backlit modes, the clip layout, `CaptionLine` character reveal, edge placement with direction markers, a placeholder blip set. Barks are its first user.
 - [ ] Behavior state machine: Routine, Suspicious, Alerted, Fleeing, Confronting, Searching, Calling Police.
 - [ ] Home behavior: Empty, Asleep, Awake, wake rules, TV masking, dogs.
 - [ ] Environmental suspicion (opened doors, lights, missing items in their own home).
@@ -378,7 +378,7 @@ If the gate fails, the next phase is a redesign of whatever testers found weakes
 - [ ] 12 hero interiors; room templates for every minor unit type.
 - [ ] 250 citizens, 30 named NPCs, all v1 contacts with their threads (Wendell, Rosa, Marisol, Szabo, Big Tony, Lou, Deuce, Mrs. Okafor, Teddy, Merle, Hollis, Ines Quintero).
 - [ ] All three radio stations with music, ads and news templates.
-- [ ] Captions and voice blips (`09_ui_audio.md`): the LCD dialogue module and reply menu, page alerts, the status strip, a VoiceProfile for every named contact, 6 civilian profiles per gender, sound captions, the Conversations log. Record the nonsense syllable sets.
+- [ ] Captions and voice blips (`09_ui_audio.md`): the clip and the thread layouts with their open and close rules, the reply menu, page alerts, the status row, a VoiceProfile for every named contact, 6 civilian profiles per gender, sound captions, the Conversations log. Record the nonsense syllable sets.
 - [ ] Parody brand signage, packaging, billboards, the Seaborne countdown.
 - [ ] Low tide and the Pier 9 outfall route.
 - [ ] Long-term goals and the retire screen.

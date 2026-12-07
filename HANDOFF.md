@@ -4,7 +4,7 @@ Everything planned in the design sessions is in this folder. This page says how 
 
 ## 1. Put the folder on your desktop machine
 
-Download `Slumscape-Repo.zip` from the chat on your desktop and unzip it where you keep projects. It is already a git repository with one commit. To keep it on GitHub, create an empty private repo and run:
+Download `Slumscape-Repo.zip` from the chat on your desktop and unzip it where you keep projects. It is already a git repository with the full planning history. To keep it on GitHub, create an empty private repo and run:
 
 ```
 git remote add origin https://github.com/<you>/slumscape.git
@@ -45,9 +45,9 @@ From then on, work one phase at a time. Start each session with "Read CLAUDE.md 
 | Path | What it is |
 | --- | --- |
 | `CLAUDE.md` | Rules Claude Code follows every session |
-| `docs/bible/` | The design bible, chapters 00 to 14 (source of truth) |
+| `docs/bible/` | The design bible, chapters 00 to 17 (source of truth) |
 | `docs/bible/img/` | Look frames, wardrobe and face sheets |
-| `docs/bible/reference/` | The tested Godot post and skin shaders, and the halftone print shader for special screens |
+| `docs/bible/reference/` | The tested Godot post and skin shaders, the halftone print shader for special screens, and the HUD mockup (`captions_mockup.png`) |
 | `reference/godot_look_test/` | Godot project that renders the look; copy its shaders and presets into the game |
 | `tools/texture_bake/` | Texture bake tool for the look |
 | `design/map/` | City base map, lots table and Tiled project |

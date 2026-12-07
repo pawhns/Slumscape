@@ -72,3 +72,5 @@
 | LCD module | The one pager-screen component every HUD element uses: captions, replies, barks, page alerts, the status strip |
 | Voice blip | The short per-letter sound that gives a speaker a voice without voice acting |
 | VoiceProfile | A speaker's blip syllables, pitch, rate and timbre |
+| The clip | The default HUD layout: one pager-shaped LCD stack bottom left (status row, line, replies) |
+| The thread | The conversation layout: a phone-shaped LCD column on the right with a scrolling history and soft keys |
