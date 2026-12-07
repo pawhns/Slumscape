@@ -43,9 +43,9 @@
 | **Development spread** | Rising rents and values spreading block by block from investment |
 | **Thread** | A contact's short personal job line that permanently changes their situation |
 | **Port Carver** | The city. Districts: Mercer Flats, the Docks, Ironside, Gilman Heights, Downtown, Bayview |
-| **Print Run** | The visual style: PS2-era 3D printed as halftone spot inks over paper |
+| **Print Run** | The visual style: PS2-era 3D and textures with baked ink lines and grime, finished by a gritty grade. Halftone print only on special screens |
 | **Key / spot / fluoro ink** | The three inks of a district print: dark tones, color identity, and things that glow or matter |
-| **Black stock** | The night print: inks printed light on dark paper |
+| **Black stock** | The special-screen print at night: inks printed light on dark paper |
 | **Misregistration** | Ink layers slightly out of alignment; grows with the player's adrenaline |
 | **Low Tide** | The project codename; also the tide mechanic exposing the Pier 9 outfall |
 

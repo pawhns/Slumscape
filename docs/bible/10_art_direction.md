@@ -1,107 +1,23 @@
-# 10. Art direction: Print Run
+# 10. Art direction
 
 ## The look in one line
 
-**Built like a PS2 game, printed like a 2003 flyer.**
+**Built like a PS2 game, inked and dirty like a 2003 street.**
 
-Port Carver is rendered with PS2-era geometry, baked lighting and fog, then **printed**: every frame is separated into a few spot inks laid over paper with halftone dots, slightly misregistered, like a photocopied show flyer, a Risograph zine or the front page of the Carver Ledger. The style is called **Print Run**.
+Port Carver is rendered as a PS2-era game: low polygon counts, small photographic and painted textures, real-time sun and streetlight shadows. The style lives in the assets: every texture has ink lines painted on its real edges (mortar, cracks, seams, folds), baked grime and grain. A light post-process finishes the frame with silhouette ink lines, a gritty grade (crushed blacks, teal shadows, sodium highlights, film grain), faint plate misregistration and a paper tint. Faces and hands never get ink inside them.
 
-It is retro in two ways at once. The 3D (low polygon counts, vertex lighting, fog, small textures) feels like a 2003 console game. The surface (halftone, limited inks, paper, misprints) feels like the printed media of 2003: newspapers, flyers, mixtape covers, police sketches, pizza menus. Nothing else in the genre looks like it, and a single screenshot is recognizable.
+The decided look and its tested Godot values are in the next two sections. The halftone "print" from earlier prototypes is kept only for special screens (wanted posters, the Carver Ledger, flashbacks, photo mode); its spec is further down under **Special-screen print**.
 
 ## What it is not
 
 | Avoid | Why |
 | --- | --- |
-| Pixelated, nearest-neighbor textures | The PS1 and HOOD look. Copies an existing game and a crowded trend |
-| Full cel shading with thick outlines | Jet Set Radio and Borderlands own it |
+| Rendering at 240p or 480p and upscaling (chunky pixels) | The PS1 and HOOD look. The game renders at native resolution; only the textures are small |
+| Full cel shading with thick outlines | Jet Set Radio and Borderlands own it. Our lines are thin, broken and mostly painted into textures |
+| Ink lines across faces | Reads as drawn-on features and goes uncanny (decided) |
 | CRT scanlines and VHS filters as the identity | Generic retro; every indie horror game uses them |
 | Vertex wobble, affine warping | PS1 artifacts; wrong era |
-| Photoreal textures under a filter | The look must come from the assets, not hide them |
-
-## How a frame is made
-
-The print is built in **two full-screen passes** after the scene renders, like a real print shop: first make the plates, then print them.
-
-### Step 0: the scene
-
-Geometry and lighting render normally at the player's native resolution (up to 4K): low-poly models, vertex-baked lighting, at most one dynamic light per object, distance fog toward the paper color. Three cheap extra buffers come out of this step:
-
-| Buffer | Holds | Used for |
-| --- | --- | --- |
-| Color | The lit scene | Ink separation |
-| Depth | Scene depth | Linework, fog |
-| Normals | View-space normals | Linework at creases where depth doesn't change |
-| Fluoro mask | 1 where a material is flagged fluoro | The fluoro plate |
-
-### Pass 1: plates (separation and linework)
-
-For every pixel, the plates pass finds **how much key ink and spot ink, overprinted on this district's paper, best reproduces the rendered color**, and writes those coverages to a plates buffer (key, spot, fluoro, line).
-
-- **Ink fitting, not channel splitting.** Print shaders usually convert RGB to CMYK. With custom two-ink palettes that fails, so the pass solves for the two coverages directly: it models the overprint (`paper x spot x key`, multiplied as real ink films do) and searches for the coverage pair with the smallest error, weighted toward luminance so values stay right. A brick wall becomes mostly spot ink; asphalt becomes key ink; a red car on the Docks print becomes rust.
-- **In the game, this search becomes a lookup table.** For each district print, a 32 x 32 x 32 color LUT mapping RGB to (key, spot) is baked once at load (or offline) and sampled per pixel. This is free at runtime and lets artists hand-tweak the LUT.
-- **Black stock** uses the light-ink model instead (`1 - (1 - paper)(1 - key)(1 - spot)`), so night separation is fitted the same way.
-- **Linework** comes from depth discontinuities (relative to distance) plus normal discontinuities (creases), with a thickness that stays constant on a 1080p scale, fading out by 45 m so distant clutter never turns into noise.
-
-### Pass 2: print (dots, misregistration, paper)
-
-- **Rotated screens.** Each plate prints on its own angle, as in real printing, to avoid moiré: key 45 degrees, spot 15 degrees, fluoro 75 degrees.
-- **Dots colored from their cell centers.** Each dot reads its plate value once, at the center of its cell, so a dot is one solid ink drop that is never cut in half by an edge in the image.
-- **Neighbor dots merge like wet ink.** Each pixel checks its 3 x 3 neighboring cells and combines their dots with a smooth minimum, so dark areas fuse into solid ink instead of a grid of touching circles.
-- **Dot gain curve.** Mid-tones are pushed up slightly per plate, as printers compensate for ink spreading; fluoro gets more gain so it reads bold.
-- **Stochastic highlights.** Below 10% coverage, dots don't shrink to dust; a random share of them drop out entirely, like real highlight dots that fail to print. This removes the shimmering grid of tiny dots in bright areas.
-- **Ragged edges and press jitter.** Low-frequency noise roughens each dot's edge, and each dot is nudged a few percent off its grid position.
-- **Anti-aliasing.** Dot edges are smoothed over exactly one screen pixel using screen-space derivatives (`fwidth`), so dots stay crisp at 4K and don't alias at 1080p.
-- **Stabilized against camera turns.** Screen-space halftone "swims" over the world when the camera rotates. The grid is shifted by the camera's yaw and pitch, so dots stay pinned to the world while turning. This is the same goal Return of the Obra Dinn solved by mapping its dither to a sphere around the camera; the flat shifted grid avoids the curved dot rows a full sphere mapping produces at wide field of view. Translation still slides the pattern slightly, which reads as natural for print.
-- **Misregistration.** The spot and fluoro plates are offset from the key plate by a fraction of a dot, growing with adrenaline.
-- **Riso texture.** Ink density varies slightly over large areas (uneven drum laydown), and faint horizontal "starved" bands appear in the key ink, as on a Risograph or photocopier.
-- **Paper.** Paper color with a directional fiber texture and large, faint blotches. Fog fades to paper.
-- **Linework** is printed with the key ink, broken up by noise and wobbled slightly, like a photocopy losing detail.
-
-### Calm by default
-
-Playtesters must be able to look at this for hours. The default print is a **screenprint poster, not a newspaper photo**:
-
-- **Flat tints, not wall-to-wall dots.** Each plate is quantized into three flat tone steps (light tint, mid tint, solid). Halftone dots appear only in the narrow band (30% of a step) where one tone turns into the next, so gradients keep the print character while flat surfaces stay calm and readable.
-- **Darker, moodier stock.** Aged newsprint paper (`#d6cbb2`) instead of bright cream, near-black navy key ink, oxblood spot ink. Overcast days, fog toward the paper tone.
-- **Small dots, quiet effects.** Cell size 4.5 px at 900p. Misregistration defaults to 0.35 of a dot, rising only with adrenaline. No photocopy banding; paper grain and ink unevenness are subtle.
-- **Steadier linework.** Thicker, cleaner outlines with only slight breakup, which helps readability more than any other single change.
-- **Surface detail from textures, not dots.** Low-resolution brick, asphalt and sidewalk textures give surfaces their character; the print just inks them.
-
-### Process color (v5, the default)
-
-The two-ink version read as grey and washed out. The default print is now **four-color process with grit**: the frame is separated into cyan, magenta, yellow and black plates, like a cheap 2003 color flyer or a bootleg DVD sleeve. The district spot-ink look (two inks over paper) stays as a stylized option and as the treatment for flashbacks, wanted posters and the Carver Ledger.
-
-**Separation (plates pass):** saturation x1.7, contrast x1.12 with the mids lifted 0.04, then CMY = 1 - color with grey balance (M x0.80, Y x0.84) so neutral greys don't drift warm. Black comes from grey-component replacement, but only in deep shadows: K = 0.9 x smoothstep(0.45, 1.0, min(C,M,Y)) x min(C,M,Y). CMY are then reduced under the K.
-
-**Screens (print pass):** C 15 degrees, M 75 degrees, Y 0 degrees, K 45 degrees. Each plate has 5 flat tone steps, with dots only in a 60% band between steps. C, M and Y are each slightly out of register (about 1.6 px at 1080p).
-
-**Inks:** cyan `#22a8dc`, magenta `#e63a84`, yellow `#f8d820`, key `#18171c`, on paper `#f2ece0`. The fluoro plate still prints on top for neon.
-
-**Grit (one `grit` slider, default 1.0):** uneven ink density at two scales, pinholes in solids, paper tooth and fibre, rare toner specks, dust clumps, faint vertical hairline scratches, and edge burn toward the corners. All of these are screen-anchored noise except the dot grid, which stays pinned to the world.
-
-**Scene lighting for process color:** a blue-haze sky (`#6f9fd8`, fog `#8fb4dc` from 30 to 150 m), a cool hemisphere light and a warm key light from the side. The colors in the 3D scene now matter, because the print keeps them.
-
-![Print Run v5 process color](img/print_run_v5_process.jpg)
-
-### Tuning parameters
-
-All of these live in `data/tuning/print_style.tres`, plus one `PrintInkSet` resource per district and time of day.
-
-| Parameter | Prototype value | Effect |
-| --- | --- | --- |
-| Cell size | 4.5 px at 900p, scales with resolution | Dot size on screen; the Halftone size setting multiplies it |
-| Screen angles | 45, 15, 75 degrees | Key, spot, fluoro |
-| Dot radius at full coverage | 0.60 cell | How early dots touch |
-| Merge softness | 0.12 cell | How much neighboring dots fuse |
-| Dot gain | 0.10 key, 0.12 spot, 0.35 fluoro | Mid-tone boost per plate |
-| Highlight dropout below | 10% coverage | Where dots start dropping out |
-| Edge roughness | 0.16 cell | Ragged ink edges |
-| Press jitter | 0.10 cell | Dot position wobble |
-| Misregistration | 0.35 calm, up to 4.5 in a chase | Plate offset in dots |
-| Tone steps | 3 per plate | Flat tints per plate |
-| Transition band | 30% of a step | Where dots appear |
-| Ink density variation | 6% | Uneven laydown |
-| Line fade | 18 to 45 m | Linework distance range |
+| Halftone dots over the whole game view | Tested and rejected: grey, washed out, swims on small details. Dots are for special screens only |
 
 ## The look (decided): PS2 textures, inked lines, gritty color
 
@@ -171,6 +87,95 @@ The locked look runs in Godot 4.5.1 (Forward+). The test project is `reference/g
 **Performance note:** the quad post is simple and costs one full-screen pass. If profiling at 4K shows it is too slow, move the same math into a `CompositorEffect` compute pass; the numbers stay the same.
 
 ![three.js prototype and Godot 4.5 side by side](img/godot_look_test.jpg)
+
+## Special-screen print (halftone)
+
+Everything from here to **Tuning parameters** describes the halftone print used only for wanted posters, the Carver Ledger, flashbacks and photo mode. It is not the main game view. Reference shader: `docs/bible/reference/print_run_v5.glsl`.
+
+### How a frame is made
+
+The print is built in **two full-screen passes** after the scene renders, like a real print shop: first make the plates, then print them.
+
+#### Step 0: the scene
+
+Geometry and lighting render normally at the player's native resolution (up to 4K): low-poly models, vertex-baked lighting, at most one dynamic light per object, distance fog toward the paper color. Three cheap extra buffers come out of this step:
+
+| Buffer | Holds | Used for |
+| --- | --- | --- |
+| Color | The lit scene | Ink separation |
+| Depth | Scene depth | Linework, fog |
+| Normals | View-space normals | Linework at creases where depth doesn't change |
+| Fluoro mask | 1 where a material is flagged fluoro | The fluoro plate |
+
+#### Pass 1: plates (separation and linework)
+
+For every pixel, the plates pass finds **how much key ink and spot ink, overprinted on this district's paper, best reproduces the rendered color**, and writes those coverages to a plates buffer (key, spot, fluoro, line).
+
+- **Ink fitting, not channel splitting.** Print shaders usually convert RGB to CMYK. With custom two-ink palettes that fails, so the pass solves for the two coverages directly: it models the overprint (`paper x spot x key`, multiplied as real ink films do) and searches for the coverage pair with the smallest error, weighted toward luminance so values stay right. A brick wall becomes mostly spot ink; asphalt becomes key ink; a red car on the Docks print becomes rust.
+- **In the game, this search becomes a lookup table.** For each district print, a 32 x 32 x 32 color LUT mapping RGB to (key, spot) is baked once at load (or offline) and sampled per pixel. This is free at runtime and lets artists hand-tweak the LUT.
+- **Black stock** uses the light-ink model instead (`1 - (1 - paper)(1 - key)(1 - spot)`), so night separation is fitted the same way.
+- **Linework** comes from depth discontinuities (relative to distance) plus normal discontinuities (creases), with a thickness that stays constant on a 1080p scale, fading out by 45 m so distant clutter never turns into noise.
+
+#### Pass 2: print (dots, misregistration, paper)
+
+- **Rotated screens.** Each plate prints on its own angle, as in real printing, to avoid moiré: key 45 degrees, spot 15 degrees, fluoro 75 degrees.
+- **Dots colored from their cell centers.** Each dot reads its plate value once, at the center of its cell, so a dot is one solid ink drop that is never cut in half by an edge in the image.
+- **Neighbor dots merge like wet ink.** Each pixel checks its 3 x 3 neighboring cells and combines their dots with a smooth minimum, so dark areas fuse into solid ink instead of a grid of touching circles.
+- **Dot gain curve.** Mid-tones are pushed up slightly per plate, as printers compensate for ink spreading; fluoro gets more gain so it reads bold.
+- **Stochastic highlights.** Below 10% coverage, dots don't shrink to dust; a random share of them drop out entirely, like real highlight dots that fail to print. This removes the shimmering grid of tiny dots in bright areas.
+- **Ragged edges and press jitter.** Low-frequency noise roughens each dot's edge, and each dot is nudged a few percent off its grid position.
+- **Anti-aliasing.** Dot edges are smoothed over exactly one screen pixel using screen-space derivatives (`fwidth`), so dots stay crisp at 4K and don't alias at 1080p.
+- **Stabilized against camera turns.** Screen-space halftone "swims" over the world when the camera rotates. The grid is shifted by the camera's yaw and pitch, so dots stay pinned to the world while turning. This is the same goal Return of the Obra Dinn solved by mapping its dither to a sphere around the camera; the flat shifted grid avoids the curved dot rows a full sphere mapping produces at wide field of view. Translation still slides the pattern slightly, which reads as natural for print.
+- **Misregistration.** The spot and fluoro plates are offset from the key plate by a fraction of a dot, growing with adrenaline.
+- **Riso texture.** Ink density varies slightly over large areas (uneven drum laydown), and faint horizontal "starved" bands appear in the key ink, as on a Risograph or photocopier.
+- **Paper.** Paper color with a directional fiber texture and large, faint blotches. Fog fades to paper.
+- **Linework** is printed with the key ink, broken up by noise and wobbled slightly, like a photocopy losing detail.
+
+### Calm by default
+
+Playtesters must be able to look at this for hours. The default print is a **screenprint poster, not a newspaper photo**:
+
+- **Flat tints, not wall-to-wall dots.** Each plate is quantized into three flat tone steps (light tint, mid tint, solid). Halftone dots appear only in the narrow band (30% of a step) where one tone turns into the next, so gradients keep the print character while flat surfaces stay calm and readable.
+- **Darker, moodier stock.** Aged newsprint paper (`#d6cbb2`) instead of bright cream, near-black navy key ink, oxblood spot ink. Overcast days, fog toward the paper tone.
+- **Small dots, quiet effects.** Cell size 4.5 px at 900p. Misregistration defaults to 0.35 of a dot, rising only with adrenaline. No photocopy banding; paper grain and ink unevenness are subtle.
+- **Steadier linework.** Thicker, cleaner outlines with only slight breakup, which helps readability more than any other single change.
+- **Surface detail from textures, not dots.** Low-resolution brick, asphalt and sidewalk textures give surfaces their character; the print just inks them.
+
+### Process color (v5)
+
+The two-ink version read as grey and washed out. The default print is now **four-color process with grit**: the frame is separated into cyan, magenta, yellow and black plates, like a cheap 2003 color flyer or a bootleg DVD sleeve. The district spot-ink look (two inks over paper) stays as a stylized option and as the treatment for flashbacks, wanted posters and the Carver Ledger.
+
+**Separation (plates pass):** saturation x1.7, contrast x1.12 with the mids lifted 0.04, then CMY = 1 - color with grey balance (M x0.80, Y x0.84) so neutral greys don't drift warm. Black comes from grey-component replacement, but only in deep shadows: K = 0.9 x smoothstep(0.45, 1.0, min(C,M,Y)) x min(C,M,Y). CMY are then reduced under the K.
+
+**Screens (print pass):** C 15 degrees, M 75 degrees, Y 0 degrees, K 45 degrees. Each plate has 5 flat tone steps, with dots only in a 60% band between steps. C, M and Y are each slightly out of register (about 1.6 px at 1080p).
+
+**Inks:** cyan `#22a8dc`, magenta `#e63a84`, yellow `#f8d820`, key `#18171c`, on paper `#f2ece0`. The fluoro plate still prints on top for neon.
+
+**Grit (one `grit` slider, default 1.0):** uneven ink density at two scales, pinholes in solids, paper tooth and fibre, rare toner specks, dust clumps, faint vertical hairline scratches, and edge burn toward the corners. All of these are screen-anchored noise except the dot grid, which stays pinned to the world.
+
+**Scene lighting for process color:** a blue-haze sky (`#6f9fd8`, fog `#8fb4dc` from 30 to 150 m), a cool hemisphere light and a warm key light from the side. The colors in the 3D scene now matter, because the print keeps them.
+
+![Print Run v5 process color](img/print_run_v5_process.jpg)
+
+### Tuning parameters
+
+All of these live in `data/tuning/print_style.tres`, plus one `PrintInkSet` resource per district and time of day.
+
+| Parameter | Prototype value | Effect |
+| --- | --- | --- |
+| Cell size | 4.5 px at 900p, scales with resolution | Dot size on screen; the Halftone size setting multiplies it |
+| Screen angles | 45, 15, 75 degrees | Key, spot, fluoro |
+| Dot radius at full coverage | 0.60 cell | How early dots touch |
+| Merge softness | 0.12 cell | How much neighboring dots fuse |
+| Dot gain | 0.10 key, 0.12 spot, 0.35 fluoro | Mid-tone boost per plate |
+| Highlight dropout below | 10% coverage | Where dots start dropping out |
+| Edge roughness | 0.16 cell | Ragged ink edges |
+| Press jitter | 0.10 cell | Dot position wobble |
+| Misregistration | 0.35 calm, up to 4.5 in a chase | Plate offset in dots |
+| Tone steps | 3 per plate | Flat tints per plate |
+| Transition band | 30% of a step | Where dots appear |
+| Ink density variation | 6% | Uneven laydown |
+| Line fade | 18 to 45 m | Linework distance range |
 
 ## NPC faces: PS2 photo-scan heads
 
@@ -260,7 +265,10 @@ Clothing is a gameplay system, not just decoration. The player sees their own sl
 
 
 
-## Inks by district
+## District palettes
+
+In the main game, a district's palette tints its textures when they are authored and shifts the grade a little (paper tint and the shadow and highlight tones blend over 30 m at district borders). In the special-screen print, the same palette becomes the actual inks.
+
 
 Each district has its own print: a paper stock, a key ink, a spot ink, and a fluoro accent. Crossing into a new district changes the inks over a 30-meter blend, so the map reads by color even with fog.
 
@@ -275,7 +283,7 @@ Each district has its own print: a paper stock, a key ink, a spot ink, and a flu
 
 ### Time of day
 
-The print changes stock with the clock:
+In the main game, time of day is the day and night light presets (see Godot implementation), with dusk and dawn blended between them. In the special-screen print the stock changes with the clock:
 
 | Time | Print |
 | --- | --- |
@@ -294,35 +302,34 @@ Interiors use the district print with an override by room type: grow rooms flood
 
 The style carries information. Every rule here must stay readable.
 
-- **Darkness is ink.** Where the player stands in shadow, the world around them is dense key ink. Light pools print as open paper. The player reads hiding spots straight from the image. (NPC perception still uses the true light value from `05_npc_ai.md`.)
-- **Adrenaline is misregistration.** During an alarm, a chase or an armed confrontation, the spot ink drifts further out of register (up to 3 virtual pixels) and snaps back when the player is safe. It is a stress tell without a HUD meter. Accessibility can disable it.
-- **Fluoro means it matters.** Only interactables of high value, product, grow lamps, neon and police lights use fluoro ink. Players learn that fluoro is worth a look.
-- **People are printed like newspaper photos.** Faces use halftone-portrait textures, so every citizen looks like their own mugshot. Witness descriptions appear as printed police sketches pinned on the precinct wall and in the Carver Ledger.
-- **Your work in print.** The Carver Ledger front page, flyers for your dealers' corners, pill stamps and packaging all use the same ink system, so the player's brand lives in the same visual language as the city.
+- **Darkness is safety.** Crushed blacks make shadow areas read as solid dark, and sodium light pools read as bright warm islands. The player reads hiding spots from the image itself, with no stealth meter needed to see them.
+- **Adrenaline is misregistration.** During an alarm, a chase or an armed confrontation, the post's misregistration grows from 1.4 px up to 4 px and the grain thickens. It settles back as heat falls.
+- **Neon means it matters.** Only high-value interactables, product, grow lamps, shop neon and police lights glow. Players learn that glow is worth a look.
+- **Your work in print.** The Carver Ledger front page, flyers for your dealers' corners, wanted posters, pill stamps and packaging use the special-screen print, so the player's own story shows up as printed matter in the world.
 
 ## Assets in this style
 
 ### Textures
 
-- Painted at low resolution (64 to 256 px), then converted by `tools/print_textures.py` into **two-tone halftone source**: luminance becomes key coverage, color becomes a spot-ink mask. The post shader handles final ink colors, so one texture works in every district and at every time of day.
-- Text and signage stay as solid ink shapes, never halftoned, so they remain legible.
-- Posters, packaging, newspapers and flyers are designed as real two-color print layouts.
+- Photographic or painted at low resolution (128 to 256 px; skin 512 px with the face at about 128 px), then baked by `tools/texture_bake/print_bake.py` with the preset for the material (line strength table above).
+- Text and signage stay as clean shapes so they stay legible; the bake runs on them with line strength 0.
+- Posters, packaging, newspapers and flyers are designed as real print layouts and use the special-screen print look.
 
 ### Rendering rules
 
 | Feature | Rule | Godot implementation |
 | --- | --- | --- |
-| Resolution | Native, any aspect ratio, up to 3840 x 2160; resolution scale 50% to 100% | Render directly to the window; post shader on the final image |
-| Anti-aliasing | MSAA 2x default; no TAA (it smears the dots) | Project setting `msaa_3d` |
-| Texture filtering | Bilinear, mipmaps on | Project default |
-| Geometry | Characters 2,500 to 5,000 triangles, props 50 to 800, facade chunks 500 to 3,000 | Budgets below |
-| Lighting | Baked vertex colors; one dynamic light per object max; no shadow maps | Custom `print_lit` shader with `vertex_lighting` |
-| Shadows | Blob shadows printed as solid key-ink ovals | Decal or projected quad |
-| Fog | Fades to the district paper color | Per-material fog term in `print_lit` plus `Environment` fog |
-| Ink separation, halftone, misregistration, paper, linework | As described in "How a frame is made" | Two compute passes (plates, print) in one `CompositorEffect`; see Implementing it in Godot |
-| Fluoro mask | Materials flagged fluoro write a mask | A second camera rendering only the fluoro layer into a half-resolution `SubViewport`, sampled by the post shader |
-| Frame rate | 60 fps target; animations at 30 fps; an optional 12 fps "flipbook" print grain update | |
-| Reflections | Fake sphere maps on cars and glass, printed as spot-ink highlights | Matcap in shader |
+| Resolution | Native, any aspect ratio, up to 3840 x 2160; resolution scale 50% to 100% | Render directly to the window |
+| Anti-aliasing | MSAA 2x or FXAA; no TAA (smears the ink lines and grain) | Project settings |
+| Texture filtering | Nearest with mipmaps: crisp PS2 texels up close, no shimmer far away | Project default and per material |
+| Geometry | Characters about 6,000 triangles (hero), 2,000 and 600 LODs; props 50 to 800; facade chunks 500 to 3,000 | Budgets below |
+| Lighting | Real-time sun with shadows to 90 m; streetlights as downward spots with shadows near the player; Lambert diffuse, no specular | Day and night presets (Godot implementation) |
+| Ambient occlusion | SSAO, radius 0.8, intensity 1.2 | `Environment` |
+| Fog | Depth fog, warm haze by day, near-black by night; sky unaffected | `Environment` depth fog |
+| Ink lines, grade, misregistration, paper, grain | As in "Godot implementation" | `print_run_post.gdshader` on a camera quad |
+| Skin | No ink inside faces and hands | `skin.gdshader` (roughness tag 0.13) |
+| Frame rate | 60 fps target; animations at 30 fps | |
+| Reflections | Fake sphere maps on cars and glass | Matcap in shader |
 
 ### Asset budgets
 
@@ -370,16 +377,16 @@ The style carries information. Every rule here must stay readable.
 ## Pipeline
 
 1. **Model in Blender** within budgets, at a fixed texel density (128 px per meter for props, 64 px per meter for buildings).
-2. **Bake vertex lighting** for buildings (four time-of-day sets).
+2. **Lighting** is real-time (sun and streetlights). Bake lightmaps for interiors later only if profiling asks for it.
 3. **Export glTF 2.0** into `assets/models/<category>/`.
-4. **Textures:** paint at normal resolution; `tools/print_textures.py` downsizes and splits them into key and spot channels.
+4. **Textures:** paint or photograph at 128 to 256 px, then run `tools/texture_bake/print_bake.py` (ink edges, grime, grain) before import.
 5. **Naming:** `category_name_variant` in snake case: `prop_tv_crt_27`, `veh_bulldozr_h2`, `bld_mercer_rowhouse_a`.
 
 ## Reference board
 
 Collect references from printed matter, not games: 1990s and 2000s photocopied punk and hip-hop show flyers, Risograph zines, newspaper halftone photos, two-color screenprinted gig posters, police composite sketches, pizza menus, pharmacy receipts, 2003 transit maps. For the 3D underneath: the geometry density and lighting of GTA San Andreas, The Getaway, Manhunt and Silent Hill 2.
 
-## Implementing it in Godot
+## Implementing the special-screen print in Godot
 
 1. **Extra buffers.** Use Godot's normal-roughness buffer (available to `CompositorEffect` in Forward+) for normals and the depth buffer for depth. Render fluoro objects on a dedicated visual layer to a half-resolution `SubViewport` mask with a second camera that copies the main camera's transform each frame.
 2. **Pass 1 and pass 2 as compute shaders** inside one `CompositorEffect` (`scripts/world/print_compositor.gd`), writing the plates to an intermediate image. A full-screen `CanvasLayer` quad with two `ShaderMaterial` passes is the fallback.
@@ -387,7 +394,7 @@ Collect references from printed matter, not games: 1990s and 2000s photocopied p
 4. **Camera uniforms.** Pass the camera's yaw, pitch and pixels-per-radian each frame for stabilization.
 5. **Budget.** 2.5 ms at 4K on the 4K target GPU for both passes. The 3 x 3 neighbor loop is the main cost; if it runs over, compute the dot field at half resolution and upsample the coverage, keeping the anti-aliased edge at full resolution.
 
-The working WebGL prototype of both passes is in `reference/print_post_prototype.glsl`.
+The working WebGL version of both passes is `docs/bible/reference/print_run_v5.glsl`.
 
 ## Prototype frames
 
@@ -417,9 +424,10 @@ A 360-degree turn video of the earlier two-ink version was delivered in the plan
 
 ## Style test (Phase 2)
 
-Before any final art, build one street corner of Mercer Flats in graybox and print it. The style passes when:
+Before any final art, rebuild the Godot look test (`reference/godot_look_test/`) inside the game project on a graybox street corner of Mercer Flats. The style passes when:
 
+- It matches `docs/bible/img/godot_look_test.jpg` by eye: warm low sun with long shadows by day, hard sodium pools by night, thin ink silhouettes, no ink inside faces.
 - A screenshot is recognizable as this game with the HUD removed and no context.
-- Day, dusk and night on black stock all read clearly, and a tester can point to where it is darkest and safest.
-- 1080p and 4K screenshots look like the same print.
+- Day and night both read clearly, and a tester can point to where it is darkest and safest.
+- 1080p and 4K screenshots look the same apart from sharpness.
 - It runs at 60 fps at 4K on the target GPU.

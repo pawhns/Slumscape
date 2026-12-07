@@ -398,7 +398,7 @@ If the gate fails, the next phase is a redesign of whatever testers found weakes
 
 ## Phase 17: Early Access launch
 
-- [ ] Store page, trailer, screenshots (the printed look, especially night on black stock, sells itself in short clips).
+- [ ] Store page, trailer, screenshots (night under sodium light sells the look in short clips).
 - [ ] Roadmap posted publicly: Updates 1 to 4.
 - [ ] Day-one patch window and a bug report channel.
 
@@ -430,7 +430,7 @@ If time runs short, cut in this order: dock day labor, Pearls (move to Update 1)
 | Procedural interiors feel samey | Medium | Medium | More templates per district, one unique object per unit |
 | Automation gets hard to debug for players | Medium | High | Cork board status tags from the first staff feature |
 | Steam content review for a drug-dealing game | Low | High | Fictional products and recipes; comparable games already on Steam |
-| Print Run style tires the eye or hurts readability | Medium | High | Style test in Phase 2 with outside testers; halftone size, misregistration and clean print settings |
+| Print Run style tires the eye or hurts readability | Medium | High | Style test in Phase 2 with outside testers; line strength, grain, misregistration and clean image settings |
 | Solo burnout | High | High | Fixed weekly hours, monthly playtests, outsource music and voice |
 
 ## How to start a phase with Claude Code

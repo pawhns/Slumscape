@@ -16,7 +16,7 @@ Every feature must serve at least one pillar. When two pillars conflict, the hig
 2. **You make the product.** Growing and cooking product is the economic heart of the game. The player starts at a single plant in a closet and ends as the source the whole city buys from.
 3. **Every racket is a business.** Each activity has inputs, production, distribution and a way to hand it to staff. The player graduates from doing the work to running the work.
 4. **Immersive sim light.** Jobs have no scripted solution. Doors, windows, light, noise, keys and people follow simple, consistent rules the player learns and exploits. Every job has at least two approaches plus one route found by exploring.
-5. **Printed, not rendered.** The Print Run style (halftone inks, paper, misregistration over PS2-era 3D) is the game's identity and carries gameplay information. See `10_art_direction.md`.
+5. **Inked and dirty.** The Print Run style (PS2-era 3D and textures with baked ink lines, grime and a gritty grade) is the game's identity and carries gameplay information. Halftone print is saved for printed matter in the world. See `10_art_direction.md`.
 6. **2003, played straight with a crooked grin.** Grounded systems and real stakes, populated by sincere, strange people and a world full of parody brands.
 
 ## What the player does, by the hour

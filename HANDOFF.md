@@ -18,10 +18,18 @@ git push -u origin main
 - Optional, for the look prototype: Node 18+ (`cd prototype && npm install && npx playwright install chromium`).
 - Optional, for the NPC pipeline: Python 3.11+ and Blender 4.x with the **MPFB2** add-on.
 
+## Pre-flight checklist (Windows desktop)
+
+- [ ] Unzip `Slumscape-Repo.zip` somewhere short, like `C:\dev\slumscape` (long paths and OneDrive folders cause trouble).
+- [ ] Install **Git for Windows**, **Godot 4.5+** (standard, not .NET), **Node.js 18+** and **Claude Code**.
+- [ ] In the folder run `git log --oneline` and check the history shows (it's already a repository).
+- [ ] Optional now, needed in Phase 2: `cd prototype`, `npm install`, `npx playwright install chromium`, `npm run export:glb`, then open `reference/godot_look_test/project.godot` in Godot and press F5 to see the look running.
+- [ ] Optional: install **Tiled** (free) to place businesses in `design/map/port_carver.tmx`.
+
 ## 3. Start Claude Code in the folder
 
 ```
-cd slumscape
+cd C:\dev\slumscape
 claude
 ```
 
