@@ -260,7 +260,7 @@ If the gate fails, the next phase is a redesign of whatever testers found weakes
 
 ## Phase 10: Product II: cooking, additives, the Ferrante arrangement
 
-**Read:** `06_activities.md` (Saltwater, Additives, Channel 2), `01_world.md` (The Ferrante crew and the player's product).
+**Read:** `06_activities.md` (Saltwater, Additives, Channel 2), `01_world.md` (The Ferrante family and the player's product).
 
 **Tasks**
 - [ ] Cook station (stove-top tier and a proper station), fictional recipes, the heat band minigame, scorching.
@@ -341,7 +341,10 @@ If the gate fails, the next phase is a redesign of whatever testers found weakes
 **Tasks**
 - [ ] Faction strategic turns react to the player: expansion into the player's corners, raids on the player's properties, phone calls with offers and threats.
 - [ ] Power vacuums and new crews.
-- [ ] World events for v1: crackdown, rolling blackout, gang war (Mercer Boys vs a new crew).
+- [ ] World events for v1: crackdown, rolling blackout, gang war (Mercer Boys vs a new crew), new port security rules, big seizure.
+- [ ] Port shipments in the sim (chapter 16): weekly ship schedule, inspection rolls, seizures causing shortages, tip-offs.
+- [ ] Cigarette runs and swag (Rep 1), Teddy's dock side jobs (Rep 2), the dock tax.
+- [ ] The overseas catalog: Hollis thread, the Book, fax ordering, container and air routes, bonded warehouse and ice truck pickups, controlled delivery tells.
 - [ ] Raids with the warning window.
 - [ ] The Carver Ledger front page and WCRV morning segment fully driven by the event log.
 - [ ] Rep tiers 3 to 4 content in v1 districts.
@@ -362,7 +365,7 @@ If the gate fails, the next phase is a redesign of whatever testers found weakes
 **Tasks**
 - [ ] Full art pass for Mercer Flats (12 blocks) and the Docks.
 - [ ] 12 hero interiors; room templates for every minor unit type.
-- [ ] 250 citizens, 30 named NPCs, all v1 contacts with their threads (Wendell, Rosa, Marisol, Szabo, Big Tony, Lou, Deuce, Mrs. Okafor, Teddy).
+- [ ] 250 citizens, 30 named NPCs, all v1 contacts with their threads (Wendell, Rosa, Marisol, Szabo, Big Tony, Lou, Deuce, Mrs. Okafor, Teddy, Merle, Hollis, Ines Quintero).
 - [ ] All three radio stations with music, ads and news templates.
 - [ ] Voice recording for named characters and bark sets.
 - [ ] Parody brand signage, packaging, billboards, the Seaborne countdown.
@@ -408,10 +411,10 @@ If the gate fails, the next phase is a redesign of whatever testers found weakes
 
 | Update | District | New activities |
 | --- | --- | --- |
-| 1 | Ironside | Car theft and chop shop, mob collection, bounties, tow and repo, night watchman, locksmith, bootlegs |
-| 2 | Gilman Heights | Protection and turf, lending, landlord buildings, security tier 5, high-value burglary |
-| 3 | Downtown | Counterfeiting, gambling, smuggling, federal task force, the casino opening, Rusty's front |
-| 4 | Bayview | Heists, contract hits, boats, Rep 5 content |
+| 1 | Ironside | Car theft and chop shop, car export for Duffy Bros., mob collection, bounties, tow and repo, night watchman, locksmith, bootlegs |
+| 2 | Gilman Heights | The Vosko war arc, Gilman Pain & Wellness, protection and turf, lending, landlord buildings, security tier 5, high-value burglary |
+| 3 | Downtown | Counterfeiting, gambling, boat runs and the Paper section, the federal port task force, the casino opening, Rusty's front |
+| 4 | Bayview | Heists, contract hits, control of the waterfront, Rep 5 content |
 | Later | | Co-op (if the architecture held), more strains and recipes, modding support |
 
 ## Scope levers

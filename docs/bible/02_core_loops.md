@@ -41,11 +41,11 @@ The player climbs both at once. They feed each other.
 
 | Stage | Street ladder | Straight ladder | How they connect |
 | --- | --- | --- | --- |
-| Rep 1: Nobody | Muggings, burglary of empty homes, a two-plant closet grow, selling small bags yourself | Pizza delivery by scooter, night-shift taxi | Deliveries and fares show which homes are empty and who carries cash |
-| Rep 2: Hustler | A real grow room and a stove cook, selling to regulars, wholesaling to the Ferrante crew, fencing, store robbery | Tow truck and repo, night watchman, locksmith apprentice | Repo teaches car theft; the watchman job opens the warehouse you later rob or rent |
-| Rep 3: Muscle | Mob collection jobs, protection, your first dealers on your own corners | Skip tracing for a bail bondsman | Both hunt people through the living city |
-| Rep 4: Supplier | Become the source: bulk production, selling to other crews, lending money | Owning fronts (laundromat, pawn shop, car wash) and running them well | Fronts launder the supply money and hide production space |
-| Rep 5: Kingpin | Heists, contract hits, lieutenants running districts | Landlord: buildings full of tenants, a nightclub, a car lot | Owned buildings hold stash units, grow floors and safe houses |
+| Rep 1: Nobody | Muggings, burglary of empty homes, a two-plant closet grow, selling small bags yourself, cigarette runs and swag | Pizza delivery by scooter, night-shift taxi | Deliveries and fares show which homes are empty and who carries cash |
+| Rep 2: Hustler | A real grow room and a stove cook, selling to regulars, wholesaling to the Ferrante family, fencing, store robbery, side jobs on the docks | Tow truck and repo, night watchman, locksmith apprentice | Repo teaches car theft; the watchman job opens the warehouse you later rob or rent |
+| Rep 3: Muscle | Mob collection jobs, protection, your first dealers on your own corners, the overseas catalog, cargo theft | Skip tracing for a bail bondsman | Both hunt people through the living city |
+| Rep 4: Supplier | Become the source: bulk production, your own imports through the port, selling to other crews, lending money | Owning fronts (laundromat, pawn shop, car wash) and running them well | Fronts launder the supply money and hide production space |
+| Rep 5: Kingpin | Heists, contract hits, lieutenants running districts, control of the waterfront | Landlord: buildings full of tenants, a nightclub, a car lot | Owned buildings hold stash units, grow floors and safe houses |
 
 **Design rule:** every straight job doubles as reconnaissance for a crime. A shift is always a choice between earning clean money and noticing what to steal later.
 

@@ -76,7 +76,7 @@ Each faction takes a **strategic turn once per in-game week** (Sunday 03:00), pl
 | Treasury | Money available for actions |
 | Turf | List of corners and blocks held, each with a pressure value |
 | Members | Lieutenants and soldiers, each a citizen record with a faction tag |
-| Products and supply | What they sell, from whom they buy, at what quality |
+| Products and supply | What they sell, from whom they buy, at what quality, and which weekly ship their supply arrives on |
 | Relationships | -100 to 100 with every other faction and with the player |
 | Goals | 1 to 3 weighted goals: Expand, Defend, Retaliate, Get Rich, Go Legit, Lie Low |
 
@@ -89,6 +89,8 @@ Each faction takes a **strategic turn once per in-game week** (Sunday 03:00), pl
 - Bribe: lower police pressure in their turf.
 - Retaliate: target whoever hurt them, prioritized by evidence and rumor.
 - Negotiate: offer the player a deal, a truce, or a threat via phone call.
+
+**Supply runs through the port.** Imported supply arrives as simulated shipments on the weekly ship schedule and rolls against inspection (`16_smuggling_and_rackets.md`). A seizure costs the faction money, raises street prices for that product 20 to 60% for 1 to 3 weeks, and sends the faction looking for whoever talked. The player can cause a seizure by tipping off Szabo or Pruitt.
 
 **Power vacuums:** when a faction loses all members or turf in a district, the vacuum score rises. After 7 to 21 in-game days, a new crew forms from local citizens (named from a generator: "the Kessler Street Kings," "the 8th Avenue Boys") or an existing faction expands into it.
 
@@ -135,7 +137,10 @@ Big changes come from the simulation crossing thresholds, never from a script.
 | Casino opening | Countdown reaches zero (day 212) | Downtown and Bayview property values jump; new jobs and customers appear; development spread starts |
 | Rolling blackout | Enrun schedule (random district, 1 to 2 per week in summer) | Lights and electric alarms off in that district for 2 hours |
 | Federal task force | Citywide federal attention above 60 | Agent Pruitt arrives; long investigations; raids on high-value properties |
-| Strike at the docks | Union relationship with the city low and Harbor Light pressure high | Docks shut for days; smuggling gets easier, legal work disappears |
+| Strike at the docks | Union relationship with the city low and Harbor Light pressure high | Docks shut for days; ships wait offshore, supply dries up, boat runs get easier, legal work disappears |
+| New port security rules | Day 60 to 90, or federal attention above 50 | Port security level +1: inspections up, dock tax +5 points, import prices up 15% |
+| Big seizure | A faction loses a shipment worth over $50,000 | Shortage and price spike; the faction hunts for the snitch; Ledger front page |
+| Dock tax war | Vosko relationship with the Ferrantes below -60 | Bars switch poker machines, a brawl at the union hall, cargo theft doubles for 2 weeks |
 | Heat wave | Summer weeks | Citizens out later, more fights, grow rooms need cooling |
 
 ## Making the simulation visible

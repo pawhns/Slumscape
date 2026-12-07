@@ -8,7 +8,7 @@ Heat is three separate meters, because a cop chasing a speeding car and a detect
 | --- | --- | --- | --- | --- |
 | **Street heat** | Per district | 0 to 100 | Witnessed crimes, reports, gunfire, stolen cars spotted, suspicious behavior seen by patrols | 5 per in-game day without incidents, bribes, the player staying out of the district |
 | **Case file** | Personal, per detective | Evidence points 0 to 100 | Naming witnesses, fingerprints, CCTV tapes, informants, staff who talk, traced loot, power subpoenas, bank reports | Destroying evidence, lawyers, intimidating or paying witnesses, the detective being transferred or bought |
-| **Federal attention** | Citywide | 0 to 100 | Pearls at scale, counterfeiting, smuggling, large laundering, bulk supply to multiple factions | Almost nothing. It is managed, not cleared (Update 3+) |
+| **Federal attention** | Citywide | 0 to 100 | Port smuggling (catalog orders, your own imports, cargo theft, seizures), Pearls at scale, counterfeiting, large laundering, bulk supply to multiple factions | Almost nothing. It is managed, not cleared. Tracked from v1 because the docks are in v1; it raises port inspection rates. Pruitt's task force arrives in Update 3 |
 
 ### Street heat thresholds
 
@@ -87,6 +87,10 @@ Arrest is a setback, never a game over.
 
 - Each district has a corruption level (0 to 100). Some officers take bribes, some sell information, one per district is a recurring named character.
 - Bribing a clean cop adds evidence. Corruption rises with bribes over time and falls after a crackdown or a federal arrival.
+
+## Port heat
+
+Customs and the port police work the docks. The 2003 setting matters here: Customs has just become part of the new Bureau of Customs and Border Protection, port IDs and new scanning rules arrive during the year, and every security change raises the inspection chance on every shipment (`16_smuggling_and_rackets.md`). Customs officers on the docks can be bribed only through Teddy's people. A paid checker halves the inspection chance for one week.
 
 ## Faction heat
 

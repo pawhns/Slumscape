@@ -91,15 +91,19 @@ About 30 rowhouse blocks on an angled 1885 grid, crossed by the diagonal Old Pos
 
 Each faction is a version of the American dream with a cost attached. Factions are simulated actors (see `04_alife.md`).
 
+Port Carver's crime runs on the port: almost everything illegal in the city came in on a ship, goes out on one, or pays the people who decide which containers get opened. The full rackets, the smuggling chain and the overseas catalog are in `16_smuggling_and_rackets.md`. Factions are written as businesses run by specific people, never as ethnic types.
+
 | Faction | Base | Business | Their dream | What it costs them | In v1 |
 | --- | --- | --- | --- | --- | --- |
-| The Mercer Boys | Mercer Flats | Street dealing, muggings | Respect, right now | They will be dead or in prison before 25 and they know it | Yes |
-| The Ferrante crew | Downtown, with a presence everywhere | Loansharking, gambling, distribution, protection | Old money that finally looks clean | Rosa wants out; her father won't let the name go | Yes (creditor, distributor) |
-| The Union (Local 214) | The Docks | Cargo theft, smuggling, hiring control | Solidarity and a fair shake | They are selling out to the developers one contract at a time | Partial (Teddy as contact) |
-| Ironside Salvage Co. | Ironside | Car theft, scrap, chop shops | A family business to hand down | The family is the business, so every betrayal is personal | No |
+| The Ferrante family | Downtown, Rusty's back room, the Local 214 hall | The dock tax on contraband, union hiring and no-show jobs, cargo theft, bookmaking and bar poker machines, loansharking, casino concrete | Old money that finally looks clean | Half the old guard is in federal prison; Rosa wants out and Sal won't let the name go | Yes (creditor, distributor, the docks through Teddy) |
+| Quintero Fresh Produce | A produce importer's warehouse in the container port | Wholesale cocaine and heroin hidden in real cargo, sold by the kilo to crews | A legitimate company that no longer needs the other half | Every dollar of dock tax they pay the Ferrantes, and every seized box | Yes (supplier to the Mercer Boys; contact at Rep 3) |
+| The Mercer Boys | Mercer Flats | Corner dealing, muggings | Respect, right now | They buy on credit from the Quinteros, and one seizure upstream puts them in debt | Yes |
+| Black Sea Trading (the Vosko crew) | An auto parts export office near the expressway | Cigarettes with counterfeit tax stamps, ecstasy from Europe, fuel tax scams, knockoffs | Take the waterfront from men they think are too old to hold it | A war with the Ferrantes neither side can afford | Yes (cigarette supply via Merle); war in Update 2 |
+| Duffy Bros. Salvage (Ironside Salvage Co.) | The Ironside scrapyard | Stolen cars exported in containers, chop shop parts, fencing stolen cargo | A family business to hand down | The family is the business, so every betrayal is personal | Background; Update 1 |
+| Gilman Pain & Wellness | A strip-mall clinic in Gilman Heights | A doctor writing painkiller scripts for cash; crews fill and resell them | Debts paid off, the golf membership kept | One pharmacist who keeps count | Background; Update 2 |
 | Harbor Light Development | Downtown offices | The casino, condos, buying the waterfront | Pure capital | Nothing, which is the point. They never break a law on screen | Background only |
 
-### The Ferrante crew and the player's product
+### The Ferrante family and the player's product
 
 The Ferrantes are the player's first creditor and first distributor. Early on, they are the safest way to move product in bulk: they buy at wholesale or take it on consignment for a cut. The price is dependence. They set quotas, take a bigger cut when the player needs them more, and treat the player as a rival once the player's own dealers start cutting into their corners. This is the central relationship of the early and mid game. See `06_activities.md`, Product.
 
@@ -109,16 +113,22 @@ The Ferrantes are the player's first creditor and first distributor. Early on, t
 | --- | --- | --- | --- |
 | Wendell Pruss | First supplier of seeds, gear and supplies | Sells vacuum cleaners door to door; paranoid about everything except the obvious | "Never trust a man with a clean van. Clean van means he's got a reason." |
 | Rosa Ferrante | Ferrante lieutenant, holds the player's debt, runs distribution | Polite, patient, wants out of the family business | "My father thinks debt is about money. It's about knowing where someone sleeps." |
-| Sal Ferrante | Head of the Ferrante crew | Rarely seen; speaks through Rosa | "Tell the kid the interest doesn't care about his feelings." |
+| Sal Ferrante | Head of the Ferrante family | Seventy-four, three friends in federal prison; rarely seen, speaks through Rosa | "Tell the kid the interest doesn't care about his feelings." |
 | Det. Gary Szabo | Recurring detective | Builds cases slowly; part-time wedding DJ | "I've got a wedding Saturday. Either you tell me something useful, or I spend my weekend thinking about you instead of the Electric Slide." |
 | Marisol Vega | Fence, owner of Marisol's Pawn & Loan | Exact change only; will sell the shop to a player she trusts | "Twenty-two fifty. Not twenty-two. Twenty-two fifty. I am not a charity and I am not a calculator." |
-| Teddy Bracco | Local 214 foreman | Controls dock hiring; wants a cut of everything | "Everything that comes off a boat in this city, I already touched it." |
+| Teddy Bracco | Local 214 foreman, the Ferrantes' man on the docks | Decides who works, which checker stands at which gate, and what gets "lost" | "Everything that comes off a boat in this city, I already touched it." |
 | Mrs. Adaeze Okafor | Long-term resident at the Harborview Motor Inn (room 11), later the Carver Arms 2A | Fed the player when they were broke | Broke: "You eat. Pay me back when you're rich." After the player buys her building: "So you're rich now." |
 | Dwayne "Deuce" Carter | Mercer Boys leader | Twenty years old, smart, tired | "You want this corner? It comes with my problems. All of them." |
 | Big Tony Russo | Pizza shop owner | Loves the player's punctuality, hates their driving | "Thirty minutes or it's free, and if it's free it comes out of your check." |
 | Dispatcher Lou | Carver Cab Co. | Insults every driver over the radio | "Pepperoni. You're late, you're slow, and you smell like pepperoni. Fare at the Marriott. Don't talk to him." |
 | Buck Danvers | WCRV morning host | Outraged at everything, especially the player's crimes | "Another liquor store hit on Kessler Avenue. I blame video games, the fluoride, and whoever keeps letting these people have cars." |
-| Agent Lyle Pruitt | Federal task force lead | Arrives only when federal attention runs high (Update 3+) | "Detective Szabo builds cases. I build careers." |
+| Ines Quintero | Operations manager, Quintero Fresh Produce | Runs the import side like a logistics firm; never raises her voice | "Bananas rot in nine days. Everything in my business is on a clock, including you." |
+| Desmond Hollis | Freight forwarder, Hollis Freight Forwarding | Eighty percent honest customs paperwork; the other twenty is the Book | "Everything is legal until somebody opens the box. My job is the box." |
+| Arkady Vosko | Head of Black Sea Trading | Former ship's engineer who came ashore in 1994 | "The old men count money with their fingers. I count it with a machine." |
+| Merle Dawkins | Runs the cigarette van at the truck stop | The player's first smuggling boss; always talking about the boat he'll buy | "A carton's a carton. The stamp's the only thing anybody looks at, and nobody looks." |
+| Kevin Duffy | Car export at Duffy Bros. (Update 1) | Wants the family business modern; his father wants it quiet | "Dad thinks a computer is a thing you sell for scrap." |
+| Dr. Neil Haskett | Gilman Pain & Wellness (Update 2) | Owes everyone; writes scripts to pay them | "Pain is subjective. That's the beautiful thing about it." |
+| Agent Lyle Pruitt | Leads the federal port task force (Customs, Coast Guard, FBI) | Arrives when federal attention runs high (Update 3+) | "Detective Szabo builds cases. I build careers." |
 
 Contacts have **threads**: three to five jobs that permanently change their situation. Threads are optional and the A-Life simulation can end them first. Examples:
 
@@ -134,7 +144,7 @@ These are not scripted. The systems are tuned so they happen often, and writing 
 - **Mrs. Okafor's rent.** She is a real tenant. If the player buys the Carver Arms, she is behind on rent like everyone else, and the game remembers she fed the player.
 - **The casino opens.** A world event, not a story beat. Downtown and Bayview shift permanently whether the player fought it, joined it or ignored it.
 - **A rival falls.** A dealer gets arrested, a crew boss gets shot by his own lieutenant, and corners are suddenly up for grabs.
-- **The mob notices.** The player's own dealers start outselling the Ferrante crew on a block, and Rosa calls to "talk about the arrangement."
+- **The mob notices.** The player's own dealers start outselling the Ferrante family on a block, and Rosa calls to "talk about the arrangement."
 
 ## Satire targets
 

@@ -30,6 +30,7 @@ The full design lives in `docs/bible/`. It is the source of truth. When code and
 | `13_production_plan.md` | What to build next, in what order, and when it is done |
 | `14_glossary.md` | Any term you are unsure of |
 | `15_body_food_training.md` | Player and NPC bodies (Fat and Fit levels), food, workouts and their minigames, gyms |
+| `16_smuggling_and_rackets.md` | The port, factions and their rackets, smuggling, the overseas catalog, port heat |
 
 ## Repository map
 

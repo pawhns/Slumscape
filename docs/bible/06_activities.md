@@ -198,7 +198,7 @@ Gig jobs pay little, are always legal, give clean money, and each reveals someth
 | Tow truck and repo | $90 | Car theft skill, impound lot access | Update 1 |
 | Night watchman | $50 | The warehouse layout, guard rounds, codes | Update 1 |
 | Locksmith apprentice | $70 | Copies of customers' keys | Update 1 |
-| Dock day labor | $80 | Ship schedules, which containers matter | v1 (optional) |
+| Dock day labor | $80 | Ship schedules, which containers matter; Teddy's side jobs at Rep 2 (chapter 16) | v1 |
 
 ### Pizza delivery (v1)
 
@@ -314,9 +314,15 @@ These are designed now so v1 systems support them, and built later.
 
 - Back-room card games where the player deals and can cheat, fixed poker machines placed in bars, a sports book run over payphones.
 
-### Smuggling (Update 3)
+### Smuggling (v1 core, expanded in updates)
 
-- Ship schedules, containers, a fishing boat, the Pier 9 outfall at low tide. Moves contraband in and stolen cars out.
+Smuggling is the spine of the city's crime. Full design in `16_smuggling_and_rackets.md`. In short:
+
+- **Rep 1:** cigarette runs off Merle Dawkins's van, sold to corner stores and bars; swag bought in Rusty's back room and resold.
+- **Rep 2:** dock day labor with Teddy's side jobs; the Ferrante dock tax on anything the player imports.
+- **Rep 3:** the overseas catalog (the Book) through Desmond Hollis; cargo theft from the container yard; car export for Duffy Bros. (Update 1).
+- **Rep 4:** the player's own import slot; boat runs to the Pier 9 outfall (Update 3); Ines Quintero's offer.
+- **Rep 5:** control the waterfront and set the dock tax (Update 4).
 
 ### Contract hits (Update 4, Rep 5)
 

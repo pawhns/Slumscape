@@ -47,6 +47,8 @@ A front can only launder what it could believably earn. **Believable revenue ris
 
 - **District demand** for each product sits between 0.6 and 1.5. Each unit sold in a district lowers demand by a small amount that recovers over 3 to 5 in-game days. Flooding a district crashes the price.
 - **Rival supply** in a district lowers demand for the player's product. Arresting or removing a rival dealer raises it.
+- **Supply shocks** come from the port: a seized shipment raises that product's price 20 to 60% for 1 to 3 weeks (`16_smuggling_and_rackets.md`).
+- **The dock tax:** the Ferrantes take 15% of the value of contraband moving through the port, rising with port security. Catalog orders by container pay it on top of freight (10%) and Hollis's fee (10%).
 - **Events** shift demand: a gang war lowers it (customers stay in), the casino opening raises it in Downtown, a crackdown lowers it everywhere in the district.
 
 ### Stolen goods values (fence pays 30 to 40%)

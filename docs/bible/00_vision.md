@@ -25,7 +25,7 @@ Every feature must serve at least one pillar. When two pillars conflict, the hig
 | --- | --- |
 | 1 | Delivering pizza on a scooter, mugging someone in an alley out of panic, buying the first seeds from a paranoid vacuum salesman |
 | 5 | A closet grow and a stove-top cook, a pager full of customers, a first fence, rent paid with a day to spare |
-| 15 | Product moving through the Ferrante crew for a cut, a basement grow room, a laundromat front, two homes burgled and a store robbed |
+| 15 | Product moving through the Ferrante family for a cut, a basement grow room, a laundromat front, two homes burgled and a store robbed |
 | 30 | Your own dealers on three corners, a crew on the cork board, a rival crew pushing back, a detective asking questions |
 | 60+ | The source: a warehouse lab, bulk sales to other crews, buildings full of tenants, heists that change the map |
 

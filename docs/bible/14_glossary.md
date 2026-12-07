@@ -27,7 +27,7 @@
 | **Stamp** | A pill design that builds its own brand reputation |
 | **Effect tag** | A fictional effect added by an additive (Chatty, Fizzy, Wired, Jittery, Mellow, Spicy) |
 | **Combo** | A named pairing of effect tags that some customers seek |
-| **The arrangement** | The player's distribution deal with the Ferrante crew: wholesale, consignment or standing order |
+| **The arrangement** | The player's distribution deal with the Ferrante family: wholesale, consignment or standing order |
 | **Dependency** | The share of product income flowing through the Ferrantes |
 | **The reversal** | The Rep 4 moment when the Ferrantes start buying from the player as their source |
 | **Corner** | A selling spot owned by a faction or neutral, where dealers work |
@@ -52,3 +52,9 @@
 | Fat / Fit | The two body tracks, 5 levels each, for the player and every NPC (chapter 15) |
 | Fuel | Hidden energy value of food; daily Fuel eaten minus Fuel burned moves Fat points at sleep |
 | Session quality | 0 to 1 score from a workout minigame's clean reps; multiplies Fit gain |
+| Dock tax | The Ferrantes' cut (15% base) of any contraband moving through the port (chapter 16) |
+| The Book | Desmond Hollis's binder: the overseas black-market catalog, unlocked at Rep 3 |
+| Swag | Stolen cargo that "fell off" a container, sold in Rusty's back room |
+| Port security level | 1 to 3; raises inspection chance, dock tax and import prices citywide |
+| Controlled delivery | A seized order let through on purpose so the feds can watch who collects it |
+| Buttlegging | Running untaxed cigarettes with fake tax stamps; the player's first smuggling work |

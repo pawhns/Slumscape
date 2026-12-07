@@ -192,6 +192,47 @@ class_name FactionDef extends Resource
 @export var contact_npc: StringName
 ```
 
+```gdscript
+# Added for chapter 16
+@export var dock_tax_rate: float = 0.0     # only the faction holding the waterfront sets this
+@export var supply_route: StringName       # route_container, route_boat, route_air, route_local
+@export var ship_slot: StringName          # which weekly ship carries their supply
+```
+
+## Smuggling (chapter 16)
+
+```gdscript
+class_name CatalogItem extends Resource
+@export var id: StringName                 # cat_lamp_euro_600
+@export var section: StringName            # genetics, grow, lab, press, goods, tools, paper, luxury
+@export var display_name: String
+@export var base_price: int
+@export var volume_l: float                # decides which routes can carry it
+@export var hollis_tier: int = 1           # 1 to 3
+@export var inspect_mod: float = 1.0       # category risk on the inspection roll
+@export var fed_attention: int = 1         # added per order
+@export var gives_item: StringName         # the ItemDef delivered
+
+class_name RouteDef extends Resource
+@export var id: StringName                 # route_container
+@export var lead_days: Vector2i            # min, max
+@export var max_volume_l: float
+@export var cost_rate: float               # on top of item price
+@export var pays_dock_tax: bool
+@export var inspect_mod: float
+@export var pickup_location: StringName
+
+class_name PortTuning extends Resource
+@export var base_inspect: Array[float] = [0.02, 0.04, 0.07]   # by port security level
+@export var paperwork_mod: Array[float] = [1.0, 0.8, 0.6]     # Hollis tier
+@export var inside_man_mod: float = 0.5
+@export var fed_mod_max: float = 2.0
+@export var dock_tax_base: float = 0.15
+@export var shortage_price_spike: Vector2 = Vector2(0.2, 0.6)
+```
+
+Runtime record `Shipment`: id, owner (faction or player), contents, route, ship id, departure day, arrival day, state (in transit, arrived, inspected, seized, collected, controlled), deposit paid.
+
 ## Jobs
 
 ```gdscript
