@@ -19,7 +19,7 @@ The order follows one principle: **build the foundation that everything stands o
 | 8 | Burglary and fencing | 4 |
 | 9 | **Vertical slice gate** | 3 |
 | 10 | Product II: cooking, additives, the Ferrante arrangement | 5 |
-| 11 | Gig jobs: pizza, pedicab, dock labor | 3 |
+| 11 | Gig jobs: pizza, taxi, dock labor | 3 |
 | 12 | Store robbery and mugging | 3 |
 | 13 | Staff, cork board, dealers, Pearls, fronts and laundering | 6 |
 | 14 | Factions and world events live | 4 |
@@ -285,15 +285,15 @@ If the gate fails, the next phase is a redesign of whatever testers found weakes
 **Read:** `06_activities.md` (Gig jobs).
 
 **Tasks**
-- [ ] Riding controller: bicycle, scooter, pedicab (first person, handlebars in view). No car driving anywhere in the game.
+- [ ] Scooter (first vehicle) with first-person driving.
 - [ ] Pizza job: tickets, deliveries, doors, tips, the notebook interior log.
-- [ ] Pedicab: fares, Lou's walkie-talkie, hills and stamina, leads from passengers.
+- [ ] Taxi: the cab, fares, the meter, leads from passengers.
 - [ ] Dock day labor (optional for v1).
 - [ ] Legal wages as clean money.
 
 **Done when**
 - A pizza shift reveals at least three useful interiors and pays enough to cover a week's rent over three shifts.
-- A pedicab shift produces at least one actionable lead on average.
+- A taxi shift produces at least one actionable lead on average.
 
 ---
 
@@ -405,7 +405,7 @@ If the gate fails, the next phase is a redesign of whatever testers found weakes
 
 | Update | District | New activities |
 | --- | --- | --- |
-| 1 | Ironside | Car stripping and chop shop, mob collection, bounties, parking boot crew, night watchman, locksmith, bootlegs |
+| 1 | Ironside | Car theft and chop shop, mob collection, bounties, tow and repo, night watchman, locksmith, bootlegs |
 | 2 | Gilman Heights | Protection and turf, lending, landlord buildings, security tier 5, high-value burglary |
 | 3 | Downtown | Counterfeiting, gambling, smuggling, federal task force, the casino opening, Rusty's front |
 | 4 | Bayview | Heists, contract hits, boats, Rep 5 content |

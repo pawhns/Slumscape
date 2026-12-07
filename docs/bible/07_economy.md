@@ -8,7 +8,7 @@ All numbers here are starting tuning values. They live in `data/tuning/` resourc
 | --- | --- | --- |
 | Comes from | Every crime and product sale | Legal wages, laundered cash, legitimate business revenue |
 | Where it lives | Physical stacks in pockets, bags, stashes and safes | Fleece Bank account |
-| Can buy | Supplies, street goods, bribes, criminal staff wages, cheap rent | Property, a hired driver and car, business licenses, lawyers, upscale rent |
+| Can buy | Supplies, street goods, bribes, criminal staff wages, cheap rent | Property, legal vehicles, business licenses, lawyers, upscale rent |
 | Risks | Stolen by rivals, seized in raids, lost on arrest | Audits if it grows faster than believable income |
 
 Spending large amounts of dirty cash in the legal world (a $9,000 car paid in twenties) adds case file evidence. Depositing more than $10,000 cash at once gets reported; repeated deposits just under $10,000 also add evidence.

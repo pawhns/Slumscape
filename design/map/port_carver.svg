@@ -793,7 +793,7 @@
 
 <path class="lot " d="M421.5,669.6 L409.2,672.2 L415.6,702.5 L427.9,699.8 L421.5,669.6 Z" id="MF-026" data-business="" data-state="occupied"/>
 
-<path class="lot " d="M415.5,633.6 L421.9,663.8 L434.2,661.2 L427.8,631.0 L415.5,633.6 Z" id="MF-027" data-business="" data-state="occupied"/>
+<path class="lot " d="M415.5,633.6 L421.9,663.8 L434.2,661.2 L427.8,631.0 L415.5,633.6 Z" id="MF-027" data-business="Carver Cab Co. (over tire shop)" data-state="occupied"/>
 
 <path class="lot " d="M435.4,666.7 L423.0,669.3 L429.5,699.5 L441.8,696.9 L435.4,666.7 Z" id="MF-028" data-business="" data-state="occupied"/>
 
@@ -867,7 +867,7 @@
 
 <path class="lot empty" d="M805.4,632.5 L811.8,662.7 L824.1,660.1 L817.7,629.9 L805.4,632.5 Z" id="MF-063" data-business="" data-state="empty lot"/>
 
-<path class="lot " d="M830.6,693.4 L827.8,680.3 L802.2,685.8 L804.9,698.9 L830.6,693.4 Z" id="MF-064" data-business="Carver Pedicab Co. (under the expressway)" data-state="occupied"/>
+<path class="lot parking" d="M830.6,693.4 L827.8,680.3 L802.2,685.8 L804.9,698.9 L830.6,693.4 Z" id="MF-064" data-business="" data-state="parking"/>
 
 <path class="lot empty" d="M819.2,629.5 L825.7,659.8 L838.0,657.2 L831.6,626.9 L819.2,629.5 Z" id="MF-065" data-business="" data-state="empty lot"/>
 

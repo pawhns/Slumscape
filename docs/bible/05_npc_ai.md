@@ -100,7 +100,7 @@ A description holds up to three tags:
 | Tag | Captured from | Cleared by |
 | --- | --- | --- |
 | Clothes | Top and outerwear colors at the time | Changing clothes |
-| Ride | Bicycle, scooter or pedicab, and its color | Ditching it, swapping bikes, getting off and walking |
+| Vehicle | Model and color, plate if close and lit | Repainting at a garage, swapping plates, ditching the car |
 | Face | Only if within 5 m in light above 0.4 for 2+ seconds | A disguise item (cap and sunglasses, mask) worn at the time; otherwise not clearable |
 | Extra flavor | "Smelled like Musk," "had a pizza box," "limped" | Situational |
 
@@ -153,8 +153,8 @@ Homes are where burglary stealth plays out, so home AI is the most detailed:
 
 - Patrol on foot or by car on routes from the police pressure system.
 - React to what they **see**: a running person at night, someone carrying a TV at 02:00, a broken car window, a known description match.
-- **Stop and question:** a short conversation where the player can answer, show a legal job (pizza box, pedicab vest), or run. Carrying product or obvious stolen goods while stopped leads to a search: hidden compartments in bags and vehicles reduce detection odds visibly (the officer's search animation targets visible slots first).
-- **Chases:** officers pursue on foot at sprint speed with no stamina limit but lose sight after 4 seconds without line of sight, then search the last known position for 30 seconds. On-foot or bike escapes beat cruisers through alleys, the Rail Cut and fences; cars pursue on streets with radio calls that bring a second unit after 30 seconds.
+- **Stop and question:** a short conversation where the player can answer, show a legal job (pizza box, taxi), or run. Carrying product or obvious stolen goods while stopped leads to a search: hidden compartments in bags and vehicles reduce detection odds visibly (the officer's search animation targets visible slots first).
+- **Chases:** officers pursue on foot at sprint speed with no stamina limit but lose sight after 4 seconds without line of sight, then search the last known position for 30 seconds. Cars pursue with radio calls that bring a second unit after 30 seconds.
 
 ## Barks
 

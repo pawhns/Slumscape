@@ -27,7 +27,7 @@ The protagonist has no name, face on screen or fixed backstory beyond the premis
 | --- | --- |
 | Start | "Hey." "You." "Kid." |
 | Pizza job | "Pepperoni" |
-| Pedicab job | "Legs" |
+| Taxi job | "Cabbie" |
 | Known for burglary | "Housekey," "Second Story" |
 | Known for product quality | "Chef," "Green Thumb" |
 | Known for violence | "Hammer" |
@@ -48,9 +48,9 @@ The full map is 1.4 by 1.2 km with six districts (the Docks splits into the Old 
 
 | District | Character | Main activities | Ships in |
 | --- | --- | --- | --- |
-| Mercer Flats | Brick rowhouses, corner stores, laundromats, a check-cashing place, a bus depot. The starting district. | Selling, small grows, burglary, muggings, store robbery, pizza and pedicab | v1 |
+| Mercer Flats | Brick rowhouses, corner stores, laundromats, a check-cashing place, a bus depot. The starting district. | Selling, small grows, burglary, muggings, store robbery, pizza and taxi | v1 |
 | The Docks | Container yard, Pier 9, union hall, two bars, a fish market, the old storm outfall | Smuggling routes, cargo theft, dock day labor, fencing | v1 |
-| Ironside | The closed mill, scrapyards, body shops, empty warehouses | Car stripping and the chop shop, big grow ops, scrap | Update 1 |
+| Ironside | The closed mill, scrapyards, body shops, empty warehouses | Chop shop, big grow ops, scrap | Update 1 |
 | Gilman Heights | Suburban cul-de-sacs, a strip mall, a high school, a church | High-value burglary, suburban customers | Update 2 |
 | Downtown | Offices, City Hall, police HQ, pawn shops, the casino site | Laundering, gambling, mob work | Update 3 |
 | Bayview | Waterfront mansions, a marina, the yacht club | Heists, boats, the top of the ladder | Update 4 |
@@ -67,7 +67,7 @@ About 30 rowhouse blocks on an angled 1885 grid, crossed by the diagonal Old Pos
 - **The garage apartment** behind 1418 Dorsey Street, on the service alley: the player's second home, rented from old Mr. Dombrowski.
 - **Lucky's Mart**, a 24-hour corner store (the first robbery target, security tier 1).
 - **Big Tony's Pizza**, where the pizza job starts. The scooter lives out back.
-- **Carver Pedicab Co.**, a garage of bicycle rickshaws under the Harbor Expressway, licensed in 2001 to give the bar strip "a European feel".
+- **Carver Cab Co.**, a dispatch office over a tire shop.
 - **Suds 'n' Duds Laundromat**, the first front the player can buy.
 - **Cash Hustle Payday Advance**, a legal loan shark.
 - **The Rail Cut**, a trench of tracks under the streets, used as a shortcut and a hiding place.
@@ -96,7 +96,7 @@ Each faction is a version of the American dream with a cost attached. Factions a
 | The Mercer Boys | Mercer Flats | Street dealing, muggings | Respect, right now | They will be dead or in prison before 25 and they know it | Yes |
 | The Ferrante crew | Downtown, with a presence everywhere | Loansharking, gambling, distribution, protection | Old money that finally looks clean | Rosa wants out; her father won't let the name go | Yes (creditor, distributor) |
 | The Union (Local 214) | The Docks | Cargo theft, smuggling, hiring control | Solidarity and a fair shake | They are selling out to the developers one contract at a time | Partial (Teddy as contact) |
-| Ironside Salvage Co. | Ironside | Car parts, scrap, chop shops, the drivers who move stolen cars | A family business to hand down | The family is the business, so every betrayal is personal | No |
+| Ironside Salvage Co. | Ironside | Car theft, scrap, chop shops | A family business to hand down | The family is the business, so every betrayal is personal | No |
 | Harbor Light Development | Downtown offices | The casino, condos, buying the waterfront | Pure capital | Nothing, which is the point. They never break a law on screen | Background only |
 
 ### The Ferrante crew and the player's product
@@ -115,8 +115,8 @@ The Ferrantes are the player's first creditor and first distributor. Early on, t
 | Teddy Bracco | Local 214 foreman | Controls dock hiring; wants a cut of everything | "Everything that comes off a boat in this city, I already touched it." |
 | Mrs. Adaeze Okafor | Long-term resident at the Harborview Motor Inn (room 11), later the Carver Arms 2A | Fed the player when they were broke | Broke: "You eat. Pay me back when you're rich." After the player buys her building: "So you're rich now." |
 | Dwayne "Deuce" Carter | Mercer Boys leader | Twenty years old, smart, tired | "You want this corner? It comes with my problems. All of them." |
-| Big Tony Russo | Pizza shop owner | Loves the player's punctuality, hates their scooter riding | "Thirty minutes or it's free, and if it's free it comes out of your check." |
-| Dispatcher Lou | Carver Pedicab Co. | Insults every rider over the walkie-talkie | "Legs. You're late, you're slow, and you smell like pepperoni. Two drunks outside the Anchor. Don't let them pedal." |
+| Big Tony Russo | Pizza shop owner | Loves the player's punctuality, hates their driving | "Thirty minutes or it's free, and if it's free it comes out of your check." |
+| Dispatcher Lou | Carver Cab Co. | Insults every driver over the radio | "Pepperoni. You're late, you're slow, and you smell like pepperoni. Fare at the Marriott. Don't talk to him." |
 | Buck Danvers | WCRV morning host | Outraged at everything, especially the player's crimes | "Another liquor store hit on Kessler Avenue. I blame video games, the fluoride, and whoever keeps letting these people have cars." |
 | Agent Lyle Pruitt | Federal task force lead | Arrives only when federal attention runs high (Update 3+) | "Detective Szabo builds cases. I build careers." |
 
@@ -157,7 +157,7 @@ Every brand mocks something true about its target and does something in the game
 | Krispy Kop | Krispy Kreme hype | Hot now. Cops always. | Patrol officers take breaks here, opening gaps in nearby patrols |
 | America Offline | AOL trial CDs | 1,000 free hours. Zero free minutes. | A home on dial-up cannot call 911 while someone is online |
 | Nokio Brick | Nokia 3310 | Survives everything except texting. | The player's first phone and the burner model |
-| Bulldozr H2 | Hummer H2 | Seats five. Parks in three. | Status car for your hired driver (Rep 4+); witnesses always remember it |
+| Bulldozr H2 | Hummer H2 | Seats five. Parks in three. | Status car with a huge trunk; witnesses always remember it |
 | Musk Body Spray | Axe ads | They'll smell you coming. | Customers like it; witnesses add "smelled like Musk" to descriptions |
 | iPlod | iPod silhouette ads | 1,000 songs in your pocket. None in your wallet. | High-value burglary loot |
 | Own-It-Never | Rent-to-own stores | Pay for it three times. Own it once. Maybe. | Repo job targets |

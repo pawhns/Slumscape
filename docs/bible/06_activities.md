@@ -187,15 +187,15 @@ Staff are assigned on the property's cork board. See `07_economy.md`.
 
 ---
 
-## Gig jobs (v1: pizza and pedicab; others in updates)
+## Gig jobs (v1: pizza and taxi; others in updates)
 
 Gig jobs pay little, are always legal, give clean money, and each reveals something useful. The first ones are meant to sting: a squeaking scooter horn, a paper hat, a dispatcher who insults you.
 
 | Job | Pays per shift | What it reveals | Ships |
 | --- | --- | --- | --- |
 | Pizza delivery by scooter | $40 + tips | Which homes are empty, what's inside the door | v1 |
-| Night-shift pedicab | $45 + tips | Overheard leads: addresses, shipments, secrets | v1 |
-| Parking boot crew | $70 | Which cars sit where all night, impound lot access, very angry citizens | Update 1 |
+| Night-shift taxi | $60 + tips | Overheard leads: addresses, shipments, secrets | v1 |
+| Tow truck and repo | $90 | Car theft skill, impound lot access | Update 1 |
 | Night watchman | $50 | The warehouse layout, guard rounds, codes | Update 1 |
 | Locksmith apprentice | $70 | Copies of customers' keys | Update 1 |
 | Dock day labor | $80 | Ship schedules, which containers matter | v1 (optional) |
@@ -207,16 +207,11 @@ Gig jobs pay little, are always legal, give clean money, and each reveals someth
 - At each door the player sees a slice of the interior and the occupant. The notebook logs it: "2B Kessler: TV, stereo, lives alone, works nights."
 - Tips scale with speed and the customer's wealth.
 
-### Night-shift pedicab (v1)
+### Night-shift taxi (v1)
 
-The taxi job, without a car. **Carver Pedicab Co.** rents bicycle rickshaws out of a garage under the Harbor Expressway. The city licensed them in 2001 to bring "a European feel" to the Old Harbor bar strip and to shuttle visitors past the casino construction site. Nobody local takes one sober.
-
-- Clock in with Dispatcher Lou, who runs the pedicabs over a walkie-talkie from a folding chair. Fares wave you down on the bar strip (Front Street, Water Street) or Lou calls them in.
-- Pedal them where they want to go: the passenger sits behind you, so you hear everything and see nothing. Hills (the Post Road up toward downtown, the Gilman Bridge) cost stamina; a full shift is real cardio and burns fuel (`15_body_food_training.md`).
+- Clock in with Dispatcher Lou. Fares are radioed: pick up, drop off, fare meter.
 - Passengers talk. Every few fares, one drops a **lead**: a rich passenger's address and travel dates, a shipment time at the docks, a cheating spouse (blackmail), a party where product sells.
-- **Pay:** a flat rate per fare plus tips. Tips scale with speed, a smooth ride, and not being recognized. Drunk passengers tip big and sometimes throw up.
-- **Cover:** the pedicab is the player's legal cover vehicle. It has a locking seat box (40 L), and cops wave pedicabs through the bar strip. Stuffing product in it is tempting; a search of a pedicab during a stop finds it.
-- **Humiliation, by design:** the Carver Pedicab Co. vest, a bicycle bell, Lou's nicknames ("Legs"), and Bayview kids yelling "mush!" from the sidewalk.
+- Bad driving lowers tips and, if a cop sees it, adds street heat to the cab, which is the player's legal cover vehicle.
 
 ---
 
@@ -234,7 +229,7 @@ The taxi job, without a car. **Carver Pedicab Co.** rents bicycle rickshaws out 
 The immersive sim showcase.
 
 - **Targets** are real citizen homes and businesses. Each has a schedule, occupancy state, entry points, security and loot.
-- **Casing:** watch from outside to learn the schedule (logged in the notebook). Pizza and pedicab jobs reveal interiors.
+- **Casing:** watch from outside to learn the schedule (logged in the notebook). Pizza and taxi jobs reveal interiors.
 - **Entry points:** front door, back door, windows (each floor), fire escape, basement, a pet door, the garage. Keys on hooks, under mats or copied by a locksmith.
 - **Occupancy:** Empty, Asleep, Awake (see `05_npc_ai.md`). Occupied homes are harder and pay with things empty homes never have: wallets, car keys on the hook, personal documents for blackmail.
 - **Security:** none, alarm sticker (sometimes fake), real alarm with a keypad and a 30-second entry delay, a dog, motion lights, a nosy neighbor.
@@ -280,13 +275,12 @@ Robbing a store bumps its whole chain up one tier for 7 in-game days. A store ro
 
 These are designed now so v1 systems support them, and built later.
 
-### Car stripping and the chop shop (Update 1)
+### Car theft and chop shop (Update 1)
 
-The player never drives off in a car. The work is stripping cars where they park and sourcing cars for crews who move them.
-
-- **Stripping on the street:** break in (`03_player_and_controls.md`), then pull the stereo, airbags, rims or the battery. Every part is a timed first-person job with growing risk the longer you stay; parts go to Ironside Salvage or Marisol.
-- **Order sheets:** chop shop buyers post weekly parts orders. Each model has a parts list. The player hunts specific models where they park on schedules (the boot crew job shows where cars sit all night).
-- **Whole cars:** the player finds the car, gets the keys (from a mugging, a burglary key hook, a valet stand), and sells the location and keys to Ironside Salvage's drivers, or (Rep 4+) hands them to their own driver. Export through dock containers.
+- Specific car models park in specific places on schedules. Methods: slim jim and hot-wire, stolen keys, tow truck.
+- **Order sheets:** chop shop buyers post weekly parts orders. Each model has a parts list. The player hunts specific models to fill orders.
+- Stripping is first person: unbolting doors, pulling the radio, removing seats. Parts pay more than the whole car but take shop time.
+- Export whole cars through dock containers for less money and less work.
 
 ### Mob collection (Update 1, Rep 3)
 
