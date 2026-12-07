@@ -222,7 +222,7 @@ Every citizen is generated with a Fat and Fit level, weighted by district, age a
 
 - **Phase 4 (embodied NPCs):** NPCs spawn with their Fat and Fit levels, and the blend shapes are in.
 - **Phase 5 (money, apartment):** food types, fridge, fuel balance at sleep and Fat points for the player, plus the mirror.
-- **Phase 11 (gig jobs):** workouts at home (push-ups, sit-ups, curls), the Fit track, and running routes.
+- **Phase 11 (legal jobs):** workouts at home (push-ups, sit-ups, curls), the Fit track, and running routes.
 - **Phase 15 (v1 content):**
   - Iron Pier Gym, bench and heavy bag, and the Boxing skill
   - NPC body drift in the A-Life simulation

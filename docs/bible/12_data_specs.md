@@ -246,7 +246,30 @@ class_name GigJobDef extends Resource
 @export var vehicle: StringName            # veh_scooter_tony
 @export var reveals: StringName            # interiors, leads, schedules, keys
 @export var unlock_rep: int
+@export var unlock_standing: int = 0
+@export var minigame: StringName           # mg_delivery_route, mg_meter_talk, mg_crane
+@export var ranks: Array[JobRankDef]       # five ranks (chapter 17)
+
+class_name JobRankDef extends Resource
+@export var title: String
+@export var pay_per_shift: int
+@export var tip_range: Vector2i
+@export var standing_required: int
+@export var shifts_required: int           # good shifts at the previous rank
+@export var unlocks: Array[StringName]     # tasks, vehicles, keys, the drawer
+@export var reveals: Array[StringName]
+
+class_name BusinessDef extends Resource
+@export var id: StringName                 # biz_suds_n_duds
+@export var building: StringName
+@export var price: int
+@export var legal_income_range: Vector2i   # per day at quality 70
+@export var staff_roles: Array[StringName]
+@export var hands_on_minigames: Array[StringName]
+@export var laundering_cap: int            # 0 if it can't launder
 ```
+
+Standing is a player stat beside Reputation; its sources and tier thresholds live in `data/tuning/standing.tres`.
 
 ## Tuning resources
 
@@ -339,7 +362,7 @@ v1 ships with at minimum:
 - 3 products, 4 strains, 2 cooking recipes, 7 additives, 6 combos.
 - 120 item definitions (loot, tools, supplies, food, clothing).
 - 3 factions active (Ferrante, Mercer Boys, police), Union present as contact only.
-- 3 gig jobs (pizza, taxi, dock day labor).
+- 3 legal jobs with five ranks each (pizza, taxi, dock work); the laundromat as a BusinessDef.
 - 8 stores across security tiers 1 to 4.
 - 6 properties to rent or buy.
 

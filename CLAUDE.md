@@ -4,7 +4,7 @@ This file tells Claude Code how to work on this project. Read it fully at the st
 
 ## What this project is
 
-**Slumscape** (codename **Low Tide**) is a single-player, first-person crime sandbox set in Port Carver, a fictional East Coast port city, in 2003. There is no plot. Home is a four-step ladder: a motel room, a garage apartment, the Carver Arms, and a harbor penthouse (`07_economy.md`). The player is a nameless, broke nobody who climbs two ladders at once: street crime and legal work. The city runs on its own through an A-Life simulation, and everything the player does leaves a lasting mark. The look is **Print Run**: PS2 textures and lighting with baked ink linework and grime, finished by a gritty grade (crushed blacks, teal shadows, sodium highlights, grain) and post silhouette lines. Halftone prints are only for special screens, at native resolution up to 4K (see `10_art_direction.md`).
+**Slumscape** (codename **Low Tide**) is a single-player, first-person crime sandbox set in Port Carver, a fictional East Coast port city, in 2003. There is no plot. Home is a four-step ladder: a motel room, a garage apartment, the Carver Arms, and a harbor penthouse (`07_economy.md`). The player is a nameless, broke nobody who climbs two ladders at once: street crime (Reputation) and legal life (Standing). Seven ways to live are supported end to end (`02_core_loops.md`). The city runs on its own through an A-Life simulation, and everything the player does leaves a lasting mark. The look is **Print Run**: PS2 textures and lighting with baked ink linework and grime, finished by a gritty grade (crushed blacks, teal shadows, sodium highlights, grain) and post silhouette lines. Halftone prints are only for special screens, at native resolution up to 4K (see `10_art_direction.md`).
 
 Engine: **Godot 4 (latest stable 4.x), GDScript with static typing.** Platform: Windows PC on Steam.
 
@@ -31,6 +31,7 @@ The full design lives in `docs/bible/`. It is the source of truth. When code and
 | `14_glossary.md` | Any term you are unsure of |
 | `15_body_food_training.md` | Player and NPC bodies (Fat and Fit levels), food, workouts and their minigames, gyms |
 | `16_smuggling_and_rackets.md` | The port, factions and their rackets, smuggling, the overseas catalog, port heat |
+| `17_legal_life.md` | Legal jobs and their career ranks, Standing, owning and running businesses, shakedowns, the straight run |
 
 ## Repository map
 

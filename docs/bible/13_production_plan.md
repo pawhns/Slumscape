@@ -19,7 +19,7 @@ The order follows one principle: **build the foundation that everything stands o
 | 8 | Burglary and fencing | 4 |
 | 9 | **Vertical slice gate** | 3 |
 | 10 | Product II: cooking, additives, the Ferrante arrangement | 5 |
-| 11 | Gig jobs: pizza, taxi, dock labor | 3 |
+| 11 | Legal jobs and Standing: pizza, taxi, dock work with career ranks | 4 |
 | 12 | Store robbery and mugging | 3 |
 | 13 | Staff, cork board, dealers, Pearls, fronts and laundering | 6 |
 | 14 | Factions and world events live | 4 |
@@ -277,23 +277,26 @@ If the gate fails, the next phase is a redesign of whatever testers found weakes
 
 ---
 
-## Phase 11: Gig jobs
+## Phase 11: Legal jobs and Standing
 
 > Also in this phase (chapter 15): home workouts (push-ups, sit-ups, curls) with their minigames, the Fit track, running routes.
 
 
-**Read:** `06_activities.md` (Gig jobs).
+**Read:** `06_activities.md` (Legal jobs), `17_legal_life.md`.
 
 **Tasks**
 - [ ] Scooter (first vehicle) with first-person driving.
 - [ ] Pizza job: tickets, deliveries, doors, tips, the notebook interior log.
 - [ ] Taxi: the cab, fares, the meter, leads from passengers.
-- [ ] Dock day labor (optional for v1).
+- [ ] Dock work with the 6 AM shape-up, lashing and forklift minigames (crane at rank 3).
 - [ ] Legal wages as clean money.
+- [ ] Standing (chapter 17): tiers 1 to 4, sources, effects on leases, bank and stop-and-search.
+- [ ] Five career ranks for pizza, taxi and dock work, with write-ups, firing and rank-up scenes.
 
 **Done when**
 - A pizza shift reveals at least three useful interiors and pays enough to cover a week's rent over three shifts.
 - A taxi shift produces at least one actionable lead on average.
+- A player who only works legal jobs reaches Worker Standing and rank 2 in one job within 5 in-game days.
 
 ---
 
@@ -331,6 +334,13 @@ If the gate fails, the next phase is a redesign of whatever testers found weakes
 **Done when**
 - The player can run a basement grow staffed by a grower, supply two dealers through a runner, and launder the proceeds through the laundromat, managed entirely from cork boards.
 - Paying staff late visibly leads to a skimming event within a week.
+
+---
+
+## Phase 13 addendum
+
+- [ ] The laundromat runs as a real business (`17_legal_life.md`, Owning a business): hands-on machine repair, coin boxes, prices against competitors.
+- [ ] Shakedowns of player-owned businesses with all five responses.
 
 ---
 
@@ -411,9 +421,9 @@ If the gate fails, the next phase is a redesign of whatever testers found weakes
 
 | Update | District | New activities |
 | --- | --- | --- |
-| 1 | Ironside | Car theft and chop shop, car export for Duffy Bros., mob collection, bounties, tow and repo, night watchman, locksmith, bootlegs |
-| 2 | Gilman Heights | The Vosko war arc, Gilman Pain & Wellness, protection and turf, lending, landlord buildings, security tier 5, high-value burglary |
-| 3 | Downtown | Counterfeiting, gambling, boat runs and the Paper section, the federal port task force, the casino opening, Rusty's front |
+| 1 | Ironside | Car theft and chop shop, car export for Duffy Bros., pickpocketing, mob collection, bootlegs; jobs: tow and repo, security company, locksmith, skip tracer, bartender, mechanic |
+| 2 | Gilman Heights | The Vosko war arc, Gilman Pain & Wellness, blackmail, insurance jobs, protection and turf, lending, landlord buildings, security tier 5, high-value burglary |
+| 3 | Downtown | Counterfeiting, gambling, construction and Rusty's, Standing tier 5, boat runs and the Paper section, the federal port task force, the casino opening, Rusty's front |
 | 4 | Bayview | Heists, contract hits, control of the waterfront, Rep 5 content |
 | Later | | Co-op (if the architecture held), more strains and recipes, modding support |
 

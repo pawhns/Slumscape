@@ -37,17 +37,33 @@ Production and sales generate heat. Laundering and expansion are where the playe
 
 ## Two ladders
 
-The player climbs both at once. They feed each other.
+The player climbs both at once. They feed each other. Street crime is measured by **Reputation**; legal life is measured by **Standing** (`17_legal_life.md`). A player can climb one, the other, or both, and every combination is a supported way to play.
 
 | Stage | Street ladder | Straight ladder | How they connect |
 | --- | --- | --- | --- |
-| Rep 1: Nobody | Muggings, burglary of empty homes, a two-plant closet grow, selling small bags yourself, cigarette runs and swag | Pizza delivery by scooter, night-shift taxi | Deliveries and fares show which homes are empty and who carries cash |
-| Rep 2: Hustler | A real grow room and a stove cook, selling to regulars, wholesaling to the Ferrante family, fencing, store robbery, side jobs on the docks | Tow truck and repo, night watchman, locksmith apprentice | Repo teaches car theft; the watchman job opens the warehouse you later rob or rent |
-| Rep 3: Muscle | Mob collection jobs, protection, your first dealers on your own corners, the overseas catalog, cargo theft | Skip tracing for a bail bondsman | Both hunt people through the living city |
-| Rep 4: Supplier | Become the source: bulk production, your own imports through the port, selling to other crews, lending money | Owning fronts (laundromat, pawn shop, car wash) and running them well | Fronts launder the supply money and hide production space |
-| Rep 5: Kingpin | Heists, contract hits, lieutenants running districts, control of the waterfront | Landlord: buildings full of tenants, a nightclub, a car lot | Owned buildings hold stash units, grow floors and safe houses |
+| Rep 1 / Drifter | Muggings, burglary of empty homes, a two-plant closet grow, selling small bags yourself, cigarette runs and swag | Pizza delivery by scooter, night-shift taxi, dock shape-up | Deliveries and fares show which homes are empty and who carries cash |
+| Rep 2 / Worker | A real grow room and a stove cook, selling to regulars, wholesaling to the Ferrante family, fencing, store robbery, side jobs on the docks | Promotions: catering runs, day cabs, forklift on the docks; tow and repo, night watchman, locksmith apprentice | Repo teaches car theft; the watchman job opens the warehouse you later rob or rent |
+| Rep 3 / Tradesman | Mob collection jobs, protection, your first dealers on your own corners, the overseas catalog, cargo theft | Licensed trades: hack license, union card, alarm installer, skip tracer | Both hunt people through the living city |
+| Rep 4 / Owner | Become the source: bulk production, your own imports through the port, selling to other crews, lending money | Owning businesses (laundromat, a cab medallion, the pawn shop, a security company) and running them well | Fronts launder the supply money and hide production space |
+| Rep 5 / Pillar | Heists, contract hits, lieutenants running districts, control of the waterfront | Landlord, a business group, city contracts, a seat at Harbor Light's table | Owned buildings hold stash units, grow floors and safe houses |
 
-**Design rule:** every straight job doubles as reconnaissance for a crime. A shift is always a choice between earning clean money and noticing what to steal later.
+**Design rule:** every straight job doubles as reconnaissance for a crime.
+
+## Ways to live
+
+Each path below is playable from the motel to the endgame, with its own hands-on work, its own progression and its own milestone. Most players mix two or three. Product stays the most profitable path; the others are full alternatives, never filler.
+
+| Path | Core activities | Hands-on fantasy | Endgame | Milestone |
+| --- | --- | --- | --- | --- |
+| **The Producer** | Grow, cook, press; distribution channels; dealers | The craft of a perfect batch | The source the whole city buys from | The source |
+| **The Smuggler** | Cigarettes, swag, dock side jobs, the Book, imports, boat runs | Knowing the ship schedule and the gaps in it | Control of the waterfront and the dock tax | Own the docks (new) |
+| **The Thief** | Pickpocketing, burglary, car theft, store robbery, fencing, heists | Getting in and out unseen | The Seaborne count room | Clean sweep (new): finish every heist |
+| **The Muscle** | Mugging, collection, protection, lending, contract hits | Pressure used carefully | Running a district's protection and the biggest loan book in the city | Run a district |
+| **The Operator** | Bootlegs, gambling, counterfeiting, blackmail, insurance jobs | Working the angles | A book, a machine route and a file on every powerful person | Everyone owes you (new): 10 people in your book or your files at once |
+| **The Straight** | Jobs, careers, businesses, landlord | Rising by the rules in a city that doesn't have many | A business group and Pillar Standing | Pillar of Port Carver, Never touched it |
+| **The Tycoon** | Fronts, laundering, properties, landlord, both ladders | Turning dirty money into a respectable name | Rep 5 and Standing 5 at once | Walk away clean |
+
+Every path has to pass the Interesting decisions checklist below, and every path's activities collide with at least two other paths (a thief's keys feed a blackmailer, a straight cab driver's leads feed a smuggler). A shift is always a choice between earning clean money and noticing what to steal later.
 
 ## Reputation
 
@@ -57,7 +73,7 @@ Reputation is a single number, 0 to 1000, split into five tiers. It rises from s
 | --- | --- | --- | --- |
 | Rep 1 | 0 to 99 | Nobody | Petty crime, gig jobs, Wendell, Big Tony, Lou, Marisol (buy-only) |
 | Rep 2 | 100 to 299 | Hustler | Grow room gear, cooking station, Ferrante wholesale, fencing, odd jobs, Docks contacts |
-| Rep 3 | 300 to 549 | Muscle | Mob collection, bounties, hiring dealers, protection, a street nickname |
+| Rep 3 | 300 to 549 | Muscle | Mob collection, hiring dealers, protection, a street nickname |
 | Rep 4 | 550 to 799 | Supplier | Bulk supply deals, lending, fronts at scale, other crews as buyers |
 | Rep 5 | 800 to 1000 | Kingpin | Heists, contract hits, whole buildings, lieutenants |
 
@@ -92,6 +108,12 @@ There is no ending. The game tracks optional milestones the player can chase in 
 - **Own the block:** buy every building on one street.
 - **Run a district:** hold all its corners for a full in-game month.
 - **Topple a faction:** take a rival's last property or lieutenant.
+- **Own the docks:** set the dock tax for a full in-game month.
+- **Clean sweep:** complete every heist.
+- **Everyone owes you:** hold 10 people at once as borrowers or blackmail files.
+- **Clocked in:** reach career rank 5 in any legal job.
+- **Pillar of Port Carver:** reach Standing 900.
+- **Never touched it:** reach Owner Standing without a crime on any case file.
 - **Walk away clean:** pay every debt, keep a low case file, launder $250,000, and retire.
 
 ## Income curve

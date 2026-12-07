@@ -187,31 +187,21 @@ Staff are assigned on the property's cork board. See `07_economy.md`.
 
 ---
 
-## Gig jobs (v1: pizza and taxi; others in updates)
+## Legal jobs (v1: pizza, taxi, dock work)
 
-Gig jobs pay little, are always legal, give clean money, and each reveals something useful. The first ones are meant to sting: a squeaking scooter horn, a paper hat, a dispatcher who insults you.
+Legal jobs pay less, are always clean, and each reveals something a criminal can use. Each one is a five-rank career with its own minigame. Full design, ranks, Standing and owning businesses are in `17_legal_life.md`.
 
-| Job | Pays per shift | What it reveals | Ships |
+| Job | Rank 1 pay per shift | What it reveals | Ships |
 | --- | --- | --- | --- |
-| Pizza delivery by scooter | $40 + tips | Which homes are empty, what's inside the door | v1 |
-| Night-shift taxi | $60 + tips | Overheard leads: addresses, shipments, secrets | v1 |
+| Pizza delivery (Big Tony's) | $40 + tips | Which homes are empty, what's inside the door | v1 |
+| Night-shift taxi (Carver Cab) | $60 + tips | Overheard leads: addresses, shipments, secrets | v1 |
+| Dock work (Local 214) | $80 if picked | Ship schedules, the yard, which containers matter | v1 |
 | Tow truck and repo | $90 | Car theft skill, impound lot access | Update 1 |
-| Night watchman | $50 | The warehouse layout, guard rounds, codes | Update 1 |
-| Locksmith apprentice | $70 | Copies of customers' keys | Update 1 |
-| Dock day labor | $80 | Ship schedules, which containers matter; Teddy's side jobs at Rep 2 (chapter 16) | v1 |
-
-### Pizza delivery (v1)
-
-- Clock in at Big Tony's. Orders print on a ticket: address, items, deadline (30 in-game minutes).
-- Ride the scooter, find the door, knock, hand over, collect. Late delivery means no tip; very late means it comes out of your pay.
-- At each door the player sees a slice of the interior and the occupant. The notebook logs it: "2B Kessler: TV, stereo, lives alone, works nights."
-- Tips scale with speed and the customer's wealth.
-
-### Night-shift taxi (v1)
-
-- Clock in with Dispatcher Lou. Fares are radioed: pick up, drop off, fare meter.
-- Passengers talk. Every few fares, one drops a **lead**: a rich passenger's address and travel dates, a shipment time at the docks, a cheating spouse (blackmail), a party where product sells.
-- Bad driving lowers tips and, if a cop sees it, adds street heat to the cab, which is the player's legal cover vehicle.
+| Night watchman to security company | $50 | Layouts, guard rounds, alarm codes | Update 1 |
+| Locksmith | $70 | Copies of customers' keys | Update 1 |
+| Skip tracer | 10% of the bond | People-finding | Update 1 |
+| Bartender, mechanic | $50, $70 | Gossip; cars and keys overnight | Update 1 |
+| Construction at the Seaborne | $120 | The casino's walls, from inside | Update 3 |
 
 ---
 
@@ -273,46 +263,103 @@ Robbing a store bumps its whole chain up one tier for 7 in-game days. A store ro
 
 ## Updates: later activities
 
-These are designed now so v1 systems support them, and built later.
+These are designed now so v1 systems support them, and built later. Each one follows the activity template at the top of this chapter and has its own internal progression, so a player can specialize in it from first try to mastery. Legal jobs and careers are in `17_legal_life.md`.
+
+### Pickpocketing (Update 1, Rep 1)
+
+- **Fantasy:** the quiet thief in a crowd. No weapon, no confrontation.
+- **Hands-on:** walk close behind a target in a crowd (bus stops, the fish market at 5 AM, the casino line). A pocket view opens: the hand moves toward a wallet, a watch or a key ring while the target's awareness meter rises with every jostle. Pulling too fast or too long spikes it.
+- **Progression:** rank up through Stealth. Rank 2 lifts keys without the target noticing for an hour, rank 4 swaps a wallet for a dummy so the theft is found later, rank 5 works a target while talking to them.
+- **Money:** small cash, but keys and ID matter more. A lifted key ring starts a burglary or a car theft on the target's schedule.
+- **Risk and heat:** a caught lift is a shout and a chase. Crowds mean witnesses, but they also mean cover.
+- **Automation:** recruit a pickpocket crew at Rep 3 (staff role) to work crowds; they bring back keys and IDs for the cork board.
+- **Collisions:** burglary (keys), blackmail (IDs and photos in wallets), A-Life (victims change locks and report).
 
 ### Car theft and chop shop (Update 1)
 
-- Specific car models park in specific places on schedules. Methods: slim jim and hot-wire, stolen keys, tow truck.
-- **Order sheets:** chop shop buyers post weekly parts orders. Each model has a parts list. The player hunts specific models to fill orders.
-- Stripping is first person: unbolting doors, pulling the radio, removing seats. Parts pay more than the whole car but take shop time.
-- Export whole cars through dock containers for less money and less work.
+- **Fantasy:** knowing every car in the city and what it is worth in pieces.
+- **Hands-on:** specific models park in specific places on schedules. Methods: slim jim and hot-wire, stolen keys (pickpocketing, burglary), the tow truck. Newer cars have immobilizers and need keys or the tow.
+- **Order sheets:** Duffy Bros. and independent shops post weekly parts orders. Each model has a parts list. The player hunts specific models to fill orders, and some orders name a car seen only in Bayview on Sundays.
+- **Stripping:** first person in a rented bay: unbolting doors, pulling the radio, removing seats, cutting the catalytic converter. Parts pay more than the whole car but take shop time.
+- **Export:** whole cars go into dock containers through Kevin Duffy (chapter 16). Less money per car, less work, and federal attention per box.
+- **Progression:** a chop shop property (a garage bay, then a full shop), better tools (air wrench, plasma cutter), a VIN plate swap at Rep 4 to sell whole cars locally as clean.
+- **Risk and heat:** stolen cars are reported within hours; driving one past a patrol is a pursuit. Parts are traced only if the player sells to a shop with a cop customer.
+- **Automation:** thieves and strippers as staff; the player picks orders and keeps the cork board full.
+- **Collisions:** the mechanic job, the tow job, the dock export, A-Life citizens buying new cars (new targets) and losing theirs (insurance claims, anger).
+
+### Bootlegs (Update 1, Rep 1)
+
+- **Fantasy:** a back room full of burner towers and the sound of discs spinning. Very 2003.
+- **Hands-on:** load blank CDs and DVDs into a tower, feed it a source disc, print and cut covers on a color printer, shrink-wrap with a heat gun. Quality depends on the source and the print.
+- **Money:** $3 to $8 a disc through swap meet sellers, bodegas, barbershops and the player's own table at the Sunday swap meet.
+- **Progression:** one tower in the motel, then a room of towers; screener sources from a cinema projectionist contact; bulk orders from the Vosko crew.
+- **Risk and heat:** very low street heat; an industry investigator event can raid a big operation.
+- **Automation:** the first activity that fully runs on staff. It teaches the cork board before product does.
+- **Collisions:** the overseas catalog (Goods), fronts (a video store), the swap meet economy.
 
 ### Mob collection (Update 1, Rep 3)
 
-- Rosa gives the player a debtor list from the A-Life debtor pool.
-- Each debtor has a hidden **pressure point** found by snooping: the car they love, the bar they drink at, the secret their partner doesn't know.
-- Collection uses a **pressure dial**: talk, threaten, take property. Too little and they stall; too much and they flee town or call the police. Finding the pressure point first widens the sweet spot.
-- The player keeps 15% of what they collect. Debtors can become informants, customers or enemies.
-
-### Bounties (Update 1, Rep 3)
-
-- A bail bondsman posts skip contracts: a photo, last known address, bond amount, deadline in days.
-- Investigate through the living city: mail, coworkers, an ex, a bar. Bring them in clean for a bonus. Pay is 10% of the bond, nothing on failure.
+- **Fantasy:** the guy the Ferrantes send. Fear used carefully.
+- **Hands-on:** Rosa gives the player a debtor list from the A-Life debtor pool. Each debtor has a hidden **pressure point** found by snooping: the car they love, the bar they drink at, the secret their partner doesn't know.
+- **The pressure dial:** talk, threaten, take property. Too little and they stall; too much and they flee town or call the police. Finding the pressure point first widens the sweet spot.
+- **Money:** 15% of what the player collects; bonuses for hard cases.
+- **Progression:** bigger debtors (a bar owner, a councilman's brother-in-law), then a collection crew of the player's own, then the player's own book (Lending).
+- **Risk and heat:** a debtor who calls the police becomes a witness; a debtor who flees takes the money with them.
+- **Collisions:** debtors can become informants, customers, staff or enemies; skip tracing uses the same people-finding.
 
 ### Protection and turf (Update 2)
 
-- Turf is earned by taking it from a faction. Businesses in held blocks pay weekly; the player chooses how hard to lean. Protected businesses become safe houses, informants and laundering partners. Rivals raid businesses the player protects.
+- **Fantasy:** the block is yours and everyone on it knows it.
+- **Hands-on:** turf is earned by taking it from a faction: push their dealers out, win the fights, or buy the corner. Businesses in held blocks are visited and offered protection.
+- **The lean:** for each business the player sets how hard to lean (a weekly price). Light protection keeps owners loyal; heavy protection pays more and pushes businesses toward closing (A-Life health).
+- **What protection buys:** protected businesses become safe houses, informants, laundering partners and places to stash product.
+- **Duties:** the player must actually protect. When a protected store is robbed by someone else, the player has days to find the robber, or the owner stops paying and talks.
+- **Risk and heat:** rivals raid protected businesses; owners who feel squeezed call Szabo.
+- **Collisions:** the shakedown system in `17_legal_life.md` from the other side; A-Life business health; faction turf.
 
 ### Lending (Update 2, Rep 4)
 
-- The player becomes the loan shark: set rates and terms, collect or send collectors. Mirrors the debt the player started with.
+- **Fantasy:** the player becomes Rosa.
+- **Hands-on:** borrowers come through contacts and bars. The player sets amount, weekly interest (the vig) and terms, then collects or sends collectors.
+- **The decision:** high interest earns more until borrowers default, flee or go to the police. A borrower who cannot pay can pay in other ways: a key, a favor, a unit in their building.
+- **Progression:** a bigger book, collectors on staff, lending to businesses (which can end in the player owning them).
+- **Collisions:** mirrors the debt the player started with; A-Life Debtor trait; collection; landlord.
 
-### Counterfeiting (Update 3)
+### Blackmail (Update 2, Rep 2)
 
-- A printer, paper, ink and an aging process. Bill quality determines how often a passer gets caught. Federal attention builds slowly.
+- **Fantasy:** knowing something about someone who has a lot to lose.
+- **Sources:** taxi leads, documents and photos from burglary, a pickpocketed wallet, a disposable camera and a long lens, gossip from the bartender job.
+- **Hands-on:** build a **file** in the notebook: at least two pieces of proof. Then make the approach (a letter, a phone call, a meeting). The target's response depends on what they stand to lose and their traits: pay, negotiate, run, call the police, or send someone after you.
+- **Money and favors:** blackmail pays in cash or in favors (a councilman kills a zoning change, a cop loses a file, a bank manager approves a loan).
+- **Risk and heat:** every target is a potential enemy forever; asking for too much too often pushes them to desperate moves.
+- **Collisions:** Standing (exposure ruins your own if traced), detectives (a cop under blackmail can make a case go away), factions.
 
-### Bootlegs (Update 1)
+### Insurance jobs (Update 2, Rep 3)
 
-- CD and DVD burner towers in a back room, printed covers, sellers at swap meets. Low risk, low margin, teaches automation.
+- **Fantasy:** the failing business owner who needs a fire.
+- **Source:** A-Life businesses with health under 20 and a desperate owner sometimes ask around. The offer reaches the player through Marisol or the bartender.
+- **Hands-on:** case the building at night, make sure nobody is inside (the job fails and becomes a different, much worse case if anyone is), make it look like an accident (an old space heater, bad wiring), and be gone before the fire is seen.
+- **Money:** a cut of the payout, paid weeks later after the claim clears. The owner may stiff you or talk to the insurance investigator.
+- **Risk and heat:** an arson investigator visits every fire; a fire that looks set opens a case on the owner, who may name the player.
+- **Consequences:** the building stays burned until someone buys and rebuilds it (A-Life). Neighboring blocks lose value. The Ledger runs the story.
 
 ### Gambling (Update 3)
 
-- Back-room card games where the player deals and can cheat, fixed poker machines placed in bars, a sports book run over payphones.
+- **Fantasy:** the house always wins, and you are the house.
+- **Hands-on:** three businesses with their own minigames:
+  - **Back-room card games:** host a game in a bar's back room, deal, and optionally cheat with a marked deck or a dealer signal. Getting caught cheating at your own table ends the game and starts a fight.
+  - **Poker machines:** place "for amusement only" video poker machines in bars, pay winners under the table, collect the cash weekly. Bars already have Ferrante or Vosko machines, so placing yours is a turf move.
+  - **Sports book:** take bets by payphone and pager, set the line, and manage exposure so one big game doesn't break you. Lay off risk to the Ferrantes for a cut.
+- **Progression:** one table, then a weekly game with high rollers, then a machine route, then a book with runners.
+- **Risk and heat:** vice squad raids; losing bettors who can't pay become debtors (collection); a casino opening (day 212) cuts demand for back-room games and raises demand for loans.
+
+### Counterfeiting (Update 3)
+
+- **Fantasy:** making money, literally.
+- **Hands-on:** print on a press with paper and inks from the overseas catalog (Paper section), cut, then age the bills (crumple, stain, wash). Bill quality sets how often a passer gets caught. Everything is abstracted into fictional steps.
+- **Passing:** sell bills wholesale at 30% of face to passers, or pass them yourself at busy stores at night, one bill at a time, buying cheap items for change.
+- **Risk and heat:** federal attention builds slowly with every caught bill. Serial patterns let the feds connect bills to one source.
+- **Progression:** better plates, better paper, a network of passers out of town.
 
 ### Smuggling (v1 core, expanded in updates)
 
@@ -328,16 +375,21 @@ Smuggling is the spine of the city's crime. Full design in `16_smuggling_and_rac
 
 - A contract board offered by factions: a target, their routine, a deadline, a bonus for making it look like an accident.
 - Approaches use the same world systems as burglary (schedules, access, light, noise). Accident options are environmental set pieces built per contract (a loose balcony rail, a falling sign) and resolved off-screen, never graphic.
-- Every contract has heavy heat and faction consequences. Notoriety grows with witnesses.
+- Refusing is always allowed and costs relationship with the faction that asked. Some contracts can be turned around: warn the target, fake the job, and gain a hidden ally.
+- Every contract has heavy heat and faction consequences. Notoriety grows with witnesses. The dead stay dead in the A-Life sim, so every contract removes a person from the city permanently.
 
 ### Heists (Update 4, Rep 5)
 
-- Four to six hand-built set pieces: an armored car, the casino count room, a federal evidence lockup, a Bayview mansion during a party.
-- A planning phase: scout, buy tools, recruit crew from staff, choose an approach.
-- Heists permanently change the place they hit.
+- Four to six hand-built set pieces: an armored car, the Seaborne count room, a federal evidence lockup, a Bayview mansion during a party, the Fleece Bank vault on a holiday weekend.
+- **Planning phase:** scout, buy tools, recruit crew from staff (each crew member's skill, loyalty and heat risk matter), choose an approach, and gather inside knowledge. Legal jobs feed heists directly: a guard post, an alarm install, the construction crew, a catering run.
+- **Execution:** first person, with the same systems as every other crime. Plans break; the crew reacts by their stats.
+- **Aftermath:** the take is hot and big, so laundering it is its own problem. Heists permanently change the place they hit.
 
-### Landlord (Update 2, Rep 4 to 5)
+### Landlord (Update 2, Rep 4 to 5 or Standing 4 to 5)
 
-- Buy residential buildings with existing A-Life tenants. Set rents. Collect weekly or let a building manager do it.
+Landlord is legal and criminal at once. The legal side is in `17_legal_life.md`.
+
+- Buy residential buildings with existing A-Life tenants. Set rents. Collect weekly in person (knock on doors, hear excuses) or let a building manager do it.
+- Fix things or don't: repairs keep tenants and Standing; neglect raises profit and drives the block down.
 - Tenants behind on rent: evict, wait, or make a deal (a unit becomes a stash or grow room). Evicted tenants move to cheaper blocks.
-- Owned buildings hold grow floors, stash units and safe houses. Raising rents changes the block (see `04_alife.md`, development spread).
+- Owned buildings hold grow floors, stash units and safe houses. Raising rents changes the block (see `04_alife.md`, development spread). Mrs. Okafor's building is the emotional test of this path.

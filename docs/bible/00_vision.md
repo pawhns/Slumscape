@@ -2,7 +2,7 @@
 
 ## The game in one paragraph
 
-Slumscape is a first-person crime sandbox set in Port Carver, a dying East Coast port city, in 2003. You play a nameless nobody with an $8,000 debt and no job. You grow and cook product and get it onto the streets, first through the mob for a cut and later through your own dealers. You rob homes and stores, steal cars, collect debts, work humiliating gig jobs that double as scouting, and slowly buy your way into owning the buildings you used to rent in. The city lives on its own: citizens work and sleep, rival crews deal and get arrested, factions go to war, police chase whoever is loudest. Everything you do changes it for good. It is built like a PS2 game and printed like a 2003 flyer.
+Slumscape is a first-person crime sandbox set in Port Carver, a dying East Coast port city, in 2003. You play a nameless nobody with an $8,000 debt and no job. You grow and cook product and get it onto the streets, first through the mob for a cut and later through your own dealers. You rob homes and stores, steal cars, collect debts, work humiliating jobs that double as scouting (or climb them into a real career, all the way to owning the company), and slowly buy your way into owning the buildings you used to rent in. The city lives on its own: citizens work and sleep, rival crews deal and get arrested, factions go to war, police chase whoever is loudest. Everything you do changes it for good. It is built like a PS2 game and printed like a 2003 flyer.
 
 ## Elevator pitch
 

@@ -58,3 +58,9 @@
 | Port security level | 1 to 3; raises inspection chance, dock tax and import prices citywide |
 | Controlled delivery | A seized order let through on purpose so the feds can watch who collects it |
 | Buttlegging | Running untaxed cigarettes with fake tax stamps; the player's first smuggling work |
+| Standing | The legal twin of Reputation, 0 to 1000 in five tiers: Drifter, Worker, Tradesman, Owner, Pillar (chapter 17) |
+| Career rank | 1 to 5 per legal job; raises pay and opens new tasks and views of the city |
+| Shape-up | The 6 AM pick at the union hall where Teddy chooses who works the docks that day |
+| Write-up | A strike on a job; three in 30 days and you are fired |
+| Shakedown | A faction asking a player-owned business for weekly protection |
+| Ways to live | The seven supported paths through the game (`02_core_loops.md`) |
