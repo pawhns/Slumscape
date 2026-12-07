@@ -128,6 +128,9 @@ The Ferrantes are the player's first creditor and first distributor. Early on, t
 | Merle Dawkins | Runs the cigarette van at the truck stop | The player's first smuggling boss; always talking about the boat he'll buy | "A carton's a carton. The stamp's the only thing anybody looks at, and nobody looks." |
 | Kevin Duffy | Car export at Duffy Bros. (Update 1) | Wants the family business modern; his father wants it quiet | "Dad thinks a computer is a thing you sell for scrap." |
 | Dr. Neil Haskett | Gilman Pain & Wellness (Update 2) | Owes everyone; writes scripts to pay them | "Pain is subjective. That's the beautiful thing about it." |
+| Ray "Sully" Sullivan | Contract broker, payphone at the back of The Anchor | Retired bookie; never says the word "kill" | "It's a job like any job. Somebody's unhappy, somebody fixes it, and I never met either of you." |
+| Otis Pell | Sells guns from the back of a bait shop on Pier 6 (Rep 2) | Knows the history of every gun he sells and charges for it | "Clean ones cost more. Dirty ones come with a story, and you don't want the story." |
+| Det. Ruth Albano | Homicide squad | Patient, remembers every MO, eats lunch at her desk | "Everybody has a habit. I just wait for yours." |
 | Agent Lyle Pruitt | Leads the federal port task force (Customs, Coast Guard, FBI) | Arrives when federal attention runs high (Update 3+) | "Detective Szabo builds cases. I build careers." |
 
 Contacts have **threads**: three to five jobs that permanently change their situation. Threads are optional and the A-Life simulation can end them first. Examples:

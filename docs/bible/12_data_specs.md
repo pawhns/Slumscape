@@ -233,6 +233,22 @@ class_name PortTuning extends Resource
 
 Runtime record `Shipment`: id, owner (faction or player), contents, route, ship id, departure day, arrival day, state (in transit, arrived, inspected, seized, collected, controlled), deposit paid.
 
+## Contracts
+
+```gdscript
+class_name ContractDef extends Resource
+@export var id: StringName
+@export var tier: int                      # 1 message, 2 street, 3 faction, 4 high profile
+@export var client: StringName             # faction id or citizen id
+@export var target: StringName             # citizen id (generated contracts pick from A-Life)
+@export var fee: int
+@export var deadline_days: int
+@export var accident_set_pieces: Array[StringName]
+@export var envelope_errors: Array[StringName]   # deliberately wrong details
+```
+
+Runtime: player `name_score` (0 to 100), `mo_log` (method, weapon id, hour, district per contract), counter-contract state.
+
 ## Jobs
 
 ```gdscript

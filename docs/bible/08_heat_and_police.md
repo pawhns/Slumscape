@@ -38,6 +38,7 @@ Heat is three separate meters, because a cop chasing a speeding car and a detect
 - Each detective (Szabo in v1) works up to 3 open cases: against the player, rival dealers, or crews.
 - **Evidence** comes in as points. At 40, the detective starts surveillance (an unmarked car near the player's known properties; telegraphed by the same car showing up twice). At 70, he interviews people the player knows. At 100, he gets a **warrant** for one property.
 - **Subpoenas:** at 50+, the detective can request power records for a property (a big Enrun spike adds evidence) or bank records (large or patterned deposits add evidence).
+- **Homicide** cases go to Det. Ruth Albano instead (`06_activities.md`, Contract work). She gets more evidence per clue, links cases that share an MO (method, weapon, time of day, district) and pools their evidence, and can't be bribed below Rep 5.
 - The player can feed the detective tips about rivals (becoming an informant). Each tip lowers the player's case by 5 to 15 and raises the target's. Getting caught informing destroys faction relationships.
 
 ## Police on the street

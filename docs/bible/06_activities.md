@@ -371,12 +371,65 @@ Smuggling is the spine of the city's crime. Full design in `16_smuggling_and_rac
 - **Rep 4:** the player's own import slot; boat runs to the Pier 9 outfall (Update 3); Ines Quintero's offer.
 - **Rep 5:** control the waterfront and set the dock tax (Update 4).
 
-### Contract hits (Update 4, Rep 5)
+### Contract work: the Hitman path (Update 1 for Rep 1 to 3, Update 4 for Rep 4 to 5)
 
-- A contract board offered by factions: a target, their routine, a deadline, a bonus for making it look like an accident.
-- Approaches use the same world systems as burglary (schedules, access, light, noise). Accident options are environmental set pieces built per contract (a loose balcony rail, a falling sign) and resolved off-screen, never graphic.
-- Refusing is always allowed and costs relationship with the faction that asked. Some contracts can be turned around: warn the target, fake the job, and gain a hidden ally.
-- Every contract has heavy heat and faction consequences. Notoriety grows with witnesses. The dead stay dead in the A-Life sim, so every contract removes a person from the city permanently.
+A full path from the motel to the endgame. The fantasy is the professional nobody notices: a plan, a routine learned by watching, a clean exit, and a city that never finds out who did it. It follows the same rules as everything else: the target is a real A-Life citizen with a schedule, and the dead stay dead.
+
+**Tone rules.** Violence is quick and never lingered on. No torture, no gore close-ups, no dismemberment, no body handling on screen. Cleanup is abstracted into a paid service. Bystanders are never part of a contract: hurting one fails the job and opens a far bigger case. Refusing a contract is always allowed.
+
+**Where the work comes from: the broker.** Ray "Sully" Sullivan, a retired bookie, takes calls on the payphone at the back of The Anchor. The player leaves a pager number with him at Rep 1 after doing a favor for the bartender. Sully hands out contracts as sealed envelopes: a photo, a name, an address, sometimes a deadline, and half the fee.
+
+**Progression**
+
+| Rep | Contracts | Typical targets | Pay | What's new |
+| --- | --- | --- | --- | --- |
+| 1 | Messages | People who need to be scared: a debtor, an abusive boyfriend a client wants gone from her life, a witness who needs to change her mind | $200 to $600 | No killing yet. Intimidation and beatings with the pressure dial (Mob collection). Teaches casing and exits |
+| 2 | Street work | Other criminals: a rival dealer, a stick-up man, an informant a crew has found out | $1,000 to $3,000 | First contracts to kill. Targets are always criminals at this tier. A gun from Otis Pell |
+| 3 | Faction work | A faction's enemies: a lieutenant, a defector, a crooked cop on the wrong side | $5,000 to $15,000 | Guarded targets with routines across districts, accident bonuses, disguises |
+| 4 | High profile | People the city will miss: a union rival, a developer's problem, a witness in protective custody | $25,000 to $80,000 | Federal attention, the homicide squad, counter-contracts on the player |
+| 5 | The book | Anyone | Your cut of every contract in the city | The player becomes the broker: takes calls, sets prices, assigns contracts to hired shooters, and decides who in Port Carver dies |
+
+**The job, hands-on**
+1. **Read the envelope.** Some details are wrong on purpose (an old address, a missing bodyguard).
+2. **Case the target.** Follow them, learn their routine (logged in the notebook like a burglary target), find where they are alone.
+3. **Pick a method.** Each has its own risks:
+   - **Quiet:** alone, close, at night. Low witness risk, high personal risk.
+   - **Public:** a crowded place, a fast exit. Witnesses certain, descriptions likely.
+   - **Accident:** an environmental set piece built per target (a loose balcony rail, a car's failing brakes in the repo lot, a boiler room). Resolved off-screen. Pays a bonus and draws no homicide case unless an investigator finds a reason.
+4. **Exit and clean up.** Ditch the weapon, change clothes, pay Duffy's scrapyard to make a car disappear, or pay for cleanup. Every step skipped leaves evidence.
+5. **Collect** the second half from Sully, minus his 20%.
+
+**Tools**
+- **Guns** are local and scarce (the overseas catalog never sells them). Otis Pell sells them from the back of a bait shop on Pier 6 from Rep 2. A **clean** gun costs more. A **dirty** gun has a history: its ballistics already match an old case, which can frame its previous owner or tie the player to crimes they didn't commit.
+- **Disposal:** the harbor takes weapons, but the Low Tide mechanic exposes the mud flats twice a day, and things dropped at the wrong spot can be found by a kid with a metal detector days later.
+- **Disguises** come from legal jobs. A Big Tony's uniform delivers to any door. A Sentinel guard uniform walks into any building. A Carver Cab picks up anyone.
+- **Alibis** come from legal jobs too. Clocking in for a shift, slipping out and clocking back out gives a timecard alibi. Dispatcher Lou will swear you were on a fare for a price.
+
+**Heat and the MO.** Homicide is the heaviest crime in the game.
+- A killing opens a case with **Det. Ruth Albano** of the homicide squad (Szabo handles everything else). She starts with more evidence per clue than Szabo and never drops a case to a bribe below Rep 5.
+- **The MO:** every contract records the player's method, weapon, time of day and district. Two contracts with a matching MO let Albano link them, which pools evidence across cases. Varying methods is the counterplay; a signature style is faster to execute and easier to catch.
+- Accidents only become cases if an investigator finds a reason (a witness, a second accident in the same circle, a target who told someone they were scared).
+
+**Name.** A hidden underworld stat that rises with clean contracts and falls with messy ones. High Name brings better contracts, makes factions afraid to cross the player (shakedowns stop, negotiations open at better terms), and draws **counter-contracts**: someone hires a killer for the player. The game telegraphs it (a stranger on the player's street twice, a call from Sully saying "somebody's asking"). The player can hunt the hunter, buy the contract off, or leave town for a week.
+
+**Choices inside a contract**
+- **Turn it:** warn the target and take their counter-offer, which makes the client an enemy.
+- **Fake it:** at Rep 3+, help the target disappear (a bus ticket, a new name through Hollis's paperwork) and bring the client proof. Cheaper for the target than dying; deadly for the player if the client ever sees them.
+- **Walk away:** keep the advance and run, or give it back and lose Name.
+
+**Later applications.** The skills from early contracts keep paying off across every other path:
+- **Witness management:** removing a witness ends their testimony against the player but opens a homicide case that is worse than the one it ends.
+- **Succession:** killing a faction's head lets the player install an ally, which is the fastest and most dangerous way to take a faction.
+- **The waterfront:** Teddy, Ines Quintero and Arkady Vosko are all possible contracts, each of which reshapes the smuggling chain (chapter 16).
+- **Heists:** a guard who won't take a bribe can be removed from the schedule. The heist crew will know.
+- **Power vacuums:** every contract on a criminal creates or fills a vacancy in the A-Life faction sim, and the player can be standing next to it with a crew ready.
+- **Retirement:** the Hitman retire front page is the one story the Ledger can't print: an unsolved list on page 6.
+
+**A-Life consequences.** A killed citizen leaves a funeral at St. Brendan's, a grieving family who may go looking for answers (and may later appear on Sully's board as clients), a vacant home or job, and rumors. The Ledger and WCRV cover every killing. A district with two killings in a week gets a crackdown.
+
+**Automation (Rep 5).** Hired shooters are staff with skill, loyalty and Name of their own. A shooter who gets caught can talk. A shooter with high ambition starts taking contracts behind the player's back.
+
+**Collisions:** mob collection (Rep 1 messages), legal jobs (disguises and alibis), the scrapyard and Low Tide (disposal), factions (succession and vacuums), smuggling (the waterfront contracts), heists, case files.
 
 ### Heists (Update 4, Rep 5)
 

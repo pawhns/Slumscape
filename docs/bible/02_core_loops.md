@@ -58,7 +58,8 @@ Each path below is playable from the motel to the endgame, with its own hands-on
 | **The Producer** | Grow, cook, press; distribution channels; dealers | The craft of a perfect batch | The source the whole city buys from | The source |
 | **The Smuggler** | Cigarettes, swag, dock side jobs, the Book, imports, boat runs | Knowing the ship schedule and the gaps in it | Control of the waterfront and the dock tax | Own the docks (new) |
 | **The Thief** | Pickpocketing, burglary, car theft, store robbery, fencing, heists | Getting in and out unseen | The Seaborne count room | Clean sweep (new): finish every heist |
-| **The Muscle** | Mugging, collection, protection, lending, contract hits | Pressure used carefully | Running a district's protection and the biggest loan book in the city | Run a district |
+| **The Muscle** | Mugging, collection, protection, lending | Pressure used carefully | Running a district's protection and the biggest loan book in the city | Run a district |
+| **The Hitman** | Messages, street work, faction contracts, high-profile jobs, the book | The professional nobody notices | The broker who decides who in Port Carver dies | Unsolved (new): 10 contracts with no case closed against you |
 | **The Operator** | Bootlegs, gambling, counterfeiting, blackmail, insurance jobs | Working the angles | A book, a machine route and a file on every powerful person | Everyone owes you (new): 10 people in your book or your files at once |
 | **The Straight** | Jobs, careers, businesses, landlord | Rising by the rules in a city that doesn't have many | A business group and Pillar Standing | Pillar of Port Carver, Never touched it |
 | **The Tycoon** | Fronts, laundering, properties, landlord, both ladders | Turning dirty money into a respectable name | Rep 5 and Standing 5 at once | Walk away clean |
@@ -71,7 +72,7 @@ Reputation is a single number, 0 to 1000, split into five tiers. It rises from s
 
 | Tier | Range | Name | Opens up |
 | --- | --- | --- | --- |
-| Rep 1 | 0 to 99 | Nobody | Petty crime, gig jobs, Wendell, Big Tony, Lou, Marisol (buy-only) |
+| Rep 1 | 0 to 99 | Nobody | Petty crime, Sully's message jobs, gig jobs, Wendell, Big Tony, Lou, Marisol (buy-only) |
 | Rep 2 | 100 to 299 | Hustler | Grow room gear, cooking station, Ferrante wholesale, fencing, odd jobs, Docks contacts |
 | Rep 3 | 300 to 549 | Muscle | Mob collection, hiring dealers, protection, a street nickname |
 | Rep 4 | 550 to 799 | Supplier | Bulk supply deals, lending, fronts at scale, other crews as buyers |
@@ -108,6 +109,7 @@ There is no ending. The game tracks optional milestones the player can chase in 
 - **Own the block:** buy every building on one street.
 - **Run a district:** hold all its corners for a full in-game month.
 - **Topple a faction:** take a rival's last property or lieutenant.
+- **Unsolved:** complete 10 contracts with no case closed against you.
 - **Own the docks:** set the dock tax for a full in-game month.
 - **Clean sweep:** complete every heist.
 - **Everyone owes you:** hold 10 people at once as borrowers or blackmail files.

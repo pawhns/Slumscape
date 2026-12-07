@@ -63,4 +63,9 @@
 | Shape-up | The 6 AM pick at the union hall where Teddy chooses who works the docks that day |
 | Write-up | A strike on a job; three in 30 days and you are fired |
 | Shakedown | A faction asking a player-owned business for weekly protection |
-| Ways to live | The seven supported paths through the game (`02_core_loops.md`) |
+| Ways to live | The eight supported paths through the game (`02_core_loops.md`) |
+| Contract | A paid job from Sully's board: a message (Rep 1) or a killing (Rep 2+) |
+| MO | Method, weapon, time and district of a contract; matching MOs let Albano link cases |
+| Name | Hidden underworld standing from contract work; brings better contracts and counter-contracts |
+| Counter-contract | A contract someone takes out on the player |
+| The Hitman | One of the eight ways to live (`02_core_loops.md`) |

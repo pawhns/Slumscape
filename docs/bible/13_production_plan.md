@@ -421,10 +421,10 @@ If the gate fails, the next phase is a redesign of whatever testers found weakes
 
 | Update | District | New activities |
 | --- | --- | --- |
-| 1 | Ironside | Car theft and chop shop, car export for Duffy Bros., pickpocketing, mob collection, bootlegs; jobs: tow and repo, security company, locksmith, skip tracer, bartender, mechanic |
+| 1 | Ironside | Car theft and chop shop, car export for Duffy Bros., pickpocketing, mob collection, bootlegs, contract work Rep 1 to 3 (Sully, Otis Pell, Det. Albano, the MO system); jobs: tow and repo, security company, locksmith, skip tracer, bartender, mechanic |
 | 2 | Gilman Heights | The Vosko war arc, Gilman Pain & Wellness, blackmail, insurance jobs, protection and turf, lending, landlord buildings, security tier 5, high-value burglary |
 | 3 | Downtown | Counterfeiting, gambling, construction and Rusty's, Standing tier 5, boat runs and the Paper section, the federal port task force, the casino opening, Rusty's front |
-| 4 | Bayview | Heists, contract hits, control of the waterfront, Rep 5 content |
+| 4 | Bayview | Heists, contract work Rep 4 to 5 (counter-contracts, the book), control of the waterfront, Rep 5 content |
 | Later | | Co-op (if the architecture held), more strains and recipes, modding support |
 
 ## Scope levers
