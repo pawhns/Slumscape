@@ -292,7 +292,7 @@ class_name GigJobDef extends Resource
 @export var shift_hours: Vector2i          # 11, 23
 @export var base_pay: int
 @export var tip_range: Vector2i
-@export var vehicle: StringName            # veh_scooter_tony
+@export var vehicle: StringName            # veh_scooter_nero
 @export var reveals: StringName            # interiors, leads, schedules, keys
 @export var unlock_rep: int
 @export var unlock_standing: int = 0

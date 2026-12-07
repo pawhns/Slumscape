@@ -163,7 +163,7 @@ func _names() -> NamePoolDef:
 	p.crew_suffixes = ["Kings", "Boys", "Crew", "Posse", "Lords"]
 	p.business_names = {
 		&"bodega": PackedStringArray(["Sunny Deli Grocery", "Reyes Bodega", "Quick Stop Food Mart"]),
-		&"diner": PackedStringArray(["Big Tony's", "The Anchor Diner", "Mel's Breakfast"]),
+		&"diner": PackedStringArray(["Big Nero's", "The Anchor Diner", "Mel's Breakfast"]),
 		&"bar": PackedStringArray(["Rusty's", "The Low Tide Tavern", "Shamrock Lounge"]),
 		&"laundromat": PackedStringArray(["Suds N Duds", "Kessler Wash Center"]),
 		&"pawn_shop": PackedStringArray(["Gold & Loan", "Carver Pawn"]),

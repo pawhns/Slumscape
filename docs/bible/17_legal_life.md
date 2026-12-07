@@ -59,19 +59,19 @@ Every job uses the same structure. Ranks are earned with shifts worked well (a h
 - Doing crime on the job (stealing from a customer's home, using a cab in a robbery) is safe only if nobody connects it to the job. If a case file links the crime to the employer, the player is fired and the employer becomes a witness.
 - Each job's pay rises by rank. Tips and bonuses depend on the minigame.
 
-### Pizza delivery (v1): Big Tony's
+### Pizza delivery (v1): Big Nero's
 
 | Rank | Title | Pay | New tasks | New view of the city |
 | --- | --- | --- | --- | --- |
 | 1 | Delivery boy | $40 a shift + tips | Single orders by scooter | Doorways and front rooms |
 | 2 | Driver | $55 + tips | Stacked orders (2 to 3 per run), the company hatchback | Back doors at the apartment blocks you deliver to |
 | 3 | Catering runs | $75 + tips | Big orders to offices, parties and Bayview houses | Party guest lists, office layouts, rich kitchens |
-| 4 | Shift manager | $110 | Run the night: assign drivers, count the drawer, deal with complaints | The cash drawer and Tony's safe; which drivers take side cash |
-| 5 | Partner | A share of the second shop | Buy into a second Big Tony's location (Owner tier) | A legit business that fits a laundering front |
+| 4 | Shift manager | $110 | Run the night: assign drivers, count the drawer, deal with complaints | The cash drawer and Nero's safe; which drivers take side cash |
+| 5 | Partner | A share of the second shop | Buy into a second Big Nero's location (Owner tier) | A legit business that fits a laundering front |
 
 - **Minigame:** plan the route from the paper Carver Street Guide (2003, no GPS), keep the pizza hot (an insulated bag meter that drains on long trips), make change at the door, and stack orders well at rank 2+. Driving skill improves handling; a rough ride drops the topping meter.
-- **Failure:** cold or wrecked pizzas cost tips; very late ones come out of pay. Tony forgives the first one a week.
-- **Crime link:** every door logs to the notebook. A manager knows the drawer count and the safe schedule, which makes Big Tony's the easiest store robbery in the game and the one with the worst consequences.
+- **Failure:** cold or wrecked pizzas cost tips; very late ones come out of pay. Nero forgives the first one a week.
+- **Crime link:** every door logs to the notebook. A manager knows the drawer count and the safe schedule, which makes Big Nero's the easiest store robbery in the game and the one with the worst consequences.
 
 ### Night-shift taxi (v1): Carver Cab Co.
 
@@ -182,7 +182,7 @@ At Owner Standing (or with laundered money at any tier), the player can buy and 
 | Business | Hands-on work | Legal income at quality 70 (per day) | Pressure from the city |
 | --- | --- | --- | --- |
 | Suds 'n' Duds Laundromat | Fix machines, empty coin boxes, refill soap | $150 to $300 | Coin box thefts, Ferrante machine "service" |
-| Big Tony's second shop | Make and deliver pizzas, run the counter | $300 to $600 | Health inspector, drivers robbed |
+| Big Nero's second shop | Make and deliver pizzas, run the counter | $300 to $600 | Health inspector, drivers robbed |
 | Carver Cab fleet | Dispatch and drive | $250 per medallion | Drivers robbed, insurance |
 | Marisol's Pawn & Loan | Appraise, haggle, run the hot list | $200 to $700 | Police checks on hot goods |
 | Car wash | Wash, wax, interiors | $250 to $500 | Weather, water bills |

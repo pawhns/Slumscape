@@ -122,7 +122,7 @@ Each citizen's day is a list of schedule blocks:
 06:30 wake (home)
 07:15 commute (walk to bus stop -> bus -> work)
 08:00 work (Harbor Fish Market)
-12:00 lunch (Big Tony's) [weekday]
+12:00 lunch (Big Nero's) [weekday]
 16:00 commute home
 18:00 home (cook, TV)
 21:00 haunt (Rusty's) [Fri, Sat]

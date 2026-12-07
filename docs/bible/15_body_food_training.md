@@ -93,7 +93,7 @@ Food has two numbers the player never sees as numbers: **Fuel** (energy, shown a
 | Type | Examples (parody brands, chapter 1) | Fuel | Notes |
 | --- | --- | --- | --- |
 | Junk | Choke-a-Cola, Mr. Sleezy, corner-store hot dog, Dunkin' Donuts parody (Dunkin' Dozen) | High for the hunger filled | Cheap, everywhere, gives a short stamina kick |
-| Takeout | Big Tony's slice, Chinese takeout, Clucky's bucket | High | Can be delivered to your door from Rep 2 |
+| Takeout | Big Nero's slice, Chinese takeout, Clucky's bucket | High | Can be delivered to your door from Rep 2 |
 | Home-cooked | Groceries cooked on your stove (a simple 3-step minigame) | Medium | Cheaper per meal; cooking at home also +5% to "lived-in" apartment buffs |
 | Lean | Diner egg-white plate, tuna, salad bar, Bull Rush Zero | Low | Fills hunger, little fuel |
 | Protein | Shakes from the gym bar, chicken from the deli | Medium | Counts toward the Fit 5 gate on training days |

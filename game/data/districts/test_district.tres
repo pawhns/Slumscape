@@ -199,7 +199,7 @@ base_price = 91260
 [sub_resource type="Resource" id="Resource_iwk2i"]
 script = ExtResource("2_dslk6")
 id = &"bld_b0_4"
-display_name = "Big Tony's"
+display_name = "Big Nero's"
 district = &"district_test"
 block = &"block_0"
 kind = &"business"
@@ -899,7 +899,7 @@ staff_roles = Array[StringName]([&"staff", &"staff", &"staff"])
 [sub_resource type="Resource" id="Resource_43qna"]
 script = ExtResource("4_aeby5")
 id = &"biz_bld_b0_4"
-display_name = "Big Tony's"
+display_name = "Big Nero's"
 kind = &"diner"
 building = &"bld_b0_4"
 price = 91260

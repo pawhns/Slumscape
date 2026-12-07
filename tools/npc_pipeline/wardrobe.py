@@ -19,8 +19,8 @@ def p_noclue(d,fx,S):
     G.text_center(d,fx,S*0.34,'NO CLUE',38,(20,20,20),G.FONT); G.text_center(d,fx,S*0.41,'LIFE IS A GAME. I DIDN\'T READ THE RULES.',8,(20,20,20),G.FONTC)
 def p_pulse(d,fx,S):
     d.ellipse((fx-46,S*0.26,fx+46,S*0.44),outline=(255,60,140),width=5); G.text_center(d,fx,S*0.35,'98.3',26,(255,60,140)); G.text_center(d,fx,S*0.47,'THE PULSE',14,(255,255,255),G.FONTC)
-def p_tony(d,fx,S):
-    G.text_center(d,fx-60,S*0.22,"BIG TONY'S",13,(250,240,210),G.FONT); G.text_center(d,fx-60,S*0.25,'PIZZA',13,(250,240,210),G.FONT)
+def p_nero(d,fx,S):
+    G.text_center(d,fx-60,S*0.22,"BIG NERO'S",13,(250,240,210),G.FONT); G.text_center(d,fx-60,S*0.25,'PIZZA',13,(250,240,210),G.FONT)
 def p_quitter(d,fx,S):
     G.text_center(d,fx,S*0.32,'QUITTERS',30,(235,235,230),G.FONT,outline=(20,20,40)); G.text_center(d,fx,S*0.39,'PORT CARVER',13,(235,235,230),G.FONTC)
 def p_crummy(d,fx,S):
@@ -37,7 +37,7 @@ def p_musk(d,fx,S):
     G.text_center(d,fx,S*0.32,'MUSK',44,(20,20,20),G.FONT); G.text_center(d,fx,S*0.40,"THEY'LL SMELL YOU COMING",10,(20,20,20),G.FONTC)
 def cap_sudz(d,cx,cy): G.text_center(d,cx,cy,"SUDZ",20,(20,40,120))
 def cap_genie(d,cx,cy): G.text_center(d,cx,cy,"GreenGenie",18,(40,120,50))
-def cap_tony(d,cx,cy): G.text_center(d,cx,cy,"TONY'S",22,(250,240,210))
+def cap_nero(d,cx,cy): G.text_center(d,cx,cy,"NERO'S",22,(250,240,210))
 def cap_pc(d,cx,cy): G.text_center(d,cx,cy,"PC",40,(235,235,230),outline=(20,20,20))
 
 GEN = {   # garment id -> builder params
@@ -49,7 +49,7 @@ GEN = {   # garment id -> builder params
  'puffer_black':dict(slot='top',kind='puffer',col=(30,32,36),thick=0.32,quilt=0.12,sleeve=0.97,hemDrop=0.8,drape=0.12,neckDrop=-0.15,smooth=6,budget=1900),
  'puffer_navy': dict(slot='top',kind='puffer',col=(30,40,78),thick=0.32,quilt=0.12,sleeve=0.97,hemDrop=0.8,drape=0.12,neckDrop=-0.15,smooth=6,budget=1900),
  'track_quitter':dict(slot='top',kind='track',col=(24,46,108),print_=p_quitter,thick=0.12,sleeve=0.98,hemDrop=0.7,drape=0.1,neckDrop=-0.1,budget=1600),
- 'polo_tony':   dict(slot='top',kind='polo',col=(176,30,30),print_=p_tony,thick=0.07,sleeve=0.34,hemDrop=0.9,drape=0.2,neckDrop=-0.05,budget=1300),
+ 'polo_nero':   dict(slot='top',kind='polo',col=(176,30,30),print_=p_nero,thick=0.07,sleeve=0.34,hemDrop=0.9,drape=0.2,neckDrop=-0.05,budget=1300),
  'longsleeve_crummy':dict(slot='top',kind='longsleeve',col=(196,206,214),print_=p_crummy,thick=0.08,sleeve=0.97,hemDrop=1.0,drape=0.2,budget=1400),
  'jeans_baggy': dict(slot='legs',kind='jeans',col=(58,82,124),thick=0.14,flare=0.42,budget=1300),
  'jeans_black': dict(slot='legs',kind='jeans',col=(34,36,40),thick=0.12,flare=0.3,budget=1300),
@@ -77,7 +77,7 @@ GEN = {   # garment id -> builder params
  'cap_genie':   dict(slot='head',kind='cap',col=(230,230,226),logo=cap_genie,thick=0.1,brim=0.75,budget=500),
  'beanie_black':dict(slot='head',kind='beanie',col=(28,28,30),thick=0.14,slouch=0.25,budget=500),
  'beanie_orange':dict(slot='head',kind='beanie',col=(204,96,30),thick=0.14,slouch=0.1,budget=500),
- 'cap_tony':    dict(slot='head',kind='cap',col=(176,30,30),logo=cap_tony,thick=0.1,brim=0.75,budget=500),
+ 'cap_nero':    dict(slot='head',kind='cap',col=(176,30,30),logo=cap_nero,thick=0.1,brim=0.75,budget=500),
  'cap_pc':      dict(slot='head',kind='cap',col=(24,46,108),logo=cap_pc,thick=0.1,brim=0.75,budget=500),
 }
 
@@ -175,7 +175,7 @@ OUTFITS={
  'o2_sleezy':  ('B',[('gen','hoodie_sleezy'),('gen','track_pants'),('mh',SHOES['blue'],None,450)]),
  'o3_puffer':  ('C',[('gen','puffer_black'),('gen','cargo_khaki'),('mh',SHOES['boots'],None,450),('gen','beanie_black')]),
  'o4_quitter': ('B',[('gen','track_quitter'),('gen','jeans_black'),('mh',SHOES['white'],None,450),('gen','cap_pc')]),
- 'o5_tony':    ('A',[('gen','polo_tony'),('gen','khakis'),('mh',SHOES['beater'],None,450),('gen','cap_tony')]),
+ 'o5_nero':    ('A',[('gen','polo_nero'),('gen','khakis'),('mh',SHOES['beater'],None,450),('gen','cap_nero')]),
  'o6_stripes': ('C',[('mh','clothes/male_casualsuit03/male_casualsuit03.json','top',1500),('gen','shorts_jorts'),('mh',SHOES['blue'],None,450)]),
  'o7_noclue':  ('A',[('gen','tee_noclue'),('gen','cargo_khaki'),('mh',SHOES['brown'],None,450),('gen','beanie_orange')]),
  'o8_jacket':  ('B',[('mh','clothes/male_casualsuit05/male_casualsuit05.json','top',1800),('gen','jeans_baggy'),('mh',SHOES['boots'],None,450)]),
@@ -195,7 +195,7 @@ OUTFITS={
  'fp_leather':  ('A',[('gen','leather_brown'),('gen','jeans_black'),('mh',SHOES['brown'],None,450)]),
  'fp_sleezy':  ('A',[('gen','hoodie_sleezy'),('gen','track_pants'),('mh',SHOES['blue'],None,450)]),
  'fp_puffer':  ('A',[('gen','puffer_navy'),('gen','jeans_baggy'),('mh',SHOES['boots'],None,450)]),
- 'fp_tony':    ('A',[('gen','polo_tony'),('gen','khakis'),('mh',SHOES['beater'],None,450)]),
+ 'fp_nero':    ('A',[('gen','polo_nero'),('gen','khakis'),('mh',SHOES['beater'],None,450)]),
  'fp_jacket':  ('A',[('mh','clothes/male_casualsuit05/male_casualsuit05.json','top',1800),('gen','jeans_black'),('mh',SHOES['white'],None,450)]),
 }
 if __name__=='__main__':

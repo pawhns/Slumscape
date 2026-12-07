@@ -253,7 +253,7 @@ Clothing is a gameplay system, not just decoration. The player sees their own sl
 
 **Gameplay hooks:**
 - **Witnesses** record top color, any print and the hat (chapter 5). Changing tops or taking off the hat breaks the description match. A loud print like Mr. Sleezy is remembered twice as long.
-- **Uniforms** (Big Tony's polo and cap) unlock the gig job and make patrols ignore the scooter during a shift. Wearing the uniform off shift is a cheap disguise with the same effect at night.
+- **Uniforms** (Big Nero's polo and cap) unlock the gig job and make patrols ignore the scooter during a shift. Wearing the uniform off shift is a cheap disguise with the same effect at night.
 - **Puffers** hide carried product from pat-downs (one extra pocket slot) but slow sprinting by 5%.
 - **Shops:** clothes come from the swap meet, the Abercrummy store at the mall, and other people's closets (burglary loot).
 

@@ -72,7 +72,7 @@ Reputation is a single number, 0 to 1000, split into five tiers. It rises from s
 
 | Tier | Range | Name | Opens up |
 | --- | --- | --- | --- |
-| Rep 1 | 0 to 99 | Nobody | Petty crime, Sully's message jobs, gig jobs, Wendell, Big Tony, Lou, Marisol (buy-only) |
+| Rep 1 | 0 to 99 | Nobody | Petty crime, Sully's message jobs, gig jobs, Wendell, Big Nero, Lou, Marisol (buy-only) |
 | Rep 2 | 100 to 299 | Hustler | Grow room gear, cooking station, Ferrante wholesale, fencing, odd jobs, Docks contacts |
 | Rep 3 | 300 to 549 | Muscle | Mob collection, hiring dealers, protection, a street nickname |
 | Rep 4 | 550 to 799 | Supplier | Bulk supply deals, lending, fronts at scale, other crews as buyers |

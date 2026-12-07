@@ -53,7 +53,7 @@ SIZES = {
 }
 
 SIZE_OF = {
-    "Lucky's Mart": "shop", "Big Tony's Pizza": "shop", "Carver Cab Co.": "garage",
+    "Lucky's Mart": "shop", "Big Nero's Pizza": "shop", "Carver Cab Co.": "garage",
     "The Carver Arms": "apartment", "Cash Hustle Payday Advance": "kiosk", "Mercer bus depot": "yard",
     "Garage apartment, 1418 Dorsey": "rowhouse", "Suds 'n' Duds Laundromat": "shop",
     "Wendell's (over vacuum repair)": "kiosk", "Mercer Park": "park", "St. Brendan's": "church",

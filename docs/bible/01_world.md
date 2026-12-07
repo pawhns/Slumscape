@@ -69,7 +69,7 @@ Rowhouse blocks on the east bank of the Carver River, between Old Post Road alon
 - **The Carver Arms**, the best building in Mercer Flats: four floors, eight units, a buzzer that actually works, a landlord who checks references. Unit 4B is the player's third home (see the home ladder in `07_economy.md`). Mrs. Okafor lives in 2A.
 - **The garage apartment** behind 1418 Dorsey Street, on the service alley: the player's second home, rented from old Mr. Dombrowski.
 - **Lucky's Mart**, a 24-hour corner store (the first robbery target, security tier 1).
-- **Big Tony's Pizza**, where the pizza job starts. The scooter lives out back.
+- **Big Nero's Pizza**, where the pizza job starts. The scooter lives out back.
 - **Carver Cab Co.**, a dispatch office over a tire shop.
 - **Suds 'n' Duds Laundromat**, the first front the player can buy.
 - **Cash Hustle Payday Advance**, a legal loan shark.
@@ -77,6 +77,7 @@ Rowhouse blocks on the east bank of the Carver River, between Old Post Road alon
 - **Mercer Park**, two benches, a basketball court, a corner the Mercer Boys hold.
 - **Wendell's apartment** above a vacuum repair shop. The first supplier.
 - **St. Brendan's**, a closed church with a usable basement.
+- **The motel cut**, the locals' shortcut from the Harborview Motor Inn to Mercer Park. On the motel side a loose section of chain-link behind the ice machine peels back into the overgrown yards behind Harbor Boulevard. On the park side the yards end at a wall: a dumpster lid, an AC unit and a garage roof get you over it, and you drop into the alley by the basketball court. Nobody marks it and the street route is the obvious one, so the player finds it by poking around or by following a resident who uses it. It brings the park within about two minutes of the motel at a jog. Cars can't follow, which makes it a good way to lose one.
 
 ### The Docks in detail (v1)
 
@@ -122,7 +123,7 @@ The Ferrantes are the player's first creditor and first distributor. Early on, t
 | Teddy Bracco | Local 214 foreman, the Ferrantes' man on the docks | Decides who works, which checker stands at which gate, and what gets "lost" | "Everything that comes off a boat in this city, I already touched it." |
 | Mrs. Adaeze Okafor | Long-term resident at the Harborview Motor Inn (room 11), later the Carver Arms 2A | Fed the player when they were broke | Broke: "You eat. Pay me back when you're rich." After the player buys her building: "So you're rich now." |
 | Dwayne "Deuce" Carter | Mercer Boys leader | Twenty years old, smart, tired | "You want this corner? It comes with my problems. All of them." |
-| Big Tony Russo | Pizza shop owner | Loves the player's punctuality, hates their driving | "Thirty minutes or it's free, and if it's free it comes out of your check." |
+| Big Nero Russo | Pizza shop owner | Loves the player's punctuality, hates their driving | "Thirty minutes or it's free, and if it's free it comes out of your check." |
 | Dispatcher Lou | Carver Cab Co. | Insults every driver over the radio | "Pepperoni. You're late, you're slow, and you smell like pepperoni. Fare at the Marriott. Don't talk to him." |
 | Buck Danvers | WCRV morning host | Outraged at everything, especially the player's crimes | "Another liquor store hit on Kessler Avenue. I blame video games, the fluoride, and whoever keeps letting these people have cars." |
 | Ines Quintero | Operations manager, Quintero Fresh Produce | Runs the import side like a logistics firm; never raises her voice | "Bananas rot in nine days. Everything in my business is on a clock, including you." |
@@ -184,7 +185,7 @@ Every brand mocks something true about its target and does something in the game
 | Abercrummy & Fitch | Mall brands with shirtless greeters | Smells like the store. | Mall clothing store; its long-sleeve tees are the "respectable" look for meetings with suppliers |
 | No Clue | No Fear slogan tees | Life is a game. I didn't read the rules. | Cheap tees at the swap meet |
 | Quitters | Starter team jackets | For fans who left at halftime. | Port Carver track jackets; the local team is famously bad |
-| Big Tony's Pizza | Every neighborhood pizza uniform | Thirty minutes or it's free. | The pizza job uniform (polo and cap) |
+| Big Nero's Pizza | Every neighborhood pizza uniform | Thirty minutes or it's free. | The pizza job uniform (polo and cap) |
 
 ## Radio and press
 

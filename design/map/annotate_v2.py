@@ -78,7 +78,7 @@ DISTRICTS = [
 PLACES = [
     # Mercer Flats
     (0, "Lucky's Mart", "24 hr, first robbery target", (1400, 668)),
-    (0, "Big Tony's Pizza", "pizza job, scooter out back", (1520, 638)),
+    (0, "Big Nero's Pizza", "pizza job, scooter out back", (1520, 638)),
     (0, "Carver Cab Co.", "taxi dispatch over a tire shop", (1350, 775)),
     (0, "The Carver Arms", "home 3, unit 4B", (1470, 555)),
     (0, "Cash Hustle Payday Advance", "legal loan shark", (1430, 748)),

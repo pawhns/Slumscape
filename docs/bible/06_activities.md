@@ -193,7 +193,7 @@ Legal jobs pay less, are always clean, and each reveals something a criminal can
 
 | Job | Rank 1 pay per shift | What it reveals | Ships |
 | --- | --- | --- | --- |
-| Pizza delivery (Big Tony's) | $40 + tips | Which homes are empty, what's inside the door | v1 |
+| Pizza delivery (Big Nero's) | $40 + tips | Which homes are empty, what's inside the door | v1 |
 | Night-shift taxi (Carver Cab) | $60 + tips | Overheard leads: addresses, shipments, secrets | v1 |
 | Dock work (Local 214) | $80 if picked | Ship schedules, the yard, which containers matter | v1 |
 | Tow truck and repo | $90 | Car theft skill, impound lot access | Update 1 |
@@ -402,7 +402,7 @@ A full path from the motel to the endgame. The fantasy is the professional nobod
 **Tools**
 - **Guns** are local and scarce (the overseas catalog never sells them). Otis Pell sells them from the back of a bait shop on Pier 6 from Rep 2. A **clean** gun costs more. A **dirty** gun has a history: its ballistics already match an old case, which can frame its previous owner or tie the player to crimes they didn't commit.
 - **Disposal:** the harbor takes weapons, but the Low Tide mechanic exposes the mud flats twice a day, and things dropped at the wrong spot can be found by a kid with a metal detector days later.
-- **Disguises** come from legal jobs. A Big Tony's uniform delivers to any door. A Sentinel guard uniform walks into any building. A Carver Cab picks up anyone.
+- **Disguises** come from legal jobs. A Big Nero's uniform delivers to any door. A Sentinel guard uniform walks into any building. A Carver Cab picks up anyone.
 - **Alibis** come from legal jobs too. Clocking in for a shift, slipping out and clocking back out gives a timecard alibi. Dispatcher Lou will swear you were on a fare for a price.
 
 **Heat and the MO.** Homicide is the heaviest crime in the game.
