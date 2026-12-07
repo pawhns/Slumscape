@@ -4,14 +4,17 @@
 body{margin:0;background:#111;font-family:Archivo;width:1600px}
 .panel{position:relative;width:1600px;height:840px;background-size:1600px 840px;image-rendering:pixelated;overflow:hidden}
 .lbl{position:absolute;left:0;top:0;background:#111;color:#e8a33d;font:16px Archivo;padding:6px 12px;letter-spacing:1px;z-index:5}
-.cap{position:absolute;left:50%;transform:translateX(-50%);bottom:70px;width:1180px;text-align:center}
-.tag{display:inline-block;background:#141414;color:#efe5cc;font:20px Anton;letter-spacing:3px;padding:3px 12px 2px;border-left:8px solid var(--c);margin-bottom:8px;box-shadow:3px 3px 0 rgba(0,0,0,.55)}
-.line{display:flex;flex-wrap:wrap;justify-content:center;gap:10px 16px}
+.cap{position:absolute;left:50%;transform:translateX(-50%);bottom:60px;width:1180px;text-align:left}
+.box{background:#0e0e0e;border:2px solid #0e0e0e;outline:1px solid rgba(236,226,200,.18);outline-offset:-6px;padding:18px 22px 20px;box-shadow:5px 5px 0 rgba(0,0,0,.6);position:relative}
+.cap .box{padding-top:26px}
+.cap .tag{position:absolute;top:-16px;left:18px;margin:0}
+.tag{display:inline-block;background:#ece2c8;color:#151515;border:2px solid #0e0e0e;font:20px Anton;letter-spacing:3px;padding:3px 12px 2px;border-left:8px solid var(--c);margin-bottom:8px;box-shadow:3px 3px 0 rgba(0,0,0,.55)}
+.line{display:flex;flex-wrap:wrap;justify-content:flex-start;gap:10px 16px}
 .w{display:inline-flex;gap:3px}
 .t{display:inline-block;width:30px;height:40px;line-height:42px;text-align:center;font-size:25px;color:#151515;background:#ece2c8;
- border:2px solid #151515;box-shadow:3px 3px 0 #0d0d0d, -1px 0 0 rgba(200,40,40,.35);position:relative}
+ border:2px solid #151515;box-shadow:3px 3px 0 #000, -1px 0 0 rgba(200,40,40,.45);position:relative}
 .t.n{width:20px}
-.t.inv{background:#151515;color:#ece2c8;border-color:#151515;box-shadow:3px 3px 0 rgba(0,0,0,.6)}
+.t.inv{background:#0e0e0e;color:#e8a33d;border-color:#e8a33d;box-shadow:3px 3px 0 #000}
 .t.red{background:#b3261e;color:#f1e6cc}
 .t.new{transform:scale(1.25) rotate(-6deg)!important;box-shadow:5px 5px 0 #0d0d0d}
 .t.ghost{opacity:.0}
@@ -19,30 +22,30 @@ body{margin:0;background:#111;font-family:Archivo;width:1600px}
 .small .t{width:20px;height:27px;line-height:29px;font-size:16px;border-width:1.5px;box-shadow:2px 2px 0 #0d0d0d}
 .small .t.n{width:13px}
 .bark{position:absolute}
-.arrow{display:inline-block;background:#151515;color:#ece2c8;font:18px Archivo;padding:2px 8px;margin-right:6px;vertical-align:top;height:27px;line-height:29px}
+.arrow{display:inline-block;background:#ece2c8;color:#0e0e0e;font:18px Archivo;padding:2px 8px;margin-right:6px;vertical-align:top;height:27px;line-height:29px}
 .dim .t{background:#b9b09a;color:#2a2a2a}
-.choice{display:flex;flex-direction:column;align-items:flex-start;gap:10px;position:absolute;right:80px;bottom:200px}
+.choice{display:flex;flex-direction:column;align-items:flex-start;gap:10px;position:absolute;right:80px;bottom:150px}
 .choice .row{display:flex;align-items:center;gap:10px}
 .key{background:#e8a33d;color:#151515;font:18px Archivo;border:2px solid #151515;width:28px;height:28px;line-height:30px;text-align:center;box-shadow:2px 2px 0 #0d0d0d}
 .radio{position:absolute;left:40px;top:70px}
-.dym{display:inline-flex;gap:2px;background:#1c3a7a;padding:5px 8px;box-shadow:3px 3px 0 #0b0b0b;transform:rotate(-1.2deg)}
+.dym{display:inline-flex;gap:2px;background:#1c3a7a;padding:5px 8px;box-shadow:3px 3px 0 #000;transform:rotate(-1.2deg)}
 .dym span{color:#e9eef7;font:18px Anton;letter-spacing:2px;text-shadow:1px 1px 0 #0d1a3a}
 .note{position:absolute;right:20px;top:14px;color:#efe5cc;font:14px Archivo;background:rgba(0,0,0,.65);padding:6px 10px;max-width:420px;line-height:1.35}
 </style></head><body>
 <div class="panel" style="background-image:url(day.png)"><div class="lbl">1. DIALOGUE, MID-LINE (DAY)</div>
-<div class="note">Letters stamp in one at a time with a voice blip each. The newest tile lands big and tilted, then settles. Bold words invert.</div>
-<div class="cap"><div class="tag" style="--c:#c0392b">ROSA</div>
-<div class="line" id="l1"></div></div></div>
+<div class="note">Letters stamp in one at a time with a voice blip each. The newest tile lands big and tilted, then settles. Bold words flip to ink with amber letters. Everything sits in one black box.</div>
+<div class="cap"><div class="box"><div class="tag" style="--c:#c0392b">ROSA</div>
+<div class="line" id="l1"></div></div></div></div>
 
 <div class="panel" style="background-image:url(night.png)"><div class="lbl">2. SHOUT + OFF-SCREEN BARK (NIGHT)</div>
 <div class="note">Shouts print red and jitter. Barks are small, dimmer tiles at the screen edge facing the speaker, with a direction tab.</div>
-<div class="bark small dim" style="left:40px;top:330px"><span class="arrow">&#9664;</span><span class="line" id="b1" style="display:inline-flex"></span></div>
-<div class="cap"><div class="tag" style="--c:#3d6fb6">COP</div><div class="line" id="l2"></div></div></div>
+<div class="bark small dim box" style="left:30px;top:320px;padding:10px 14px"><span class="arrow">&#9664;</span><span class="line" id="b1" style="display:inline-flex"></span></div>
+<div class="cap"><div class="box"><div class="tag" style="--c:#3d6fb6">COP</div><div class="line" id="l2"></div></div></div></div>
 
 <div class="panel" style="background-image:url(nport.png)"><div class="lbl">3. REPLY CHOICES + RADIO</div>
 <div class="note">The silent protagonist's choices print as full lines, no blips. Radio and TV use a label-maker strip so off-screen speech never reads as someone in the room.</div>
-<div class="radio"><div class="dym" id="r1"></div></div>
-<div class="choice" id="ch"></div></div>
+<div class="radio box" style="padding:12px 14px"><div class="dym" id="r1"></div></div>
+<div class="choice box" id="ch"></div></div>
 <script>
 function tiles(el, words, opt={}){
   let seed=opt.seed||1; const rnd=()=>{seed=(seed*9301+49297)%233280;return seed/233280};

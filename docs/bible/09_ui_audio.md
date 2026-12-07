@@ -36,7 +36,7 @@ Everything else is diegetic. A **flat HUD** accessibility option mirrors time, m
 The pause menu is the only conventional menu, styled as printed matter: a folded street map of Port Carver in the current district's inks, a condensed newspaper serif, a paper-rustle cursor sound.
 
 - Resume, Save, Load, Settings, Accessibility, Controls, Quit.
-- Settings, laid out as a printed form with pencil checkmarks: video (display resolution up to 4K, resolution scale, MSAA, frame cap, ink line strength, grade strength, grain, misregistration, paper tint, clean image (all style effects off), FOV, view bob), audio (five sliders), controls (remap, sensitivity, invert), gameplay (minigame assist, flat HUD), captions (size, style, typing, sound captions, background band).
+- Settings, laid out as a printed form with pencil checkmarks: video (display resolution up to 4K, resolution scale, MSAA, frame cap, ink line strength, grade strength, grain, misregistration, paper tint, clean image (all style effects off), FOV, view bob), audio (five sliders), controls (remap, sensitivity, invert), gameplay (minigame assist, flat HUD), captions (size, style, typing, sound captions).
 
 The title screen is the Carver Ledger front page with the game's title as the headline over a halftone photo of the docks at night. The menu options are printed as the paper's section index (News, Classifieds, Sports, Obituaries).
 
@@ -100,21 +100,22 @@ This cuts the largest outsourced cost in the budget, lets every line be rewritte
 
 #### The look: stamped tiles
 
-Every letter sits in its own sharp-cornered box, like a label stamped one character at a time, inked to match Print Run.
+Every letter sits in its own sharp-cornered box, like a label stamped one character at a time, inked to match Print Run. The tiles sit inside one larger black box, which keeps them readable on any frame.
 
 | Element | Spec |
 | --- | --- |
+| Container | One black box (#0E0E0E) per line, square corners, a hard 5 px shadow, a faint paper-colored inner rule 6 px in. Lines are left-aligned inside it. Main dialogue boxes are 1180 px wide at 1080p and sit low and centered |
 | Tile | Paper color (#ECE2C8), 2 px ink border (#151515), square corners, a 3 px hard ink drop shadow down and right, a faint red misregistration edge on the left (1 px). Width from the glyph's advance plus padding; narrow glyphs (I, punctuation) get narrow tiles |
 | Letters | Archivo Black (OFL), uppercase, ink color. Size: 25 px tiles at 1080p on Medium |
 | Jitter | Each tile gets a small seeded rotation (±1.6°) and vertical offset (±1.2 px). The seed is the line id, so a line always looks the same when replayed |
-| Words | 3 px between tiles in a word, 16 px between words; lines wrap on whole words, centered, at most 3 rows |
-| Speaker tag | Above the line: name in Anton on an ink block, with an 8 px stripe in the speaker's faction color (Ferrante red, police blue, Quintero green, Vosko orange, neutral gray). The color is never the only cue: the name is always there |
-| Emphasis | Words marked `*` in the script print as inverted tiles (ink box, paper letter) |
+| Words | 3 px between tiles in a word, 16 px between words; lines wrap on whole words, left-aligned, at most 3 rows |
+| Speaker tag | A paper tab overlapping the box's top-left edge: name in Anton, ink letters, with an 8 px stripe in the speaker's faction color (Ferrante red, police blue, Quintero green, Vosko orange, neutral gray). The color is never the only cue: the name is always there |
+| Emphasis | Words marked `*` in the script print as ink tiles with amber borders and letters |
 | Shouting | Red tiles (#B3261E) with paper letters, double jitter, faster blips |
 | Whispering | Small gray tiles, no drop shadow, no blips, a soft breath sound per word |
-| Barks | Small, dimmer tiles placed toward the speaker. If the speaker is off screen, the line sits at the nearest screen edge with a direction tab (◀ ▶ ▲ ▼) pointing at them |
-| Radio, TV, phone | A blue label-maker strip (embossed light letters, slight tilt) at the top left, so speech from a device never reads as someone in the room |
-| Player choices | The silent protagonist's replies print as small full lines, numbered, with no blips. The selected one is paper; the others are dimmed |
+| Barks | Small, dimmer tiles in a small black box placed toward the speaker. If the speaker is off screen, the line sits at the nearest screen edge with a direction tab (◀ ▶ ▲ ▼) pointing at them |
+| Radio, TV, phone | A blue label-maker strip (embossed light letters, slight tilt) in a black box at the top left, so speech from a device never reads as someone in the room |
+| Player choices | The silent protagonist's replies print as small full lines in a black box at the lower right, numbered with amber keys, with no blips. The selected one is paper; the others are dimmed |
 
 #### How a line plays
 
@@ -153,7 +154,6 @@ Threat sounds that matter to stealth are captioned for players who can't hear th
 - **Caption style:** Stamped (default), or **Plain**: standard text on a dark box, for anyone who finds the tiles hard to read.
 - **Typing:** Stamp (default) or Instant.
 - **Blip volume:** its own slider, under Dialogue.
-- **Background:** an optional dark band behind lines on very bright frames.
 - **The log:** every line the player has heard is saved in the notebook's Conversations page, searchable by speaker. With no voice, players need a way to reread what they missed.
 
 #### Implementation notes
