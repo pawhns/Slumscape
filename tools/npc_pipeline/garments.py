@@ -103,17 +103,48 @@ def folds(im, strength=26, seed=1, horizontal=False):
         else: d.line([(x,y),(x+rng.uniform(-10,10),y+L)],fill=c,width=int(rng.uniform(3,9)))
     ov=ov.filter(ImageFilter.GaussianBlur(6)); a=np.asarray(im).astype(float)*(1+(np.asarray(ov).astype(float)[...,None]-128)/128*strength/100)
     return Image.fromarray(np.clip(a,0,255).astype(np.uint8))
+def shaped_folds(im, kind, seed=0, strength=1.0):
+    """Fold shading placed where real clothes crease: drape at the hem, tension from the armpits, bunching at
+    elbows and cuffs (tops); whiskers at the hips, knee creases and stacking at the ankle (legs)."""
+    rng=np.random.default_rng(seed+5); w,h=im.size; ov=Image.new('L',(w,h),128); d=ImageDraw.Draw(ov)
+    def crease(x0,y0,x1,y1,wd,dark=True):
+        c=int(128-rng.uniform(28,52)) if dark else int(128+rng.uniform(18,34)); d.line([(x0,y0),(x1,y1)],fill=c,width=int(wd))
+        hl=int(128+rng.uniform(14,26)); d.line([(x0+wd*0.9,y0+wd*0.4),(x1+wd*0.9,y1+wd*0.4)],fill=hl,width=max(1,int(wd*0.6)))   # lit lip of the fold
+    if kind=='top':
+        for _ in range(9):                                             # drape: long soft verticals in the lower torso
+            x=rng.uniform(0,0.66*w); y=rng.uniform(0.55*h,0.75*h); crease(x,y,x+rng.uniform(-8,8),h,rng.uniform(5,9))
+        for sx in (0.165,0.495):                                        # tension folds fanning from the armpits
+            for _ in range(3):
+                x=sx*w+rng.uniform(-6,6); y=rng.uniform(0.18*h,0.3*h); crease(x,y,x+rng.choice([-1,1])*rng.uniform(25,50),y+rng.uniform(40,70),rng.uniform(3,6))
+        for band in ((0.45,0.58),(0.86,0.99)):                           # elbow and cuff bunching on the sleeves
+            for _ in range(6):
+                y=rng.uniform(band[0]*h,band[1]*h); x=rng.uniform(0.67*w,0.95*w); crease(x,y,x+rng.uniform(20,40),y+rng.uniform(-6,6),rng.uniform(3,6))
+    else:
+        for cx in (0.25,0.75):
+            for _ in range(4):                                         # whiskers at the hips
+                y=rng.uniform(0.06*h,0.16*h); x=cx*w+rng.uniform(-30,30); crease(x,y,x+rng.uniform(18,34)*np.sign(x-cx*w+0.1),y+rng.uniform(4,10),rng.uniform(2,4),dark=False)
+            for _ in range(4):                                         # knee creases
+                y=rng.uniform(0.44*h,0.56*h); x=cx*w+rng.uniform(-50,30); crease(x,y,x+rng.uniform(25,50),y+rng.uniform(-5,5),rng.uniform(3,6))
+            for _ in range(7):                                         # stacking at the ankle
+                y=rng.uniform(0.84*h,0.99*h); x=cx*w+rng.uniform(-60,40); crease(x,y,x+rng.uniform(30,60),y+rng.uniform(-8,8),rng.uniform(4,8))
+    ov=ov.filter(ImageFilter.GaussianBlur(3.5))
+    a=np.asarray(im).astype(float)*(1+(np.asarray(ov).astype(float)[...,None]-128)/128*0.55*strength)
+    return Image.fromarray(np.clip(a,0,255).astype(np.uint8))
+def stitch(d, y, x0, x1, col, gap=6):
+    for x in range(int(x0),int(x1),gap): d.line([(x,y),(x+3,y)],fill=col,width=1)
 def rib(d, box, col, step=4):
     x0,y0,x1,y1=box
     for x in range(int(x0),int(x1),step): d.line([(x,y0),(x,y1)],fill=col,width=1)
-def text_center(d, cx, cy, s, size, fill, font=FONT, outline=None):
+def text_center(d, cx, cy, s, size, fill, font=FONT, outline=None, maxw=118):
     f=ImageFont.truetype(font,size); bb=d.textbbox((0,0),s,font=f); w,h=bb[2]-bb[0],bb[3]-bb[1]
+    while w>maxw and size>6:                     # prints never wrap round the sides of the torso
+        size-=1; f=ImageFont.truetype(font,size); bb=d.textbbox((0,0),s,font=f); w,h=bb[2]-bb[0],bb[3]-bb[1]
     if outline: d.text((cx-w/2,cy-h/2),s,font=f,fill=fill,stroke_width=2,stroke_fill=outline)
     else: d.text((cx-w/2,cy-h/2),s,font=f,fill=fill)
 
 S=512
 def tex_top(kind, col, print_=None, seed=0):
-    im=fabric(S,col,grain=7 if kind!='puffer' else 5,seed=seed); im=folds(im,22,seed); d=ImageDraw.Draw(im)
+    im=fabric(S,col,grain=7 if kind!='puffer' else 5,seed=seed); im=folds(im,10,seed); im=shaped_folds(im,'top',seed, 0.6 if kind in ('puffer','leather') else 1.0); d=ImageDraw.Draw(im)
     dk=tuple(int(c*0.6) for c in col); lt=tuple(min(255,int(c*1.25)) for c in col)
     fx=0.33*S   # front centre column of the torso
     if kind in ('tee','hoodie','longsleeve','polo'):
@@ -151,11 +182,22 @@ def tex_top(kind, col, print_=None, seed=0):
         d.polygon([(0,S*0.35),(0.66*S,S*0.35),(0.66*S,S*0.55),(fx,S*0.62),(0,S*0.55)],fill=(230,226,214)); d.polygon([(0.67*S,S*0.3),(S,S*0.3),(S,S*0.45),(0.67*S,S*0.45)],fill=(230,226,214))
         d.line([(fx,0),(fx,S)],fill=(30,30,30),width=4); rib(d,(0.67*S,S-0,S,S-22),dk); d.rectangle((0,S-16,0.66*S,S),fill=dk)
     if kind=='leather':
-        a=np.asarray(im).astype(float); rng=np.random.default_rng(seed); a+= np.asarray(Image.fromarray(rng.normal(0,30,(S,S)).astype(np.float32)).filter(ImageFilter.GaussianBlur(3)))[...,None] if False else 0
-        d.line([(fx,0),(fx,S)],fill=(20,16,14),width=4); d.polygon([(fx-70,0),(fx,S*0.2),(fx+70,0)],fill=dk)
-        for x in (fx-70,fx+70): d.line([(x-14,S*0.55),(x+14,S*0.55)],fill=(20,16,14),width=3)
-        for i in range(30): x=rng.uniform(0,S); y=rng.uniform(0,S); d.arc((x-20,y-6,x+20,y+6),200,340,fill=lt,width=2)
-        d.rectangle((0,S-20,0.66*S,S),fill=dk)
+        rng=np.random.default_rng(seed); a=np.asarray(im).astype(float)
+        grain_=np.asarray(Image.fromarray(rng.normal(128,40,(S,S)).clip(0,255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(0.8))).astype(float)
+        a*= (1+(grain_[...,None]-128)/128*0.12)
+        xs=np.arange(S)[None,:]; sheen=np.zeros((S,S))
+        for c_ in (0.1,0.27,0.4,0.56,0.74,0.9):                          # vertical sheen where light catches the hide
+            sheen+=np.exp(-((xs/S-c_)/0.018)**2)*rng.uniform(0.4,1.0)
+        a+= sheen[...,None]*np.array([46,44,48])
+        im=Image.fromarray(np.clip(a,0,255).astype(np.uint8)); d=ImageDraw.Draw(im)
+        st=(110,96,84)
+        for x in (0.10*S,0.56*S): d.line([(x,0),(x,S)],fill=(14,12,12),width=2); stitch(d,0,0,0,st)
+        d.line([(fx,0),(fx,S)],fill=(170,164,150),width=3); d.line([(fx-3,0),(fx-3,S)],fill=(12,10,10),width=2)   # zip
+        d.polygon([(fx-72,0),(fx,S*0.22),(fx+72,0)],fill=dk); d.line([(fx-72,0),(fx,S*0.22),(fx+72,0)],fill=(12,10,10),width=2)   # collar
+        for x in (fx-72,fx+48):
+            d.rectangle((x,S*0.52,x+24,S*0.6),outline=(12,10,10),width=2); d.line([(x+3,S*0.53),(x+21,S*0.53)],fill=st,width=1)   # pocket welts
+        d.rectangle((0,S-24,0.66*S,S),fill=dk); stitch(d,S-26,0,0.66*S,st)
+        d.rectangle((0.67*S,S-20,S,S),fill=dk)
     if kind=='velour':
         for xx in (0.165, 0.495): d.rectangle((xx*S-5,0,xx*S+5,S),fill=(235,226,200))
         for xx in (0.67+0.33*0.25,0.67+0.33*0.75): d.rectangle((xx*S-5,0,xx*S+5,S),fill=(235,226,200))
@@ -163,10 +205,15 @@ def tex_top(kind, col, print_=None, seed=0):
     if kind=='bomber':
         rib(d,(0,S-40,0.66*S,S),dk,step=5); rib(d,(0.67*S,S-0,S,S-40),dk,step=5); rib(d,(fx-90,0,fx+90,30),dk,step=5)
         d.line([(fx,0),(fx,S)],fill=(40,40,36),width=5); d.rectangle((0.67*S+0.33*S*0.6,S*0.12,0.67*S+0.33*S*0.85,S*0.22),outline=dk,width=3)
+    # hem and cuff construction: a turned hem with a double row of stitching
+    hk=tuple(int(c*0.78) for c in col); st=tuple(min(255,int(c*0.55+90)) for c in col)
+    if kind not in ('hoodie','track','velour','bomber','puffer','windbreaker'):
+        d.rectangle((0,S-12,0.66*S,S),fill=hk); stitch(d,S-14,0,0.66*S,st); stitch(d,S-5,0,0.66*S,st)
+        d.rectangle((0.67*S,S-10,S,S),fill=hk); stitch(d,S-12,0.67*S,S,st)
     if print_: print_(d, fx, S)
     return im
 def tex_legs(kind, col, seed=0):
-    im=fabric(S,col,grain=9,weave='denim' if kind in ('jeans','shorts','carpenter') else None,seed=seed); im=folds(im,12,seed,horizontal=True); d=ImageDraw.Draw(im)
+    im=fabric(S,col,grain=9,weave='denim' if kind in ('jeans','shorts','carpenter') else None,seed=seed); im=folds(im,6,seed,horizontal=True); im=shaped_folds(im,'legs',seed); d=ImageDraw.Draw(im)
     dk=tuple(int(c*0.62) for c in col)
     for cx in (0.25,0.75):
         if kind in ('jeans','shorts','cargo','khaki','carpenter'):
@@ -201,6 +248,23 @@ def tex_hat(kind, col, logo=None):
     return im
 
 # ---------- the garment builders: return dict(A=positions(A-pose,dm), T=faces, UV=wedge uvs, img=PIL texture, name)
+def hem_rim(P, T, UV, nb, bnd, depth):
+    """Give open edges thickness: duplicate each boundary vertex pushed inward along the surface normal and
+    stitch a band, so a hem reads as folded cloth instead of a paper-thin edge."""
+    n=np.zeros_like(P); a,b,c=P[T[:,0]],P[T[:,1]],P[T[:,2]]; fn=np.cross(b-a,c-a)
+    for k in range(3): np.add.at(n,T[:,k],fn)
+    n/=np.linalg.norm(n,axis=1,keepdims=True)+1e-9
+    from collections import Counter
+    ec=Counter(); od={}
+    for f in T:
+        for i,j in ((f[0],f[1]),(f[1],f[2]),(f[2],f[0])): ec[tuple(sorted((i,j)))]+=1; od[(i,j)]=True
+    edges=[(i,j) for (i,j) in od if ec[tuple(sorted((i,j)))]==1 and i<nb and j<nb]
+    if not edges: return P,T,UV
+    vs=sorted({v for e in edges for v in e}); new={v:len(P)+k for k,v in enumerate(vs)}
+    P=np.vstack([P,P[vs]-n[vs]*depth]); UV=np.vstack([UV,UV[vs]])
+    T=np.vstack([T,[[j,i,new[i]] for i,j in edges],[[j,new[i],new[j]] for i,j in edges]])
+    return P,T,UV
+
 def make(name, V, BODY_T, R, **o):
     y=R['y']; arm=R['arm']!=0; n=len(V)
     if o['slot']=='top':
@@ -215,6 +279,7 @@ def make(name, V, BODY_T, R, **o):
         th+= o.get('drape',0.15)*smooth(hem+1.6,hem,y)*(~arm)               # loose toward the hem
         th+= o.get('cuff',0.06)*smooth(sleeve*0.6,sleeve,R['tarm'])*arm      # sleeves open toward the cuff
         th-= o.get('cuffGrip',0.85 if sleeve>0.9 else 0.5)*th*smooth(sleeve-0.12,sleeve,R['tarm'])*arm   # sleeve ends close onto the arm
+        th=np.maximum(th, (0.11*smooth(R['hipY']-0.9,R['hipY']-0.3,y)*smooth(R['waistY']+0.9,R['waistY']+0.3,y)*(~arm)).astype(np.float32))
         P,T,used=shell(V,BODY_T,None,R,sel,th,smooth_it=o.get('smooth',5))
         b=shell.bnd&(R['arm'][used]==0)&(P[:,1]<(hem+R['neckY'])/2); P[b,1]=hem-0.05
         UV=uv_top(P,used,R,hem,sleeve)
@@ -245,6 +310,8 @@ def make(name, V, BODY_T, R, **o):
             ring=[(np.sin(a)*0.95, by - 0.15*np.cos(a)**2, fz-0.25+np.cos(a)*o['brim']) for a in np.linspace(-np.pi/2,np.pi/2,9)]
             base=len(P); P=np.vstack([P,[(0,by+0.02,fz-0.4)],ring]); T=np.vstack([T,[[base,base+1+i,base+2+i] for i in range(8)]])
             UV=np.vstack([UV,[[0.5,0.02]]*(1+len(ring))])
+    if o['slot'] in ('top','legs'):
+        P,T,UV=hem_rim(P,T,UV,len(shell.used),shell.bnd, 0.12 if o['slot']=='top' else 0.1)
     W=wedge(T,UV)
     nb=len(shell.used); edge=np.zeros(len(P),bool); edge[:nb]=shell.bnd
     return dict(edge=edge,name=name,A=P.astype(np.float32),T=T,UV=W.astype(np.float32),img=o['img'],slot=o['slot'])

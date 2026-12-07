@@ -237,6 +237,15 @@ Clothing is a gameplay system, not just decoration. The player sees their own sl
 - Hidden from the player's own camera: head, hair, eyebrows, eyes and hat (only the hat's shadow shows).
 - **No gaps at open ends:** every sleeve closes onto the arm over its last 12% (long sleeves by 85% of their thickness, short sleeves by 50%). Body skin within 6 cm of any cuff, hem or collar is never hidden, so the arm always continues into the sleeve with no daylight between them. The exception is the ankles, where shoes cover the opening and feet are always hidden.
 
+
+**Garment construction rules (v2):**
+- **Folds where cloth really creases:** long drape folds in the lower torso, tension folds fanning from the armpits, bunching at elbows and cuffs; whiskers at the hips, creases behind the knees and stacking at the ankles on trousers. Each fold is a dark crease with a lit lip next to it. Random folds read as dirt.
+- **Hems have thickness:** every open edge gets a 1 to 1.2 cm inward band, so cuffs and hems read as folded cloth, not paper.
+- **Construction details are painted:** turned hems with double stitching, side seams, plackets and buttons, zips, pocket welts, collars, ribbing.
+- **Prints fit the front panel:** text shrinks to fit 118 px of a 512 px texture, so it never wraps round the sides.
+- **Layering:** tops always sit at least 1 cm outside the waistband, even over a belly.
+- **Leather is black, not brown:** brown leather at PS2 resolution reads as skin. Use black or oxblood with painted sheen and visible zips and seams.
+
 **Gameplay hooks:**
 - **Witnesses** record top color, any print and the hat (chapter 5). Changing tops or taking off the hat breaks the description match. A loud print like Mr. Sleezy is remembered twice as long.
 - **Uniforms** (Big Tony's polo and cap) unlock the gig job and make patrols ignore the scooter during a shift. Wearing the uniform off shift is a cheap disguise with the same effect at night.

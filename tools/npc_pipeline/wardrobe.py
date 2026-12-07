@@ -61,7 +61,7 @@ GEN = {   # garment id -> builder params
  'flannel_green':dict(slot='top',kind='plaid',col=(48,86,58),thick=0.1,sleeve=0.97,hemDrop=1.1,drape=0.3,neckDrop=-0.05,budget=1500),
  'jersey_dockers':dict(slot='top',kind='jersey',col=(20,80,60),print_=p_jersey,thick=0.07,sleeve=0.04,hemDrop=1.5,drape=0.4,budget=1000),
  'windbreaker': dict(slot='top',kind='windbreaker',col=(110,30,120),thick=0.14,sleeve=0.97,hemDrop=0.8,drape=0.2,neckDrop=-0.12,budget=1600),
- 'leather_brown':dict(slot='top',kind='leather',col=(74,46,30),thick=0.15,sleeve=0.97,hemDrop=0.75,drape=0.1,neckDrop=-0.15,budget=1700),
+ 'leather_brown':dict(slot='top',kind='leather',col=(30,28,30),thick=0.15,sleeve=0.97,hemDrop=0.75,drape=0.1,neckDrop=-0.15,budget=1700),
  'velour_navy': dict(slot='top',kind='velour',col=(36,40,96),thick=0.12,sleeve=0.98,hemDrop=0.8,drape=0.12,neckDrop=-0.1,budget=1600),
  'bomber_olive':dict(slot='top',kind='bomber',col=(80,88,56),thick=0.2,sleeve=0.97,hemDrop=0.7,drape=0.05,neckDrop=-0.1,budget=1700),
  'tee_sudz':    dict(slot='top',kind='tee',col=(236,236,232),print_=p_sudz,thick=0.07,sleeve=0.34,hemDrop=1.2,drape=0.3,budget=1300),
