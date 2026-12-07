@@ -44,7 +44,7 @@ Time period: the sandbox opens on **Monday, March 3, 2003** and runs indefinitel
 
 ### Districts
 
-The full map is 1.4 by 1.2 km with six districts (the Docks splits into the Old Harbor and the Container Port, and Carver Commons is the park). The base layout, its 660 lots and how the city grew from a 1690s fishing village are in `design/map/` (see its README). **v1 ships Mercer Flats and the Docks.**
+The city is about 2.1 by 1.4 km with six districts (the Docks splits into the Old Harbor and the Container Port), cut in two by the Carver River. **Everything east of the river ships first:** Mercer Flats and the Docks. The five river bridges are barricaded until Update 1, and each update opens the next district west. The map is the build blueprint, not the player's in-game map: every street, block and building footprint on it is built 1:1 at 1.5 m per map pixel, and every place sits in a footprint sized for what it is (`design/map/`, see its README; `places_v2.csv` lists each place's lot, footprint and floors).
 
 | District | Character | Main activities | Ships in |
 | --- | --- | --- | --- |
@@ -55,13 +55,12 @@ The full map is 1.4 by 1.2 km with six districts (the Docks splits into the Old 
 | Downtown | Offices, City Hall, police HQ, pawn shops, the casino site | Laundering, gambling, mob work | Update 3 |
 | Bayview | Waterfront mansions, a marina, the yacht club | Heists, boats, the top of the ladder | Update 4 |
 
-![Port Carver base map](img/port_carver_map.jpg)
+![Port Carver map v2](img/port_carver_v2.jpg)
 
-![How Port Carver grew](img/port_carver_growth.jpg)
 
 ### Mercer Flats in detail (v1)
 
-About 30 rowhouse blocks on an angled 1885 grid, crossed by the diagonal Old Post Road and the 1872 Rail Cut, with the elevated Harbor Expressway along its east edge. Key places:
+Rowhouse blocks on the east bank of the Carver River, between Old Post Road along the riverbank and the Old Harbor's crooked lanes. Carver Avenue crosses it on a diagonal from the Carver Avenue Bridge to the coast. The Rail Cut runs from the rail bridge northeast under the streets. The south edge thins out into vacant lots and the bus depot. Key places:
 
 - **The Carver Arms**, the best building in Mercer Flats: four floors, eight units, a buzzer that actually works, a landlord who checks references. Unit 4B is the player's third home (see the home ladder in `07_economy.md`). Mrs. Okafor lives in 2A.
 - **The garage apartment** behind 1418 Dorsey Street, on the service alley: the player's second home, rented from old Mr. Dombrowski.
@@ -77,8 +76,8 @@ About 30 rowhouse blocks on an angled 1885 grid, crossed by the diagonal Old Pos
 
 ### The Docks in detail (v1)
 
-- **The Harborview Motor Inn** on Harbor Boulevard, under the expressway: where the player starts, in room 12. Weekly rates, a manager behind bulletproof glass, housekeeping at 11:00.
-- **Chandlery Lofts** on Water Street: an 1840 ship chandlery Harbor Light turned into condos. The top of the home ladder, with a doorman and a view of the bar strip.
+- **The Harborview Motor Inn** on Harbor Boulevard at the south end of the port, a motel block with its parking lot: where the player starts, in room 12. Weekly rates, a manager behind bulletproof glass, housekeeping at 11:00.
+- **Chandlery Lofts** on Harbor Boulevard: an 1840 ship chandlery Harbor Light turned into condos. The top of the home ladder, with a doorman and a view of the bar strip.
 - **Pier 9** and the **storm outfall** beneath it (accessible at low tide).
 - **The container yard** with a gatehouse, cranes, stacks that change daily with ship schedules.
 - **Local 214 Union Hall**, Teddy Bracco's office.
@@ -98,7 +97,7 @@ Port Carver's crime runs on the port: almost everything illegal in the city came
 | The Ferrante family | Downtown, Rusty's back room, the Local 214 hall | The dock tax on contraband, union hiring and no-show jobs, cargo theft, bookmaking and bar poker machines, loansharking, casino concrete | Old money that finally looks clean | Half the old guard is in federal prison; Rosa wants out and Sal won't let the name go | Yes (creditor, distributor, the docks through Teddy) |
 | Quintero Fresh Produce | A produce importer's warehouse in the container port | Wholesale cocaine and heroin hidden in real cargo, sold by the kilo to crews | A legitimate company that no longer needs the other half | Every dollar of dock tax they pay the Ferrantes, and every seized box | Yes (supplier to the Mercer Boys; contact at Rep 3) |
 | The Mercer Boys | Mercer Flats | Corner dealing, muggings | Respect, right now | They buy on credit from the Quinteros, and one seizure upstream puts them in debt | Yes |
-| Black Sea Trading (the Vosko crew) | An auto parts export office near the expressway | Cigarettes with counterfeit tax stamps, ecstasy from Europe, fuel tax scams, knockoffs | Take the waterfront from men they think are too old to hold it | A war with the Ferrantes neither side can afford | Yes (cigarette supply via Merle); war in Update 2 |
+| Black Sea Trading (the Vosko crew) | An auto parts export office on the edge of the Container Port | Cigarettes with counterfeit tax stamps, ecstasy from Europe, fuel tax scams, knockoffs | Take the waterfront from men they think are too old to hold it | A war with the Ferrantes neither side can afford | Yes (cigarette supply via Merle); war in Update 2 |
 | Duffy Bros. Salvage (Ironside Salvage Co.) | The Ironside scrapyard | Stolen cars exported in containers, chop shop parts, fencing stolen cargo | A family business to hand down | The family is the business, so every betrayal is personal | Background; Update 1 |
 | Gilman Pain & Wellness | A strip-mall clinic in Gilman Heights | A doctor writing painkiller scripts for cash; crews fill and resell them | Debts paid off, the golf membership kept | One pharmacist who keeps count | Background; Update 2 |
 | Harbor Light Development | Downtown offices | The casino, condos, buying the waterfront | Pure capital | Nothing, which is the point. They never break a law on screen | Background only |

@@ -24,7 +24,6 @@ git push -u origin main
 - [ ] Install **Git for Windows**, **Godot 4.5+** (standard, not .NET), **Node.js 18+** and **Claude Code**.
 - [ ] In the folder run `git log --oneline` and check the history shows (it's already a repository).
 - [ ] Optional now, needed in Phase 2: `cd prototype`, `npm install`, `npx playwright install chromium`, `npm run export:glb`, then open `reference/godot_look_test/project.godot` in Godot and press F5 to see the look running.
-- [ ] Optional: install **Tiled** (free) to place businesses in `design/map/port_carver.tmx`.
 - [ ] For modeling (needed from Phase 3): **Blender 4.x** with the **blender-mcp** add-on connected to Claude Code, and **MPFB2** for characters. Steps in `10_art_direction.md`, "Modeling workflow with Claude".
 
 ## 3. Start Claude Code in the folder
@@ -50,7 +49,7 @@ From then on, work one phase at a time. Start each session with "Read CLAUDE.md 
 | `docs/bible/reference/` | The tested Godot post and skin shaders, the halftone print shader for special screens, and the HUD mockup (`captions_mockup.png`) |
 | `reference/godot_look_test/` | Godot project that renders the look; copy its shaders and presets into the game |
 | `tools/texture_bake/` | Texture bake tool for the look |
-| `design/map/` | City base map, lots table and Tiled project |
+| `design/map/` | City map v2: blueprint, lots and footprints, place sizes |
 | `docs/PROGRESS.md`, `docs/IDEAS.md` | The running log and the parking lot for ideas |
 | `prototype/` | The three.js look prototype: street, NPC kits, wardrobe, first-person view, both print modes. Reference only, not game code |
 | `tools/npc_pipeline/` | Python scripts that built the NPC kits from free MakeHuman assets. Reference for budgets and rules; production uses MPFB2 in Blender |

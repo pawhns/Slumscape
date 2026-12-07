@@ -43,7 +43,7 @@ The full design lives in `docs/bible/`. It is the source of truth. When code and
 | `tools/npc_pipeline/` | Python reference pipeline for MakeHuman-based citizens and the wardrobe |
 | `tools/texture_bake/` | Bakes the look (ink edges, grime, grain) into albedo textures; run on every imported texture |
 | `reference/godot_look_test/` | Tested Godot 4.5 project with the post shader, skin shader and day and night light presets. Start Phase 2 from here |
-| `design/map/` | City base map: Tiled project, lots table, growth history. The world builder imports this |
+| `design/map/` | City map v2 (official): annotated blueprint, every lot and footprint (`lots_v2.json`), each place's lot and size (`places_v2.csv`). The world builder imports this. `v1/` is the old map, archived |
 | `game/` | The Godot project (created in Phase 0) |
 
 ## How to work

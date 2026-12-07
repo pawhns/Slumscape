@@ -1,0 +1,10 @@
+game/assets/**/*.glb filter=lfs diff=lfs merge=lfs -text
+game/assets/**/*.gltf filter=lfs diff=lfs merge=lfs -text
+game/assets/**/*.bin filter=lfs diff=lfs merge=lfs -text
+game/assets/**/*.png filter=lfs diff=lfs merge=lfs -text
+game/assets/**/*.jpg filter=lfs diff=lfs merge=lfs -text
+game/assets/**/*.wav filter=lfs diff=lfs merge=lfs -text
+game/assets/**/*.ogg filter=lfs diff=lfs merge=lfs -text
+game/assets/**/*.ttf filter=lfs diff=lfs merge=lfs -text
+game/assets/**/*.otf filter=lfs diff=lfs merge=lfs -text
+design/map/port_carver_v2_annotated.png filter=lfs diff=lfs merge=lfs -text
