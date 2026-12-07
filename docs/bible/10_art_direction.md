@@ -382,6 +382,31 @@ The style carries information. Every rule here must stay readable.
 4. **Textures:** paint or photograph at 128 to 256 px, then run `tools/texture_bake/print_bake.py` (ink edges, grime, grain) before import.
 5. **Naming:** `category_name_variant` in snake case: `prop_tv_crt_27`, `veh_bulldozr_h2`, `bld_mercer_rowhouse_a`.
 
+## Modeling workflow with Claude (decided)
+
+Claude builds most 3D assets directly in Blender on the developer's PC, through the open-source Blender MCP add-on (`blender-mcp`) connected to Claude Code. The developer art-directs and makes the final call.
+
+**Who does what**
+
+| Asset type | Built by | How |
+| --- | --- | --- |
+| Modular architecture: rowhouse facades, storefronts, stoops, fire escapes, windows, doors, roof pieces, interior wall kits | Claude | Modeled from measurements on a 0.5 m grid so pieces snap; the world builder assembles blocks from `design/map/` |
+| Props: street furniture, dumpsters, payphones, grow and cook gear, furniture for the four homes | Claude | Built to the budgets below, one prop per file |
+| Vehicles | Claude, with extra review rounds | Blocked from reference photos of the real car each parody is based on, at PS2 triangle counts |
+| Citizens, clothing, body levels | Claude, through MPFB2 | The MakeHuman pipeline (`tools/npc_pipeline/`) rebuilt in Blender with MPFB2's game rig |
+| Hero pieces with a lot of personality (signature NPC faces, the Bulldozr, key interiors) | Claude drafts, developer decides | Extra review rounds; commission an artist if a piece still isn't working after three |
+| Textures | Claude | CC0 photo textures (Poly Haven, ambientCG) or MakeHuman skins, downsized and run through `tools/texture_bake/print_bake.py` |
+
+**Steps for every asset**
+1. The developer names the asset and points at a reference (a photo, a sketch, a frame from a game).
+2. Claude checks the budget and texel density for its class (tables above) and names the file `category_name_variant`.
+3. Claude models it in Blender through the MCP, takes screenshots from the front, three-quarter and player-eye height, and shows them.
+4. The developer gives notes. Claude revises until approved, three rounds at most before the piece is flagged as a hero piece.
+5. Claude unwraps the UVs, bakes the texture, makes the LODs, and exports glTF 2.0 to `assets/models/<category>/`.
+6. Claude places it in the Godot test scene under day and night presets and screenshots it in the final look before calling it done.
+
+**Setup (once, on the desktop):** install Blender 4.x, install the `blender-mcp` add-on and its MCP server, add the server to Claude Code, open Blender and start the add-on's connection, then check that Claude Code can list the scene. MPFB2 goes into the same Blender install.
+
 ## Reference board
 
 Collect references from printed matter, not games: 1990s and 2000s photocopied punk and hip-hop show flyers, Risograph zines, newspaper halftone photos, two-color screenprinted gig posters, police composite sketches, pizza menus, pharmacy receipts, 2003 transit maps. For the 3D underneath: the geometry density and lighting of GTA San Andreas, The Getaway, Manhunt and Silent Hill 2.

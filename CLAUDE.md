@@ -79,6 +79,10 @@ The full design lives in `docs/bible/`. It is the source of truth. When code and
 - Brand jokes live on signs, ads and packaging, not in dialogue.
 - The protagonist has no name. NPCs use nicknames (see `01_world.md`).
 
+## 3D modeling
+
+You build models in Blender through the Blender MCP when the developer has it running. Follow "Modeling workflow with Claude" in `10_art_direction.md`: check the budget first, show screenshots before exporting, three review rounds at most, then bake, LOD and export glTF to `assets/models/`. If the Blender MCP isn't connected, say so and ask the developer to start it; don't fake models in code.
+
 ## When unsure
 
 Ask the developer one specific question, offer your best guess, and say what you will do if they don't answer. Do not stall on small decisions: pick the option the bible's pillars favor and note it in `docs/PROGRESS.md`.

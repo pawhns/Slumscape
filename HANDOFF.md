@@ -25,6 +25,7 @@ git push -u origin main
 - [ ] In the folder run `git log --oneline` and check the history shows (it's already a repository).
 - [ ] Optional now, needed in Phase 2: `cd prototype`, `npm install`, `npx playwright install chromium`, `npm run export:glb`, then open `reference/godot_look_test/project.godot` in Godot and press F5 to see the look running.
 - [ ] Optional: install **Tiled** (free) to place businesses in `design/map/port_carver.tmx`.
+- [ ] For modeling (needed from Phase 3): **Blender 4.x** with the **blender-mcp** add-on connected to Claude Code, and **MPFB2** for characters. Steps in `10_art_direction.md`, "Modeling workflow with Claude".
 
 ## 3. Start Claude Code in the folder
 
