@@ -22,11 +22,11 @@ The order follows one principle: **build the foundation that everything stands o
 | 11 | Legal jobs and Standing: pizza, taxi, dock work with career ranks | 4 |
 | 12 | Store robbery and mugging | 3 |
 | 13 | Staff, cork board, dealers, Pearls, fronts and laundering | 6 |
-| 14 | Factions and world events live | 4 |
+| 14 | Factions, world events and port smuggling live | 5 |
 | 15 | v1 content: Mercer Flats and the Docks, full | 12 |
 | 16 | Hardening, accessibility, Steam, demo | 6 |
 | 17 | Early Access launch | 2 |
-| | **Total** | **about 78 weeks** |
+| | **Total** | **about 80 weeks** |
 
 Part-time development roughly doubles this. Each phase ends with a tagged build (`phase-N-done`) and a line in `docs/PROGRESS.md`.
 
