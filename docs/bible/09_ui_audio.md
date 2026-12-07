@@ -5,10 +5,12 @@
 Almost all UI lives in the world as objects the player holds or looks at. The default HUD shows only:
 
 - A center dot (crosshair), white, 3 px at 1080p.
-- An interaction label under the dot when looking at something usable.
-- Captions: a tinted box with words appearing as they are spoken, and voice blips (see Audio, Voice).
+- An interaction chip under the dot when looking at something usable.
+- Captions with voice blips (see Audio, Voice).
 
-Everything else is diegetic. A **flat HUD** accessibility option mirrors time, money, heat and the current order on screen.
+All of these, plus page alerts and the status strip, use one component: the pager LCD module (see Audio, Voice, The look).
+
+Everything else is diegetic. A **flat HUD** accessibility option keeps the LCD status strip up at all times and shows full page and text messages on screen.
 
 ## Diegetic devices
 
@@ -28,7 +30,7 @@ Everything else is diegetic. A **flat HUD** accessibility option mirrors time, m
 ### Device rules
 
 - Raising a device takes 0.4 s and lowers the player's view. The world does not pause. Using the phone mid-burglary is a real risk.
-- Devices have low-resolution screens drawn with era-correct fonts: the pager uses a 7-segment font; the phone uses a monochrome LCD font.
+- Devices have low-resolution screens drawn with the same dot-matrix LCD look as the on-screen HUD (VT323, gray-green panel, green backlight at night), so the screen-space HUD and the physical devices are one visual language.
 - The notebook fills automatically when the player learns something (watching a schedule, overhearing a lead, discovering a recipe) with a handwritten font and a small pencil-scratch sound. The player can add pins and short notes.
 
 ## Menus
@@ -94,32 +96,39 @@ Three stations play in cars, homes and businesses with radios. All music is orig
 
 ### Voice: there is none (captions carry every line)
 
-Slumscape has no voice acting. Every spoken line is printed on screen as it is spoken, one word at a time, and each speaker has a **voice blip**: short sounds per letter that give them a pitch, a speed and a temperament without words. It follows the games that made this work: Animal Crossing's babble, Undertale's per-character text sounds, Banjo-Kazooie's gibberish, Celeste's voice blips. Reference mockup: `reference/captions_mockup.png` (built from `reference/captions_mockup.html`).
+Slumscape has no voice acting. Every spoken line is printed on screen as it is spoken, one character at a time, and each speaker has a **voice blip**: short sounds per letter that give them a pitch, a speed and a temperament without words. It follows the games that made this work: Animal Crossing's babble, Undertale's per-character text sounds, Banjo-Kazooie's gibberish, Celeste's voice blips. Reference mockup: `reference/captions_mockup.png` (built from `reference/captions_mockup.html`).
 
 This cuts the largest outsourced cost in the budget, lets every line be rewritten until launch, and lets the A-Life sim generate dialogue (gossip, news, customer texts) that a recorded game could never voice.
 
-#### The look: a tinted box, words appearing
+#### The look: the pager LCD
 
-Captions are deliberately plain so they never fight the inked, gritty frame. A line sits in a tinted black box and its words appear one at a time as the character speaks. When the line finishes, the player's replies appear in boxes underneath.
+Every piece of on-screen text uses one component: a small pager LCD. Dialogue, replies, barks, radio, sound captions, page alerts, the interaction chip and the status strip are all the same module at different sizes, so the whole HUD reads as one 2003 device language and matches the pager and Nokio phone the player carries. Mockup: `reference/captions_mockup.png`.
 
 | Element | Spec |
 | --- | --- |
-| Box | Black at 74% opacity, square corners, a hairline inner edge (white at 6%). A 5 px stripe on the left edge in the speaker's faction color. 1040 px wide at 1080p, low and centered, text left-aligned |
-| Speaker name | Anton, letter-spaced, in the faction color, above the text inside the box (Ferrante red, police blue, Quintero green, Vosko orange, neutral gray). The name is always shown, so color is never the only cue |
-| Text | Fira Sans SemiBold (OFL), sentence case, warm off-white (#F1EAD8). 31 px at 1080p on Medium. At most 3 rows; longer lines split |
-| Emphasis | Words marked `*` in the script print in amber (#E8A33D) |
-| Shouting | The box stripe and text flash red for a beat, the text is set in capitals, and words appear faster |
-| Whispering | Smaller, dimmer text in a lighter tint; no blips, a soft breath per word |
-| Replies | After the line finishes, each reply appears in its own tinted box under the line, numbered. The selected reply gets an amber left edge and amber number. A small tag on the right shows what a reply touches (PROMISE, $400, REP 2). Silent choices are bracketed: [Say nothing.] |
-| Barks | One short line in a small tinted box, no stripe, the speaker's role in gray caps (NEIGHBOR, COP). Placed toward the speaker; off screen, it sits at the nearest edge with a direction arrow (◀ ▶ ▲ ▼) |
-| Radio, TV, phone | A small tinted box at the top left with a blue stripe and the source in blue caps (WCRV 1180), so device speech never reads as someone in the room |
+| LCD module | Unlit gray-green panel (#A3AD8C) with dark ink (#1B2416). A 3 px black frame, square corners, a hard 4 px shadow. A faint 4 px pixel-grid dot pattern over the panel, a slight top-to-bottom sheen, and text that casts a 2 px shadow onto the panel the way real LCD text does |
+| Backlight | After dusk, or in dark interiors, the module lights up: green panel (#56997D), darker ink, a soft glow around the frame. Switches with the day cycle's light level, over 0.5 s, like pressing a pager's light button |
+| Font | VT323 (OFL), a dot-matrix pixel font, uppercase. 30 px dialogue text at 1080p on Medium |
+| Dialogue | An 800 px module low and centered. Header row: the speaker's name in an inverted block on the left, their faction or role on the right (FERRANTE, MERCER BOYS, POLICE). Text below, at most 3 rows |
+| Emphasis | Words marked `*` print inverted (ink block, panel-colored letters) |
+| Typing | Characters appear one at a time like a page scrolling in, with the speaker's voice blips; a block cursor (`_`) leads the text |
+| Shouting | The module flashes inverted once, then the text types faster with the cursor blinking |
+| Whispering | Text at 55% contrast, no blips |
+| Replies | A second module directly under the line, styled as a pager menu: one reply per row, the selected row inverted with a `>` cursor, a tag on the right of each row showing what it touches (PROMISE, $400, REP 2). Silent choices are bracketed: [SAY NOTHING.] |
+| Barks | A one-row module placed toward the speaker. Off screen, it sits at the nearest edge with `<` `>` `^` `v` pointing at them |
+| Radio, TV, phone | A one-row module at the top left with the source inverted (WCRV, TV, PHONE) |
+| Page alert | When a page or text arrives, a two-row module slides in at the top left: `PAGE` and the number. The message itself is only on the physical pager or phone, so reading it still means raising the device (with flat HUD on, the full message shows) |
+| Interaction chip | A one-row module under the crosshair: `[E] TALK`, `[E] PICK LOCK` |
+| Status strip | Time, money and heat (as five segment bars) in a one-row module at the top right. It shows for 4 s whenever one of them changes, and stays up with flat HUD on |
+
+Color is never the only cue: faction is written in the header, and inversion marks selection and emphasis in both lit and unlit modes.
 
 #### How a line plays
 
-1. The box and speaker name appear.
-2. Words appear left to right. Each word fades in over 60 ms with the speaker's blips for that word.
+1. The module and header appear.
+2. Characters type in left to right with the speaker's blips and a leading cursor.
 3. Punctuation pauses: comma 120 ms, period, question and exclamation 300 ms, ellipsis 500 ms.
-4. A finished line holds for `max(2.0 s, 0.06 s per character)`, then fades out over 120 ms. If the player must answer, the line stays and the replies appear under it.
+4. A finished line holds for `max(2.0 s, 0.06 s per character)`, then the module clears in one frame, like an LCD. If the player must answer, the line stays and the reply menu appears under it.
 5. Interact finishes the current line instantly; interact again skips to the next.
 
 #### Voice blips
@@ -143,22 +152,23 @@ Each speaker has a `VoiceProfile`:
 
 #### Sound captions
 
-Threat sounds that matter to stealth are captioned for players who can't hear them: `[FOOTSTEPS]`, `[DOOR]`, `[SIREN]`, `[DOG BARKING]`, `[GLASS BREAKS]`. They use the small bark box with a direction arrow, on by default, and can be turned off.
+Threat sounds that matter to stealth are captioned for players who can't hear them: `[FOOTSTEPS]`, `[DOOR]`, `[SIREN]`, `[DOG BARKING]`, `[GLASS BREAKS]`. They use the one-row bark module with a direction marker, on by default, and can be turned off.
 
 #### Readability and settings
 
 - **Caption size:** Small, Medium, Large, Extra Large.
-- **Typing:** Word by word (default) or Instant.
-- **Box opacity:** 50% to 100%.
+- **Typing:** Character by character (default) or Instant.
+- **Backlight:** Auto (default), Always unlit, Always lit.
+- **High contrast:** black panel with white text and no grid, for anyone who finds the LCD hard to read.
 - **Blip volume:** its own slider, under Dialogue.
 - **The log:** every line the player has heard is saved in the notebook's Conversations page, searchable by speaker. With no voice, players need a way to reread what they missed.
 
 #### Implementation notes
 
 - Captions draw on a `CanvasLayer` above the post-process quad, so the ink lines, grain and grade never touch them. Readability first.
-- One `CaptionLine` Control wraps a `RichTextLabel` and reveals words by raising `visible_characters` word by word; a small custom `RichTextEffect` handles the per-word fade and the amber emphasis. A `CaptionDirector` autoload queues lines, places barks, and resolves overlaps (at most one main line and three barks on screen).
-- Script lines live in `DialogueLine` resources with the text, emphasis marks, mood and speaker id. Blips are triggered from the same tick that reveals a word, so sound and text never drift apart.
-- Localization: Fira Sans covers Latin, Greek and Cyrillic; CJK falls back to Noto Sans CJK and reveals per character instead of per word.
+- One `LcdPanel` Control (a `PanelContainer` with a `StyleBoxFlat` frame and a small canvas shader for the panel color, grid, sheen and backlight glow) is reused by every HUD element. `CaptionLine` puts a `RichTextLabel` in it and raises `visible_characters` one character per tick; emphasis is `[bgcolor]` inversion. A `CaptionDirector` autoload queues lines, places barks, and resolves overlaps (at most one main line and three barks on screen).
+- Script lines live in `DialogueLine` resources with the text, emphasis marks, mood and speaker id. Blips are triggered from the same tick that reveals a character, so sound and text never drift apart.
+- Localization: VT323 covers basic Latin only. Ship a matching pixel fallback for accented Latin and Cyrillic, and a 12 px CJK bitmap font (for example Zpix or Unifont, check licenses) for CJK.
 
 ### Music outside the radio
 

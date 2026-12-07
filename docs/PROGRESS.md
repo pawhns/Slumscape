@@ -13,3 +13,4 @@ Add one dated line per task: what changed, what is next, anything blocked.
 - 2026-12-07: Every path fleshed out. New chapter 17 (legal life: Standing, five-rank careers, businesses, shakedowns, the straight run). Chapter 06 later activities rewritten to full designs; added pickpocketing, blackmail, insurance jobs. Ways to live table and new milestones in 02. Phase 11 now 4 weeks.
 - 2026-12-07: Hitman is a full path (06 Contract work): Sully the broker, five tiers from messages to running the book, MO linking with Det. Albano, Name and counter-contracts, disguises and alibis from legal jobs. Early tiers in Update 1.
 - 2026-12-07: No voice acting. Caption system with stamped letter tiles and per-speaker voice blips (09 Voice), mockup in docs/bible/reference/captions_mockup.png. Caption system starts in Phase 4.
+- 2026-12-07: Captions and HUD unified as one pager LCD module (VT323, unlit by day, green backlight at night). Replies as a pager menu.

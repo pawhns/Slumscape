@@ -69,6 +69,6 @@
 | Name | Hidden underworld standing from contract work; brings better contracts and counter-contracts |
 | Counter-contract | A contract someone takes out on the player |
 | The Hitman | One of the eight ways to live (`02_core_loops.md`) |
-| Caption box | The tinted black box dialogue appears in, word by word, with replies underneath |
+| LCD module | The one pager-screen component every HUD element uses: captions, replies, barks, page alerts, the status strip |
 | Voice blip | The short per-letter sound that gives a speaker a voice without voice acting |
 | VoiceProfile | A speaker's blip syllables, pitch, rate and timbre |
