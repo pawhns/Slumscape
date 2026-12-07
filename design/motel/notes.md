@@ -9,6 +9,5 @@ liberty when the time comes (graybox in Phase 3, hero model later); the layout i
 - One exterior stair runs diagonally from the lot (between room 3 and the office) up to the walkway near room 4.
 - Pole sign on the right: "No Tell Motel".
 
-Open question: the bible (01_world.md) calls the start motel the Harborview Motor Inn, with the
-player in room 12. The sketch has 7 rooms and the No Tell sign. Until the developer decides, keep
-the bible's name and treat "No Tell" as what the sign says after letters fell off, or as the locals' name for it.
+Decided 2026-12-07: the name stays the Harborview Motor Inn (01_world.md). "No Tell" is what the
+locals call it, or what the sign reads after letters fell off. Room numbering is settled when it's built.
