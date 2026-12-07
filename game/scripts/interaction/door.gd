@@ -27,6 +27,10 @@ func _ready() -> void:
 	super()
 	for c: Node in get_parent().find_children("*", "CollisionObject3D", true, false):
 		claim(c as CollisionObject3D)
+		# We swing the hinge, not the slab. A synced AnimatableBody only tracks its own local
+		# transform, so its collision would stay shut while the mesh swings open.
+		if c is AnimatableBody3D:
+			(c as AnimatableBody3D).sync_to_physics = false
 	_set_angle(_angle_for(state), 0.0)
 
 

@@ -106,6 +106,13 @@ func test_interactor_tap_and_hold() -> void:
 	assert_eq(d.state, &"open", "quick press is a tap")
 	assert_eq(noises.back().radius, 6.0)
 	await wait_seconds(0.6)
+	# The slab has swung into the room, edge-on from out here: face it from inside.
+	var slab: Node3D = d.get_parent().find_children("*", "AnimatableBody3D", false, false)[0]
+	var normal: Vector3 = slab.global_basis.z.normalized()
+	player.global_position = slab.global_position + normal * 1.2 - Vector3(0, slab.global_position.y - 0.05, 0)
+	player.rotation.y = atan2(normal.x, normal.z)
+	await wait_physics_frames(3)
+	assert_eq(player.interactor.target, d, "looking at the open door")
 	_send("interact", true)
 	await wait_seconds(0.45)
 	_send("interact", false)

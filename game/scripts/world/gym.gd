@@ -209,9 +209,9 @@ func _dresser(at: Vector3) -> void:
 
 func _items() -> void:
 	var spots: Array = [
-		[&"loot_tv_crt_27", Vector3(-3.5, 0.3, -16)], [&"supply_crate", Vector3(4, 0.25, 2)], [&"supply_soil_25", Vector3(6, 0.1, 2)],
-		[&"loot_laptop", Vector3(-8.2, 0.8, -16.5)], [&"junk_bottle", Vector3(2, 0.2, 4)], [&"junk_bottle", Vector3(2.4, 0.2, 4)],
-		[&"junk_brick", Vector3(3, 0.1, 4)], [&"junk_brick", Vector3(3.4, 0.1, 4)], [&"key_gym_door", Vector3(-8.3, 0.78, -16.4)],
+		[&"loot_tv_crt_27", Vector3(-3.5, 0.3, -16)], [&"supply_crate", Vector3(9.5, 0.25, 2)], [&"supply_soil_25", Vector3(9.5, 0.1, 0.5)],
+		[&"loot_laptop", Vector3(-8.2, 0.8, -16.5)], [&"junk_bottle", Vector3(10.5, 0.2, 3)], [&"junk_bottle", Vector3(10.9, 0.2, 3)],
+		[&"junk_brick", Vector3(10.5, 0.1, 1.5)], [&"junk_brick", Vector3(10.9, 0.1, 1.5)], [&"key_gym_door", Vector3(-8.3, 0.78, -16.4)],
 		[&"cash_roll", Vector3(1, 0.1, 6)], [&"loot_wallet", Vector3(1.3, 0.1, 6)], [&"tool_flashlight", Vector3(1.6, 0.1, 6)],
 		[&"food_canned_beans", Vector3(1.9, 0.1, 6)],
 	]

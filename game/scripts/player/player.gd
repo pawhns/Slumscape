@@ -40,6 +40,7 @@ var _stride: float = 0.0
 var _bob_t: float = 0.0
 var _fall_top: float = 0.0
 var _was_on_floor: bool = true
+var _floor_y: float = 0.0 ## last ground height, so a jump does not stretch mantle reach
 var _volumes: Dictionary = {} ## &"water" / &"ladder" -> Area3D
 var _pitch: float = 0.0
 var _spawn: Transform3D
@@ -210,6 +211,8 @@ func _physics_process(delta: float) -> void:
 	else:
 		_ground_move(wish, delta)
 	move_and_slide()
+	if is_on_floor():
+		_floor_y = global_position.y
 	_push_ajar_doors()
 	_land_and_fall()
 	_footsteps(delta)
@@ -304,6 +307,8 @@ func _try_mantle() -> bool:
 	fwd.y = 0.0
 	fwd = fwd.normalized()
 	var feet: Vector3 = global_position
+	if not is_on_floor() and mode != &"swim":
+		feet.y = _floor_y
 	var probe: Vector3 = feet + fwd * tuning.mantle_reach_m
 	var q := PhysicsRayQueryParameters3D.create(probe + Vector3.UP * (tuning.mantle_max_m + 0.3), probe + Vector3.UP * (tuning.mantle_min_m - 0.05), LAYER_WORLD)
 	var hit: Dictionary = space.intersect_ray(q)
