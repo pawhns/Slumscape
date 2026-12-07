@@ -15,3 +15,4 @@ Ideas that came up during development but belong to no current phase. Add, don't
 | 2026-12-07 | Glass cutter tool use on windows (the `cut` path is a stub) | Phase 2 | Later phase |
 | 2026-12-07 | Held objects pass through walls while carried; push them out of geometry | Phase 2 | Later phase |
 | 2026-12-07 | Transparent materials (glass, particles) skip the Print Run grade because the post pass draws first among transparents; grade them in their own shader if it reads wrong | Phase 2 | Later phase |
+| 2026-12-07 | More parkour for vertical routes: ledge hang and shimmy, drop to hang, vault over low fences without stopping. Phase 2 has jump and mantle only; decide after the Phase 3A layout pass shows where routes want them | Developer, district brief | Phase 3A review |
