@@ -121,11 +121,26 @@ class_name ArchetypeDef extends Resource
 ```gdscript
 class_name BarkSetDef extends Resource
 @export var id: StringName
-@export var lines_unaware: Array[AudioStream]
-@export var lines_suspicious: Array[AudioStream]
-@export var lines_alerted: Array[AudioStream]
-@export var lines_spotted: Array[AudioStream]
-@export var subtitles: Dictionary          # stream path -> subtitle text
+@export var lines_unaware: Array[String]
+@export var lines_suspicious: Array[String]
+@export var lines_alerted: Array[String]
+@export var lines_spotted: Array[String]
+
+class_name VoiceProfile extends Resource
+@export var id: StringName                 # vp_lou, vp_civ_m_03
+@export var syllables: Array[AudioStream]  # 4 to 8 nonsense syllables, 40 to 90 ms
+@export var pitch: float = 1.0
+@export var pitch_variance: float = 0.06
+@export var letters_per_second: float = 28.0
+@export var blip_every: int = 2
+@export var timbre: StringName             # bus effect preset: gravel, radio, thin, warm
+@export var tag_color: Color
+
+class_name DialogueLine extends Resource
+@export var id: StringName
+@export var speaker: StringName
+@export var text: String                   # *word* marks emphasis
+@export var mood: StringName               # calm, angry, scared, drunk, shout, whisper
 ```
 
 ## World definitions

@@ -21,7 +21,7 @@ Every relationship is a debt. The player owes the loan shark, the landlord, the 
 
 The protagonist has no name, face on screen or fixed backstory beyond the premise. A Ferrante shakedown closed the warehouse where they worked. They owe a loan shark $8,000, due in 30 days. Nobody in Port Carver is hiring.
 
-**Nicknames.** Voiced characters never say a name. They use nicknames the world gives the player:
+**Nicknames.** Characters never say the player's name. They use nicknames the world gives the player:
 
 | Trigger | Nickname examples |
 | --- | --- |

@@ -204,7 +204,7 @@ There is no game over. Every failure opens content:
 ## Accessibility (required, not optional)
 
 - Full remapping, toggle vs hold for every hold action.
-- Subtitles with speaker names and background contrast.
+- Captions with speaker names, four sizes, a Plain style, instant typing, sound captions and a dark background band (`09_ui_audio.md`, Voice).
 - Separate volume sliders for radio, dialogue, effects and ambience.
 - Minigame assist: wider windows for lockpicking, heat band and timing.
 - Colorblind-safe indicators on the watch and phone.

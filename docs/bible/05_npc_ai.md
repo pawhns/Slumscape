@@ -158,6 +158,6 @@ Homes are where burglary stealth plays out, so home AI is the most detailed:
 
 ## Barks
 
-- Each archetype has a bark set per awareness state. 6 to 12 lines per state per voice.
+- Each archetype has a bark set per awareness state. 6 to 12 lines per state per voice profile. Barks are captioned in small tiles placed toward the speaker, with one or two grunt syllables instead of per-letter blips (`09_ui_audio.md`).
 - No line repeats within 90 seconds per NPC, or 30 seconds across NPCs in earshot.
 - Barks carry information: "Is someone downstairs?" tells the player the NPC is coming downstairs.

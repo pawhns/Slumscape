@@ -135,7 +135,8 @@ Part-time development roughly doubles this. Each phase ends with a tagged build 
 
 **Tasks**
 - [ ] Sight (cones, light level sampling, three-point raycasts) and hearing (typed sound events, wall occlusion).
-- [ ] Awareness model with the telegraph rule and barks (placeholder text-to-speech or text bubbles are fine).
+- [ ] Awareness model with the telegraph rule and barks.
+- [ ] The caption system's first version (`09_ui_audio.md`, Voice): `CaptionDirector`, `CaptionLine` stamped tiles, edge placement with direction tabs, a placeholder blip set. Barks are its first user.
 - [ ] Behavior state machine: Routine, Suspicious, Alerted, Fleeing, Confronting, Searching, Calling Police.
 - [ ] Home behavior: Empty, Asleep, Awake, wake rules, TV masking, dogs.
 - [ ] Environmental suspicion (opened doors, lights, missing items in their own home).
@@ -377,7 +378,7 @@ If the gate fails, the next phase is a redesign of whatever testers found weakes
 - [ ] 12 hero interiors; room templates for every minor unit type.
 - [ ] 250 citizens, 30 named NPCs, all v1 contacts with their threads (Wendell, Rosa, Marisol, Szabo, Big Tony, Lou, Deuce, Mrs. Okafor, Teddy, Merle, Hollis, Ines Quintero).
 - [ ] All three radio stations with music, ads and news templates.
-- [ ] Voice recording for named characters and bark sets.
+- [ ] Captions and voice blips (`09_ui_audio.md`): stamped tiles, a VoiceProfile for every named contact, 6 civilian profiles per gender, sound captions, the Conversations log. Record the nonsense syllable sets.
 - [ ] Parody brand signage, packaging, billboards, the Seaborne countdown.
 - [ ] Low tide and the Pier 9 outfall route.
 - [ ] Long-term goals and the retire screen.
@@ -429,7 +430,7 @@ If the gate fails, the next phase is a redesign of whatever testers found weakes
 
 ## Scope levers
 
-If time runs short, cut in this order: dock day labor, Pearls (move to Update 1), the jail sequence (replace with a time skip), the fish market cold room, dynamic radio news (replace with fixed segments), voice for minor contacts.
+If time runs short, cut in this order: dock day labor, Pearls (move to Update 1), the jail sequence (replace with a time skip), the fish market cold room, dynamic radio news (replace with fixed segments), unique voice profiles for minor contacts.
 
 **Never cut:** the A-Life simulation, growing and selling product, the Ferrante arrangement, the living citizens in their homes, rent and the apartment, heat. Those are the game.
 
@@ -444,7 +445,7 @@ If time runs short, cut in this order: dock day labor, Pearls (move to Update 1)
 | Automation gets hard to debug for players | Medium | High | Cork board status tags from the first staff feature |
 | Steam content review for a drug-dealing game | Low | High | Fictional products and recipes; comparable games already on Steam |
 | Print Run style tires the eye or hurts readability | Medium | High | Style test in Phase 2 with outside testers; line strength, grain, misregistration and clean image settings |
-| Solo burnout | High | High | Fixed weekly hours, monthly playtests, outsource music and voice |
+| Solo burnout | High | High | Fixed weekly hours, monthly playtests, outsource music |
 
 ## How to start a phase with Claude Code
 
