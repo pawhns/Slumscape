@@ -43,3 +43,25 @@ extends Resource
 @export var shop_color: Color = Color("f6eccc")
 @export var shop_energy: float = 4.0
 @export var shop_range: float = 10.0
+
+
+## Dusk and dawn: every exported value between a and b. Numbers, colors and vectors lerp;
+## switches (glow, tonemapper) flip at the midpoint.
+static func blended(a: LightPreset, b: LightPreset, t: float) -> LightPreset:
+	var out := LightPreset.new()
+	for prop: Dictionary in a.get_property_list():
+		if not (int(prop.usage) & PROPERTY_USAGE_SCRIPT_VARIABLE):
+			continue
+		var n: StringName = prop.name
+		var va: Variant = a.get(n)
+		var vb: Variant = b.get(n)
+		match typeof(va):
+			TYPE_FLOAT:
+				out.set(n, lerpf(va, vb, t))
+			TYPE_COLOR:
+				out.set(n, (va as Color).lerp(vb, t))
+			TYPE_VECTOR3:
+				out.set(n, (va as Vector3).lerp(vb, t))
+			_:
+				out.set(n, va if t < 0.5 else vb)
+	return out

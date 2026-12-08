@@ -111,7 +111,7 @@ PLACES = [
     (1, "Rusty's", "bar, back-room card game", (1675, 648)),
     (1, "Chandlery Lofts", "home 4, the penthouse", (1718, 560)),
     # Container Port
-    (2, "Harborview Motor Inn", "home 1, room 12 (start)", (1735, 840)),
+    (1, "Harborview Motor Inn", "home 1, room 12 (start)", (1432, 406)),  # moved 2026-12-07: within a jog of Mercer Park
     (2, "Local 214 Union Hall", "Teddy Bracco", (1505, 768)),
     (2, "Black Sea Trading", "Vosko crew, 'auto parts export'", (1600, 790)),
     (2, "Container yard and gatehouse", "", (1555, 845)),
@@ -166,6 +166,9 @@ BRIDGES = [("Water St. bridge", (1432, 262)), ("", (1357, 393)), ("", (1290, 548
            ("Carver Ave. bridge", (1275, 615)), ("Rail bridge", (1205, 760))]
 
 RAIL_CUT = [(1185, 765), (1300, 720), (1420, 640), (1560, 540)]
+# Service alleys, 4 m and paved, no sidewalks (13_production_plan.md Phase 3). Hand drawn: the
+# base layout has none. The first runs off the street to the garage apartment behind 1418 Dorsey.
+ALLEYS = [[(1573, 551), (1559, 555)]]
 
 
 def halo_text(d, xy, text, fnt, fill, halo=(255, 255, 255), w=4, anchor="la"):
@@ -235,6 +238,8 @@ def main() -> None:
         if name:
             halo_text(d, (x - 34, y), name, font("arialbd.ttf", 24), (120, 60, 0), anchor="rm")
 
+    for alley in ALLEYS:
+        d.line([t(p) for p in alley], fill=(90, 80, 70), width=6)
     rc = [t(p) for p in RAIL_CUT]
     for a, b in zip(rc, rc[1:]):
         n = 14

@@ -11,3 +11,8 @@ liberty when the time comes (graybox in Phase 3, hero model later); the layout i
 
 Decided 2026-12-07: the name stays the Harborview Motor Inn (01_world.md). "No Tell" is what the
 locals call it, or what the sign reads after letters fell off. Room numbering is settled when it's built.
+
+Reference photo from the developer (2026-12-07): `reference_motel.jpg`. Taken into the graybox:
+fieldstone piers on every party wall running both floors, a door plus a wide picture window per
+room, an open walkway with thin rails and a fascia band, two chairs outside every room, the roof
+reaching out over the walkway, and a cream MOTEL sign on posts above the roof.

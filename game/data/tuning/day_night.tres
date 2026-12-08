@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="DayNightCycle" format=3]
+
+[ext_resource type="Resource" path="res://data/tuning/light_day.tres" id="1_yd1f4"]
+[ext_resource type="Resource" path="res://data/tuning/light_night.tres" id="2_3vtfl"]
+[ext_resource type="Script" path="res://scripts/util/defs/day_night_cycle.gd" id="3_xr5kk"]
+
+[resource]
+script = ExtResource("3_xr5kk")
+day = ExtResource("1_yd1f4")
+night = ExtResource("2_3vtfl")

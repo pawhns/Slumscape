@@ -41,6 +41,8 @@ func _fit() -> void:
 	for i: int in w.district.blocks.size():
 		var r: Rect2 = w.district.blocks[i].rect
 		_bounds = r if i == 0 else _bounds.merge(r)
+	for bd: BuildingDef in w.district.buildings:
+		_bounds = _bounds.merge(Rect2(bd.plan_position, Vector2.ZERO)) # Phase 3: real lots can sit far outside the synthetic block grid
 	_bounds = _bounds.grow(15.0)
 	var avail: Vector2 = size - Vector2(MARGIN * 2 + SIDE_BOX.x * 2 + 20, MARGIN * 2)
 	_scale = minf(avail.x / _bounds.size.x, avail.y / _bounds.size.y)

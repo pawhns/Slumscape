@@ -25,6 +25,18 @@ const BLOCK_BUSINESSES: Array = [
 	[&"liquor_store", &"pizzeria"], [&"bar", &"check_cashing"], [&"bodega", &"diner"],
 ]
 
+## Phase 3: the whitebox city now has real lots (game/data/world/chunk_index.json). A
+## business kind matching one of these named places takes its lot id and world position;
+## everything else (homes, workplaces, duplicate business kinds) takes an unnamed lot near
+## Mercer Park. 11_technical_architecture.md, World streaming.
+const CHUNK_INDEX_PATH: String = "res://data/world/chunk_index.json"
+const MERCER_PARK: Vector2 = Vector2(2065.0, 939.0)
+const KIND_TO_PLACE: Dictionary = {
+	&"bodega": "Lucky's Mart", &"pizzeria": "Big Nero's Pizza", &"bar": "Rusty's",
+	&"laundromat": "Suds 'n' Duds Laundromat", &"pawn_shop": "Marisol's Pawn & Loan",
+	&"liquor_store": "Liquor store, Kessler Ave", &"check_cashing": "Check-cashing place",
+}
+
 var rng: RandomNumberGenerator = RandomNumberGenerator.new()
 var pool: NamePoolDef
 
@@ -63,9 +75,61 @@ func _district() -> DistrictDef:
 					blk.corner_positions.append(Vector2(key) * (BLOCK_SIZE + Vector2(STREET_W, STREET_W)))
 			d.blocks.append(blk)
 			capacity += _block_buildings(d, blk, i)
+	_remap_to_real_lots(d)
 	# Leave slack so move-ins have somewhere to go.
 	d.population_capacity = roundi(capacity * 0.8)
 	return d
+
+
+## Replaces each BuildingDef's synthetic id and 2D plan slot with a real lot id and world
+## position from chunk_index.json, keeping the same buildings, just relocated.
+func _remap_to_real_lots(d: DistrictDef) -> void:
+	var chunk: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(CHUNK_INDEX_PATH)).buildings
+	var named: Dictionary = KIND_TO_PLACE.duplicate()
+	var generic: PackedStringArray = _generic_mercer_lots(chunk)
+	var gi: int = 0
+	var old_to_new: Dictionary = {}
+	for b: BuildingDef in d.buildings:
+		var biz: BusinessDef = null
+		for other: BusinessDef in d.businesses:
+			if other.building == b.id:
+				biz = other
+				break
+		var lot_id: String = ""
+		if biz != null and named.has(biz.kind):
+			lot_id = _find_lot_by_place(chunk, named[biz.kind])
+			named.erase(biz.kind)
+		if lot_id == "":
+			lot_id = generic[gi]
+			gi += 1
+		var place: Dictionary = chunk[lot_id]
+		old_to_new[b.id] = StringName(lot_id)
+		b.id = StringName(lot_id)
+		b.plan_position = Vector2(place.center.x, place.center.z)
+		if place.get("place", "") != "":
+			b.display_name = place.place
+	for biz: BusinessDef in d.businesses:
+		biz.building = old_to_new.get(biz.building, biz.building)
+		biz.id = StringName("biz_%s" % biz.building)
+
+
+func _find_lot_by_place(chunk: Dictionary, place_name: String) -> String:
+	for lot_id: String in chunk:
+		if chunk[lot_id].get("place", "") == place_name:
+			return lot_id
+	return ""
+
+
+## Unnamed Mercer Flats lots with a real footprint, nearest to Mercer Park first.
+func _generic_mercer_lots(chunk: Dictionary) -> PackedStringArray:
+	var dists: Dictionary = {}
+	for lot_id: String in chunk:
+		var v: Dictionary = chunk[lot_id]
+		if v.district == "MERCER FLATS" and v.get("place", "") == "" and int(v.floors) >= 1:
+			dists[lot_id] = MERCER_PARK.distance_to(Vector2(v.center.x, v.center.z))
+	var ids: Array = dists.keys()
+	ids.sort_custom(func(a: String, b: String) -> bool: return dists[a] < dists[b])
+	return PackedStringArray(ids)
 
 
 ## Each intersection belongs to exactly one block so no corner is counted twice.

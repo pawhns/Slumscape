@@ -29,6 +29,7 @@ var travel_to: StringName
 var travel_start: int
 var next_wake: int = -1 ## minute the schedule system next looks at this citizen
 var last_robbed_day: int = -1
+var last_pos: Array = [] ## [x, y, z], written by the materializer on dematerialize. JSON-safe: never Vector3.
 
 
 func has_trait(t: StringName) -> bool:

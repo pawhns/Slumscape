@@ -92408,8 +92408,7 @@
 "angle_deg": -154.9,
 "length_m": 18.7,
 "width_m": 17.2,
-"area_m2": 274,
-"place": "Dockside storage units"
+"area_m2": 274
 },
 {
 "id": "L19562",
@@ -101072,7 +101071,8 @@
 "angle_deg": -154.5,
 "length_m": 83.8,
 "width_m": 59.0,
-"area_m2": 3870
+"area_m2": 3870,
+"place": "Harborview Motor Inn"
 },
 {
 "id": "B02344",
@@ -104478,7 +104478,7 @@
 "length_m": 96.3,
 "width_m": 53.0,
 "area_m2": 4157,
-"place": "Harborview Motor Inn"
+"place": "Dockside storage units"
 },
 {
 "id": "B05745",

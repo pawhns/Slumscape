@@ -1,0 +1,596 @@
+extends SceneTree
+## Phase 3 world builder. Reads design/map/ (lots_v2.json, places_v2.csv, the base webp) and
+## writes whitebox chunk scenes under scenes/world/chunks/ plus data/world/chunk_index.json.
+## Run: godot --headless -s res://tools/build_world.gd
+##
+## Gotcha: this script compiles before autoloads exist, so it never references Events/World/
+## Settings/etc. Resource/utility class_name scripts (WorldBuildTuning, WorldMeshBuilder) are
+## fine, those are just classes, not singletons.
+##
+## cx/cy in lots_v2.json are BASE-IMAGE PIXELS, not meters, even though the file's own "origin"
+## note and the task brief describe them as meters: lots_v2.py's record() writes measure()'s
+## raw pixel centroid straight through, only length/width/area get the *M_PER_PX conversion.
+## Verified against the launch-area bbox: 1222..1737 px * 1.5 m/px = 1834..2606 m, 310..915 px
+## * 1.5 = 466..1373 m -> a 772 x 907 m box, matching the README's "about 0.7 by 1 km".
+##
+## Angle convention: angle_deg = atan2(ax.y, ax.x) of the lot's principal axis in image space
+## (x east, y south). Godot's right-handed Y-up rotation around +Y sends local +X to world
+## (cos(theta), 0, -sin(theta)); image/world (x,z) share x=east and z=south directly, so to
+## land local +X on (cos(angle_deg), 0, sin(angle_deg)) the node rotation must be
+## theta = -angle_deg. tools/world_top_view.gd renders this against the base image to confirm.
+
+const WorldBuildTuning = preload("res://scripts/util/defs/world_build_tuning.gd")
+const WorldMeshBuilder = preload("res://scripts/util/world_mesh_builder.gd")
+
+const LAYER_WORLD: int = 1
+const LAYER_DRIVABLE_ROAD: int = 8
+const NAV_BORDER_M: float = 2.0
+const HERO_SOLID_M: float = 0.6 ## hero parts taller than this block paths in the chunks around it
+const HERO_REACH_M: float = 80.0 ## a hero scene reaches at most this far from its origin
+
+const MAP_DIR: String = "C:/slumscape/design/map/"
+const LAUNCH_DISTRICTS: Array[int] = [0, 1, 2]
+const WATER_COLOR_PX: Color = Color(169.0 / 255.0, 218.0 / 255.0, 254.0 / 255.0)
+const WATER_TOLERANCE: float = 0.08
+const CurbMesher = preload("res://tools/curb_mesher.gd")
+const RailCut = preload("res://tools/rail_cut.gd")
+const WORLD_DIR: String = "res://data/world/"
+
+var _curbs: CurbMesher ## from design/map/streets_v2.py: run it first
+var _rail: RailCut
+var _lanes: Array = [] ## [a: Vector2, b: Vector2, half_width] alleys and driveways: road level, no sidewalk
+var _footprints: Array = [] ## {rect: Rect2, pts: PackedVector3Array} of every drawn building, for navmesh obstructions
+var _nav_heroes: Array = [] ## heroes with nav_walls, all of them: one can spill into the chunks around its own
+var _place_centres: Dictionary = {} ## place name -> lot centre in map px, for heroes that face a place
+
+
+func _initialize() -> void:
+	# The tree's own root Window isn't inside_tree until the main loop ticks once, and
+	# NavigationMeshGenerator needs a live tree to query source geometry -- so wait a frame.
+	await self.process_frame
+	var t0: int = Time.get_ticks_msec()
+	_build()
+	print("world build total: %.1f s" % ((Time.get_ticks_msec() - t0) / 1000.0))
+	quit()
+
+
+func _build() -> void:
+	var tuning: WorldBuildTuning = load("res://data/tuning/world_build.tres")
+	var lots_data: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(MAP_DIR + "lots_v2.json"))
+	var m_per_px: float = lots_data.m_per_px
+	var districts: Array = lots_data.districts
+	var all_lots: Array = lots_data.lots
+	var floors_override: Dictionary = _load_places_floors(MAP_DIR + "places_v2.csv")
+
+	var img := Image.new()
+	var err: int = img.load(MAP_DIR + "port_carver_v2_base.webp")
+	if err != OK:
+		printerr("could not load base image: %d" % err)
+		return
+
+	var field := Image.new()
+	if field.load(ProjectSettings.globalize_path(WORLD_DIR + "street_field.png")) != OK:
+		printerr("no street field: run python design/map/streets_v2.py")
+		return
+	var field_meta: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(WORLD_DIR + "street_field.json"))
+	_curbs = CurbMesher.new(field_meta, field)
+	_rail = RailCut.new(field_meta, _curbs, func(x: float, z: float) -> bool: return _is_land(img, int(x / m_per_px), int(z / m_per_px)))
+	# Lots pulled back behind the sidewalk by streets_v2.py replace their drawn rectangles.
+	var fits: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(WORLD_DIR + "lot_fit.json"))
+	# A place that takes a whole block replaces what was drawn inside it (design/map/README.md).
+	var claimed_blocks: Dictionary = {}
+	for lot in all_lots:
+		if lot.kind == "block" and lot.has("place"):
+			claimed_blocks[int(lot.block)] = true
+		if lot.has("place"):
+			_place_centres[String(lot.place)] = Vector2(float(lot.cx), float(lot.cy))
+	var launch_lots: Array = []
+	for lot in all_lots:
+		if lot.kind != "block" and claimed_blocks.has(int(lot.get("block", 0))):
+			continue
+		if int(lot.district) in LAUNCH_DISTRICTS:
+			if fits.has(lot.id):
+				var f: Dictionary = fits[lot.id]
+				if f.get("dropped", false):
+					continue
+				lot.cx = float(f.cx_m) / m_per_px
+				lot.cy = float(f.cz_m) / m_per_px
+				lot.length_m = f.length_m
+				lot.width_m = f.width_m
+				lot.angle_deg = f.angle_deg
+			launch_lots.append(lot)
+			var is_mass: bool = lot.kind == "building" or (lot.kind == "block" and lot.has("place"))
+			var hero: Dictionary = tuning.hero_scenes.get(String(lot.get("place", "")), {})
+			if is_mass and not hero.get("nav_walls", false):
+				var c := Vector3(float(lot.cx) * m_per_px, 0.0, float(lot.cy) * m_per_px)
+				var bas := Basis(Vector3.UP, -deg_to_rad(float(lot.angle_deg)))
+				var pts := PackedVector3Array()
+				var rect := Rect2(Vector2(c.x, c.z), Vector2.ZERO)
+				for k: Vector2 in [Vector2(-1, -1), Vector2(1, -1), Vector2(1, 1), Vector2(-1, 1)]:
+					var p3: Vector3 = c + bas * Vector3(k.x * float(lot.length_m) * 0.5, 0.0, k.y * float(lot.width_m) * 0.5)
+					pts.append(p3)
+					rect = rect.expand(Vector2(p3.x, p3.z))
+				_footprints.append({"rect": rect, "pts": pts})
+
+	# Alleys and driveways leave the ground at road level, which is also their curb cut.
+	for alley: Array in field_meta.alleys:
+		for i in range(1, alley.size()):
+			_lanes.append([Vector2(alley[i - 1][0], alley[i - 1][1]), Vector2(alley[i][0], alley[i][1]), float(field_meta.alley_width_m) * 0.5])
+	for lot in launch_lots:
+		var hero: Dictionary = tuning.hero_scenes.get(String(lot.get("place", "")), {})
+		if hero.has("driveway"):
+			var xf: Transform3D = _hero_transform(img, m_per_px, lot, tuning, hero).xform
+			var edge_z: float = float(hero.depth_m) - float(hero.back_m)
+			var a3: Vector3 = xf * Vector3(float(hero.driveway.x), 0.0, edge_z - 1.0)
+			var b3: Vector3 = xf * Vector3(float(hero.driveway.x), 0.0, edge_z + 9.0)
+			_lanes.append([Vector2(a3.x, a3.z), Vector2(b3.x, b3.z), float(hero.driveway.width_m) * 0.5])
+
+	var min_x: float = INF
+	var max_x: float = -INF
+	var min_z: float = INF
+	var max_z: float = -INF
+	for lot in launch_lots:
+		var wx: float = float(lot.cx) * m_per_px
+		var wz: float = float(lot.cy) * m_per_px
+		min_x = minf(min_x, wx)
+		max_x = maxf(max_x, wx)
+		min_z = minf(min_z, wz)
+		max_z = maxf(max_z, wz)
+
+	var cs: float = tuning.chunk_size_m
+	var offset_x: float = floor(min_x / cs) * cs - cs
+	var offset_z: float = floor(min_z / cs) * cs - cs
+	var nx: int = int(ceil((max_x - offset_x) / cs)) + 1
+	var nz: int = int(ceil((max_z - offset_z) / cs)) + 1
+
+	var by_chunk: Dictionary = {}
+	for lot in launch_lots:
+		var ix: int = int(floor((float(lot.cx) * m_per_px - offset_x) / cs))
+		var iz: int = int(floor((float(lot.cy) * m_per_px - offset_z) / cs))
+		var key := Vector2i(ix, iz)
+		if not by_chunk.has(key):
+			by_chunk[key] = []
+		by_chunk[key].append(lot)
+
+	DirAccess.make_dir_recursive_absolute("res://scenes/world/chunks")
+	for lot in launch_lots:
+		var hero: Dictionary = tuning.hero_scenes.get(String(lot.get("place", "")), {})
+		if hero.get("nav_walls", false):
+			_nav_heroes.append(_hero_transform(img, m_per_px, lot, tuning, hero))
+
+	var chunk_infos: Array = []
+	var building_index: Dictionary = {}
+	var nav_bakes: int = 0
+	var nav_attempts: int = 0
+
+	for iz in range(nz):
+		for ix in range(nx):
+			var key := Vector2i(ix, iz)
+			var lots_here: Array = by_chunk.get(key, [])
+			var chunk_ox: float = offset_x + ix * cs
+			var chunk_oz: float = offset_z + iz * cs
+			var land_rects: Array = _merge_land_rects(img, chunk_ox, chunk_oz, cs, m_per_px,
+				func(im: Image, px: int, py: int) -> bool:
+					return _is_land(im, px, py) and not _rail.cuts_ground(Vector2(px + 0.5, py + 0.5) * m_per_px))
+			nav_attempts += 1
+			var info: Dictionary = _build_chunk(ix, iz, chunk_ox, chunk_oz, cs, land_rects, lots_here,
+				offset_x, offset_z, m_per_px, districts, floors_override, tuning, building_index, img)
+			if info.get("nav_baked", false):
+				nav_bakes += 1
+			chunk_infos.append(info)
+
+	_write_index(offset_x, offset_z, cs, chunk_infos, building_index)
+	print("chunks: %d, buildings: %d, navmesh baked headless: %d/%d" %
+		[chunk_infos.size(), building_index.size(), nav_bakes, nav_attempts])
+
+
+func _load_places_floors(path: String) -> Dictionary:
+	var out: Dictionary = {}
+	var f := FileAccess.open(path, FileAccess.READ)
+	if f == null:
+		return out
+	var header: PackedStringArray = f.get_csv_line()
+	var lot_i: int = header.find("lot")
+	var floors_i: int = header.find("floors")
+	while not f.eof_reached():
+		var row: PackedStringArray = f.get_csv_line()
+		if row.size() <= maxi(lot_i, floors_i) or row[lot_i] == "":
+			continue
+		out[row[lot_i]] = int(row[floors_i])
+	return out
+
+
+func _is_land(img: Image, px: int, py: int) -> bool:
+	if px < 0 or py < 0 or px >= img.get_width() or py >= img.get_height():
+		return false
+	var c: Color = img.get_pixel(px, py)
+	var d: float = sqrt(pow(c.r - WATER_COLOR_PX.r, 2) + pow(c.g - WATER_COLOR_PX.g, 2) + pow(c.b - WATER_COLOR_PX.b, 2))
+	return d > WATER_TOLERANCE
+
+
+## Signed distance to the nearest alley or driveway edge, negative inside one.
+func _lane_edge(p: Vector2) -> float:
+	var best: float = INF
+	for l: Array in _lanes:
+		best = minf(best, Geometry2D.get_closest_point_to_segment(p, l[0], l[1]).distance_to(p) - l[2])
+	return best
+
+
+## Greedy maximal-rectangle merge of the land mask inside one chunk, in image-pixel cells.
+## ponytail: greedy, not optimal-minimum-rect-count; fine for a one-off whitebox build.
+func _merge_land_rects(img: Image, ox: float, oz: float, cs: float, m_per_px: float,
+		mask: Callable = _is_land) -> Array:
+	var g: int = int(round(cs / m_per_px))
+	var px0: int = int(round(ox / m_per_px))
+	var py0: int = int(round(oz / m_per_px))
+	var land: Array = []
+	land.resize(g)
+	for i in g:
+		var col := PackedByteArray()
+		col.resize(g)
+		for j in g:
+			col[j] = 1 if mask.call(img, px0 + i, py0 + j) else 0
+		land[i] = col
+	var visited: Array = []
+	visited.resize(g)
+	for i in g:
+		var col := PackedByteArray()
+		col.resize(g)
+		visited[i] = col
+	var rects: Array = []
+	for j in g:
+		for i in g:
+			if visited[i][j] == 1 or land[i][j] == 0:
+				continue
+			var w: int = 1
+			while i + w < g and land[i + w][j] == 1 and visited[i + w][j] == 0:
+				w += 1
+			var h: int = 1
+			var grow: bool = true
+			while grow and j + h < g:
+				for k in range(i, i + w):
+					if land[k][j + h] == 0 or visited[k][j + h] == 1:
+						grow = false
+						break
+				if grow:
+					h += 1
+			for a in range(i, i + w):
+				for b in range(j, j + h):
+					visited[a][b] = 1
+			rects.append({"x0": ox + i * m_per_px, "z0": oz + j * m_per_px,
+				"x1": ox + (i + w) * m_per_px, "z1": oz + (j + h) * m_per_px})
+	return rects
+
+
+func _resolve_floors(lot: Dictionary, floors_override: Dictionary, tuning: WorldBuildTuning, district_name: String) -> int:
+	var lid: String = String(lot.id)
+	if floors_override.has(lid):
+		return floors_override[lid]
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash(lid)
+	var range_v: Vector2i = tuning.default_floor_ranges.get(district_name, Vector2i(1, 1))
+	return rng.randi_range(range_v.x, range_v.y)
+
+
+func _add_quay_side(st: SurfaceTool, img: Image, m_per_px: float, x0: float, z0: float, x1: float, z1: float,
+		nrm_x: float, nrm_z: float, tuning: WorldBuildTuning) -> void:
+	var midx: float = (x0 + x1) / 2.0
+	var midz: float = (z0 + z1) / 2.0
+	var sample_px: int = int(round((midx + nrm_x * m_per_px) / m_per_px))
+	var sample_py: int = int(round((midz + nrm_z * m_per_px) / m_per_px))
+	if _is_land(img, sample_px, sample_py):
+		return
+	var length: float = sqrt(pow(x1 - x0, 2) + pow(z1 - z0, 2))
+	if length < 0.01:
+		return
+	var size: Vector3
+	if absf(nrm_x) > absf(nrm_z):
+		size = Vector3(0.2, tuning.quay_height_m, length)
+	else:
+		size = Vector3(length, tuning.quay_height_m, 0.2)
+	var center := Vector3(midx, tuning.water_level_m + tuning.quay_height_m / 2.0, midz)
+	WorldMeshBuilder.add_box(st, center, size, Basis.IDENTITY, tuning.concrete_color)
+
+
+func _build_chunk(ix: int, iz: int, chunk_ox: float, chunk_oz: float, cs: float, land_rects: Array, lots_here: Array,
+		offset_x: float, offset_z: float, m_per_px: float, districts: Array, floors_override: Dictionary,
+		tuning: WorldBuildTuning, building_index: Dictionary, img: Image) -> Dictionary:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var colliders: Array = []
+	var heroes: Array = [] ## {scene, xform}: hand-built hero scenes replace the builder's mass
+	var building_ids: Array = []
+
+	for r in land_rects:
+		var cx: float = (r.x0 + r.x1) / 2.0
+		var cz: float = (r.z0 + r.z1) / 2.0
+		var sx: float = r.x1 - r.x0
+		var sz: float = r.z1 - r.z0
+		var center := Vector3(cx, 0.0, cz)
+		var size := Vector3(sx, 0.1, sz)
+		WorldMeshBuilder.add_box(st, center, size, Basis.IDENTITY, tuning.asphalt_color)
+		colliders.append(WorldMeshBuilder.make_collider(center, size, Basis.IDENTITY,
+			LAYER_WORLD | LAYER_DRIVABLE_ROAD, 0, &"asphalt"))
+		_add_quay_side(st, img, m_per_px, r.x0, r.z0, r.x0, r.z1, -1.0, 0.0, tuning)
+		_add_quay_side(st, img, m_per_px, r.x1, r.z0, r.x1, r.z1, 1.0, 0.0, tuning)
+		_add_quay_side(st, img, m_per_px, r.x0, r.z0, r.x1, r.z0, 0.0, -1.0, tuning)
+		_add_quay_side(st, img, m_per_px, r.x0, r.z1, r.x1, r.z1, 0.0, 1.0, tuning)
+
+	var walk_faces: PackedVector3Array = _curbs.build(st, chunk_ox, chunk_oz, cs, tuning.curb_h, tuning.concrete_color, tuning.yard_color,
+		func(x: float, z: float) -> bool: return _is_land(img, int(x / m_per_px), int(z / m_per_px)),
+		func(x: float, z: float) -> float: return minf(_rail.walk_edge(Vector2(x, z)), _lane_edge(Vector2(x, z))))
+	if not walk_faces.is_empty():
+		# One trimesh body for all of the chunk's sidewalks, not a box per piece.
+		var walk := StaticBody3D.new()
+		walk.collision_layer = LAYER_WORLD
+		walk.collision_mask = 0
+		walk.set_meta("surface", &"concrete")
+		var shape := ConcavePolygonShape3D.new()
+		shape.set_faces(walk_faces)
+		shape.backface_collision = true
+		var cshape := CollisionShape3D.new()
+		cshape.shape = shape
+		walk.add_child(cshape)
+		colliders.append(walk)
+
+	var cut_faces: PackedVector3Array = _rail.build(st, Rect2(chunk_ox, chunk_oz, cs, cs), tuning.concrete_color,
+		tuning.gravel_color, tuning.asphalt_color)
+	if not cut_faces.is_empty():
+		var cut := StaticBody3D.new()
+		cut.collision_layer = LAYER_WORLD
+		cut.collision_mask = 0
+		cut.set_meta("surface", &"gravel")
+		var cut_shape := ConcavePolygonShape3D.new()
+		cut_shape.set_faces(cut_faces)
+		cut_shape.backface_collision = true
+		var cut_cs := CollisionShape3D.new()
+		cut_cs.shape = cut_shape
+		cut.add_child(cut_cs)
+		colliders.append(cut)
+
+	# Water only where the map has water: a whole-chunk plane would flood the Rail Cut.
+	for r in _merge_land_rects(img, chunk_ox, chunk_oz, cs, m_per_px,
+			func(im: Image, px: int, py: int) -> bool: return not _is_land(im, px, py)):
+		WorldMeshBuilder.add_box(st, Vector3((r.x0 + r.x1) / 2.0, tuning.water_level_m, (r.z0 + r.z1) / 2.0),
+			Vector3(r.x1 - r.x0, 0.05, r.z1 - r.z0), Basis.IDENTITY, tuning.water_color)
+
+	for lot in lots_here:
+		var district_idx: int = int(lot.district)
+		var district_name: String = districts[district_idx] if district_idx >= 0 and district_idx < districts.size() else ""
+		var wx: float = float(lot.cx) * m_per_px
+		var wz: float = float(lot.cy) * m_per_px
+		var basis := Basis(Vector3.UP, -deg_to_rad(float(lot.angle_deg)))
+		var length_m: float = float(lot.length_m)
+		var width_m: float = float(lot.width_m)
+		var kind: String = lot.kind
+		var has_place: bool = lot.has("place")
+
+		if tuning.hero_scenes.has(String(lot.get("place", ""))):
+			heroes.append(_hero_transform(img, m_per_px, lot, tuning, tuning.hero_scenes[String(lot.place)]))
+			building_ids.append(String(lot.id))
+			building_index[String(lot.id)] = {"chunk": [ix, iz], "center": {"x": wx, "z": wz},
+				"footprint": {"length_m": length_m, "width_m": width_m, "angle_deg": float(lot.angle_deg)},
+				"floors": 0, "district": district_name, "place": lot.get("place", ""),
+				"hero_origin": [heroes.back().xform.origin.x, heroes.back().xform.origin.y, heroes.back().xform.origin.z],
+				"hero_yaw": heroes.back().xform.basis.get_euler().y}
+		elif kind == "building" or (kind == "block" and has_place):
+			var floors: int = _resolve_floors(lot, floors_override, tuning, district_name)
+			var height: float = tuning.ground_floor_h + maxi(0, floors - 1) * tuning.upper_floor_h
+			if district_name == "THE DOCKS: CONTAINER PORT" and floors <= 1:
+				height = tuning.container_shed_h
+			var palette: Dictionary = tuning.district_palettes.get(district_name, {})
+			var base_color: Color = palette.get("key", Color.GRAY)
+			var rng := RandomNumberGenerator.new()
+			rng.seed = hash(String(lot.id))
+			var jitter: float = rng.randf_range(-tuning.building_color_jitter, tuning.building_color_jitter)
+			var color: Color = base_color.lightened(jitter) if jitter >= 0.0 else base_color.darkened(-jitter)
+			# A row of houses reads as a row only when each front differs a little.
+			var fronts: int = 1
+			if district_name in tuning.rowhouse_districts and not has_place:
+				fronts = maxi(1, roundi(length_m / tuning.rowhouse_width_m))
+			var front_l: float = length_m / fronts
+			var range_v: Vector2i = tuning.default_floor_ranges.get(district_name, Vector2i(floors, floors))
+			for k in fronts:
+				var f_floors: int = floors if fronts == 1 else clampi(floors + rng.randi_range(-1, 1), range_v.x, range_v.y)
+				var f_h: float = height if fronts == 1 else tuning.ground_floor_h + maxi(0, f_floors - 1) * tuning.upper_floor_h 					+ rng.randf_range(0.0, tuning.rowhouse_parapet_jitter_m)
+				var f_jit: float = 0.0 if fronts == 1 else rng.randf_range(-tuning.rowhouse_color_jitter, tuning.rowhouse_color_jitter)
+				var f_color: Color = color.lightened(f_jit) if f_jit >= 0.0 else color.darkened(-f_jit)
+				var center := Vector3(wx, f_h / 2.0, wz) + basis * Vector3(-length_m / 2.0 + (k + 0.5) * front_l, 0.0, 0.0)
+				var size := Vector3(front_l, f_h, width_m)
+				WorldMeshBuilder.add_box(st, center, size, basis, f_color)
+				colliders.append(WorldMeshBuilder.make_collider(center, size, basis, LAYER_WORLD, 0, &"building",
+					"building_id", String(lot.id)))
+			building_ids.append(String(lot.id))
+			var binfo: Dictionary = {"chunk": [ix, iz], "center": {"x": wx, "z": wz},
+				"footprint": {"length_m": length_m, "width_m": width_m, "angle_deg": float(lot.angle_deg)},
+				"floors": floors, "district": district_name}
+			if has_place:
+				binfo["place"] = lot.place
+			building_index[String(lot.id)] = binfo
+		elif kind == "open":
+			var center3 := Vector3(wx, tuning.curb_h + 0.01, wz)
+			var size3 := Vector3(length_m, 0.02, width_m)
+			WorldMeshBuilder.add_box(st, center3, size3, basis, tuning.gravel_color)
+			colliders.append(WorldMeshBuilder.make_collider(center3, size3, basis, LAYER_WORLD, 0, &"gravel"))
+		# Plain blocks and yards: the sidewalk mask above already covers them.
+
+	var mesh: ArrayMesh = st.commit()
+	var mesh_path: String = "res://scenes/world/chunks/chunk_%d_%d_base.res" % [ix, iz]
+	ResourceSaver.save(mesh, mesh_path)
+	mesh = load(mesh_path)
+
+	var chunk_root := Node3D.new()
+	chunk_root.name = "Chunk_%d_%d" % [ix, iz]
+
+	var mi := MeshInstance3D.new()
+	mi.name = "Geometry"
+	mi.mesh = mesh
+	var mat := StandardMaterial3D.new()
+	mat.vertex_color_use_as_albedo = true
+	mat.roughness = 1.0
+	mat.metallic_specular = 0.0
+	mat.diffuse_mode = BaseMaterial3D.DIFFUSE_LAMBERT
+	mat.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
+	mi.material_override = mat
+	chunk_root.add_child(mi)
+
+	var collision_root := Node3D.new()
+	collision_root.name = "Collision"
+	chunk_root.add_child(collision_root)
+	for body in colliders:
+		collision_root.add_child(body)
+
+	var nav := NavigationRegion3D.new()
+	nav.name = "Nav"
+	chunk_root.add_child(nav)
+	var navmesh := NavigationMesh.new()
+	# No erosion: each chunk bakes alone, so a radius would pull every edge in from the chunk
+	# border and neighbouring chunks' navmeshes would never join.
+	# ponytail: paths can graze walls; bake tiles with a border of neighbour geometry if NPCs
+	# visibly scrape buildings.
+	navmesh.agent_radius = 0.0
+	navmesh.agent_height = 1.75
+	navmesh.cell_size = 0.25
+	navmesh.cell_height = 0.25
+	nav.navigation_mesh = navmesh
+	# NavigationMeshGenerator needs its source node inside a live SceneTree to query geometry,
+	# so this script's own tree (it extends SceneTree) hosts the chunk just for the bake.
+	var nav_baked: bool = false
+	self.root.add_child(chunk_root)
+	# Walkable ground comes from the ground colliders only; buildings are projected obstructions,
+	# so their roofs never become navmesh that a citizen could be snapped onto.
+	navmesh.geometry_parsed_geometry_type = NavigationMesh.PARSED_GEOMETRY_STATIC_COLLIDERS
+	navmesh.geometry_collision_mask = LAYER_WORLD | LAYER_DRIVABLE_ROAD
+	var source := NavigationMeshSourceGeometryData3D.new()
+	var masses: Array = colliders.filter(func(b: StaticBody3D) -> bool: return b.get_meta("surface") == &"building")
+	for b: StaticBody3D in masses:
+		collision_root.remove_child(b)
+	# Every building that reaches into this chunk (added below, after the parse), wherever its own chunk is: a building on the
+	# border must not leave navmesh under its other half.
+
+	# Hero buildings bake in as their real walls and fences (so paths go round the motel and over
+	# nothing), then leave again: the chunk file keeps only the instance added below. Each bake is
+	# clipped to its own chunk: navmesh spilling over a seam would overlap the neighbour's and break
+	# the link between them. Chunks around a hero get its solid parts as obstructions instead (its
+	# stairs, clipped at a seam, leave overlapping slivers).
+	var chunk_rect := Rect2(chunk_ox, chunk_oz, cs, cs)
+	# Bake a little past the chunk and trim the border off, the tile way: a straight clip through a
+	# building leaves slivers whose edges collide in the navigation map.
+	navmesh.border_size = NAV_BORDER_M
+	navmesh.filter_baking_aabb = AABB(Vector3(chunk_ox - NAV_BORDER_M, -20.0, chunk_oz - NAV_BORDER_M),
+		Vector3(cs + 2.0 * NAV_BORDER_M, 80.0, cs + 2.0 * NAV_BORDER_M))
+	var temp_heroes: Array[Node3D] = []
+	for h: Dictionary in _nav_heroes:
+		var o: Vector3 = h.xform.origin
+		if not chunk_rect.has_point(Vector2(o.x, o.z)):
+			continue
+		var t: Node3D = (load(h.scene) as PackedScene).instantiate()
+		t.transform = h.xform
+		t.set("spawn_extras", false)
+		chunk_root.add_child(t)
+		temp_heroes.append(t)
+	NavigationMeshGenerator.parse_source_geometry_data(navmesh, source, chunk_root)
+	# After the parse, which starts the source data afresh.
+	for h: Dictionary in _nav_heroes:
+		var o: Vector3 = h.xform.origin
+		if not chunk_rect.has_point(Vector2(o.x, o.z)) and chunk_rect.grow(HERO_REACH_M).has_point(Vector2(o.x, o.z)):
+			_add_hero_obstructions(source, h, chunk_root)
+	for f: Dictionary in _footprints:
+		if chunk_rect.intersects(f.rect):
+			source.add_projected_obstruction(f.pts, -0.5, 40.0, false)
+	NavigationMeshGenerator.bake_from_source_geometry_data(navmesh, source)
+	for t: Node3D in temp_heroes:
+		chunk_root.remove_child(t)
+		t.free()
+	for b: StaticBody3D in masses:
+		collision_root.add_child(b)
+	nav_baked = navmesh.get_vertices().size() > 0
+	self.root.remove_child(chunk_root)
+
+	_set_owners(chunk_root, chunk_root)
+	# After the bake and the owner pass: the hero scripts build their geometry in _ready, and only
+	# the instance itself belongs in the chunk file.
+	for h: Dictionary in heroes:
+		var inst: Node3D = (load(h.scene) as PackedScene).instantiate()
+		inst.transform = h.xform
+		inst.set("spawn_extras", false) # the city brings its own rig and player
+		chunk_root.add_child(inst)
+		inst.owner = chunk_root
+	var scene_path: String = "res://scenes/world/chunks/chunk_%d_%d_base.tscn" % [ix, iz]
+	var packed := PackedScene.new()
+	packed.pack(chunk_root)
+	ResourceSaver.save(packed, scene_path)
+	chunk_root.queue_free()
+
+	return {"ix": ix, "iz": iz,
+		"bounds": {"x0": chunk_ox, "z0": chunk_oz, "x1": chunk_ox + cs, "z1": chunk_oz + cs},
+		"scene": scene_path, "building_ids": building_ids, "nav_baked": nav_baked}
+
+
+## Hero scenes put their origin on a lot corner with +X along the long side; the hero entry says
+## which local Z edge faces the street. The street is whichever long edge has more street pixels.
+func _add_hero_obstructions(source: NavigationMeshSourceGeometryData3D, h: Dictionary, parent: Node3D) -> void:
+	var t: Node3D = (load(h.scene) as PackedScene).instantiate()
+	t.transform = h.xform
+	t.set("spawn_extras", false)
+	parent.add_child(t)
+	for c: CollisionShape3D in t.find_children("*", "CollisionShape3D", true, false):
+		var box := c.shape as BoxShape3D
+		var g: Transform3D = c.global_transform
+		if box == null or (g * Vector3(0.0, box.size.y * 0.5, 0.0)).y < HERO_SOLID_M:
+			continue
+		var pts := PackedVector3Array()
+		for k: Vector2 in [Vector2(-1, -1), Vector2(1, -1), Vector2(1, 1), Vector2(-1, 1)]:
+			pts.append(g * Vector3(k.x * box.size.x * 0.5, 0.0, k.y * box.size.z * 0.5))
+		source.add_projected_obstruction(pts, -0.5, 40.0, false)
+	parent.remove_child(t)
+	t.free()
+
+
+func _hero_transform(img: Image, m_per_px: float, lot: Dictionary, tuning: WorldBuildTuning, hero: Dictionary) -> Dictionary:
+	var a: float = deg_to_rad(float(lot.angle_deg))
+	var x_axis := Vector3(cos(a), 0.0, sin(a)) ## image x east, image y south = world +z
+	var z_axis: Vector3 = x_axis.cross(Vector3.UP)
+	var c := Vector3(float(lot.cx), 0.0, float(lot.cy)) * m_per_px
+	var hw: float = float(lot.width_m) / 2.0
+	var street_plus: bool = _street_distance(c + z_axis * (hw + 3.0), x_axis, float(lot.length_m)) 		< _street_distance(c - z_axis * (hw + 3.0), x_axis, float(lot.length_m))
+	if hero.has("back_faces") and _place_centres.has(hero.back_faces):
+		var t: Vector2 = _place_centres[hero.back_faces]
+		street_plus = (Vector3(t.x, 0.0, t.y) * m_per_px - c).dot(z_axis) < 0.0
+	if street_plus != (int(hero.street_z) > 0):
+		x_axis = -x_axis
+		z_axis = -z_axis
+	var back_z: float = hw - float(hero.back_m) # back edge on the lot line
+	if hero.has("depth_m"):
+		back_z = float(hero.depth_m) - float(hero.back_m) - hw # street edge on the lot line instead
+	var origin: Vector3 = c - x_axis * float(lot.length_m) / 2.0 - z_axis * back_z + Vector3.UP * tuning.curb_h
+	return {"scene": hero.scene, "xform": Transform3D(Basis(x_axis, Vector3.UP, z_axis), origin),
+		"nav_walls": hero.get("nav_walls", false)}
+
+
+## Mean distance to the nearest street along a line: the street side of a lot is the nearer one.
+func _street_distance(mid: Vector3, along: Vector3, length: float) -> float:
+	var total: float = 0.0
+	for i in 21:
+		var p: Vector3 = mid + along * length * (float(i) / 20.0 - 0.5)
+		total += _curbs.distance_at(int((p.x - _curbs.origin.x) / _curbs.cell), int((p.z - _curbs.origin.y) / _curbs.cell))
+	return total / 21.0
+
+
+func _set_owners(node: Node, owner: Node) -> void:
+	for child in node.get_children():
+		child.owner = owner
+		_set_owners(child, owner)
+
+
+func _write_index(offset_x: float, offset_z: float, cs: float, chunk_infos: Array, building_index: Dictionary) -> void:
+	var chunks: Array = []
+	for info in chunk_infos:
+		chunks.append({"ix": info.ix, "iz": info.iz, "bounds": info.bounds, "scene": info.scene,
+			"building_ids": info.building_ids})
+	var data: Dictionary = {"world_offset": {"x": offset_x, "z": offset_z}, "chunk_size_m": cs,
+		"chunks": chunks, "buildings": building_index}
+	DirAccess.make_dir_recursive_absolute("res://data/world")
+	var f := FileAccess.open("res://data/world/chunk_index.json", FileAccess.WRITE)
+	f.store_string(JSON.stringify(data, "\t"))
+	f.close()

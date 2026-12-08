@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="RoomTemplate" format=3]
+
+[ext_resource type="Script" path="res://scripts/util/defs/room_template.gd" id="1_hemml"]
+
+[resource]
+script = ExtResource("1_hemml")
+id = &"living_room"
+size_min = Vector2(3.4, 3.6)
+size_max = Vector2(4.2, 4.6)
+furniture = Array[Dictionary]([{
+"color": Color(0.3, 0.4, 0.45, 1),
+"movable": false,
+"name": &"sofa",
+"rel": Vector2(0.25, 0.8),
+"size": Vector3(2, 0.8, 0.8)
+}, {
+"color": Color(0.45, 0.35, 0.25, 1),
+"movable": true,
+"name": &"chair",
+"rel": Vector2(0.75, 0.3),
+"size": Vector3(0.6, 0.8, 0.6)
+}])

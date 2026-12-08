@@ -74,7 +74,7 @@ The locked look runs in Godot 4.5.1 (Forward+). The test project is `reference/g
 **Post (`print_run_post.gdshader`):** a 2 by 2 quad parented to the camera, with an unshaded spatial shader that reads the screen, depth and normal-roughness buffers.
 - **Ink lines:** where depth jumps more than 6% or normals turn more than about 55 degrees, sampled 1.6 px apart at 1080p. Lines fade to 30% by 70 m and are broken slightly with noise so they look hand-inked.
 - **Skin mask:** skin materials write `ROUGHNESS = 0.13` (`skin.gdshader`). The post erodes that mask by one sample and drops lines inside it to 5%, so faces and hands get only their outer silhouette.
-- **Grade:** gamma 1.12, teal shadows (0.90, 0.98, 1.04), sodium highlights (1.06, 1.00, 0.88), saturation 1.08, 64-step banding with a 2 px dither, 18% paper tint, paper fibre, 3.5% grain in 2 px cells, rare smudges, 12% corner burn, 1.4 px red and blue misregistration.
+- **Grade:** gamma 1.12, teal shadows (0.90, 0.98, 1.04), sodium highlights (1.06, 1.00, 0.88), saturation 1.08, 64-step banding with a 2 px dither, 18% paper tint, paper fibre, 7.5% film grain in 2 px cells (The look is the source; decided), rare smudges, 12% corner burn, 1.4 px red and blue misregistration.
 
 **Materials:** standard materials with nearest filtering and mipmaps, Lambert diffuse and no specular. Roughness is 1.0 everywhere except skin.
 
@@ -424,6 +424,18 @@ Port Carver is built the way open-world studios build cities: blockout for scale
 | 7 | **Signs and brands** | Store signs, parody brands, posters for in-world events, graffiti by faction turf, street names, house numbers (chapter 01) | Every storefront has a name and every block has a tag |
 | 8 | **Light and mood** | Per-place light: lit windows that follow who is home, shop hours, neon, flicker, dark spots that are safe to hide in | Day and night both pass the style test; a tester can find the darkest spot on the block |
 | 9 | **Exploration** | Rewards for poking around: rooftop stashes, a loose fence plank, a hidden way into a yard, overheard spots, views worth the climb. Ties into systems (stash spots, fence contacts, burglary targets) rather than collectibles for their own sake | A playtester who leaves the main street finds something worth it within two minutes in every block |
+
+### The three things rule (decided)
+
+**The developer can point at any single place in the city and ask for three things unique to it, and there must be three good answers.** A place is any building, shop, home, alley, yard, corner or lot. "Unique" means it belongs to that place and no other: a handwritten sign in Lucky's Mart's window about the broken freezer, a stack of free weeklies by the laundromat door with one week missing, a lost-cat flyer on the motel's ice machine. Loose papers, adverts, notices, flyers, menus, receipts and other paper are the cheapest way there and should be everywhere, written in chapter 01's voice.
+
+- The whitebox (pass 1) is exempt: it is about scale, and the masses are allowed to be blank.
+- From pass 4 on, every block brief in `design/blocks/` lists each place's three things before anything is built, and the critic checks for them by asking the question at random places.
+- Repetition across places is fine for clutter (trash, cans, pallets); it never counts toward the three.
+
+### The streets (decided)
+
+Streets come from the drawn street lines of the map, not from its pixels: `design/map/street_lines.py` traces each street's centre line between junctions, straightens it, and gives the whole street one width (the median of what was drawn); `design/map/streets_v2.py` then measures how far every point is from those lines and puts the curb a fixed distance out, so curbs run straight and blocks have square corners (plazas and aprons keep their drawn shape), so every street is a real two-lane road (side streets about 9 m curb to curb, main streets wider because they are drawn wider) with smooth curbs at any angle and rounded corners. Buildings are pulled back behind a 2.5 m sidewalk. The world builder raises the sidewalks 0.15 m with marching squares on that field (`game/tools/curb_mesher.gd`). Lots are squared to their block (or to the nearest streets when the block is oddly shaped). In Mercer Flats and the Old Harbor they are pushed up to the building line, 5.25 m from the street line, so rows front the sidewalk; anything left between the building line and the lot is a raised yard in a duller tone. Drawn buildings in those two districts are rows of houses, split into fronts about 7 m wide, each one floor up or down from its neighbour with its own parapet height and shade. A placeless building that can only fit as a stub, under 30% of its drawn area, is a map slip and is left out. The Rail Cut is a 14 m trench, 6 m deep, along the line drawn in `design/map/annotate_v2.py`, with a concrete coping band and a railing along both edges, streets crossing on decks, and 10% ramps up to street level at both ends (`game/tools/rail_cut.gd`). Service alleys are 4 m, paved, at road level with no sidewalks; they are hand drawn in the same file (`ALLEYS`), and hero places can ask for a driveway. Both are curb cuts where they meet a street. More alleys, driveways and crossings are pass 2 work.
 
 ### The agents
 

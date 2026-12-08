@@ -13,3 +13,6 @@ reference/godot_look_test/.godot/
 
 # Demo videos are large; shared directly, not versioned
 docs/demo/
+
+# Generated city chunks: rebuild with godot --headless -s res://tools/build_world.gd
+game/scenes/world/chunks/

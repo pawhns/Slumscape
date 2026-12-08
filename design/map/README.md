@@ -10,6 +10,7 @@ The build blueprint for the city. It's for the team building the world, not the 
 | `places_v2.csv` | Each place: its lot, size class, footprint, floors, and how far it moved from the sketch |
 | `lots_v2.py` | Extracts the lots and fits the places. Size classes and the place-to-class table are at the top |
 | `annotate_v2.py` | Draws the blueprint. District shapes, sketch positions, streets and bridges are tables at the top |
+| `streets_v2.py` | Street geometry for the world builder: a distance field from the drawn street lines (curbs at a fixed offset, so every street is two lanes with smooth curbs) and the lots pulled back behind the sidewalk. Writes into `game/data/world/`; run it after `lots_v2.py`, then rebuild the world |
 | `v1/` | The old generated map (1.4 x 1.2 km, Tiled project, growth history). Archived, not used |
 
 Regenerate everything: `python annotate_v2.py` (it runs `lots_v2.py` too). Needs Python with numpy and Pillow.
@@ -41,3 +42,4 @@ Each place has a size class (`SIZES` in `lots_v2.py`): which lot kinds it can us
 - The Seaborne casino site took a superblock that spans the faint curved streets in the Container Port. That works for a fenced construction site, but those streets don't exist until the casino opens.
 - Carver Commons is about 90 x 42 m. The layout has no larger open space north of Carver Avenue, so the bible's "one real park" is small.
 - The Rail Cut route is drawn by hand. The base layout has no rail line.
+- Service alleys are drawn by hand too (`ALLEYS` in `annotate_v2.py`); so far only the garage apartment's.

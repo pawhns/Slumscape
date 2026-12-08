@@ -220,7 +220,7 @@ The immersive sim showcase.
 
 - **Targets** are real citizen homes and businesses. Each has a schedule, occupancy state, entry points, security and loot.
 - **Casing:** watch from outside to learn the schedule (logged in the notebook). Pizza and taxi jobs reveal interiors.
-- **Entry points:** front door, back door, windows (each floor), fire escape, basement, a pet door, the garage. Keys on hooks, under mats or copied by a locksmith.
+- **Entry points:** front door, back door, windows (each floor), fire escape, basement, a pet door, the garage. Keys on hooks, under mats or copied by a locksmith. The full catalog of entry types, by building type and security tier, is in `18_building_entry_points.md`.
 - **Occupancy:** Empty, Asleep, Awake (see `05_npc_ai.md`). Occupied homes are harder and pay with things empty homes never have: wallets, car keys on the hook, personal documents for blackmail.
 - **Security:** none, alarm sticker (sometimes fake), real alarm with a keypad and a 30-second entry delay, a dog, motion lights, a nosy neighbor.
 - **Loot** has weight and volume and must physically leave the building. Electronics, jewelry, cash in drawers, guns in closets, product in some homes, an iPlod in every third suburban home.

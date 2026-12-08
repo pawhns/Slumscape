@@ -1,0 +1,69 @@
+class_name WorldBuildTuning
+extends Resource
+## Numbers the Phase 3 world builder (tools/build_world.gd) uses to turn design/map/ into chunks.
+## Instance: data/tuning/world_build.tres. 11_technical_architecture.md, World streaming.
+
+@export var chunk_size_m: float = 60.0
+@export var ground_floor_h: float = 3.5
+@export var upper_floor_h: float = 3.2
+@export var curb_h: float = 0.15
+@export var water_level_m: float = -1.0
+@export var quay_height_m: float = 1.0 ## wall face from water up to road level
+@export var container_shed_h: float = 8.0 ## tall single-storey sheds, Container Port only
+
+## District name (as in lots_v2.json "districts") -> Vector2i(min_floors, max_floors) default,
+## used when a lot has no matching place row in places_v2.csv.
+@export var default_floor_ranges: Dictionary = {
+	"MERCER FLATS": Vector2i(2, 3),
+	"THE DOCKS: OLD HARBOR": Vector2i(2, 4),
+	"THE DOCKS: CONTAINER PORT": Vector2i(1, 2),
+}
+
+## District name -> {paper, key, spot, fluoro} Color, from 10_art_direction.md "District palettes".
+## The Docks (Old Harbor and Container Port share one print) has no hex in the bible; picked to
+## match its written description: cool gray-white / deep teal / rust orange / safety yellow.
+@export var district_palettes: Dictionary = {
+	"MERCER FLATS": {
+		"paper": Color("#d6cbb2"), "key": Color("#161a2c"),
+		"spot": Color("#8f3424"), "fluoro": Color("#ff2fa0"),
+	},
+	"THE DOCKS: OLD HARBOR": {
+		"paper": Color("#e8e8e4"), "key": Color("#1a4a4a"),
+		"spot": Color("#b5562a"), "fluoro": Color("#e8c419"),
+	},
+	"THE DOCKS: CONTAINER PORT": {
+		"paper": Color("#e8e8e4"), "key": Color("#1a4a4a"),
+		"spot": Color("#b5562a"), "fluoro": Color("#e8c419"),
+	},
+}
+
+@export var asphalt_color: Color = Color("#3a3a3a")
+@export var concrete_color: Color = Color("#8c8c84")
+@export var gravel_color: Color = Color("#7a7262")
+@export var yard_color: Color = Color("#6b6747") ## block interiors behind the building line: worn grass and dirt
+@export var water_color: Color = Color("#4a7a8c")
+
+## Per-building color jitter (HSV value delta) applied with a seeded RNG keyed on the lot id,
+## so the same lot always gets the same shade (11_technical_architecture.md determinism rule).
+## place name -> hand-built scene placed on that place's lot instead of the builder's mass
+## (Phase 3 hero interiors). Keyed by place so a place moving lots in design/map moves its scene.
+## street_z: which local Z edge faces the street (-1: the z 0 edge, 1: the far +Z edge);
+## back_m: how far the scene reaches behind its origin (the motel's back fence sits at z -2).
+## depth_m (with street_z 1): back fence to street edge, so the scene sits on the street with
+## its yards behind it. back_faces: a place the back turns toward (the motel cut runs that way).
+## driveway: {x, width_m}: a curb cut from the street into the scene's lot at local x.
+## nav_walls: bake the scene's own walls into the street navmesh; without it the lot is one
+## solid footprint (stacked floors confuse the navmesh merge until interiors get their own).
+@export var hero_scenes: Dictionary = {
+	"Harborview Motor Inn": {"scene": "res://scenes/interiors/harborview_motor_inn.tscn", "street_z": 1, "back_m": 2.0,
+		"depth_m": 29.5, "back_faces": "Mercer Park", "nav_walls": true,
+		"driveway": {"x": 11.0, "width_m": 6.0}},
+	"The Carver Arms": {"scene": "res://scenes/interiors/carver_arms.tscn", "street_z": -1, "back_m": 0.0},
+}
+## Drawn buildings in these districts are rows of houses: split into fronts this wide, each with
+## its own floor count (one either side of the row's), parapet height and shade.
+@export var rowhouse_districts: Array[String] = ["MERCER FLATS", "THE DOCKS: OLD HARBOR"]
+@export var rowhouse_width_m: float = 7.0
+@export var rowhouse_parapet_jitter_m: float = 0.6
+@export var rowhouse_color_jitter: float = 0.06
+@export var building_color_jitter: float = 0.12

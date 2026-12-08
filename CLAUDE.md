@@ -32,6 +32,7 @@ The full design lives in `docs/bible/`. It is the source of truth. When code and
 | `15_body_food_training.md` | Player and NPC bodies (Fat and Fit levels), food, workouts and their minigames, gyms |
 | `16_smuggling_and_rackets.md` | The port, factions and their rackets, smuggling, the overseas catalog, port heat |
 | `17_legal_life.md` | Legal jobs and their career ranks, Standing, owning and running businesses, shakedowns, the straight run |
+| `18_building_entry_points.md` | Ways into buildings: structural, underground, rooftop, port, timed, social, key and loud entries, security scaling, neighbors |
 
 ## Repository map
 

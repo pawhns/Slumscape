@@ -96,13 +96,13 @@ floor = 3
 
 [sub_resource type="Resource" id="Resource_5pdr8"]
 script = ExtResource("2_dslk6")
-id = &"bld_b0_0"
+id = &"L13863"
 display_name = "192 Kessler St"
 district = &"district_test"
 block = &"block_0"
 kind = &"residential"
 units = Array[ExtResource("3_6s1gq")]([SubResource("Resource_crj3h"), SubResource("Resource_h0c17"), SubResource("Resource_51k3i"), SubResource("Resource_oh0mv"), SubResource("Resource_iqp54")])
-plan_position = Vector2(25, 28)
+plan_position = Vector2(2049.75, 909.75)
 base_price = 136890
 base_security_tier = 1
 
@@ -130,13 +130,13 @@ max_occupants = 1
 
 [sub_resource type="Resource" id="Resource_svmdi"]
 script = ExtResource("2_dslk6")
-id = &"bld_b0_1"
+id = &"L14172"
 display_name = "102 Kessler St"
 district = &"district_test"
 block = &"block_0"
 kind = &"residential"
 units = Array[ExtResource("3_6s1gq")]([SubResource("Resource_adi3s"), SubResource("Resource_ha7um"), SubResource("Resource_i3ovp"), SubResource("Resource_f6w7k")])
-plan_position = Vector2(55, 28)
+plan_position = Vector2(2099.4, 928.95)
 base_price = 182520
 base_security_tier = 1
 
@@ -166,13 +166,13 @@ max_occupants = 4
 
 [sub_resource type="Resource" id="Resource_d5flr"]
 script = ExtResource("2_dslk6")
-id = &"bld_b0_2"
+id = &"L14144"
 display_name = "158 Kessler St"
 district = &"district_test"
 block = &"block_0"
 kind = &"residential"
 units = Array[ExtResource("3_6s1gq")]([SubResource("Resource_53w6o"), SubResource("Resource_kfq2h"), SubResource("Resource_a0j78"), SubResource("Resource_ufk1j")])
-plan_position = Vector2(85, 28)
+plan_position = Vector2(2022.75, 929.7)
 base_price = 228150
 
 [sub_resource type="Resource" id="Resource_75n8w"]
@@ -187,23 +187,23 @@ floor = 1
 
 [sub_resource type="Resource" id="Resource_rvqew"]
 script = ExtResource("2_dslk6")
-id = &"bld_b0_3"
-display_name = "Sunny Deli Grocery"
+id = &"L15728"
+display_name = "Lucky's Mart"
 district = &"district_test"
 block = &"block_0"
 kind = &"mixed"
 units = Array[ExtResource("3_6s1gq")]([SubResource("Resource_75n8w"), SubResource("Resource_vm22n")])
-plan_position = Vector2(35, 62)
+plan_position = Vector2(2077.2, 1019.55)
 base_price = 91260
 
 [sub_resource type="Resource" id="Resource_iwk2i"]
 script = ExtResource("2_dslk6")
-id = &"bld_b0_4"
+id = &"L14480"
 display_name = "Big Nero's"
 district = &"district_test"
 block = &"block_0"
 kind = &"business"
-plan_position = Vector2(75, 62)
+plan_position = Vector2(2013.9, 950.4)
 base_price = 91260
 base_security_tier = 2
 
@@ -231,13 +231,13 @@ floor = 2
 
 [sub_resource type="Resource" id="Resource_1n2w7"]
 script = ExtResource("2_dslk6")
-id = &"bld_b1_0"
+id = &"L13384"
 display_name = "110 Dock St"
 district = &"district_test"
 block = &"block_1"
 kind = &"residential"
 units = Array[ExtResource("3_6s1gq")]([SubResource("Resource_ouubv"), SubResource("Resource_tqwp4"), SubResource("Resource_6ba3g"), SubResource("Resource_hfl56")])
-plan_position = Vector2(135, 28)
+plan_position = Vector2(2035.04, 889.45)
 base_price = 177060
 base_security_tier = 1
 
@@ -270,13 +270,13 @@ floor = 3
 
 [sub_resource type="Resource" id="Resource_83lll"]
 script = ExtResource("2_dslk6")
-id = &"bld_b1_1"
+id = &"L14171"
 display_name = "170 Dock St"
 district = &"district_test"
 block = &"block_1"
 kind = &"residential"
 units = Array[ExtResource("3_6s1gq")]([SubResource("Resource_66a8o"), SubResource("Resource_8m4gl"), SubResource("Resource_emrex"), SubResource("Resource_rcokg"), SubResource("Resource_qqmbp")])
-plan_position = Vector2(165, 28)
+plan_position = Vector2(2004.45, 929.85)
 base_price = 295100
 base_security_tier = 2
 
@@ -299,13 +299,13 @@ floor = 2
 
 [sub_resource type="Resource" id="Resource_f707g"]
 script = ExtResource("2_dslk6")
-id = &"bld_b1_2"
+id = &"L14390"
 display_name = "218 Dock St"
 district = &"district_test"
 block = &"block_1"
 kind = &"residential"
 units = Array[ExtResource("3_6s1gq")]([SubResource("Resource_gkrc4"), SubResource("Resource_m7uob"), SubResource("Resource_xyext")])
-plan_position = Vector2(195, 28)
+plan_position = Vector2(1997.7, 944.85)
 base_price = 295100
 base_security_tier = 1
 
@@ -322,24 +322,24 @@ floor = 1
 
 [sub_resource type="Resource" id="Resource_c1r0e"]
 script = ExtResource("2_dslk6")
-id = &"bld_b1_3"
-display_name = "The Low Tide Tavern"
+id = &"L14659"
+display_name = "Rusty's"
 district = &"district_test"
 block = &"block_1"
 kind = &"mixed"
 units = Array[ExtResource("3_6s1gq")]([SubResource("Resource_ycsae"), SubResource("Resource_fv17p")])
-plan_position = Vector2(145, 62)
+plan_position = Vector2(2508.56, 961.93)
 base_price = 118040
 base_security_tier = 2
 
 [sub_resource type="Resource" id="Resource_1xml4"]
 script = ExtResource("2_dslk6")
-id = &"bld_b1_4"
-display_name = "Kessler Wash Center"
+id = &"L11862"
+display_name = "Suds 'n' Duds Laundromat"
 district = &"district_test"
 block = &"block_1"
 kind = &"business"
-plan_position = Vector2(185, 62)
+plan_position = Vector2(2042.25, 798.9)
 base_price = 295100
 
 [sub_resource type="Resource" id="Resource_vb1tg"]
@@ -360,13 +360,13 @@ max_occupants = 1
 
 [sub_resource type="Resource" id="Resource_fqbyh"]
 script = ExtResource("2_dslk6")
-id = &"bld_b2_0"
+id = &"L13890"
 display_name = "140 Mercer St"
 district = &"district_test"
 block = &"block_2"
 kind = &"residential"
 units = Array[ExtResource("3_6s1gq")]([SubResource("Resource_vb1tg"), SubResource("Resource_7j4ed"), SubResource("Resource_5kuj2")])
-plan_position = Vector2(245, 28)
+plan_position = Vector2(2001.15, 915)
 base_price = 251680
 base_security_tier = 1
 
@@ -387,13 +387,13 @@ floor = 2
 
 [sub_resource type="Resource" id="Resource_urdj0"]
 script = ExtResource("2_dslk6")
-id = &"bld_b2_1"
+id = &"L13172"
 display_name = "180 Mercer St"
 district = &"district_test"
 block = &"block_2"
 kind = &"residential"
 units = Array[ExtResource("3_6s1gq")]([SubResource("Resource_kmv30"), SubResource("Resource_8fqlg"), SubResource("Resource_dg7do")])
-plan_position = Vector2(275, 28)
+plan_position = Vector2(2098.99, 875.87)
 base_price = 188760
 base_security_tier = 2
 
@@ -427,13 +427,13 @@ max_occupants = 3
 
 [sub_resource type="Resource" id="Resource_i3ocf"]
 script = ExtResource("2_dslk6")
-id = &"bld_b2_2"
+id = &"L15596"
 display_name = "212 Mercer St"
 district = &"district_test"
 block = &"block_2"
 kind = &"residential"
 units = Array[ExtResource("3_6s1gq")]([SubResource("Resource_d26pa"), SubResource("Resource_qrn2x"), SubResource("Resource_thtvy"), SubResource("Resource_62d1e"), SubResource("Resource_g6h80")])
-plan_position = Vector2(305, 28)
+plan_position = Vector2(2038.35, 1013.55)
 base_price = 125840
 
 [sub_resource type="Resource" id="Resource_u58xe"]
@@ -449,23 +449,23 @@ max_occupants = 4
 
 [sub_resource type="Resource" id="Resource_330y5"]
 script = ExtResource("2_dslk6")
-id = &"bld_b2_3"
-display_name = "Gold & Loan"
+id = &"L09609"
+display_name = "Marisol's Pawn & Loan"
 district = &"district_test"
 block = &"block_2"
 kind = &"mixed"
 units = Array[ExtResource("3_6s1gq")]([SubResource("Resource_u58xe"), SubResource("Resource_skg7g")])
-plan_position = Vector2(255, 62)
+plan_position = Vector2(2417.55, 674.55)
 base_price = 188760
 
 [sub_resource type="Resource" id="Resource_dpos6"]
 script = ExtResource("2_dslk6")
-id = &"bld_b2_4"
+id = &"L13361"
 display_name = "Fades by Andre"
 district = &"district_test"
 block = &"block_2"
 kind = &"business"
-plan_position = Vector2(295, 62)
+plan_position = Vector2(2005.95, 885.9)
 base_price = 125840
 base_security_tier = 2
 
@@ -500,13 +500,13 @@ max_occupants = 3
 
 [sub_resource type="Resource" id="Resource_5vk1u"]
 script = ExtResource("2_dslk6")
-id = &"bld_b3_0"
+id = &"L15787"
 display_name = "150 Kessler St"
 district = &"district_test"
 block = &"block_3"
 kind = &"residential"
 units = Array[ExtResource("3_6s1gq")]([SubResource("Resource_dy8sd"), SubResource("Resource_kw407"), SubResource("Resource_tg8tn"), SubResource("Resource_l8iwk"), SubResource("Resource_tjvk8")])
-plan_position = Vector2(25, 118)
+plan_position = Vector2(2056.56, 1019.14)
 base_price = 141180
 base_security_tier = 2
 
@@ -536,13 +536,13 @@ max_occupants = 4
 
 [sub_resource type="Resource" id="Resource_vwml1"]
 script = ExtResource("2_dslk6")
-id = &"bld_b3_1"
+id = &"L14055"
 display_name = "198 Kessler St"
 district = &"district_test"
 block = &"block_3"
 kind = &"residential"
 units = Array[ExtResource("3_6s1gq")]([SubResource("Resource_l3yvc"), SubResource("Resource_q41ky"), SubResource("Resource_l1ipr"), SubResource("Resource_wlsyl")])
-plan_position = Vector2(55, 118)
+plan_position = Vector2(1983.9, 930.75)
 base_price = 235300
 base_security_tier = 2
 
@@ -577,13 +577,13 @@ max_occupants = 1
 
 [sub_resource type="Resource" id="Resource_yguf4"]
 script = ExtResource("2_dslk6")
-id = &"bld_b3_2"
+id = &"L13146"
 display_name = "192 Kessler St"
 district = &"district_test"
 block = &"block_3"
 kind = &"residential"
 units = Array[ExtResource("3_6s1gq")]([SubResource("Resource_2r6wn"), SubResource("Resource_381oo"), SubResource("Resource_15vk2"), SubResource("Resource_smne7"), SubResource("Resource_v2kff")])
-plan_position = Vector2(85, 118)
+plan_position = Vector2(2010.68, 872.43)
 base_price = 94120
 base_security_tier = 1
 
@@ -601,24 +601,24 @@ max_occupants = 1
 
 [sub_resource type="Resource" id="Resource_ougsf"]
 script = ExtResource("2_dslk6")
-id = &"bld_b3_3"
-display_name = "Mercer Wine & Spirits"
+id = &"L13340"
+display_name = "Liquor store, Kessler Ave"
 district = &"district_test"
 block = &"block_3"
 kind = &"mixed"
 units = Array[ExtResource("3_6s1gq")]([SubResource("Resource_ir0ir"), SubResource("Resource_ek5d8")])
-plan_position = Vector2(35, 152)
+plan_position = Vector2(2169, 880.5)
 base_price = 235300
 base_security_tier = 2
 
 [sub_resource type="Resource" id="Resource_m3pg7"]
 script = ExtResource("2_dslk6")
-id = &"bld_b3_4"
-display_name = "Napoli Slice"
+id = &"L14294"
+display_name = "Big Nero's Pizza"
 district = &"district_test"
 block = &"block_3"
 kind = &"business"
-plan_position = Vector2(75, 152)
+plan_position = Vector2(2290.5, 941.85)
 base_price = 235300
 base_security_tier = 1
 
@@ -654,13 +654,13 @@ max_occupants = 4
 
 [sub_resource type="Resource" id="Resource_b3r2w"]
 script = ExtResource("2_dslk6")
-id = &"bld_b4_0"
+id = &"L15920"
 display_name = "118 Dock St"
 district = &"district_test"
 block = &"block_4"
 kind = &"residential"
 units = Array[ExtResource("3_6s1gq")]([SubResource("Resource_ywkjs"), SubResource("Resource_nfcw7"), SubResource("Resource_emj0t"), SubResource("Resource_6heii"), SubResource("Resource_wckih")])
-plan_position = Vector2(135, 118)
+plan_position = Vector2(2071.95, 1030.35)
 base_price = 111020
 base_security_tier = 1
 
@@ -683,24 +683,24 @@ max_occupants = 3
 
 [sub_resource type="Resource" id="Resource_3wsnv"]
 script = ExtResource("2_dslk6")
-id = &"bld_b4_1"
+id = &"L12813"
 display_name = "106 Dock St"
 district = &"district_test"
 block = &"block_4"
 kind = &"residential"
 units = Array[ExtResource("3_6s1gq")]([SubResource("Resource_5na23"), SubResource("Resource_wx7oc"), SubResource("Resource_7exhx")])
-plan_position = Vector2(165, 118)
+plan_position = Vector2(2105.66, 856.87)
 base_price = 111020
 base_security_tier = 2
 
 [sub_resource type="Resource" id="Resource_7r60v"]
 script = ExtResource("2_dslk6")
-id = &"bld_b4_2"
+id = &"L15839"
 display_name = "Mercer Park court"
 district = &"district_test"
 block = &"block_4"
 kind = &"civic"
-plan_position = Vector2(195, 118)
+plan_position = Vector2(2032.65, 1025.1)
 base_price = 222040
 
 [sub_resource type="Resource" id="Resource_l31o2"]
@@ -716,23 +716,23 @@ max_occupants = 1
 
 [sub_resource type="Resource" id="Resource_h5m2u"]
 script = ExtResource("2_dslk6")
-id = &"bld_b4_3"
+id = &"L13207"
 display_name = "The Low Tide Tavern"
 district = &"district_test"
 block = &"block_4"
 kind = &"mixed"
 units = Array[ExtResource("3_6s1gq")]([SubResource("Resource_l31o2"), SubResource("Resource_i0a2p")])
-plan_position = Vector2(145, 152)
+plan_position = Vector2(2127.06, 870.64)
 base_price = 277550
 
 [sub_resource type="Resource" id="Resource_8pxl0"]
 script = ExtResource("2_dslk6")
-id = &"bld_b4_4"
-display_name = "Ca$h Now"
+id = &"L16590"
+display_name = "Check-cashing place"
 district = &"district_test"
 block = &"block_4"
 kind = &"business"
-plan_position = Vector2(185, 152)
+plan_position = Vector2(1957.35, 1069.2)
 base_price = 111020
 base_security_tier = 2
 
@@ -764,13 +764,13 @@ max_occupants = 4
 
 [sub_resource type="Resource" id="Resource_lijxv"]
 script = ExtResource("2_dslk6")
-id = &"bld_b5_0"
+id = &"L15306"
 display_name = "158 Mercer St"
 district = &"district_test"
 block = &"block_5"
 kind = &"residential"
 units = Array[ExtResource("3_6s1gq")]([SubResource("Resource_gan66"), SubResource("Resource_y8t6n"), SubResource("Resource_eeo14"), SubResource("Resource_dwkgw"), SubResource("Resource_c834y")])
-plan_position = Vector2(245, 118)
+plan_position = Vector2(1990.5, 997.2)
 base_price = 262600
 base_security_tier = 2
 
@@ -799,13 +799,13 @@ max_occupants = 1
 
 [sub_resource type="Resource" id="Resource_dnxs1"]
 script = ExtResource("2_dslk6")
-id = &"bld_b5_1"
+id = &"L12620"
 display_name = "162 Mercer St"
 district = &"district_test"
 block = &"block_5"
 kind = &"residential"
 units = Array[ExtResource("3_6s1gq")]([SubResource("Resource_4acd1"), SubResource("Resource_xjjb7"), SubResource("Resource_ft6lc"), SubResource("Resource_5oitw")])
-plan_position = Vector2(275, 118)
+plan_position = Vector2(2054.7, 844.65)
 base_price = 262600
 base_security_tier = 2
 
@@ -841,13 +841,13 @@ max_occupants = 3
 
 [sub_resource type="Resource" id="Resource_g6xgg"]
 script = ExtResource("2_dslk6")
-id = &"bld_b5_2"
+id = &"L15867"
 display_name = "218 Mercer St"
 district = &"district_test"
 block = &"block_5"
 kind = &"residential"
 units = Array[ExtResource("3_6s1gq")]([SubResource("Resource_yrdmq"), SubResource("Resource_ilndi"), SubResource("Resource_i0h0m"), SubResource("Resource_1rfvs"), SubResource("Resource_vx4iw")])
-plan_position = Vector2(305, 118)
+plan_position = Vector2(2097.15, 1031.25)
 base_price = 131300
 base_security_tier = 2
 
@@ -864,32 +864,32 @@ floor = 1
 
 [sub_resource type="Resource" id="Resource_6tlqr"]
 script = ExtResource("2_dslk6")
-id = &"bld_b5_3"
+id = &"L13265"
 display_name = "Quick Stop Food Mart"
 district = &"district_test"
 block = &"block_5"
 kind = &"mixed"
 units = Array[ExtResource("3_6s1gq")]([SubResource("Resource_xheiy"), SubResource("Resource_8rmum")])
-plan_position = Vector2(255, 152)
+plan_position = Vector2(2148.75, 887.4)
 base_price = 196950
 base_security_tier = 1
 
 [sub_resource type="Resource" id="Resource_dk14b"]
 script = ExtResource("2_dslk6")
-id = &"bld_b5_4"
+id = &"L15140"
 display_name = "Mel's Breakfast"
 district = &"district_test"
 block = &"block_5"
 kind = &"business"
-plan_position = Vector2(295, 152)
+plan_position = Vector2(1974.6, 990)
 base_price = 131300
 
 [sub_resource type="Resource" id="Resource_d5atu"]
 script = ExtResource("4_aeby5")
-id = &"biz_bld_b0_3"
+id = &"biz_L15728"
 display_name = "Sunny Deli Grocery"
 kind = &"bodega"
-building = &"bld_b0_3"
+building = &"L15728"
 price = 91260
 legal_income_range = Vector2i(260, 380)
 daily_costs = 300
@@ -898,10 +898,10 @@ staff_roles = Array[StringName]([&"staff", &"staff", &"staff"])
 
 [sub_resource type="Resource" id="Resource_43qna"]
 script = ExtResource("4_aeby5")
-id = &"biz_bld_b0_4"
+id = &"biz_L14480"
 display_name = "Big Nero's"
 kind = &"diner"
-building = &"bld_b0_4"
+building = &"L14480"
 price = 91260
 legal_income_range = Vector2i(320, 460)
 daily_costs = 380
@@ -910,10 +910,10 @@ staff_roles = Array[StringName]([&"staff", &"staff", &"staff", &"staff", &"staff
 
 [sub_resource type="Resource" id="Resource_331be"]
 script = ExtResource("4_aeby5")
-id = &"biz_bld_b1_3"
+id = &"biz_L14659"
 display_name = "The Low Tide Tavern"
 kind = &"bar"
-building = &"bld_b1_3"
+building = &"L14659"
 price = 118040
 legal_income_range = Vector2i(300, 520)
 daily_costs = 390
@@ -922,10 +922,10 @@ staff_roles = Array[StringName]([&"staff", &"staff", &"staff", &"staff"])
 
 [sub_resource type="Resource" id="Resource_n2wax"]
 script = ExtResource("4_aeby5")
-id = &"biz_bld_b1_4"
+id = &"biz_L11862"
 display_name = "Kessler Wash Center"
 kind = &"laundromat"
-building = &"bld_b1_4"
+building = &"L11862"
 price = 295100
 legal_income_range = Vector2i(160, 240)
 daily_costs = 190
@@ -934,10 +934,10 @@ staff_roles = Array[StringName]([&"staff", &"staff"])
 
 [sub_resource type="Resource" id="Resource_h6vh3"]
 script = ExtResource("4_aeby5")
-id = &"biz_bld_b2_3"
+id = &"biz_L09609"
 display_name = "Gold & Loan"
 kind = &"pawn_shop"
-building = &"bld_b2_3"
+building = &"L09609"
 price = 188760
 legal_income_range = Vector2i(200, 360)
 daily_costs = 260
@@ -946,10 +946,10 @@ staff_roles = Array[StringName]([&"staff", &"staff"])
 
 [sub_resource type="Resource" id="Resource_pwa37"]
 script = ExtResource("4_aeby5")
-id = &"biz_bld_b2_4"
+id = &"biz_L13361"
 display_name = "Fades by Andre"
 kind = &"barber"
-building = &"bld_b2_4"
+building = &"L13361"
 price = 125840
 legal_income_range = Vector2i(150, 230)
 daily_costs = 180
@@ -957,10 +957,10 @@ staff_roles = Array[StringName]([&"staff", &"staff", &"staff"])
 
 [sub_resource type="Resource" id="Resource_8b0go"]
 script = ExtResource("4_aeby5")
-id = &"biz_bld_b3_3"
+id = &"biz_L13340"
 display_name = "Mercer Wine & Spirits"
 kind = &"liquor_store"
-building = &"bld_b3_3"
+building = &"L13340"
 price = 235300
 legal_income_range = Vector2i(280, 400)
 daily_costs = 320
@@ -969,10 +969,10 @@ staff_roles = Array[StringName]([&"staff", &"staff", &"staff"])
 
 [sub_resource type="Resource" id="Resource_klhrl"]
 script = ExtResource("4_aeby5")
-id = &"biz_bld_b3_4"
+id = &"biz_L14294"
 display_name = "Napoli Slice"
 kind = &"pizzeria"
-building = &"bld_b3_4"
+building = &"L14294"
 price = 235300
 legal_income_range = Vector2i(300, 420)
 daily_costs = 350
@@ -981,10 +981,10 @@ staff_roles = Array[StringName]([&"staff", &"staff", &"staff", &"staff", &"staff
 
 [sub_resource type="Resource" id="Resource_txydr"]
 script = ExtResource("4_aeby5")
-id = &"biz_bld_b4_3"
+id = &"biz_L13207"
 display_name = "The Low Tide Tavern"
 kind = &"bar"
-building = &"bld_b4_3"
+building = &"L13207"
 price = 277550
 legal_income_range = Vector2i(300, 520)
 daily_costs = 390
@@ -993,10 +993,10 @@ staff_roles = Array[StringName]([&"staff", &"staff", &"staff", &"staff"])
 
 [sub_resource type="Resource" id="Resource_ssw8i"]
 script = ExtResource("4_aeby5")
-id = &"biz_bld_b4_4"
+id = &"biz_L16590"
 display_name = "Ca$h Now"
 kind = &"check_cashing"
-building = &"bld_b4_4"
+building = &"L16590"
 price = 111020
 legal_income_range = Vector2i(220, 320)
 daily_costs = 260
@@ -1004,10 +1004,10 @@ staff_roles = Array[StringName]([&"staff", &"staff"])
 
 [sub_resource type="Resource" id="Resource_gcd4h"]
 script = ExtResource("4_aeby5")
-id = &"biz_bld_b5_3"
+id = &"biz_L13265"
 display_name = "Quick Stop Food Mart"
 kind = &"bodega"
-building = &"bld_b5_3"
+building = &"L13265"
 price = 196950
 legal_income_range = Vector2i(260, 380)
 daily_costs = 300
@@ -1016,10 +1016,10 @@ staff_roles = Array[StringName]([&"staff", &"staff", &"staff"])
 
 [sub_resource type="Resource" id="Resource_wrs5i"]
 script = ExtResource("4_aeby5")
-id = &"biz_bld_b5_4"
+id = &"biz_L15140"
 display_name = "Mel's Breakfast"
 kind = &"diner"
-building = &"bld_b5_4"
+building = &"L15140"
 price = 131300
 legal_income_range = Vector2i(320, 460)
 daily_costs = 380
