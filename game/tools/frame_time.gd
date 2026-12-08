@@ -13,6 +13,8 @@ func _initialize() -> void:
 
 
 func _run() -> void:
+	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED) # else the average just reads the 60 fps cap
+	Engine.max_fps = 0
 	DisplayServer.window_set_size(Vector2i(3840, 2160) if OS.get_cmdline_user_args().has("--4k") else Vector2i(1920, 1080))
 	# Untyped: a -s script compiles before the autoloads that City uses exist.
 	var city: Node3D = load("res://scenes/world/city.tscn").instantiate()
