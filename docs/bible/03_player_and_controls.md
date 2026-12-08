@@ -63,7 +63,8 @@ Full remapping is required. Defaults:
 | Look | Mouse | Right stick |
 | Jog / walk toggle | Caps Lock | Click left stick (tap) |
 | Sprint | Shift (hold) | Click left stick (hold) |
-| Crouch | C (toggle), Ctrl (hold) | B |
+| Crouch | Z (toggle), Ctrl (hold) | B |
+| Zoom (squint down the street, eases in; look slows to match) | C (hold) | None by default (remappable) |
 | Jump / mantle | Space | A |
 | Lean left / right | Q / E | LB / RB (hold) |
 | Interact / use | F (tap) | X (tap) |

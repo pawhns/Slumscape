@@ -39,6 +39,7 @@ var _sprint_press_t: float = -1.0
 var _jump_buffer: float = 0.0
 var _stride: float = 0.0
 var _bob_t: float = 0.0
+var _zoom: float = 0.0 ## 0 normal, 1 fully zoomed (hold zoom)
 var _fall_top: float = 0.0
 var _was_on_floor: bool = true
 var _floor_y: float = 0.0 ## last ground height, so a jump does not stretch mantle reach
@@ -111,7 +112,8 @@ func set_volume(kind: StringName, area: Area3D, inside: bool) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED and not input_locked:
 		var m: InputEventMouseMotion = event
-		var sens: float = tuning.mouse_sensitivity * float(Settings.values.get("mouse_sensitivity", 1.0))
+		# Slower look while zoomed, so the view moves the same on screen.
+		var sens: float = tuning.mouse_sensitivity * float(Settings.values.get("mouse_sensitivity", 1.0)) * lerpf(1.0, tuning.zoom_fov_scale, _zoom)
 		_look(-m.relative.x * sens, -m.relative.y * sens * (-1.0 if Settings.values.get("invert_y", false) else 1.0))
 		using_pad = false
 	elif event is InputEventJoypadButton or event is InputEventJoypadMotion:
@@ -436,7 +438,9 @@ func _update_camera(delta: float) -> void:
 	var bob: float = sin(_bob_t * TAU / tuning.stride_m) * tuning.bob_amount * bob_scale * clampf(Vector2(velocity.x, velocity.z).length() / tuning.jog_speed, 0.0, 1.5)
 	head.position.y = move_toward(head.position.y, head_y, (tuning.head_height - tuning.crouch_head_height) / tuning.crouch_blend_time * delta)
 	camera.position.y = bob
-	camera.fov = float(Settings.values.get("fov", tuning.fov))
+	# Hold to zoom: just the eyes squinting down the street, so it eases in and out.
+	_zoom = move_toward(_zoom, 1.0 if Input.is_action_pressed("zoom") else 0.0, delta / tuning.zoom_time)
+	camera.fov = float(Settings.values.get("fov", tuning.fov)) * lerpf(1.0, tuning.zoom_fov_scale, smoothstep(0.0, 1.0, _zoom))
 	var want: float = 0.0
 	if Settings.is_toggle("lean_left") or Settings.is_toggle("lean_right"):
 		want = float(_lean_toggle)

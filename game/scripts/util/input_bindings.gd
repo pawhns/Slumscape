@@ -21,7 +21,8 @@ const DEFAULTS: Dictionary = {
 	"look_down": [{"t": AXIS, "code": JOY_AXIS_RIGHT_Y, "dir": 1}],
 	"jog_toggle": [{"t": KEY, "code": KEY_CAPSLOCK}, {"t": JOY, "code": JOY_BUTTON_LEFT_STICK}],
 	"sprint": [{"t": KEY, "code": KEY_SHIFT}, {"t": JOY, "code": JOY_BUTTON_LEFT_STICK}],
-	"crouch_toggle": [{"t": KEY, "code": KEY_C}, {"t": JOY, "code": JOY_BUTTON_B}],
+	"crouch_toggle": [{"t": KEY, "code": KEY_Z}, {"t": JOY, "code": JOY_BUTTON_B}],
+	"zoom": [{"t": KEY, "code": KEY_C}], ## no pad default: every button is taken; remappable
 	"crouch_hold": [{"t": KEY, "code": KEY_CTRL}],
 	"jump": [{"t": KEY, "code": KEY_SPACE}, {"t": JOY, "code": JOY_BUTTON_A}],
 	"lean_left": [{"t": KEY, "code": KEY_Q}, {"t": JOY, "code": JOY_BUTTON_LEFT_SHOULDER}],

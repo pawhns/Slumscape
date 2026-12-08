@@ -56,6 +56,8 @@ extends Resource
 @export var crouch_head_height: float = 1.0
 @export var crouch_blend_time: float = 0.2
 @export var fov: float = 75.0
+@export var zoom_fov_scale: float = 0.45 ## held zoom narrows the view to this share of the fov
+@export var zoom_time: float = 0.18 ## seconds to ease fully in or out
 @export var lean_angle_deg: float = 25.0
 @export var lean_offset_m: float = 0.35
 @export var lean_time: float = 0.15
