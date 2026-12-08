@@ -45,4 +45,6 @@ shader_parameter/base_grime = null
 shader_parameter/base_grime_h = null
 shader_parameter/eave_grime = null
 shader_parameter/eave_grime_h = null
+shader_parameter/drip_len_m = null
+shader_parameter/drip_dark = null
 shader_parameter/grime_tint = null

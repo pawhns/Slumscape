@@ -49,6 +49,7 @@ Ground surfaces get the lightest lines, because cracks and seams inked as hard a
 - **Litter:** wrappers in the gutters.
 - **Density:** a sidewalk stain or litter piece every 4 to 11 m, oil in the lanes every 3 to 9 m.
 - **Rendering:** decals use polygon offset and don't write depth.
+- **In the whitebox:** soot and drips are drawn in the wall shader; stains, spots, oil and litter share one atlas (`decal_grime_atlas.png`, a row per kind, four variants each) and are scattered along the street centre lines (`game/scripts/util/grime_decals.gd`, densities and sizes in the build tuning). Atlases are 4x4 grids of 128 px cells; the style gate holds the PS2 size rule per cell and counts ink only over a decal's visible texels.
 
 **Low Tide grade (decided 2026-12-07, after a study of HOOD's frames):** the frame is unified by a few global passes instead of stacked effects.
 - **Half resolution:** the 3D view renders at 50% and scales up bilinear, so every surface carries the same level of detail and the baked ink sits inside the paint instead of on top of it.

@@ -78,7 +78,7 @@ These are the working rules this bible is built on. They are paraphrased from wi
 - No combat-centered gameplay. Fights exist, are short and costly, and are usually the worst option.
 - No real drug synthesis or real recipes. Products and recipes are fictional and exist only as game mechanics.
 - No multiplayer at launch.
-- No procedural city layout. The map is hand-built; interiors of minor buildings are furnished procedurally.
+- No procedural city layout. The map is hand-built; interiors of minor buildings are furnished procedurally from preset slots, with the same seed in every playthrough, so the whole city is learnable.
 - No microtransactions.
 
 ## Working title and naming

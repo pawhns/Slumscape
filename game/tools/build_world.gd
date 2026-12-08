@@ -30,6 +30,7 @@ const SURFACE_TEXTURES: Dictionary = {"asphalt_tex": "asphalt_road", "sidewalk_t
 	"curb_tex": "curb_concrete", "concrete_tex": "concrete_block", "roof_tex": "roof_tar",
 	"wall_brick_red": "brick_red", "wall_brick_brown": "brick_brown", "wall_clapboard": "clapboard_painted",
 	"wall_block": "concrete_block", "wall_motel": "motel_block_painted", "window_tex": "window_frame", "door_tex": "door_wood"}
+const DECAL_MATERIAL_PATH: String = "res://data/world/grime_decals.tres"
 const ROAD_TOP_M: float = 0.05 ## asphalt slabs are centred on y = 0
 const NAV_BORDER_M: float = 2.0
 const HERO_SOLID_M: float = 0.6 ## hero parts taller than this block paths in the chunks around it
@@ -49,6 +50,8 @@ var _rail: RailCut
 var _lanes: Array = [] ## [a: Vector2, b: Vector2, half_width] alleys and driveways: road level, no sidewalk
 var _footprints: Array = [] ## {rect: Rect2, pts: PackedVector3Array} of every drawn building, for navmesh obstructions
 var _marks: RoadMarks
+var _decals: GrimeDecals
+var _decal_material: StandardMaterial3D
 var _material: ShaderMaterial
 var _nav_heroes: Array = [] ## heroes with nav_walls, all of them: one can spill into the chunks around its own
 var _place_centres: Dictionary = {} ## place name -> lot centre in map px, for heroes that face a place
@@ -154,6 +157,8 @@ func _build() -> void:
 	var nz: int = int(ceil((max_z - offset_z) / cs)) + 1
 
 	_marks = RoadMarks.new(field_meta.lines, tuning, Vector2(offset_x, offset_z), ROAD_TOP_M)
+	_decals = GrimeDecals.new(field_meta.lines, tuning, Vector2(offset_x, offset_z),
+		func(x: float, z: float, want: String) -> float: return _surface_y(img, m_per_px, x, z, want, tuning, float(field_meta.building_line_m)))
 	var by_chunk: Dictionary = {}
 	for lot in launch_lots:
 		var ix: int = int(floor((float(lot.cx) * m_per_px - offset_x) / cs))
@@ -432,6 +437,11 @@ func _build_chunk(ix: int, iz: int, chunk_ox: float, chunk_oz: float, cs: float,
 		# Plain blocks and yards: the sidewalk mask above already covers them.
 
 	var mesh: ArrayMesh = st.commit()
+	var dst := SurfaceTool.new()
+	dst.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var has_decals: bool = _decals.build(dst, ix, iz)
+	if has_decals:
+		dst.commit(mesh)
 	var mesh_path: String = "res://scenes/world/chunks/chunk_%d_%d_base.res" % [ix, iz]
 	ResourceSaver.save(mesh, mesh_path)
 	mesh = load(mesh_path)
@@ -442,7 +452,9 @@ func _build_chunk(ix: int, iz: int, chunk_ox: float, chunk_oz: float, cs: float,
 	var mi := MeshInstance3D.new()
 	mi.name = "Geometry"
 	mi.mesh = mesh
-	mi.material_override = _surface_material(tuning)
+	mi.set_surface_override_material(0, _surface_material(tuning))
+	if has_decals:
+		mi.set_surface_override_material(1, _grime_material())
 	chunk_root.add_child(mi)
 
 	var collision_root := Node3D.new()
@@ -554,6 +566,35 @@ func _surface_material(tuning: WorldBuildTuning) -> ShaderMaterial:
 	ResourceSaver.save(_material, MATERIAL_PATH)
 	_material = load(MATERIAL_PATH)
 	return _material
+
+
+## The decal kit's one material: alpha blended, no depth write, so decals never fight the ground.
+func _grime_material() -> StandardMaterial3D:
+	if _decal_material:
+		return _decal_material
+	var m := StandardMaterial3D.new()
+	m.albedo_texture = load("res://assets/textures/decal_grime_atlas.png")
+	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	m.depth_draw_mode = BaseMaterial3D.DEPTH_DRAW_DISABLED
+	m.cull_mode = BaseMaterial3D.CULL_DISABLED
+	m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST_WITH_MIPMAPS
+	m.diffuse_mode = BaseMaterial3D.DIFFUSE_LAMBERT
+	m.specular_mode = BaseMaterial3D.SPECULAR_DISABLED
+	m.roughness = 1.0
+	ResourceSaver.save(m, DECAL_MATERIAL_PATH)
+	_decal_material = load(DECAL_MATERIAL_PATH)
+	return _decal_material
+
+
+## Top of the road ("road") or sidewalk ("walk") at x, z, or NAN where that surface isn't.
+func _surface_y(img: Image, m_per_px: float, x: float, z: float, want: String, tuning: WorldBuildTuning, building_line: float) -> float:
+	if not _is_land(img, int(x / m_per_px), int(z / m_per_px)) or _rail.cuts_ground(Vector2(x, z)):
+		return NAN
+	var dist: float = _curbs.distance_at(int((x - _curbs.origin.x) / _curbs.cell), int((z - _curbs.origin.y) / _curbs.cell))
+	var v: float = minf(dist - _curbs.road_m, minf(_rail.walk_edge(Vector2(x, z)), _lane_edge(Vector2(x, z))))
+	if want == "road":
+		return ROAD_TOP_M if v < -0.3 else NAN
+	return tuning.curb_h if v > 0.3 and dist < building_line - 0.3 else NAN
 
 
 func _add_hero_obstructions(source: NavigationMeshSourceGeometryData3D, h: Dictionary, parent: Node3D) -> void:

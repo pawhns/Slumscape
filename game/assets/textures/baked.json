@@ -34,6 +34,11 @@
   "preset": "sidewalk",
   "style": []
  },
+ "decal_grime_atlas.png": {
+  "md5": "e607ccfc3ec73be59ae3e40dd068f1f6",
+  "preset": "default",
+  "style": []
+ },
  "door_wood.png": {
   "md5": "98eb072ba2f72d50c29aefa0dc53b9e7",
   "preset": "default",

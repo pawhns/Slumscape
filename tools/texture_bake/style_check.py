@@ -20,20 +20,25 @@ def _lum(a):
     return (0.299 * a[..., 0] + 0.587 * a[..., 1] + 0.114 * a[..., 2]) / 255.0
 
 
-def ink_cover(src, p, edge_map):
-    """Share of texels the bake inks at over 60% of the preset's line strength, from its own edge map."""
+def ink_cover(src, p, edge_map, seen=None):
+    """Share of texels the bake inks at over 60% of the preset's line strength, from its own edge map.
+    seen: for decals, the texels with any alpha; the clear background doesn't count."""
     if p['line'] <= 0:
         return None
-    return float((np.clip((edge_map - p['edge']) * 3, 0, 1) > 0.6).mean())
+    inked = np.clip((edge_map - p['edge']) * 3, 0, 1) > 0.6
+    return float(inked[seen].mean()) if seen is not None and seen.any() else float(inked.mean())
 
 
 def check(name, src, baked, p, edge_map):
     """Problems with one texture, as readable strings; empty when it matches the look."""
     problems = []
     w, h = src.size
+    if 'atlas' in name.lower():  # an atlas of 128 px cells in a 4x4 grid: the PS2 rule holds per cell
+        w, h = w // 4, h // 4
     if not (SIZE_PX[0] <= w <= SIZE_PX[1] and SIZE_PX[0] <= h <= SIZE_PX[1]):
         problems.append(f'{w}x{h} px: PS2 textures are {SIZE_PX[0]} to {SIZE_PX[1]} px')
-    cover = ink_cover(src, p, edge_map)
+    seen = np.asarray(baked)[..., 3] > 0 if baked.mode == 'RGBA' else None
+    cover = ink_cover(src, p, edge_map, seen)
     if cover is not None and not INK_COVER[0] <= cover <= INK_COVER[1]:
         problems.append(f'{cover:.1%} inked: give mortar, joints, cracks and seams a clear value step '
                         f'so the bake inks them ({INK_COVER[0]:.0%} to {INK_COVER[1]:.0%})')

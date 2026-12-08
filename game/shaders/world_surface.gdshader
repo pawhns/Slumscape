@@ -37,6 +37,8 @@ uniform float base_grime = 0.38;
 uniform float base_grime_h = 1.4;
 uniform float eave_grime = 0.28;
 uniform float eave_grime_h = 0.9;
+uniform float drip_len_m = 1.1;      // streaks under each sill (10_art_direction.md, Grime decal kit: drips)
+uniform float drip_dark = 0.32;
 uniform vec3 grime_tint = vec3(0.92, 0.96, 1.0); // darkens blue most, so grime reads warm
 
 varying vec3 world_pos;
@@ -92,6 +94,27 @@ vec4 opening(vec2 face, vec2 size) {
 	return vec4(0.0);
 }
 
+// Darkening from rain streaks running down from the sill of this bay's window; 0 elsewhere.
+float drip(vec2 face, vec2 size) {
+	if (size.x < 2.0) return 0.0;
+	float bays = max(1.0, floor(size.x / bay_m));
+	float bw = size.x / bays;
+	float bay = floor(face.x / bw);
+	float bx = face.x - (bay + 0.5) * bw;
+	float y = face.y - floor_base_m;
+	float floor_i = y < ground_floor_h ? 0.0 : 1.0 + floor((y - ground_floor_h) / upper_floor_h);
+	float floor_y0 = floor_i == 0.0 ? 0.0 : ground_floor_h + (floor_i - 1.0) * upper_floor_h;
+	if (floor_y0 + (floor_i == 0.0 ? ground_floor_h : upper_floor_h) > size.y - floor_base_m + 0.05) return 0.0;
+	float seed = hash(vec2(bay, floor(size.x * 7.0) + floor(size.y * 3.0)));
+	if (floor_i == 0.0 && seed < door_chance) return 0.0; // a door, no sill
+	float below = sill_m - (y - floor_y0); // metres under the sill
+	if (abs(bx) > window_w * 0.55 || below < 0.0) return 0.0;
+	// One streak per 7 cm column, each its own length, fading as it runs down.
+	float col = floor(bx / 0.07);
+	float len = drip_len_m * (0.25 + 0.75 * hash(vec2(col, bay + floor_i * 17.0)));
+	return below < len ? drip_dark * (1.0 - below / len) * step(0.35, hash(vec2(col * 3.1, floor_i))) : 0.0;
+}
+
 void fragment() {
 	int id = int(round(COLOR.a * 255.0));
 	float shade = COLOR.r * 2.0; // textured surfaces carry a grey shade around 0.5
@@ -117,6 +140,7 @@ void fragment() {
 			float wob = 0.75 + 0.25 * sin(UV.x * 2.3 + sin(UV.x * 0.7) * 2.0);
 			float g = base_grime * (1.0 - smoothstep(0.0, base_grime_h * wob, UV.y - floor_base_m))
 				+ eave_grime * smoothstep(UV2.y - eave_grime_h * wob, UV2.y, UV.y);
+			g += drip(UV, UV2) * (1.0 - o.a);
 			c *= 1.0 - g * grime_tint;
 		}
 	} else {

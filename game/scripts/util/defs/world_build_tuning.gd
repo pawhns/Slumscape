@@ -78,7 +78,7 @@ extends Resource
 @export_group("Road markings")
 @export var lane_yellow: Color = Color("#b8963a") ## worn paint, kept under the saturation the textures allow
 @export var lane_white: Color = Color("#c9c6bc")
-@export var mark_w_m: float = 0.1
+@export var mark_w_m: float = 0.15 ## real paint is 10 to 15 cm; 10 breaks up at half render scale
 @export var centre_gap_m: float = 0.1 ## between the two yellow lines
 @export var mark_min_half_m: float = 3.5 ## narrower roads are one lane and get no centre line
 @export var multi_lane_half_m: float = 6.5 ## wider roads get white lane dashes
@@ -88,3 +88,13 @@ extends Resource
 @export var crosswalk_len_m: float = 3.0
 @export var crosswalk_stripe_m: float = 0.45
 @export var crosswalk_pitch_m: float = 1.0
+
+@export_group("Grime decals")
+@export var decal_seed: int = 3301
+@export var sidewalk_m: float = 2.5 ## curb to building line, as streets_v2.py lays it
+@export var oil_step_m: Vector2 = Vector2(3.0, 9.0) ## min and max gap between oil drips in a lane
+@export var walk_step_m: Vector2 = Vector2(4.0, 11.0) ## min and max gap between sidewalk stains or litter
+@export var litter_share: float = 0.35 ## of the sidewalk-side pieces, how many are gutter litter
+@export var oil_size_m: Vector2 = Vector2(0.9, 1.8) ## across, along
+@export var stain_size_m: Vector2 = Vector2(1.8, 1.8)
+@export var litter_size_m: Vector2 = Vector2(1.0, 1.0)

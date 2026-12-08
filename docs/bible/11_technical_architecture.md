@@ -155,7 +155,7 @@ func load_state(data: Dictionary) -> void
 - The city is split into **chunks** of about 60 x 60 m (a block or two). Each chunk is a scene with its own static geometry, navmesh and props.
 - Chunks within 200 m load in the background with `ResourceLoader.load_threaded_request`; chunks beyond 260 m unload. The load point leads the player along their velocity (up to 3 s ahead), so driving at 20 m/s never outruns loading.
 - Each chunk is two scenes: generated geometry (`chunk_<x>_<y>_base.tscn`, rewritten by the world builder from `design/map/`) and hand or agent work on top (`chunk_<x>_<y>_dress.tscn`, never touched by the builder), so a map change never wipes art.
-- **Interiors:** hero interiors are scenes loaded when the player approaches their entrance. Minor interiors are assembled from room templates, seeded by building id so they are identical on every visit, and their state (moved objects, taken loot, broken windows) is stored in the building record.
+- **Interiors:** hero interiors are scenes loaded when the player approaches their entrance. Minor interiors are assembled from room templates: each template has preset slots (counter, shelf, bedside, floor clutter) filled from random pools, seeded by building id only, never by the save, so every unit is identical on every visit and in every playthrough (decided by the developer, 2026-12-07: players learn the city and its cool spots, like a static map, while thousands of units still differ), and their state (moved objects, taken loot, broken windows) is stored in the building record.
 - Doors to interiors are seamless: no loading screens. If an interior is not loaded in time, the door stays "stuck" for a moment with a rattle sound instead of showing a loading screen.
 
 ## Performance budgets
