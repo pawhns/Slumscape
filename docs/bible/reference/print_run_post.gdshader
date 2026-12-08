@@ -22,7 +22,7 @@ uniform float gamma_crush = 1.12;
 uniform vec3 shadow_tone = vec3(0.90, 0.98, 1.04);
 uniform vec3 highlight_tone = vec3(1.06, 1.00, 0.88);
 uniform float saturation = 1.08;
-uniform float grain_amount = 0.075;      // film grain, 10_art_direction.md The look
+uniform float grain_amount = 0.06;       // film grain, 10_art_direction.md The look
 uniform float vignette = 0.12;
 uniform float banding = 64.0;             // PS2-ish colour steps; 0 disables
 

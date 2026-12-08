@@ -57,7 +57,7 @@ Ground surfaces get the lightest lines, because cracks and seams inked as hard a
 **Post (light):**
 - **Silhouette lines:** linework from depth and normals at 85% opacity.
 - **Grade:** gamma 1.12 to crush blacks, teal shadows (0.90, 0.98, 1.04) and sodium highlights (1.06, 1.0, 0.88).
-- **Grain:** saturation x1.08 with film grain at 7.5%, plus low-frequency mottling and smudges.
+- **Grain:** saturation x1.08 with film grain at 6%, plus low-frequency mottling and smudges.
 - **Print touches:** faint misregistration (1.4 px at 1080p) and an 18% paper tint.
 - **Corners:** edge burn darkens toward the corners.
 
@@ -74,7 +74,7 @@ The locked look runs in Godot 4.5.1 (Forward+). The test project is `reference/g
 **Post (`print_run_post.gdshader`):** a 2 by 2 quad parented to the camera, with an unshaded spatial shader that reads the screen, depth and normal-roughness buffers.
 - **Ink lines:** where depth jumps more than 6% or normals turn more than about 55 degrees, sampled 1.6 px apart at 1080p. Lines fade to 30% by 70 m and are broken slightly with noise so they look hand-inked.
 - **Skin mask:** skin materials write `ROUGHNESS = 0.13` (`skin.gdshader`). The post erodes that mask by one sample and drops lines inside it to 5%, so faces and hands get only their outer silhouette.
-- **Grade:** gamma 1.12, teal shadows (0.90, 0.98, 1.04), sodium highlights (1.06, 1.00, 0.88), saturation 1.08, 64-step banding with a 2 px dither, 18% paper tint, paper fibre, 7.5% film grain in 2 px cells (The look is the source; decided), rare smudges, 12% corner burn, 1.4 px red and blue misregistration.
+- **Grade:** gamma 1.12, teal shadows (0.90, 0.98, 1.04), sodium highlights (1.06, 1.00, 0.88), saturation 1.08, 64-step banding with a 2 px dither, 18% paper tint, paper fibre, 6% film grain in 2 px cells (decided by the developer, matched to the concept panels), rare smudges, 12% corner burn, 1.4 px red and blue misregistration.
 
 **Materials:** standard materials with nearest filtering and mipmaps, Lambert diffuse and no specular. Roughness is 1.0 everywhere except skin.
 

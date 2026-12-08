@@ -21,6 +21,7 @@ var head: Node3D
 var lean_pivot: Node3D
 var camera: Camera3D
 var bag_view: BagView
+var _hud_layer: CanvasLayer
 
 var mode: StringName = &"jog" ## crouch, walk, jog, sprint, ladder, swim, mantle
 var crouched: bool = false
@@ -85,12 +86,19 @@ func _ready() -> void:
 	add_child(interactor)
 	bag_view = BagView.new(self)
 	add_child(bag_view)
-	var hud_layer := CanvasLayer.new()
-	add_child(hud_layer)
+	_hud_layer = CanvasLayer.new()
+	add_child(_hud_layer)
 	var hud := InteractHud.new()
 	hud.interactor = interactor
-	hud_layer.add_child(hud)
+	_hud_layer.add_child(hud)
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+
+
+# A disabled player (the debug fly cam is out) stops redrawing its HUD, which would leave the last
+# frame's interaction dots hanging on screen.
+func _notification(what: int) -> void:
+	if _hud_layer and (what == NOTIFICATION_DISABLED or what == NOTIFICATION_ENABLED):
+		_hud_layer.visible = what == NOTIFICATION_ENABLED
 
 
 func set_volume(kind: StringName, area: Area3D, inside: bool) -> void:
