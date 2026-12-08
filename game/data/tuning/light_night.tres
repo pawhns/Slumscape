@@ -4,14 +4,18 @@
 
 [resource]
 script = ExtResource("1_lp")
-background_color = Color(0.0196078, 0.0196078, 0.0392157, 1)
-ambient_color = Color(0.2, 0.207843, 0.278431, 1)
-ambient_energy = 0.45
-fog_color = Color(0.0196078, 0.0196078, 0.0392157, 1)
-fog_begin = 20.0
-fog_end = 110.0
+background_color = Color(0.0509804, 0.0784314, 0.156863, 1)
+ambient_color = Color(0.203922, 0.278431, 0.494118, 1)
+ambient_energy = 0.5
+fog_color = Color(0.0509804, 0.0784314, 0.156863, 1)
+fog_begin = 5.0
+fog_end = 70.0
 fog_curve = 1.0
 glow_enabled = true
+glow_threshold = 0.85
+glow_intensity = 1.1
+volumetric_density = 0.012
 sun_energy = 0.0
-streetlight_energy = 18.0
 fill_energy = 0.0
+streetlight_color = Color(1, 0.541176, 0.141176, 1)
+streetlight_energy = 22.0

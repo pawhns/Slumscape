@@ -36,7 +36,7 @@ func apply(p: LightPreset) -> void:
 	_env.ambient_light_energy = p.ambient_energy
 	_env.fog_enabled = true
 	_env.fog_mode = Environment.FOG_MODE_DEPTH
-	_env.fog_sky_affect = 0.0  # bible: sky unaffected
+	_env.fog_sky_affect = 1.0  # bible: sky and fog are one colour, so the horizon dissolves
 	_env.fog_light_color = p.fog_color
 	_env.fog_depth_begin = p.fog_begin
 	_env.fog_depth_end = p.fog_end
@@ -48,6 +48,11 @@ func apply(p: LightPreset) -> void:
 	_env.glow_enabled = p.glow_enabled
 	_env.glow_intensity = p.glow_intensity
 	_env.glow_hdr_threshold = p.glow_threshold
+	_env.glow_bloom = p.glow_bloom
+	_env.glow_blend_mode = Environment.GLOW_BLEND_MODE_ADDITIVE  # lights bleed saturated colour
+	_env.volumetric_fog_enabled = p.volumetric_density > 0.0
+	_env.volumetric_fog_density = p.volumetric_density
+	_env.volumetric_fog_albedo = p.fog_color.lightened(0.5)
 	_set_directional(_sun, p.sun_color, p.sun_energy, p.sun_from)
 	_sun.shadow_enabled = true
 	_sun.directional_shadow_max_distance = p.sun_shadow_distance
@@ -87,6 +92,7 @@ static func tune_streetlight(l: SpotLight3D, p: LightPreset) -> void:
 	l.spot_range = p.streetlight_range
 	l.spot_angle = p.streetlight_cone_angle
 	l.spot_attenuation = p.streetlight_attenuation
+	l.light_volumetric_fog_energy = p.streetlight_fog_energy
 	l.visible = p.streetlight_energy > 0.0
 
 
