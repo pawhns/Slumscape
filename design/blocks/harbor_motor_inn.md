@@ -53,16 +53,18 @@ The player arrives on foot or by bus along the front street and turns into the p
 
 **Police sightlines:** the office window covers the whole lot and the stair's foot; a patrol car on the front street sees the whole facade and the pole sign but not the yard behind the fence, which is the point of the cut.
 
-**Timed jogs from the motel lot** (straight-line distance from `places_v2.csv`/`lots_v2.json`, times 1.5 m/px; route assumed at 1.25x straight-line for a street with some turns, calibrated so Mercer Park matches chapter 01's stated "a little over a minute and a half"; jog assumed at 4.5 m/s, all times approximate):
+**Timed jogs from the motel** (measured 2026-12-08 by `game/tools/jog_times.gd`: best street route on the baked navmesh at the real jog, 3.6 m/s; table in `docs/screens/flow/jog_times.md`):
 
-| Destination | Straight-line | Assumed route | Jog time |
+| Kind | Nearest place | By street | Straight line |
 | --- | --- | --- | --- |
-| Mercer Park corner | 341 m | ~427 m | ~95 s (matches "a little over a minute and a half") |
-| Suds 'n' Duds Laundromat | 218 m | ~273 m | ~61 s |
-| The Carver Arms | 236 m | ~295 m | ~66 s |
-| Lucky's Mart | 417 m | ~521 m | ~116 s (just inside the two-minute rule) |
+| Corner | Mercer Park | 102 s | |
+| Store | Lucky's Mart | 124 s | 116 s |
+| Supplier | Wendell's (moved next to the motel 2026-12-08) | 47 s | |
+| Job | Big Nero's Pizza | 120 s | 99 s |
+| Front | Suds 'n' Duds Laundromat | 71 s | |
+| Fence | Marisol's Pawn & Loan | 86 s | |
 
-All four core Mercer Flats places are reachable within chapter 01's "at most about two minutes" window from the motel, consistent with it sitting "just across the line" from Mercer Flats' two-minute world.
+Lucky's and Big Nero's sit right at the edge of "about two minutes". The routes are already near straight: the streets cross the Rail Cut within 20 m of both straight lines, so a footbridge saves nothing, and cutting alleys reshuffles lots across the district (tried 2026-12-08, reverted). Pass 2d's yard and fence routes south from the motel should beat both street times.
 
 ## Pass 3: architecture
 

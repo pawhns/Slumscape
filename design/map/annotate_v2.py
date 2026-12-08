@@ -85,7 +85,7 @@ PLACES = [
     (0, "Mercer bus depot", "", (1320, 860)),
     (0, "Garage apartment, 1418 Dorsey", "home 2, Mr. Dombrowski", (1565, 580)),
     (0, "Suds 'n' Duds Laundromat", "first front for sale", (1345, 520)),
-    (0, "Wendell's (over vacuum repair)", "first supplier", (1600, 705)),
+    (0, "Wendell's (over vacuum repair)", "first supplier", (1455, 505)),
     (0, "Mercer Park", "Mercer Boys corner", (1380, 620)),
     (0, "St. Brendan's", "closed church, usable basement", (1500, 480)),
     (0, "Iron Pier Gym", "old-school gym, Muscle staff", (1540, 520)),

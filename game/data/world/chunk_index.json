@@ -2039,7 +2039,8 @@
 				"angle_deg": -156.9,
 				"length_m": 13.8,
 				"width_m": 7.2
-			}
+			},
+			"place": "Wendell's (over vacuum repair)"
 		},
 		"L11065": {
 			"center": {
@@ -5140,8 +5141,8 @@
 		},
 		"L16371": {
 			"center": {
-				"x": 2393.9,
-				"z": 1055.31
+				"x": 2396.08,
+				"z": 1054.97
 			},
 			"chunk": [
 				10,
@@ -5151,10 +5152,9 @@
 			"floors": 2,
 			"footprint": {
 				"angle_deg": -141.5,
-				"length_m": 15.0,
-				"width_m": 8.05
-			},
-			"place": "Wendell's (over vacuum repair)"
+				"length_m": 12.0,
+				"width_m": 4.8
+			}
 		},
 		"L16374": {
 			"center": {
@@ -5295,8 +5295,8 @@
 		},
 		"L16426": {
 			"center": {
-				"x": 2374.2,
-				"z": 1062.08
+				"x": 2376.4,
+				"z": 1061.92
 			},
 			"chunk": [
 				10,
@@ -5306,8 +5306,8 @@
 			"floors": 3,
 			"footprint": {
 				"angle_deg": 128.5,
-				"length_m": 30.75,
-				"width_m": 6.95
+				"length_m": 33.75,
+				"width_m": 10.2
 			}
 		},
 		"L16452": {
@@ -5363,8 +5363,8 @@
 		},
 		"L16538": {
 			"center": {
-				"x": 2387.58,
-				"z": 1067.56
+				"x": 2388.7,
+				"z": 1067.97
 			},
 			"chunk": [
 				10,
@@ -5374,8 +5374,8 @@
 			"floors": 2,
 			"footprint": {
 				"angle_deg": 128.5,
-				"length_m": 18.2,
-				"width_m": 18.15
+				"length_m": 14.95,
+				"width_m": 15.9
 			}
 		},
 		"L16590": {
@@ -5636,8 +5636,8 @@
 		},
 		"L16852": {
 			"center": {
-				"x": 2383.49,
-				"z": 1084.33
+				"x": 2383.79,
+				"z": 1083.64
 			},
 			"chunk": [
 				10,
@@ -5648,7 +5648,7 @@
 			"footprint": {
 				"angle_deg": -156.59,
 				"length_m": 17.6,
-				"width_m": 12.0
+				"width_m": 13.5
 			}
 		},
 		"L16880": {

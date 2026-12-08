@@ -51323,7 +51323,8 @@
 "angle_deg": -152.8,
 "length_m": 13.8,
 "width_m": 7.2,
-"area_m2": 82
+"area_m2": 82,
+"place": "Wendell's (over vacuum repair)"
 },
 {
 "id": "L11017",
@@ -77221,8 +77222,7 @@
 "angle_deg": -155.3,
 "length_m": 16.5,
 "width_m": 9.3,
-"area_m2": 127,
-"place": "Wendell's (over vacuum repair)"
+"area_m2": 127
 },
 {
 "id": "L16374",

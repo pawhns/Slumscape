@@ -18,7 +18,7 @@ const PLACES: Array[String] = ["Harborview Motor Inn", "Garage apartment, 1418 D
 	"Big Nero's Pizza", "Carver Cab Co.", "Marisol's Pawn & Loan"]
 ## Each home's loop (the rule, 01_world.md): the nearest place of each kind its day uses.
 const HOMES: Array[String] = ["Harborview Motor Inn", "Garage apartment, 1418 Dorsey", "The Carver Arms"]
-const KINDS: Dictionary = {"corner": ["Mercer Park"], "store": ["Lucky's Mart"], "supplier": ["GreenGenie Hydro"],
+const KINDS: Dictionary = {"corner": ["Mercer Park"], "store": ["Lucky's Mart"], "supplier": ["Wendell's (over vacuum repair)", "GreenGenie Hydro"],
 	"job": ["Big Nero's Pizza", "Carver Cab Co."], "front": ["Suds 'n' Duds Laundromat"], "fence": ["Marisol's Pawn & Loan"]}
 
 
