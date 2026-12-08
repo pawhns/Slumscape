@@ -32,6 +32,12 @@ uniform float sill_m = 0.9;
 uniform float door_w = 1.1;
 uniform float door_h = 2.2;
 uniform float door_chance = 0.3;     // ground-floor bays with a door instead of a window
+// Grime gradients (10_art_direction.md, Environment): soot and splash at wall bases, runoff under the roof edge.
+uniform float base_grime = 0.38;
+uniform float base_grime_h = 1.4;
+uniform float eave_grime = 0.28;
+uniform float eave_grime_h = 0.9;
+uniform vec3 grime_tint = vec3(0.92, 0.96, 1.0); // darkens blue most, so grime reads warm
 
 varying vec3 world_pos;
 varying vec3 world_n;
@@ -107,6 +113,11 @@ void fragment() {
 			c = wall_tex(id, vec2(UV.x, -UV.y) / tile_m) * shade;
 			vec4 o = opening(UV, UV2);
 			c = mix(c, o.rgb, o.a);
+			// Ragged edges: the gradient's height wobbles along the wall so it never reads as a ruled band.
+			float wob = 0.75 + 0.25 * sin(UV.x * 2.3 + sin(UV.x * 0.7) * 2.0);
+			float g = base_grime * (1.0 - smoothstep(0.0, base_grime_h * wob, UV.y - floor_base_m))
+				+ eave_grime * smoothstep(UV2.y - eave_grime_h * wob, UV2.y, UV.y);
+			c *= 1.0 - g * grime_tint;
 		}
 	} else {
 		c = COLOR.rgb; // water, rails and anything not tagged: plain colour

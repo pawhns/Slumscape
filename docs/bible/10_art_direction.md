@@ -52,7 +52,7 @@ Ground surfaces get the lightest lines, because cracks and seams inked as hard a
 
 **Day lighting:** late-afternoon sun (`#ffb870`, strength 3.0, low from the side), sky `#8fa6c4`, warm haze fog `#c9b49a` from 26 to 135 m, and a cool fill light from the opposite side. Shadows fall long and warm, which matches the night frames.
 
-**Environment:** grime gradients in vertex color at wall bases and under ledges, stain and tag decals, real light pools at night (shop windows, sodium lamps, porch lights). Composition and lighting carry the mood: dark sky, warm practical lights, cool shadows.
+**Environment:** grime gradients at wall bases and under ledges (vertex color on modeled assets; the whitebox does it in its wall shader), stain and tag decals, real light pools at night (shop windows, sodium lamps, porch lights). Composition and lighting carry the mood: dark sky, warm practical lights, cool shadows.
 
 **Post (light):**
 - **Silhouette lines:** linework from depth and normals at 85% opacity.
