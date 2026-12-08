@@ -82,7 +82,7 @@ The locked look runs in Godot 4.5.1 (Forward+). The test project is `reference/g
 
 **Night preset:** background `#05050a`; ambient `#333547` at 0.45; depth fog from 20 to 110 m; glow on (threshold 1.2). Streetlights are downward spotlights (`#ffa04a`, energy 18, range 14 m, 58 degree cone), every 16 m on both sides, with shadows within 40 m of the player. Shop windows get an omni light (`#f6eccc`, energy 4, range 10 m). Lit apartment windows are amber (`#f2c672`), not white.
 
-**Texture bake (`tools/texture_bake/print_bake.py`):** bakes ink on real edges, grime and grain into every albedo at 2x, with presets by material (the line-strength table above). Run it as a batch before import or wrap it in an editor import script. Skin is baked without ink.
+**Texture bake (`tools/texture_bake/print_bake.py`):** bakes ink on real edges, grime and grain into every albedo at 2x, with presets by material (the line-strength table above). Sources live in `game/assets/textures/src/`; run with no arguments it bakes them all into `game/assets/textures/`. Every texture then has to pass `tools/texture_bake/style_check.py` (128 to 256 px source, 1% to 60% of texels solidly inked so edges are real and clear, values inside 0.03 to 0.95, mean saturation under 0.55, seamless tiling except one-off pieces), and `test_textures.gd` fails the build on any texture that skipped the bake or the check. Run it as a batch before import or wrap it in an editor import script. Skin is baked without ink.
 
 **Performance note:** the quad post is simple and costs one full-screen pass. If profiling at 4K shows it is too slow, move the same math into a `CompositorEffect` compute pass; the numbers stay the same.
 

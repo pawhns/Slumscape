@@ -27,6 +27,41 @@ def jitter(rng: np.random.Generator, shape, amount: float) -> np.ndarray:
     return (rng.random(shape) - 0.5) * amount
 
 
+def jagged_crack(rng: np.random.Generator, y0, x0, length, size, fork_chance=0.3):
+    """A short, jagged random walk: real crack, not a drawn curve. Step 1-2px, drifting
+    direction, occasional short fork. Returns wrap-safe (y, x) integer points. `length` is
+    the approximate total walk length in px."""
+    def walk(y, x, angle, n):
+        pts = []
+        for _ in range(n):
+            angle += rng.uniform(-0.7, 0.7)
+            step = rng.uniform(1, 2)
+            y += np.sin(angle) * step
+            x += np.cos(angle) * step
+            pts.append((int(round(y)) % size, int(round(x)) % size))
+        return pts, y, x, angle
+
+    steps = max(3, int(length / 1.4))
+    angle0 = rng.uniform(0, 2 * np.pi)
+    pts, y, x, angle = walk(float(y0), float(x0), angle0, steps)
+    if rng.random() < fork_chance and steps > 6:
+        branch_at = rng.integers(steps // 3, steps)
+        by, bx = pts[branch_at]
+        extra, _, _, _ = walk(float(by), float(bx), angle + rng.choice([-1, 1]) * rng.uniform(0.6, 1.4), steps // 3)
+        pts += extra
+    return pts
+
+
+def ink_points(rgb, pts, color):
+    """Paints a 2x2 blob per walk point: consecutive points are 1-2px apart, so the blobs
+    chain into a continuous ~2-3px line, wide enough to survive the bake's box blur."""
+    size = rgb.shape[0]
+    for y, x in pts:
+        for dy in (0, 1):
+            for dx in (0, 1):
+                rgb[(y + dy) % size, (x + dx) % size] = color
+
+
 # ---------------------------------------------------------------------------
 # Brick: running bond, 256x256 = 4m at 64 px/m. Brick ~0.20x0.065m = 12.8x4.16px.
 # ---------------------------------------------------------------------------
@@ -71,9 +106,10 @@ def clapboard(rng: np.random.Generator):
     local_y = yy % board_h
     base = np.array([168, 178, 182], float)  # pale blue-grey
     rgb = np.tile(base, (size, size, 1))
-    # shadow line under each board (bottom couple of rows)
-    shadow = local_y >= board_h - 2
-    rgb[shadow] *= 0.78
+    # shadow line under each board: a flat, hard-edged dark band (2px) so the bake can ink it;
+    # a gentle multiply gradient softens away under the box blur before the Sobel step runs
+    shadow = (local_y == board_h - 2) | (local_y == board_h - 1)
+    rgb[shadow] = base - 100
     # subtle vertical paint streak variation per board row, tileable along x via sine
     board_id = yy // board_h
     streak = 6 * np.sin(xx / size * 6 * np.pi + board_id[:, :1] * 1.0)
@@ -95,7 +131,7 @@ def block(rng: np.random.Generator, base_rgb, mortar_rgb, size=256):
     offset = (row % 2) * (block_w // 2)
     local_y = yy % block_h
     local_x = (xx + offset) % block_w
-    mortar = (local_y < 1) | (local_x < 1)
+    mortar = (local_y < 2) | (local_x < 2)  # 2px joint: survives the bake's box blur
     rgb = np.tile(np.array(base_rgb, float), (size, size, 1))
     rgb += jitter(rng, (size, size, 1), 8)
     # subtle blotchy concrete mottling; integer frequencies so it wraps exactly at the tile edge
@@ -119,17 +155,24 @@ def sidewalk(rng: np.random.Generator):
     base = np.array([176, 172, 164], float)
     rgb = np.tile(base, (size, size, 1))
     rgb += jitter(rng, (size, size, 1), 7)
-    joint_rgb = np.array([140, 136, 128], float)
+    joint_rgb = base - 100  # flat, hard-edged: a clear value step for the bake to ink
     for c in range(3):
         rgb[..., c] = np.where(joint, joint_rgb[c], rgb[..., c])
-    # cracks: a few thin wandering lines, drawn with wrap so they tile
-    for i in range(4):
-        y0 = int(rng.integers(0, size))
-        x = np.arange(size)
-        wander = (8 * np.sin(x / size * 4 * np.pi + i * 2.1)).astype(int)
-        ys = (y0 + wander) % size
-        rgb[ys, x] *= 0.75
-        rgb[(ys + 1) % size, x] *= 0.88
+    # cracks: most slabs are uncracked; a cracked slab gets one short jagged crack, roughly
+    # joint to joint or dying out mid-slab, never a long line across the whole tile
+    crack_rgb = base - 95
+    n_cells = (size + slab - 1) // slab
+    for row in range(n_cells):
+        for col in range(n_cells):
+            if rng.random() > 0.3:
+                continue
+            y_lo, y_hi = row * slab, min((row + 1) * slab, size)
+            x_lo, x_hi = col * slab, min((col + 1) * slab, size)
+            y0 = rng.integers(y_lo + 4, max(y_lo + 5, y_hi - 4))
+            x0 = rng.integers(x_lo + 4, max(x_lo + 5, x_hi - 4))
+            length = rng.uniform(20, min(y_hi - y_lo, x_hi - x_lo) - 6)
+            pts = jagged_crack(rng, y0, x0, length, size, fork_chance=0.25)
+            ink_points(rgb, pts, crack_rgb)
     # stains: soft dark blotches, tileable via wrap distance
     for i in range(3):
         cy, cx = rng.integers(0, size), rng.integers(0, size)
@@ -151,15 +194,40 @@ def asphalt(rng: np.random.Generator, with_lane: bool):
     rgb = np.tile(base, (size, size, 1))
     speck = jitter(rng, (size, size, 1), 14)
     rgb += speck
-    # a couple of darker patch rectangles (repair patches), tiled safely by using wrap indices
+    # a couple of darker patch rectangles (repair patches), tiled safely by using wrap indices.
+    # flat fill + a 2px-hard rim right at the real edge (edge threshold needs a step; the
+    # gentle multiply alone softens away under the bake's box blur)
     yy, xx = grid(size)
+    patches = []
     for i in range(2):
-        py, px = rng.integers(0, size), rng.integers(0, size)
-        ph, pw = rng.integers(40, 70), rng.integers(50, 90)
+        py, px = int(rng.integers(0, size)), int(rng.integers(0, size))
+        ph, pw = int(rng.integers(40, 70)), int(rng.integers(50, 90))
+        patches.append((py, px, ph, pw))
         dy = (yy - py) % size
         dx = (xx - px) % size
         inside = (dy < ph) & (dx < pw)
+        # top/bottom seam only (not a full rectangle outline, so it reads as a repave seam
+        # rather than a drawn box); a flat step, since the gentle multiply alone softens away
+        # under the bake's box blur. Kept just over the detection threshold (measured directly
+        # against print_bake.bake) so it stays a faint line, not a bright rule.
+        rim = inside & ((dy < 2) | (dy >= ph - 2))
         rgb[inside] *= 0.85
+        rgb[rim] = base + 110
+    # 2-3 short jagged cracks (0.3-1.5m, random walk, not a long drawn line); plus a little
+    # ravelling (scattered broken-edge speckle) right next to the patch seams
+    for _ in range(int(rng.integers(3, 5))):
+        y0, x0 = int(rng.integers(0, size)), int(rng.integers(0, size))
+        length = rng.uniform(30, 96)  # 0.3 to 1.5m at 64px/m
+        pts = jagged_crack(rng, y0, x0, length, size, fork_chance=0.25)
+        ink_points(rgb, pts, base + 110)
+    for py, px, ph, pw in patches:
+        for _ in range(int(rng.integers(12, 20))):
+            side = rng.integers(0, 2)
+            y0 = (py + (0 if side == 0 else ph)) % size
+            x0 = (px + int(rng.integers(0, pw))) % size
+            yy0 = (y0 + int(rng.integers(-2, 3))) % size
+            xx0 = (x0 + int(rng.integers(-2, 3))) % size
+            ink_points(rgb, [(yy0, xx0)], base + 110)  # 2x2 blob: a lone pixel softens away under the blur
     if with_lane:
         # one 2m dash centered vertically per 4m tile -> dash rows [64,192), gap elsewhere
         dash_w = 10
@@ -182,12 +250,18 @@ def curb(rng: np.random.Generator):
     rgb = np.tile(base, (size, size, 1))
     rgb += jitter(rng, (size, size, 1), 8)
     yy, xx = grid(size)
+    # expansion joint: flat, hard-edged band (2px) so the bake's Sobel step catches it
+    joint = (xx % 64 < 2)
+    rgb[joint] = base - 100
     for i in range(5):
         cy, cx = rng.integers(0, size), rng.integers(0, size)
         dy = np.minimum(np.abs(yy - cy), size - np.abs(yy - cy))
         dx = np.minimum(np.abs(xx - cx), size - np.abs(xx - cx))
-        chip = (np.hypot(dy, dx) < rng.uniform(3, 7))
-        rgb[chip] *= 0.8
+        r = rng.uniform(3, 7)
+        chip = np.hypot(dy, dx) < r
+        rim = (np.hypot(dy, dx) >= r) & (np.hypot(dy, dx) < r + 1.5)
+        rgb[chip] *= 0.85
+        rgb[rim] = base - 90  # flat rim shadow: clear step at the chip's real edge
     return rgb
 
 
@@ -200,8 +274,8 @@ def roof_tar(rng: np.random.Generator):
     rgb = np.tile(base, (size, size, 1))
     rgb += jitter(rng, (size, size, 1), 10)
     yy, xx = grid(size)
-    seam = (yy % 64 < 1)
-    rgb[seam] *= 1.3  # seam reads slightly lighter (tar strip overlap)
+    seam = (yy % 64 < 2)
+    rgb[seam] = base + 90  # flat, lighter strip overlap: clear step, stays well under 0.95 lum
     return rgb
 
 
@@ -237,16 +311,17 @@ def window_frame(rng: np.random.Generator):
 def door_wood(rng: np.random.Generator):
     w, h = 128, 256
     yy, xx = np.mgrid[0:h, 0:w]
-    base = np.array([96, 48, 40], float)  # painted wood, muted red-brown
+    base = np.array([112, 82, 72], float)  # painted wood, muted red-brown (kept under the saturation cap)
     rgb = np.tile(base, (h, w, 1))
     rgb += jitter(rng, (h, w, 1), 6)
-    # two raised panels with inset shadow border
+    # two raised panels with an inset shadow border: flat fills with a crisp 2px line right at
+    # each real edge (a wide multiply gradient reads soft to the eye but softens away entirely
+    # under the bake's box blur, so the Sobel step never sees it)
     for py0, py1 in ((30, 110), (140, 220)):
         panel = (yy >= py0) & (yy < py1) & (xx >= 16) & (xx < w - 16)
-        border = panel & ((yy < py0 + 6) | (yy >= py1 - 6) | (xx < 22) | (xx >= w - 22))
-        for c in range(3):
-            rgb[..., c] = np.where(panel, rgb[..., c] * 1.05, rgb[..., c])
-            rgb[..., c] = np.where(border, rgb[..., c] * 0.8, rgb[..., c])
+        edge = panel & ((yy < py0 + 2) | (yy >= py1 - 2) | (xx < 18) | (xx >= w - 18))
+        rgb[panel] = base + 10
+        rgb[edge] = base - 85
     # knob
     ky, kx = h // 2, w - 22
     dy, dx = yy - ky, xx - kx
@@ -264,7 +339,7 @@ def main():
     save('brick_red.png', brick(np.random.default_rng(1), (150, 70, 58), (90, 48, 42), (196, 182, 160)))
     save('brick_brown.png', brick(np.random.default_rng(2), (108, 72, 54), (70, 48, 38), (184, 170, 150)))
     save('clapboard_painted.png', clapboard(np.random.default_rng(3)))
-    save('concrete_block.png', block(np.random.default_rng(4), (150, 148, 140), (120, 118, 112)))
+    save('concrete_block.png', block(np.random.default_rng(4), (150, 148, 140), (55, 53, 48)))
     save('sidewalk_slab.png', sidewalk(np.random.default_rng(5)))
     save('asphalt_road.png', asphalt(np.random.default_rng(6), with_lane=False))
     save('asphalt_lane.png', asphalt(np.random.default_rng(6), with_lane=True))  # same base seed as asphalt_road
@@ -272,7 +347,7 @@ def main():
     save('roof_tar.png', roof_tar(np.random.default_rng(8)))
     save('window_frame.png', window_frame(np.random.default_rng(9)))
     save('door_wood.png', door_wood(np.random.default_rng(10)))
-    save('motel_block_painted.png', block(np.random.default_rng(11), (214, 164, 148), (196, 148, 134)))
+    save('motel_block_painted.png', block(np.random.default_rng(11), (214, 164, 148), (104, 74, 64)))
 
     print(f'wrote {len(os.listdir(OUT))} textures to {OUT}')
 

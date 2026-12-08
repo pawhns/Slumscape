@@ -14,6 +14,8 @@ import sys, os, argparse, hashlib, json
 import numpy as np
 from PIL import Image
 
+import style_check
+
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..')
 GAME_SRC = os.path.join(ROOT, 'game', 'assets', 'textures', 'src')
 GAME_OUT = os.path.join(ROOT, 'game', 'assets', 'textures')
@@ -37,9 +39,9 @@ PRESETS = {   # line strength, edge threshold, grime, grain, saturation, softeni
     'sidewalk': dict(line=0.40, edge=0.36, grime=0.22, grain=0.10, sat=1.10, soft=2),
     'asphalt':  dict(line=0.22, edge=0.45, grime=0.28, grain=0.08, sat=1.05, soft=3),
     'clothing': dict(line=0.60, edge=0.30, grime=0.14, grain=0.08, sat=1.10, soft=1),
-    'skin':     dict(line=0.00, edge=0.60, grime=0.03, grain=0.025, sat=1.03, soft=1),
+    'skin':     dict(line=0.40, edge=0.60, grime=0.06, grain=0.04, sat=1.03, soft=1),  # strong features only
 }
-INK = np.array([22, 24, 38], float)
+INK = np.array([24, 23, 28], float)  # key ink #18171c
 HINTS = [(('brick',), 'brick'),  # first: brick_brown would read as an eyebrow
          (('skin', 'face', 'head', 'eye', 'brow', 'lash'), 'skin'), (('asphalt', 'road'), 'asphalt'),
          (('sidewalk', 'concrete', 'pavement'), 'sidewalk'), (('cloth', 'shirt', 'jean', 'jacket', 'hoodie', 'pants', 'tee'), 'clothing')]
@@ -50,7 +52,7 @@ def pick(name):
         if any(k in n for k in keys): return p
     return 'default'
 
-def bake(img, p, scale=2):
+def bake(img, p, scale=2, with_edges=False):
     if scale > 1: img = img.resize((img.width * scale, img.height * scale), Image.NEAREST)   # bake at 2x, like the prototype, so 1-texel mortar survives softening
     a = np.asarray(img.convert('RGBA')).astype(float); rgb, alpha = a[..., :3], a[..., 3:]
     h, w = rgb.shape[:2]
@@ -65,7 +67,8 @@ def bake(img, p, scale=2):
     ink = np.clip((e - p['edge']) * 3, 0, 1)[..., None] * p['line']
     rgb = rgb * (1 - ink) + INK * ink
     rng = np.random.default_rng(7); rgb *= (1 - p['grain'] * rng.random((h, w)))[..., None]
-    return Image.fromarray(np.clip(np.concatenate([rgb, alpha], -1), 0, 255).astype(np.uint8), 'RGBA' if img.mode == 'RGBA' else None).convert(img.mode if img.mode in ('RGB', 'RGBA') else 'RGB')
+    out = Image.fromarray(np.clip(np.concatenate([rgb, alpha], -1), 0, 255).astype(np.uint8), 'RGBA' if img.mode == 'RGBA' else None).convert(img.mode if img.mode in ('RGB', 'RGBA') else 'RGB')
+    return (out, e) if with_edges else out
 
 if __name__ == '__main__':
     ap = argparse.ArgumentParser(); ap.add_argument('src', nargs='?', default=GAME_SRC); ap.add_argument('out', nargs='?', default=GAME_OUT)
@@ -76,7 +79,14 @@ if __name__ == '__main__':
         if not f.lower().endswith(('.png', '.jpg', '.jpeg', '.tga')): continue
         pr = a.preset or pick(f); im = Image.open(os.path.join(a.src, f))
         name = os.path.splitext(f)[0] + '.png'
-        bake(im, PRESETS[pr], a.scale).save(os.path.join(a.out, name))
-        manifest[name] = {'preset': pr, 'md5': hashlib.md5(open(os.path.join(a.out, name), 'rb').read()).hexdigest()}
+        baked, edges = bake(im, PRESETS[pr], a.scale, with_edges=True)
+        baked.save(os.path.join(a.out, name))
+        problems = style_check.check(f, im, baked, PRESETS[pr], edges)
+        manifest[name] = {'preset': pr, 'md5': hashlib.md5(open(os.path.join(a.out, name), 'rb').read()).hexdigest(),
+                          'style': problems}
         print(f'{f}: {pr}')
+        for q in problems:
+            print('  OFF STYLE: ' + q)
     json.dump(manifest, open(os.path.join(a.out, MANIFEST), 'w'), indent=1, sort_keys=True)
+    if any(m['style'] for m in manifest.values()):
+        sys.exit('Some textures are off style; fix their sources (see above).')
