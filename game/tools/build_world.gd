@@ -54,7 +54,7 @@ var _marks: RoadMarks
 var _decals: GrimeDecals
 var _decal_material: StandardMaterial3D
 var _graffiti: Graffiti
-var _graffiti_materials: Dictionary = {} ## atlas index -> material
+var _graffiti_materials: Dictionary = {} ## atlas index -> ShaderMaterial
 var _building_line: float
 var _material: ShaderMaterial
 var _nav_heroes: Array = [] ## heroes with nav_walls, all of them: one can spill into the chunks around its own
@@ -431,7 +431,7 @@ func _build_chunk(ix: int, iz: int, chunk_ox: float, chunk_oz: float, cs: float,
 					var n: Vector3 = (basis.z * side).normalized()
 					var base: Vector3 = center - Vector3.UP * f_h * 0.5 + n * width_m * 0.5
 					if _street_facing(base + n * 1.5):
-						_graffiti.offer(Vector2i(ix, iz), base, n, front_l, f_h, district_name)
+						_graffiti.offer(Vector2i(ix, iz), base, n, front_l, f_h, district_name, roundi(f_color.a * 255.0))
 				colliders.append(WorldMeshBuilder.make_collider(center, size, basis, LAYER_WORLD, 0, &"building",
 					"building_id", String(lot.id)))
 			building_ids.append(String(lot.id))
@@ -602,12 +602,16 @@ func _grime_material() -> StandardMaterial3D:
 	return _decal_material
 
 
-## One material per graffiti atlas, shared by every chunk; same settings as the grime decals.
-func _graffiti_material(atlas: int) -> StandardMaterial3D:
+## One material per graffiti atlas, shared by every chunk; it samples the wall textures so paint takes the wall.
+func _graffiti_material(atlas: int) -> ShaderMaterial:
 	if _graffiti_materials.has(atlas):
 		return _graffiti_materials[atlas]
-	var m: StandardMaterial3D = _grime_material().duplicate()
-	m.albedo_texture = load(Graffiti.ATLAS_PATH % _graffiti.atlases[atlas])
+	var m := ShaderMaterial.new()
+	m.shader = load("res://shaders/graffiti.gdshader")
+	m.set_shader_parameter("atlas", load(Graffiti.ATLAS_PATH % _graffiti.atlases[atlas]))
+	for k: String in SURFACE_TEXTURES:
+		if k.begins_with("wall_"):
+			m.set_shader_parameter(k, load("res://assets/textures/%s.png" % SURFACE_TEXTURES[k]))
 	var path: String = GRAFFITI_MATERIAL_DIR + _graffiti.atlases[atlas].get_basename() + ".tres"
 	DirAccess.make_dir_recursive_absolute(GRAFFITI_MATERIAL_DIR)
 	ResourceSaver.save(m, path)

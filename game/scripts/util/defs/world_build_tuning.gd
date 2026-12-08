@@ -101,6 +101,7 @@ extends Resource
 
 @export_group("Graffiti")
 @export var graffiti_seed: int = 2003
+@export var graffiti_fresh_share: float = 0.25 ## the rest are aged at random, up to faded and flaking
 @export var bay_m: float = 3.2 ## one window per bay; graffiti goes between them (the wall shader uses the same)
 ## Chance a street-facing front takes the next unused piece. Every piece is used once at most.
 @export var graffiti_chance: Dictionary = {

@@ -20,6 +20,9 @@ from PIL import Image
 
 from author_base import OUT
 from graffiti_letters import layout_word, rasterize, rasterize_symbol, stroke_mask, quad, SYMBOLS
+# Arrows promise somewhere to go, so random pieces never draw one; an arrow is only ever placed
+# on purpose, pointing at something real (10_art_direction.md, Graffiti).
+DECOR = [k for k in SYMBOLS if k != 'arrow']
 
 CELL = 128
 PAD = 8
@@ -140,7 +143,7 @@ def handstyle_cell(rng, text):
         length = rng.uniform(6, 16)
         mask |= stroke_mask(YY, XX, (x, y0 + h * 0.6), (x + rng.uniform(-2, 2), y0 + h * 0.6 + length), thickness * 0.6)
     if rng.random() < 0.2:
-        rasterize_symbol(mask, YY, XX, rng.choice(list(SYMBOLS)), flick_end[0] + 6, flick_end[1], 7, thickness)
+        rasterize_symbol(mask, YY, XX, rng.choice(DECOR), flick_end[0] + 6, flick_end[1], 7, thickness)
     ink = vivid_color(rng)
     rgb, a = paint_combo(BG, [(mask, ink, (0.9 if rng.random() > 0.3 else 0.4))])
     return rgb, a, 2.0 * (xmax - xmin) / CELL
@@ -182,7 +185,7 @@ def stencil_cell(rng, text):
     use_icon = rng.random() < 0.25
     mask = np.zeros((CELL, CELL), bool)
     if use_icon:
-        name = rng.choice(list(SYMBOLS))
+        name = rng.choice(DECOR)
         r = rng.uniform(CELL * 0.2, CELL * 0.32)
         rasterize_symbol(mask, YY, XX, name, CELL / 2, CELL / 2, r, rng.uniform(5, 7))
         xmin, xmax = CELL / 2 - r, CELL / 2 + r
@@ -268,7 +271,7 @@ def sticker_cell(rng, text):
     letters = np.zeros((CELL, CELL), bool)
     tag = text[:3]
     if rng.random() < 0.3:
-        name = rng.choice(list(SYMBOLS))
+        name = rng.choice(DECOR)
         rasterize_symbol(letters, YY, XX, name, cx, cy, r * 0.55, rng.uniform(3, 4.5))
         xmin, xmax = cx - r * 0.55, cx + r * 0.55
     else:
