@@ -21,3 +21,4 @@ fill_color = Color(0.290196, 0.372549, 0.627451, 1)
 fill_energy = 0.35
 streetlight_color = Color(1, 0.541176, 0.141176, 1)
 streetlight_energy = 16.0
+practical_glow = 0.7

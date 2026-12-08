@@ -57,7 +57,7 @@ Ground surfaces get the lightest lines, because cracks and seams inked as hard a
 - **Half resolution:** the 3D view renders at 50% and scales up bilinear, so every surface carries the same level of detail and the baked ink sits inside the paint instead of on top of it.
 - **Sky and fog are one colour:** close depth fog that also covers the sky, so the horizon dissolves and distant blocks turn into tinted silhouettes.
 - **Saturated light, muted surfaces:** fog and a tinted ambient keep surfaces restrained, while practicals (sodium lamps, neon, lit windows, screens) burn fully saturated with additive glow and soft volumetric halos.
-- **Dark nights:** night is near-black navy. Colour at night comes only from practicals, so the city must be built with them (lit windows, signs, lamp posts).
+- **Dark nights:** night is near-black navy. Colour at night comes only from practicals, so the city must be built with them (lit windows, signs, lamp posts). In the whitebox: lamp posts every 26 m on each side of every two-way street, staggered (`game/scripts/util/lamp_posts.gd`), their spotlights handed to the LightRig by each streamed chunk (`StreetLamps`) and faded past 90 m; 35% of windows lit at night (mostly warm bulbs, some dim, one in ten TV blue), all driven by one global shader value, `practical_glow` (0 day, 0.7 dusk, 1 night). Night fog ends at 120 m so lit windows down the street still read as a city.
 
 **Palettes:** day is a warm low sun `#ffc488` in blue-grey haze `#9fb0c4`, so distant buildings go cool. Dusk (also dawn) is a plum sky and fog `#4e3656`, an orange-red sun `#ff6a3a` and the lamps coming on. Night is navy fog `#0d1428` with a dim blue fill `#34477e`; sodium lamps are `#ff8a24`, neon is magenta, cyan, amber and green.
 

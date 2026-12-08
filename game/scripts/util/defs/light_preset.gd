@@ -18,6 +18,7 @@ extends Resource
 @export var glow_threshold: float = 1.2
 @export var glow_intensity: float = 0.6
 @export var glow_bloom: float = 0.08
+@export var practical_glow: float = 0.0  # lit windows and lamp heads: 0 by day, 1 at night
 @export var volumetric_density: float = 0.0  # 0 = off; halos around practicals at dusk and night
 
 @export_group("Sun")
@@ -40,6 +41,7 @@ extends Resource
 @export var streetlight_height: float = 5.6
 @export var streetlight_spacing: float = 16.0
 @export var streetlight_fog_energy: float = 0.25  # low, so lamps make halos in the fog, not hard cones
+@export var streetlight_fade_m: float = 90.0  # lamps further than this fade out
 @export var streetlight_shadow_distance: float = 40.0  # lamps closer than this to the player cast shadows
 
 @export_group("Shop window")

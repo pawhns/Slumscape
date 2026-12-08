@@ -32,6 +32,7 @@ const SURFACE_TEXTURES: Dictionary = {"asphalt_tex": "asphalt_road", "sidewalk_t
 	"wall_block": "concrete_block", "wall_motel": "motel_block_painted", "window_tex": "window_frame", "door_tex": "door_wood"}
 const DECAL_MATERIAL_PATH: String = "res://data/world/grime_decals.tres"
 const GRAFFITI_MATERIAL_DIR: String = "res://data/world/graffiti/"
+const NAV_POST_CLEAR_M: float = 0.6 ## square kept clear of navmesh round each lamp post
 const ROAD_TOP_M: float = 0.05 ## asphalt slabs are centred on y = 0
 const NAV_BORDER_M: float = 2.0
 const HERO_SOLID_M: float = 0.6 ## hero parts taller than this block paths in the chunks around it
@@ -54,6 +55,7 @@ var _marks: RoadMarks
 var _decals: GrimeDecals
 var _decal_material: StandardMaterial3D
 var _graffiti: Graffiti
+var _lamps: LampPosts
 var _graffiti_materials: Dictionary = {} ## atlas index -> ShaderMaterial
 var _building_line: float
 var _material: ShaderMaterial
@@ -161,6 +163,9 @@ func _build() -> void:
 	var nz: int = int(ceil((max_z - offset_z) / cs)) + 1
 
 	_graffiti = Graffiti.new(tuning)
+	var lamp_h: float = (load("res://data/tuning/light_night.tres") as LightPreset).streetlight_height
+	_lamps = LampPosts.new(field_meta.lines, tuning, Vector2(offset_x, offset_z), lamp_h,
+		func(x: float, z: float, want: String) -> float: return _surface_y(img, m_per_px, x, z, want, tuning, float(field_meta.building_line_m)))
 	_building_line = float(field_meta.building_line_m)
 	_marks = RoadMarks.new(field_meta.lines, tuning, Vector2(offset_x, offset_z), ROAD_TOP_M)
 	_decals = GrimeDecals.new(field_meta.lines, tuning, Vector2(offset_x, offset_z),
@@ -340,6 +345,7 @@ func _build_chunk(ix: int, iz: int, chunk_ox: float, chunk_oz: float, cs: float,
 		_add_quay_side(st, img, m_per_px, r.x0, r.z1, r.x1, r.z1, 0.0, 1.0, tuning)
 
 	_marks.build(st, ix, iz)
+	var bulbs: Array[Vector3] = _lamps.build(st, ix, iz, colliders, LAYER_WORLD)
 
 	var walk_faces: PackedVector3Array = _curbs.build(st, chunk_ox, chunk_oz, cs, tuning.curb_h, WorldMeshBuilder.surf(WorldMeshBuilder.SURF_SIDEWALK),
 		WorldMeshBuilder.tagged(tuning.yard_color, WorldMeshBuilder.SURF_DETAIL),
@@ -472,6 +478,16 @@ func _build_chunk(ix: int, iz: int, chunk_ox: float, chunk_oz: float, cs: float,
 		mi.set_surface_override_material(g + (2 if has_decals else 1), _graffiti_material(graffiti_atlases[g]))
 	chunk_root.add_child(mi)
 
+	if not bulbs.is_empty():
+		var lamps := StreetLamps.new()
+		lamps.name = "Lamps"
+		for b: Vector3 in bulbs:
+			var l := SpotLight3D.new()
+			l.position = b
+			l.rotation_degrees = Vector3(-90, 0, 0)
+			lamps.add_child(l)
+		chunk_root.add_child(lamps)
+
 	var collision_root := Node3D.new()
 	collision_root.name = "Collision"
 	chunk_root.add_child(collision_root)
@@ -500,7 +516,9 @@ func _build_chunk(ix: int, iz: int, chunk_ox: float, chunk_oz: float, cs: float,
 	navmesh.geometry_parsed_geometry_type = NavigationMesh.PARSED_GEOMETRY_STATIC_COLLIDERS
 	navmesh.geometry_collision_mask = LAYER_WORLD | LAYER_DRIVABLE_ROAD
 	var source := NavigationMeshSourceGeometryData3D.new()
-	var masses: Array = colliders.filter(func(b: StaticBody3D) -> bool: return b.get_meta("surface") == &"building")
+	# Masses and lamp posts stay out of the parse: they go back in after the bake as obstructions
+	# (a 16 cm post is thinner than a nav cell and leaves broken edges).
+	var masses: Array = colliders.filter(func(b: StaticBody3D) -> bool: return b.get_meta("surface") in [&"building", &"metal"])
 	for b: StaticBody3D in masses:
 		collision_root.remove_child(b)
 	# Every building that reaches into this chunk (added below, after the parse), wherever its own chunk is: a building on the
@@ -536,6 +554,12 @@ func _build_chunk(ix: int, iz: int, chunk_ox: float, chunk_oz: float, cs: float,
 	for f: Dictionary in _footprints:
 		if chunk_rect.intersects(f.rect):
 			source.add_projected_obstruction(f.pts, -0.5, 40.0, false)
+	for b: StaticBody3D in masses:
+		if b.get_meta("surface") == &"metal":
+			var c: Vector3 = b.position
+			var r: float = NAV_POST_CLEAR_M * 0.5
+			source.add_projected_obstruction(PackedVector3Array([c + Vector3(-r, 0, -r), c + Vector3(r, 0, -r),
+				c + Vector3(r, 0, r), c + Vector3(-r, 0, r)]), -0.5, 6.0, false)
 	NavigationMeshGenerator.bake_from_source_geometry_data(navmesh, source)
 	for t: Node3D in temp_heroes:
 		chunk_root.remove_child(t)
@@ -579,6 +603,7 @@ func _surface_material(tuning: WorldBuildTuning) -> ShaderMaterial:
 	_material.set_shader_parameter("ground_floor_h", tuning.ground_floor_h)
 	_material.set_shader_parameter("upper_floor_h", tuning.upper_floor_h)
 	_material.set_shader_parameter("bay_m", tuning.bay_m)
+	_material.set_shader_parameter("lit_window_share", tuning.lit_window_share)
 	ResourceSaver.save(_material, MATERIAL_PATH)
 	_material = load(MATERIAL_PATH)
 	return _material

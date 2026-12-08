@@ -10,6 +10,7 @@ const SURF_ASPHALT: int = 1
 const SURF_SIDEWALK: int = 2
 const SURF_CONCRETE: int = 3
 const SURF_DETAIL: int = 4 ## keeps its own colour, takes grain from concrete (yards, gravel)
+const SURF_LAMP: int = 5 ## lamp heads: glow with practical_glow
 const WALLS: Dictionary = {"brick_red": 10, "brick_brown": 11, "clapboard": 12, "concrete_block": 13, "motel_block": 14}
 
 const _FACES: Array = [

@@ -3,6 +3,8 @@ extends Node3D
 ## Owns the WorldEnvironment, sun and fill light, and every streetlight/shop light spawned through it.
 ## apply(preset) re-tunes all of them, so day/night can switch at runtime.
 
+const GROUP: StringName = &"light_rig" ## streamed chunks find the rig here to hand it their lamps
+
 @export var preset: LightPreset
 
 var _env: Environment
@@ -14,6 +16,7 @@ var _shop_lights: Array[OmniLight3D] = []
 
 
 func _ready() -> void:
+	add_to_group(GROUP)
 	_env = Environment.new()
 	_world_env = WorldEnvironment.new()
 	_world_env.environment = _env
@@ -28,6 +31,8 @@ func _ready() -> void:
 
 func apply(p: LightPreset) -> void:
 	preset = p
+	# Lit windows and lamp heads in every world shader read this one value.
+	RenderingServer.global_shader_parameter_set(&"practical_glow", p.practical_glow)
 	_env.background_mode = Environment.BG_COLOR
 	_env.background_color = p.background_color
 	_env.tonemap_mode = p.tonemap_mode
@@ -70,6 +75,16 @@ func add_streetlight(pos: Vector3) -> SpotLight3D:
 	return l
 
 
+## A lamp that lives in a streamed chunk: tuned now and on every apply() until it leaves.
+func register_streetlight(l: SpotLight3D) -> void:
+	tune_streetlight(l, preset)
+	_streetlights.append(l)
+
+
+func unregister_streetlight(l: SpotLight3D) -> void:
+	_streetlights.erase(l)
+
+
 func add_shop_light(pos: Vector3) -> OmniLight3D:
 	var l: OmniLight3D = make_shop_light(preset, pos)
 	add_child(l)
@@ -94,6 +109,9 @@ static func tune_streetlight(l: SpotLight3D, p: LightPreset) -> void:
 	l.spot_attenuation = p.streetlight_attenuation
 	l.light_volumetric_fog_energy = p.streetlight_fog_energy
 	l.visible = p.streetlight_energy > 0.0
+	l.distance_fade_enabled = true # hundreds of lamps in the city; only the near ones light
+	l.distance_fade_begin = p.streetlight_fade_m
+	l.distance_fade_length = 20.0
 
 
 static func make_shop_light(p: LightPreset, pos: Vector3) -> OmniLight3D:

@@ -149,7 +149,7 @@ Goal: the game's frames match the concept frames (`docs/bible/img/final_look.jpg
 - [x] Grime decal kit: wall-base soot, drips under sills, sidewalk stains, lane oil and gutter litter, scattered at the densities in chapter 10, with polygon offset and no depth write. Done: soot and sill drips are drawn by `world_surface.gdshader` (the whitebox has no real sills); stains, spots, oil and litter come from one 16-cell atlas (`tools/texture_bake/author_decals.py`, four variants of each) as flat quads scattered along the street lines by `game/scripts/util/grime_decals.gd` with a seeded RNG, lifted 8 mm with no depth write.
 - [x] Graffiti (added by the developer): 256 unique generated pieces, each placed once on a street-facing wall (chapter 10, Graffiti).
 - [ ] Post settle: tune grain, paper fibre and banding against textured frames, not flat ones. Film grain is 6% (decided by the developer, matched to the concept panels); paper fibre and banding are tuned around it. Ink line width and strength are checked at 1080p and 4K against the concept panels.
-- [ ] Lighting check on the textured city: shadow length and color, SSAO and fog against the concept panels by day and by night, with changes written back to the presets and chapter 10.
+- [ ] Lighting check on the textured city (in progress: street lamps and lit windows built, night fog end 70 to 120 m; still to do: frame-rate check at 4K at night on the target hardware, developer sign-off): shadow length and color, SSAO and fog against the concept panels by day and by night, with changes written back to the presets and chapter 10.
 
 **Done when**
 - Each comparison pair reads as the same game by eye, and the developer signs off the sheet.

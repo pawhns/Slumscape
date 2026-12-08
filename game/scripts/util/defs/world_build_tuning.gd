@@ -109,3 +109,7 @@ extends Resource
 	"THE DOCKS: OLD HARBOR": 0.65,
 	"THE DOCKS: CONTAINER PORT": 0.45,
 }
+
+@export_group("Lamps and lit windows")
+@export var lamp_spacing_m: float = 13.0 ## along a street, alternating sides, so each side gets one every 26 m
+@export var lit_window_share: float = 0.35 ## windows lit at night

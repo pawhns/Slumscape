@@ -37,6 +37,10 @@ uniform float base_grime = 0.38;
 uniform float base_grime_h = 1.4;
 uniform float eave_grime = 0.28;
 uniform float eave_grime_h = 0.9;
+global uniform float practical_glow; // 0 by day, 1 at night (LightRig.apply)
+uniform float lit_window_share = 0.35;
+uniform float window_glow = 2.2;      // over 1, so the grade's glow catches lit windows
+uniform vec3 lamp_glow = vec3(1.0, 0.54, 0.14) ; // sodium, as the streetlight colour
 uniform float drip_len_m = 1.1;      // streaks under each sill (10_art_direction.md, Grime decal kit: drips)
 uniform float drip_dark = 0.32;
 uniform vec3 grime_tint = vec3(0.92, 0.96, 1.0); // darkens blue most, so grime reads warm
@@ -69,7 +73,8 @@ vec3 wall_tex(int id, vec2 uv) {
 }
 
 // A window or door on this wall at (u, y) metres, or alpha 0 where there's plain wall.
-vec4 opening(vec2 face, vec2 size) {
+vec4 opening(vec2 face, vec2 size, out vec3 glow) {
+	glow = vec3(0.0);
 	if (size.x < 2.0) return vec4(0.0); // narrow ends stay blank
 	float bays = max(1.0, floor(size.x / bay_m));
 	float bw = size.x / bays;
@@ -89,7 +94,16 @@ vec4 opening(vec2 face, vec2 size) {
 		return vec4(0.0);
 	}
 	if (abs(bx) < window_w * 0.5 && ly > sill_m && ly < sill_m + window_h) {
-		return vec4(texture(window_tex, vec2(bx / window_w + 0.5, 1.0 - (ly - sill_m) / window_h)).rgb, 1.0);
+		vec3 w = texture(window_tex, vec2(bx / window_w + 0.5, 1.0 - (ly - sill_m) / window_h)).rgb;
+		// Some rooms are lit at night: mostly warm bulbs, some dim, now and then a TV's blue.
+		float lit = hash(vec2(bay * 3.7 + floor_i, seed * 91.0));
+		if (lit < lit_window_share) {
+			float kind = lit / lit_window_share;
+			vec3 col = kind < 0.7 ? vec3(1.0, 0.72, 0.38) : (kind < 0.9 ? vec3(0.55, 0.38, 0.2) : vec3(0.45, 0.6, 1.0));
+			float glass = clamp(1.0 - dot(w, vec3(0.333)) * 2.5, 0.0, 1.0); // frames and sills stay unlit
+			glow = col * glass * window_glow * practical_glow;
+		}
+		return vec4(w, 1.0);
 	}
 	return vec4(0.0);
 }
@@ -125,6 +139,9 @@ void fragment() {
 		c = paving_shade * (abs(world_n.y) > 0.5 ? texture(sidewalk_tex, project(tile_m)).rgb : texture(curb_tex, project(small_tile_m)).rgb) * shade;
 	} else if (id == 3) {
 		c = paving_shade * (abs(world_n.y) > 0.5 ? texture(curb_tex, project(small_tile_m)).rgb : texture(concrete_tex, project(tile_m)).rgb) * shade;
+	} else if (id == 5) {
+		c = vec3(0.1);
+		EMISSION = lamp_glow * 3.0 * practical_glow * step(world_n.y, -0.5); // the bulb faces down
 	} else if (id == 4) {
 		// Yards and gravel keep their colour and take grain from the concrete.
 		vec3 d = texture(curb_tex, project(small_tile_m)).rgb;
@@ -134,7 +151,9 @@ void fragment() {
 			c = texture(roof_tex, project(small_tile_m)).rgb * shade;
 		} else {
 			c = wall_tex(id, vec2(UV.x, -UV.y) / tile_m) * shade;
-			vec4 o = opening(UV, UV2);
+			vec3 glow;
+			vec4 o = opening(UV, UV2, glow);
+			EMISSION = glow;
 			c = mix(c, o.rgb, o.a);
 			// Ragged edges: the gradient's height wobbles along the wall so it never reads as a ruled band.
 			float wob = 0.75 + 0.25 * sin(UV.x * 2.3 + sin(UV.x * 0.7) * 2.0);
