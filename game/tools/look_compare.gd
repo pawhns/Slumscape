@@ -24,6 +24,10 @@ const SHOTS: Array = [
 	["drain_close", Vector2i(800, 450), "day", [7.4, 7.6, 1.1, 30.0, -38.0]], # a storm drain inlet, about 9 m along this street piece
 	["corner_close", Vector2i(800, 450), "day", [6.5, 40.5, 1.7, 45.0, -50.0]], # the X crossing at STREET_B: corner curbs, gutters and joints
 ]
+## Phase 3B pass 2c: a rowhouse back yard with its fire escape, data/world/route_kit_index.json's
+## first placed one. No concept panel exists for this (it's pass-2 whitebox, not the look-locked
+## street), so the sheet reuses "day_street"'s panel; judge the game frame (saved on its own too).
+const ROUTE_KIT_INDEX: String = "res://data/world/route_kit_index.json"
 
 
 func _initialize() -> void:
@@ -69,4 +73,27 @@ func _run() -> void:
 		sheet.blit_rect(frame, Rect2i(Vector2i.ZERO, PANEL), Vector2i(PANEL.x, i * PANEL.y))
 	sheet.save_png(OUT + "compare.png")
 	print("sheet: ", OUT, "compare.png")
+	await _route_kit_shot(cam, city)
 	quit()
+
+
+## Phase 3B pass 2c proof shot: a rowhouse back yard with its fire escape, data/world's first
+## placed one, stood back far enough in the yard to see the landings and the drop ladder over its
+## bin. World position, not the street rig's STREET_A/STREET_B frame (no concept panel to match).
+func _route_kit_shot(cam: Camera3D, city: Node3D) -> void:
+	var idx_path: String = ProjectSettings.globalize_path(ROUTE_KIT_INDEX)
+	if not FileAccess.file_exists(idx_path):
+		return
+	var idx: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(idx_path))
+	var sample: Dictionary = idx.get("sample_fire_escape", {})
+	if sample.is_empty():
+		return
+	(city.get("rig") as Node).call("apply", load("res://data/tuning/light_day.tres"))
+	var wall := Vector2(float(sample.wall_x), float(sample.wall_z))
+	var normal := Vector2(float(sample.normal_x), float(sample.normal_z))
+	var stand: Vector2 = wall + normal * 7.0
+	cam.global_position = Vector3(stand.x, 1.7, stand.y)
+	cam.look_at(Vector3(wall.x, float(sample.height_m) * 0.5, wall.y))
+	await create_timer(0.5).timeout
+	root.get_texture().get_image().save_png(OUT + "rowhouse_back_fire_escape.png")
+	print("route kit shot: ", OUT, "rowhouse_back_fire_escape.png")

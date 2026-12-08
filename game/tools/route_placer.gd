@@ -1,0 +1,281 @@
+class_name RoutePlacer
+extends RefCounted
+## Phase 3B pass 2b/2c: the whitebox route kit (fence, bins, rowhouse rear fire escape) and its
+## city-wide seeded placement. Built into the chunk mesh/colliders/nav obstructions the same way
+## tools/build_world.gd builds lamp posts (scripts/util/lamp_posts.gd): one RNG roll per rowhouse
+## back wall, offered during the building loop, then baked per chunk.
+## 01_world.md "Every district is a small world"; 10_art_direction.md "Building the city" pass 2.
+##
+## Mantle/ladder rules this kit must keep (03_player_and_controls.md, PlayerMovementTuning):
+## - fence_h (1.8) is above mantle_max_m (1.6): every fenced back gets a gap OR a step aid
+##   (trash can / pallet, both within mantle_min..mantle_max) beside it.
+## - the drop ladder's bottom rung sits drop_ladder_reach_m above the bin under it, which must
+##   be <= mantle_reach_m (0.7) so a player standing on the bin can reach it.
+## - the last ladder onto the roof lands within roof_step_max_m (1.6) of the roof edge, horizontally
+##   (ladders are climbed, not mantled, so no vertical limit applies to them).
+##
+## Nav rule: ground pieces (dumpster, trash can, pallet, fence, ground AC unit) carve the navmesh
+## the way buildings do, tagged "nav_obstruct" for tools/build_world.gd's bake to projected-obstruct.
+## Overhead pieces (fire-escape landings) are kept out of the parse (an elevated slab must not
+## read as ground) but get no obstruction, so the ground under them stays walkable.
+
+const SURF_ROUTE_KIT: StringName = &"route_kit" ## kept off the parsed navmesh (an elevated landing must not read as ground); "nav_obstruct" meta says which of these also carve a hole
+const RUNG_SPACING_M: float = 0.3
+const RAIL_T: float = 0.06 ## rail/rung box thickness
+const LADDER_COLOR: Color = Color(0.35, 0.37, 0.4) ## same flat colour as the landings
+## Keeps a whole back's items (and the nav obstructions they carve) inside one chunk's own bake,
+## the same reason scripts/util/lamp_posts.gd keeps posts clear of a chunk seam: adjoining chunks'
+## navmeshes are baked separately and merged at runtime, and obstruction edges landing right on
+## that seam is exactly what Godot's "edges tried to occupy the same map rasterization space"
+## warning is about (seen in tests/unit/test_streaming.gd once ground clutter began obstructing).
+const SEAM_CLEAR_M: float = 3.0
+
+var _tuning: RouteKitTuning
+var _rng := RandomNumberGenerator.new()
+var _cs: float
+var _origin: Vector2
+var _lane_edge: Callable ## Vector2 (x, z) -> signed distance to the nearest alley/driveway edge
+var _street_facing: Callable ## Vector3 -> true near a street/sidewalk: never place or fence there
+var _by_chunk: Dictionary = {} ## Vector2i chunk -> Array[Dictionary] of placed items
+var counts: Dictionary = {"fire_escape": 0, "fence": 0, "dumpster": 0, "trash_can": 0, "ac_unit": 0, "pallet": 0}
+var first_fire_escape: Dictionary = {} ## for tools/look_compare.gd and data/world/route_kit_index.json
+
+
+func _init(tuning: RouteKitTuning, cs: float, origin: Vector2, lane_edge: Callable, street_facing: Callable) -> void:
+	_tuning = tuning
+	_cs = cs
+	_origin = origin
+	_lane_edge = lane_edge
+	_street_facing = street_facing
+
+
+## One rowhouse front's back wall: base (ground point, wall centre, y=0), normal (unit, points
+## away from the building into the yard), along (unit, the row direction), the wall's length,
+## the building's total height and floor count, and its floor heights (for the fire escape).
+func offer_back(lot_id: String, front_idx: int, base: Vector3, normal: Vector3, along: Vector3,
+		length_m: float, height_m: float, floors: int, ground_floor_h: float, upper_floor_h: float) -> void:
+	var yard_pt: Vector3 = base + normal * _tuning.yard_depth_m
+	# Never on a street or sidewalk (brief: don't block doors/fronts or streets/sidewalks). Also
+	# guards a corner lot where _street_facing misjudged which side is the back.
+	if _street_facing.call(base) or _street_facing.call(yard_pt):
+		return
+	if _near_seam(base) or _near_seam(yard_pt):
+		return
+	_rng.seed = hash("%s_%d" % [lot_id, front_idx]) # same determinism rule as build_world's per-lot rolls
+	var key := Vector2i(floori((yard_pt.x - _origin.x) / _cs), floori((yard_pt.z - _origin.y) / _cs))
+	var items: Array = _by_chunk.get_or_add(key, [])
+	var basis := Basis(along, Vector3.UP, normal) ## local +X along the row, +Z out into the yard
+
+	# A fence can run several metres along the row; a lane crossing near one end, not the centre,
+	# must not slip past a single clearance check, so check both ends too.
+	var fence_clear: bool = _lane_edge.call(yard_pt.x, yard_pt.z) > 1.5 \
+		and _lane_edge.call((yard_pt + along * length_m * 0.5).x, (yard_pt + along * length_m * 0.5).z) > 1.5 \
+		and _lane_edge.call((yard_pt - along * length_m * 0.5).x, (yard_pt - along * length_m * 0.5).z) > 1.5
+	if _rng.randf() < _tuning.fence_share and fence_clear:
+		var gap: bool = _rng.randf() < _tuning.fence_gap_chance
+		items.append({"kind": "fence", "base": yard_pt, "basis": basis, "along": along, "length": length_m, "gap": gap})
+		counts.fence += 1
+		if not gap:
+			var aid_kind: String = "pallet" if _rng.randi() % 2 == 0 else "trash_can"
+			items.append({"kind": aid_kind, "pos": yard_pt + along * (length_m * 0.5 - 0.6) - normal * 0.4, "basis": basis})
+			counts[aid_kind] += 1
+
+	# Ground clutter now carves the navmesh like a building (see build_world.gd's "nav_obstruct"
+	# handling), so each piece needs the same alley/driveway clearance as a fence or it can wall
+	# off the one through-route a service alley provides.
+	var clutter_before: int = counts.dumpster + counts.trash_can + counts.ac_unit + counts.pallet
+	var dumpster_pos: Vector3 = base + normal * (_tuning.dumpster_size.z * 0.5 + 0.3) + along * (length_m * 0.25)
+	if _rng.randf() < _tuning.dumpster_share and _lane_edge.call(dumpster_pos.x, dumpster_pos.z) > 1.5:
+		items.append({"kind": "dumpster", "pos": dumpster_pos, "basis": basis})
+		counts.dumpster += 1
+	var can_pos: Vector3 = base + normal * (_tuning.trash_can_size.z * 0.5 + 0.3) - along * (length_m * 0.25)
+	if _rng.randf() < _tuning.trash_can_share and _lane_edge.call(can_pos.x, can_pos.z) > 1.5:
+		items.append({"kind": "trash_can", "pos": can_pos, "basis": basis})
+		counts.trash_can += 1
+	var ac_pos: Vector3 = base + normal * (_tuning.ac_unit_size.z * 0.5)
+	if _rng.randf() < _tuning.ac_unit_share and _lane_edge.call(ac_pos.x, ac_pos.z) > 1.5:
+		# Ground-mounted only (the kit skips the wall-bracket option): it carves the navmesh too.
+		items.append({"kind": "ac_unit", "pos": ac_pos, "basis": basis})
+		counts.ac_unit += 1
+	var pallet_pos: Vector3 = base + normal * (_tuning.pallet_stack_size.z * 0.5 + 0.3) + along * (length_m * 0.4)
+	if _rng.randf() < _tuning.pallet_share and _lane_edge.call(pallet_pos.x, pallet_pos.z) > 1.5:
+		items.append({"kind": "pallet", "pos": pallet_pos, "basis": basis})
+		counts.pallet += 1
+
+	# The fence (one polygon per run already) keeps its own obstruction so a fence gap stays open.
+	# The small clutter pieces (dumpster/can/ac/pallet) get ONE merged obstruction for the whole
+	# back instead of one each: several small, closely-spaced obstruction polygons are exactly what
+	# triggers Godot's navmesh "edges tried to occupy the same map rasterization space" warning
+	# (tests/unit/test_streaming.gd). A single conservative box over the clutter strip still blocks
+	# routing through it and costs one polygon, not up to four.
+	# Only this back's own clutter counts (items holds the whole chunk), and the box must clear
+	# every alley and driveway like the pieces themselves, or it walls off a through-route.
+	var has_clutter: bool = counts.dumpster + counts.trash_can + counts.ac_unit + counts.pallet > clutter_before
+	var zone_far: Vector3 = base + normal * (_tuning.dumpster_size.z + 0.9)
+	for corner: Vector3 in [base - along * length_m * 0.35, base + along * length_m * 0.5,
+			zone_far - along * length_m * 0.35, zone_far + along * length_m * 0.5]:
+		if _lane_edge.call(corner.x, corner.z) <= 1.5:
+			has_clutter = false
+	if has_clutter:
+		items.append({"kind": "obstruct_zone", "base": base, "basis": basis, "along": along,
+			"along_min_m": -length_m * 0.35, "along_max_m": length_m * 0.5,
+			"depth_m": _tuning.dumpster_size.z + 0.9, "height_m": _tuning.dumpster_size.y})
+
+	if floors >= 2 and _rng.randf() < _tuning.fire_escape_share:
+		var escape: Dictionary = {"kind": "fire_escape", "base": base, "normal": normal, "along": along, "basis": basis,
+			"bay_w": minf(length_m, 3.0), "height_m": height_m, "floors": floors,
+			"ground_floor_h": ground_floor_h, "upper_floor_h": upper_floor_h}
+		items.append(escape)
+		counts.fire_escape += 1
+		if first_fire_escape.is_empty():
+			first_fire_escape = escape.duplicate()
+			first_fire_escape.position = yard_pt
+
+	_by_chunk[key] = items
+
+
+func _near_seam(p: Vector3) -> bool:
+	var fx: float = fposmod(p.x - _origin.x, _cs)
+	var fz: float = fposmod(p.z - _origin.y, _cs)
+	return minf(minf(fx, _cs - fx), minf(fz, _cs - fz)) < SEAM_CLEAR_M
+
+
+## Pure geometry for one fire escape, independent of the world build, so tests can check its
+## mantle/ladder rules without building the world: landing heights, the drop ladder span over its
+## bin, and the last ladder's horizontal offset from the roof edge.
+static func layout(height_m: float, floors: int, ground_floor_h: float, upper_floor_h: float,
+		tuning: RouteKitTuning) -> Dictionary:
+	var landing_ys: Array[float] = []
+	for f in range(1, floors):
+		landing_ys.append(ground_floor_h + float(f - 1) * upper_floor_h)
+	var bin_top_h: float = tuning.dumpster_size.y
+	var drop_bottom_h: float = bin_top_h + tuning.drop_ladder_reach_m
+	return {"landing_ys": landing_ys, "drop_ladder_bottom_h": drop_bottom_h, "drop_ladder_top_h": landing_ys[0],
+		"last_ladder_bottom_h": landing_ys.back(), "last_ladder_top_h": height_m,
+		"last_ladder_horizontal_offset_m": tuning.landing_depth_m * 0.5}
+
+
+## Builds one chunk's offered items into st/colliders (StaticBody3D, surface SURF_ROUTE_KIT) and
+## returns the ladder VolumeArea nodes to add under the chunk root (Area3D, no nav interaction).
+func build_chunk(ix: int, iz: int, st: SurfaceTool, colliders: Array, layer: int) -> Array[Node3D]:
+	var ladders: Array[Node3D] = []
+	for item: Dictionary in _by_chunk.get(Vector2i(ix, iz), []):
+		match item.kind:
+			"fence":
+				_build_fence(st, colliders, item, layer)
+			"fire_escape":
+				ladders.append_array(_build_fire_escape(st, colliders, item, layer))
+			"dumpster":
+				_box(st, colliders, item.pos, _tuning.dumpster_size, Color(0.3, 0.35, 0.3), layer, item.basis, false)
+			"trash_can":
+				_box(st, colliders, item.pos, _tuning.trash_can_size, Color(0.35, 0.33, 0.28), layer, item.basis, false)
+			"ac_unit":
+				_box(st, colliders, item.pos, _tuning.ac_unit_size, Color(0.55, 0.55, 0.58), layer, item.basis, false)
+			"pallet":
+				_box(st, colliders, item.pos, _tuning.pallet_stack_size, Color(0.45, 0.36, 0.22), layer, item.basis, false)
+			"obstruct_zone":
+				_build_obstruct_zone(colliders, item, layer)
+	return ladders
+
+
+## Invisible collider carrying this back's small-clutter nav obstruction (dumpster/can/ac/pallet)
+## as one box, instead of one per item (see offer_back). No mesh: never seen, only parsed for the
+## bake. Covers only the clutter footprint, not the fence run, so a fence gap stays untouched.
+func _build_obstruct_zone(colliders: Array, item: Dictionary, layer: int) -> void:
+	var base: Vector3 = item.base
+	var basis: Basis = item.basis
+	var along: Vector3 = item.along
+	var along_mid: float = (item.along_min_m + item.along_max_m) * 0.5
+	var along_span: float = item.along_max_m - item.along_min_m
+	var center: Vector3 = base + along * along_mid + Vector3.UP * item.height_m * 0.5 \
+		+ (basis * Vector3(0, 0, item.depth_m * 0.5))
+	var size := Vector3(along_span, item.height_m, item.depth_m)
+	var body: StaticBody3D = WorldMeshBuilder.make_collider(center, size, basis, layer, 0, SURF_ROUTE_KIT)
+	body.set_meta(&"nav_obstruct", true)
+	colliders.append(body)
+
+
+func _box(st: SurfaceTool, colliders: Array, pos: Vector3, size: Vector3, color: Color, layer: int, basis: Basis, obstructs: bool) -> void:
+	var center: Vector3 = pos + Vector3.UP * size.y * 0.5
+	WorldMeshBuilder.add_box(st, center, size, basis, WorldMeshBuilder.tagged(color, WorldMeshBuilder.SURF_DETAIL))
+	var body: StaticBody3D = WorldMeshBuilder.make_collider(center, size, basis, layer, 0, SURF_ROUTE_KIT)
+	body.set_meta(&"nav_obstruct", obstructs)
+	colliders.append(body)
+
+
+func _build_fence(st: SurfaceTool, colliders: Array, item: Dictionary, layer: int) -> void:
+	var base: Vector3 = item.base
+	var along: Vector3 = item.along
+	var length_m: float = item.length
+	var basis: Basis = item.basis
+	var run_len: float = length_m if not item.gap else maxf(0.0, length_m - _tuning.fence_gap_w)
+	if run_len <= 0.01:
+		return
+	var center: Vector3 = base + Vector3.UP * _tuning.fence_h * 0.5 + along * (-length_m * 0.5 + run_len * 0.5)
+	var size := Vector3(run_len, _tuning.fence_h, _tuning.fence_thick)
+	WorldMeshBuilder.add_box(st, center, size, basis, WorldMeshBuilder.tagged(Color(0.4, 0.38, 0.32), WorldMeshBuilder.SURF_DETAIL))
+	var body: StaticBody3D = WorldMeshBuilder.make_collider(center, size, basis, layer, 0, SURF_ROUTE_KIT)
+	body.set_meta(&"nav_obstruct", true) # its own run, one polygon; the gap stays uncarved so it's walkable
+	colliders.append(body)
+
+
+## A landing per upper floor on the back wall (at its floor level, flush and level with the wall,
+## the window/door above it opening onto it), a ladder between each pair, a drop ladder over a
+## dumpster placed under the lowest landing, and a last ladder from the top landing to the roof.
+func _build_fire_escape(st: SurfaceTool, colliders: Array, item: Dictionary, layer: int) -> Array[Node3D]:
+	var base: Vector3 = item.base
+	var normal: Vector3 = item.normal
+	var bay_w: float = item.bay_w
+	var basis: Basis = item.basis
+	var out: float = _tuning.landing_depth_m * 0.5
+	var ladder_out: Vector3 = base + normal * out
+	var esc: Dictionary = layout(item.height_m, item.floors, item.ground_floor_h, item.upper_floor_h, _tuning)
+	var ladders: Array[Node3D] = []
+
+	# The bin the drop ladder lands over: its mantle-able top sits within mantle reach of the rung.
+	# A service alley can run right behind a rowhouse, so this still needs the lane clearance check
+	# (fences/ground clutter get it in offer_back; this one bin is built here, not there).
+	var bin_pos: Vector3 = base + normal * (_tuning.dumpster_size.z * 0.5)
+	var bin_obstructs: bool = _lane_edge.call(bin_pos.x, bin_pos.z) > 1.5
+	_box(st, colliders, bin_pos, _tuning.dumpster_size, Color(0.3, 0.35, 0.3), layer, basis, bin_obstructs)
+	ladders.append(_build_ladder(st, ladder_out, esc.drop_ladder_bottom_h, esc.drop_ladder_top_h, basis))
+
+	for y: float in esc.landing_ys:
+		var landing_center: Vector3 = base + normal * out + Vector3.UP * y
+		var landing_size := Vector3(bay_w, 0.15, _tuning.landing_depth_m)
+		WorldMeshBuilder.add_box(st, landing_center, landing_size, basis, WorldMeshBuilder.tagged(LADDER_COLOR, WorldMeshBuilder.SURF_DETAIL))
+		var body: StaticBody3D = WorldMeshBuilder.make_collider(landing_center, landing_size, basis, layer, 0, SURF_ROUTE_KIT)
+		body.set_meta(&"nav_obstruct", false) # overhead: the ground below it stays walkable
+		colliders.append(body)
+
+	for i in range(1, esc.landing_ys.size()):
+		ladders.append(_build_ladder(st, ladder_out, esc.landing_ys[i - 1], esc.landing_ys[i], basis))
+
+	ladders.append(_build_ladder(st, ladder_out, esc.last_ladder_bottom_h, esc.last_ladder_top_h, basis))
+	return ladders
+
+
+## A climbable Area3D, oriented to the wall (not world axes, or it reads tilted on a rotated
+## building), plus a whitebox ladder mesh: two rails and rungs every ~0.3 m, flush with the wall.
+func _build_ladder(st: SurfaceTool, at: Vector3, bottom_h: float, top_h: float, basis: Basis) -> VolumeArea:
+	var span: float = maxf(0.2, top_h - bottom_h)
+	var w: float = _tuning.ladder_w_m
+	var mid: Vector3 = at + Vector3.UP * (bottom_h + span * 0.5)
+	var color: Color = WorldMeshBuilder.tagged(LADDER_COLOR, WorldMeshBuilder.SURF_DETAIL)
+	for side: float in [-1.0, 1.0]:
+		var rail_c: Vector3 = mid + basis.x * (side * (w * 0.5 - RAIL_T * 0.5))
+		WorldMeshBuilder.add_box(st, rail_c, Vector3(RAIL_T, span, RAIL_T), basis, color)
+	var y: float = bottom_h + RAIL_T
+	while y < top_h - RAIL_T:
+		WorldMeshBuilder.add_box(st, at + Vector3.UP * y, Vector3(w, RAIL_T, RAIL_T), basis, color)
+		y += RUNG_SPACING_M
+
+	var ladder := VolumeArea.new()
+	ladder.kind = &"ladder"
+	ladder.transform = Transform3D(basis, mid)
+	var col := CollisionShape3D.new()
+	var shape := BoxShape3D.new()
+	shape.size = Vector3(w, span, _tuning.ladder_w_m)
+	col.shape = shape
+	ladder.add_child(col)
+	return ladder

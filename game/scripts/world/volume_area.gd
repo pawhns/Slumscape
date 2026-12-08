@@ -8,5 +8,8 @@ extends Area3D
 func _ready() -> void:
 	collision_layer = 0
 	collision_mask = 2
-	body_entered.connect(func(b: Node3D) -> void: if b is Player: (b as Player).set_volume(kind, self, true))
-	body_exited.connect(func(b: Node3D) -> void: if b is Player: (b as Player).set_volume(kind, self, false))
+	# Duck-typed, not "b is Player": a static Player type here would force tools/build_world.gd
+	# (which loads this script to place route-kit ladders) to compile player.gd, and through it
+	# the Settings autoload, which doesn't exist in that bare SceneTree script's run.
+	body_entered.connect(func(b: Node3D) -> void: if b.has_method("set_volume"): b.call("set_volume", kind, self, true))
+	body_exited.connect(func(b: Node3D) -> void: if b.has_method("set_volume"): b.call("set_volume", kind, self, false))

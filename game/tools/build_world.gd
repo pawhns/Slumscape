@@ -21,6 +21,8 @@ extends SceneTree
 
 const WorldBuildTuning = preload("res://scripts/util/defs/world_build_tuning.gd")
 const WorldMeshBuilder = preload("res://scripts/util/world_mesh_builder.gd")
+const RouteKitTuning = preload("res://scripts/util/defs/route_kit_tuning.gd")
+const RoutePlacer = preload("res://tools/route_placer.gd")
 
 const LAYER_WORLD: int = 1
 const LAYER_DRIVABLE_ROAD: int = 8
@@ -57,6 +59,7 @@ var _decals: GrimeDecals
 var _decal_material: StandardMaterial3D
 var _graffiti: Graffiti
 var _lamps: LampPosts
+var _route: RoutePlacer
 var _graffiti_materials: Dictionary = {} ## atlas index -> ShaderMaterial
 var _building_line: float
 var _material: ShaderMaterial
@@ -177,6 +180,9 @@ func _build() -> void:
 	_curbs.gutter_y_lip = ROAD_TOP_M + tuning.gutter_lip_m
 	_decals = GrimeDecals.new(field_meta.lines, tuning, Vector2(offset_x, offset_z),
 		func(x: float, z: float, want: String) -> float: return _surface_y(img, m_per_px, x, z, want, tuning, float(field_meta.building_line_m)))
+	var route_tuning: RouteKitTuning = load("res://data/tuning/route_kit.tres")
+	_route = RoutePlacer.new(route_tuning, cs, Vector2(offset_x, offset_z),
+		func(x: float, z: float) -> float: return _lane_edge(Vector2(x, z)), _street_facing)
 	var by_chunk: Dictionary = {}
 	for lot in launch_lots:
 		var ix: int = int(floor((float(lot.cx) * m_per_px - offset_x) / cs))
@@ -214,9 +220,11 @@ func _build() -> void:
 			chunk_infos.append(info)
 
 	_write_index(offset_x, offset_z, cs, chunk_infos, building_index)
+	_write_route_index()
 	print("graffiti pieces left unplaced: %d" % _graffiti.remaining())
 	print("chunks: %d, buildings: %d, navmesh baked headless: %d/%d" %
 		[chunk_infos.size(), building_index.size(), nav_bakes, nav_attempts])
+	print("route kit placed: %s" % JSON.stringify(_route.counts))
 
 
 func _load_places_floors(path: String) -> Dictionary:
@@ -447,6 +455,9 @@ func _build_chunk(ix: int, iz: int, chunk_ox: float, chunk_oz: float, cs: float,
 					var base: Vector3 = center - Vector3.UP * f_h * 0.5 + n * width_m * 0.5
 					if _street_facing(base + n * 1.5):
 						_graffiti.offer(Vector2i(ix, iz), base, n, front_l, f_h, district_name, roundi(f_color.a * 255.0))
+					elif district_name in tuning.rowhouse_districts and not has_place:
+						_route.offer_back(String(lot.id), k, base, n, basis.x.normalized(), front_l, f_h, f_floors,
+							tuning.ground_floor_h, tuning.upper_floor_h)
 				colliders.append(WorldMeshBuilder.make_collider(center, size, basis, LAYER_WORLD, 0, &"building",
 					"building_id", String(lot.id)))
 			building_ids.append(String(lot.id))
@@ -462,6 +473,8 @@ func _build_chunk(ix: int, iz: int, chunk_ox: float, chunk_oz: float, cs: float,
 			WorldMeshBuilder.add_box(st, center3, size3, basis, WorldMeshBuilder.tagged(tuning.gravel_color, WorldMeshBuilder.SURF_DETAIL))
 			colliders.append(WorldMeshBuilder.make_collider(center3, size3, basis, LAYER_WORLD, 0, &"gravel"))
 		# Plain blocks and yards: the sidewalk mask above already covers them.
+
+	var route_ladders: Array[Node3D] = _route.build_chunk(ix, iz, st, colliders, LAYER_WORLD)
 
 	var mesh: ArrayMesh = st.commit()
 	var dst := SurfaceTool.new()
@@ -497,6 +510,13 @@ func _build_chunk(ix: int, iz: int, chunk_ox: float, chunk_oz: float, cs: float,
 			lamps.add_child(l)
 		chunk_root.add_child(lamps)
 
+	if not route_ladders.is_empty():
+		var ladders_root := Node3D.new()
+		ladders_root.name = "RouteLadders"
+		for l: Node3D in route_ladders:
+			ladders_root.add_child(l)
+		chunk_root.add_child(ladders_root)
+
 	var collision_root := Node3D.new()
 	collision_root.name = "Collision"
 	chunk_root.add_child(collision_root)
@@ -527,7 +547,7 @@ func _build_chunk(ix: int, iz: int, chunk_ox: float, chunk_oz: float, cs: float,
 	var source := NavigationMeshSourceGeometryData3D.new()
 	# Masses and lamp posts stay out of the parse: they go back in after the bake as obstructions
 	# (a 16 cm post is thinner than a nav cell and leaves broken edges).
-	var masses: Array = colliders.filter(func(b: StaticBody3D) -> bool: return b.get_meta("surface") in [&"building", &"metal"])
+	var masses: Array = colliders.filter(func(b: StaticBody3D) -> bool: return b.get_meta("surface") in [&"building", &"metal", RoutePlacer.SURF_ROUTE_KIT])
 	for b: StaticBody3D in masses:
 		collision_root.remove_child(b)
 	# Every building that reaches into this chunk (added below, after the parse), wherever its own chunk is: a building on the
@@ -569,6 +589,23 @@ func _build_chunk(ix: int, iz: int, chunk_ox: float, chunk_oz: float, cs: float,
 			var r: float = NAV_POST_CLEAR_M * 0.5
 			source.add_projected_obstruction(PackedVector3Array([c + Vector3(-r, 0, -r), c + Vector3(r, 0, -r),
 				c + Vector3(r, 0, r), c + Vector3(-r, 0, r)]), -0.5, 6.0, false)
+		elif b.get_meta("surface") == RoutePlacer.SURF_ROUTE_KIT and b.get_meta("nav_obstruct", false):
+			# A ground-level piece (fence, bin, pallet, ground AC unit): carve its own footprint,
+			# same as a building, so NPCs and the player's navmesh routing go around it. A
+			# fire-escape landing (nav_obstruct false, set in route_placer.gd) is overhead instead
+			# -- it stays out of the parse above but gets no obstruction, so the ground it floats
+			# over stays walkable. A fence's gap has no collider at all, so it's already open.
+			var box: BoxShape3D = (b.get_child(0) as CollisionShape3D).shape
+			var g: Transform3D = b.transform
+			var pts := PackedVector3Array()
+			# Inset a little: two of these can sit close together (a fence and its step aid, a
+			# dumpster and a can), and an exact or near-exact shared edge is what the engine's
+			# "edges tried to occupy the same map rasterization space" warning is about.
+			var hx: float = maxf(0.1, box.size.x * 0.5 - 0.1)
+			var hz: float = maxf(0.1, box.size.z * 0.5 - 0.1)
+			for k: Vector2 in [Vector2(-1, -1), Vector2(1, -1), Vector2(1, 1), Vector2(-1, 1)]:
+				pts.append(g * Vector3(k.x * hx, 0.0, k.y * hz))
+			source.add_projected_obstruction(pts, -0.5, box.size.y + 1.0, false)
 	NavigationMeshGenerator.bake_from_source_geometry_data(navmesh, source)
 	for t: Node3D in temp_heroes:
 		chunk_root.remove_child(t)
@@ -734,5 +771,18 @@ func _write_index(offset_x: float, offset_z: float, cs: float, chunk_infos: Arra
 		"chunks": chunks, "buildings": building_index}
 	DirAccess.make_dir_recursive_absolute("res://data/world")
 	var f := FileAccess.open("res://data/world/chunk_index.json", FileAccess.WRITE)
+	f.store_string(JSON.stringify(data, "\t"))
+	f.close()
+
+
+## Counts and one sample location, for GUT and tools/look_compare.gd's rowhouse-back shot.
+func _write_route_index() -> void:
+	var data: Dictionary = {"counts": _route.counts}
+	if not _route.first_fire_escape.is_empty():
+		var e: Dictionary = _route.first_fire_escape
+		var base: Vector3 = e.base
+		var n: Vector3 = e.normal
+		data["sample_fire_escape"] = {"wall_x": base.x, "wall_z": base.z, "normal_x": n.x, "normal_z": n.z, "height_m": e.height_m}
+	var f := FileAccess.open("res://data/world/route_kit_index.json", FileAccess.WRITE)
 	f.store_string(JSON.stringify(data, "\t"))
 	f.close()

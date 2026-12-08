@@ -1,0 +1,11 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+ERROR: NavigationServer navigation map query failed because it was made before first map synchronization.
+	NavigationServer 'map_changed' signal can be used to receive update notifications.
+	NavigationServer 'map_get_iteration_id()' can be used to check if a map has finished its newest iteration.
+   at: get_closest_point (modules/navigation_3d/nav_map_3d.cpp:197)
+   GDScript backtrace (most recent call first):
+       [0] _run (res://tools/jog_times.gd:64)
+jog times: 11 places, 180 chunks, 2 home-loop legs over 120 s
+  Harborview Motor Inn to Lucky's Mart (store): 127 s
+  Harborview Motor Inn to Big Nero's Pizza (job): 124 s

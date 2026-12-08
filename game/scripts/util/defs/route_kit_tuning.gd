@@ -1,0 +1,39 @@
+class_name RouteKitTuning
+extends Resource
+## Numbers for the whitebox route kit (fences, bins, fire escapes) and its city-wide seeded
+## placement (tools/route_placer.gd). 01_world.md "Every district is a small world" (vertical
+## routes from real things); 10_art_direction.md "Building the city" pass 2.
+## Instance: data/tuning/route_kit.tres.
+
+@export var seed: int = 3407
+@export var yard_depth_m: float = 3.5 ## building back wall to the fence line
+## ponytail: a flat yard depth, not a real parcel line -- lots_v2.json carries no yard-depth
+## field yet. Good enough for a pass-2 whitebox; read real yard polygons if pass 3 needs them.
+
+@export_group("Obstacle sizes (m)")
+@export var fence_h: float = 1.8 ## too tall to mantle alone (mantle_max_m 1.6)
+@export var fence_thick: float = 0.1
+@export var fence_gap_w: float = 1.1
+@export var dumpster_size: Vector3 = Vector3(1.8, 1.3, 1.3) ## mantle-able (within 0.5 to 1.6)
+@export var trash_can_size: Vector3 = Vector3(0.6, 0.9, 0.6)
+@export var ac_unit_size: Vector3 = Vector3(0.7, 0.6, 0.5)
+@export var pallet_stack_size: Vector3 = Vector3(1.0, 0.8, 1.2)
+
+@export_group("Placement density (share of eligible rowhouse backs)")
+## Kept modest (brief: "a believable density, not every building"): ground pieces now carve the
+## navmesh like a building (build_world.gd), and stacking too many of them along one back-yard
+## run can fragment the yard navmesh into pockets with no way out, not just slow a route down.
+@export var fence_share: float = 0.3
+@export var fence_gap_chance: float = 0.3 ## of fenced backs: a gap instead of a step aid
+@export var dumpster_share: float = 0.2
+@export var trash_can_share: float = 0.25
+@export var ac_unit_share: float = 0.15
+@export var pallet_share: float = 0.12
+@export var fire_escape_share: float = 0.3 ## of backs with 2+ floors
+
+@export_group("Fire escape (m)")
+@export var landing_depth_m: float = 1.2
+@export var landing_rail_h_m: float = 1.0
+@export var ladder_w_m: float = 0.7
+@export var roof_step_max_m: float = 1.6 ## last ladder must land within this, horizontally, of the roof edge
+@export var drop_ladder_reach_m: float = 0.6 ## bottom rung above the bin's top, within mantle_reach_m (0.7)
