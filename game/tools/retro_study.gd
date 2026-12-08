@@ -24,9 +24,9 @@ func _run() -> void:
 	var city: Node3D = load("res://scenes/world/city.tscn").instantiate()
 	root.add_child(city)
 	await create_timer(2.0).timeout
-	var dn: Node = city.find_child("DayNight", true, false)
-	if dn:
-		dn.queue_free() # the clock would override the shot's preset
+	for c in city.find_children("*", "Node", true, false):
+		if c.get_script() and (c.get_script() as Script).resource_path.ends_with("day_night.gd"):
+			c.free() # the clock would override the shot's preset
 	city.call("set_flying", true)
 	city.set_process_input(false)
 	city.set_process_unhandled_input(false)
@@ -49,6 +49,8 @@ func _run() -> void:
 			var frame: Image = root.get_texture().get_image()
 			if i == 1:
 				frame.save_png(OUT + "retro_%d.png" % int(LINES[j]))
+			if i == 2:
+				frame.save_png(OUT + "retro_night_%d.png" % int(LINES[j]))
 			frame.resize(PANEL.x, PANEL.y, Image.INTERPOLATE_NEAREST)
 			frame.convert(Image.FORMAT_RGB8)
 			sheet.blit_rect(frame, Rect2i(Vector2i.ZERO, PANEL), Vector2i(j * PANEL.x, i * PANEL.y))

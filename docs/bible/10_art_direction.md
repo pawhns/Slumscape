@@ -84,6 +84,7 @@ The locked look runs in Godot 4.5.1 (Forward+). The test project is `reference/g
 - **Ink lines:** where depth jumps more than 6% or normals turn more than about 55 degrees, sampled 1.6 px apart at 1080p. Lines fade to 30% by 70 m and are broken slightly with noise so they look hand-inked.
 - **Skin mask:** skin materials write `ROUGHNESS = 0.13` (`skin.gdshader`). The post erodes that mask by one sample and drops lines inside it to 5%, so faces and hands get only their outer silhouette.
 - **Line strength** 0.5.
+- **Pixel grid:** the post samples the frame on a grid 448 pixels tall (the PS2's line count; `retro_lines`, 0 is off) with hard nearest pixels, the way retro-look games render low and upscale. UI draws over it at native resolution. Chosen by the developer over 360 lines, which stair-stepped curbs and lost too much distant detail.
 - **Grade:** gamma 1.18, teal shadows (0.90, 0.98, 1.04), sodium highlights (1.06, 1.00, 0.88), saturation 1.18, 64-step banding with a 2 px dither, no paper tint, paper fibre, 3% film grain in 2 px cells, grit 0.6, rare smudges, 28% corner burn, 0.6 px red and blue misregistration.
 
 **Materials:** standard materials with nearest filtering and mipmaps, Lambert diffuse and no specular. Roughness is 1.0 everywhere except skin.
@@ -384,6 +385,7 @@ The style carries information. Every rule here must stay readable.
 | Linework | On, Off |
 | Paper grain | On, Off |
 | Clean print | Removes halftone and misregistration, keeps inks and paper; for players sensitive to patterns |
+| Pixel grid | 448 lines (default), Off |
 
 ## Animation
 
