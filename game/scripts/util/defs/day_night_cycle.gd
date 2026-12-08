@@ -5,6 +5,7 @@ extends Resource
 
 @export var day: LightPreset
 @export var night: LightPreset
+@export var dusk: LightPreset  ## the plum middle stop for dusk and dawn; null blends day straight to night
 @export var dawn_start_min: int = 5 * 60
 @export var dawn_end_min: int = 7 * 60
 @export var dusk_start_min: int = 18 * 60 + 30
@@ -24,4 +25,9 @@ func night_weight(minute_of_day: int) -> float:
 
 
 func preset_at(minute_of_day: int) -> LightPreset:
-	return LightPreset.blended(day, night, night_weight(minute_of_day))
+	var w: float = night_weight(minute_of_day)
+	if dusk == null:
+		return LightPreset.blended(day, night, w)
+	if w < 0.5:
+		return LightPreset.blended(day, dusk, w * 2.0)
+	return LightPreset.blended(dusk, night, w * 2.0 - 1.0)

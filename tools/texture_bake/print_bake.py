@@ -37,7 +37,7 @@ PRESETS = {   # line strength, edge threshold, grime, grain, saturation, softeni
     'default':  dict(line=0.60, edge=0.32, grime=0.20, grain=0.10, sat=1.12, soft=1),
     'brick':    dict(line=0.60, edge=0.32, grime=0.20, grain=0.10, sat=1.12, soft=1),
     'sidewalk': dict(line=0.40, edge=0.36, grime=0.22, grain=0.10, sat=1.10, soft=2),
-    'asphalt':  dict(line=0.22, edge=0.45, grime=0.28, grain=0.08, sat=1.05, soft=3),
+    'asphalt':  dict(line=0.22, edge=0.25, grime=0.28, grain=0.08, sat=1.05, soft=1),
     'clothing': dict(line=0.60, edge=0.30, grime=0.14, grain=0.08, sat=1.10, soft=1),
     'skin':     dict(line=0.40, edge=0.60, grime=0.06, grain=0.04, sat=1.03, soft=1),  # strong features only
 }

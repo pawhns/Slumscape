@@ -1,6 +1,6 @@
 class_name LightPreset
 extends Resource
-## Day/night lighting values from docs/bible/10_art_direction.md ("Day preset", "Night preset").
+## Day/dusk/night lighting values from docs/bible/10_art_direction.md ("Day preset", "Night preset").
 ## Data, not code: tune in data/tuning/light_*.tres.
 
 @export_group("Environment")
@@ -17,6 +17,8 @@ extends Resource
 @export var glow_enabled: bool = false
 @export var glow_threshold: float = 1.2
 @export var glow_intensity: float = 0.6
+@export var glow_bloom: float = 0.08
+@export var volumetric_density: float = 0.0  # 0 = off; halos around practicals at dusk and night
 
 @export_group("Sun")
 @export var sun_color: Color = Color("ffb870")
@@ -37,6 +39,7 @@ extends Resource
 @export var streetlight_attenuation: float = 0.8
 @export var streetlight_height: float = 5.6
 @export var streetlight_spacing: float = 16.0
+@export var streetlight_fog_energy: float = 0.25  # low, so lamps make halos in the fog, not hard cones
 @export var streetlight_shadow_distance: float = 40.0  # lamps closer than this to the player cast shadows
 
 @export_group("Shop window")

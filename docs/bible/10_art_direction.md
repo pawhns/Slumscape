@@ -84,6 +84,8 @@ The locked look runs in Godot 4.5.1 (Forward+). The test project is `reference/g
 
 **Texture bake (`tools/texture_bake/print_bake.py`):** bakes ink on real edges, grime and grain into every albedo at 2x, with presets by material (the line-strength table above). Sources live in `game/assets/textures/src/`; run with no arguments it bakes them all into `game/assets/textures/`. Every texture then has to pass `tools/texture_bake/style_check.py` (128 to 256 px source, 1% to 60% of texels solidly inked so edges are real and clear, values inside 0.03 to 0.95, mean saturation under 0.55, seamless tiling except one-off pieces), and `test_textures.gd` fails the build on any texture that skipped the bake or the check. Run it as a batch before import or wrap it in an editor import script. Skin is baked without ink.
 
+**Whitebox mapping (Phase 3A stand-in):** the generated city uses one shader, `game/shaders/world_surface.gdshader`. Each vertex carries its surface type in colour alpha (`WorldMeshBuilder.SURF_*`) and textures are projected in world space at 64 px per metre, so masses need no UVs. Walls take a texture per district and a window per bay per floor. Real buildings (Phase 3B) use their own UVs and materials; nothing from this shader carries over.
+
 **Performance note:** the quad post is simple and costs one full-screen pass. If profiling at 4K shows it is too slow, move the same math into a `CompositorEffect` compute pass; the numbers stay the same.
 
 ![three.js prototype and Godot 4.5 side by side](img/godot_look_test.jpg)

@@ -5,6 +5,13 @@ extends RefCounted
 ## mesh instead of one node per lot. Winding below is outward CCW, verified by hand (see
 ## docs/PROGRESS.md Phase 3 note); Godot's front face is clockwise, so each quad is emitted reversed.
 
+## Surface types, carried in vertex COLOR.a for shaders/world_surface.gdshader.
+const SURF_ASPHALT: int = 1
+const SURF_SIDEWALK: int = 2
+const SURF_CONCRETE: int = 3
+const SURF_DETAIL: int = 4 ## keeps its own colour, takes grain from concrete (yards, gravel)
+const WALLS: Dictionary = {"brick_red": 10, "brick_brown": 11, "clapboard": 12, "concrete_block": 13, "motel_block": 14}
+
 const _FACES: Array = [
 	# [vertex indices into the 8-corner cube, outward normal]
 	[[0, 4, 7, 3], Vector3(-1, 0, 0)],
@@ -14,6 +21,16 @@ const _FACES: Array = [
 	[[0, 3, 2, 1], Vector3(0, 0, -1)],
 	[[4, 5, 6, 7], Vector3(0, 0, 1)],
 ]
+
+
+## A vertex colour for a textured surface: grey shade (0.5 is the texture as baked) and type in alpha.
+static func surf(id: int, shade: float = 0.5) -> Color:
+	return Color(shade, shade, shade, id / 255.0)
+
+
+## A plain colour tagged with a surface type that keeps it (SURF_DETAIL).
+static func tagged(color: Color, id: int) -> Color:
+	return Color(color.r, color.g, color.b, id / 255.0)
 
 
 ## Adds one box, local size `size` (full extents), placed at `center` and rotated by `basis`,
@@ -33,9 +50,23 @@ static func add_box(st: SurfaceTool, center: Vector3, size: Vector3, basis: Basi
 		var b: Vector3 = corners[idx[1]]
 		var c: Vector3 = corners[idx[2]]
 		var d: Vector3 = corners[idx[3]]
-		for v in [a, c, b, a, d, c]:
+		# Face-local metres (UV: along the face from its left edge as seen from outside, and up
+		# from its bottom; UV2: the face's width and height) so walls can lay out windows.
+		var t: Vector3 = Vector3.UP.cross(n).normalized() if absf(n.y) < 0.5 else Vector3.RIGHT
+		var u0: float = INF
+		var u1: float = -INF
+		var y0: float = INF
+		var y1: float = -INF
+		for v: Vector3 in [a, b, c, d]:
+			u0 = minf(u0, v.dot(t))
+			u1 = maxf(u1, v.dot(t))
+			y0 = minf(y0, v.y)
+			y1 = maxf(y1, v.y)
+		for v: Vector3 in [a, c, b, a, d, c]:
 			st.set_color(color)
 			st.set_normal(n)
+			st.set_uv(Vector2(v.dot(t) - u0, v.y - y0))
+			st.set_uv2(Vector2(u1 - u0, y1 - y0))
 			st.add_vertex(v)
 
 

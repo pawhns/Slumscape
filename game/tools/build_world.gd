@@ -24,6 +24,12 @@ const WorldMeshBuilder = preload("res://scripts/util/world_mesh_builder.gd")
 
 const LAYER_WORLD: int = 1
 const LAYER_DRIVABLE_ROAD: int = 8
+const MATERIAL_PATH: String = "res://data/world/world_surface.tres"
+## Shader parameter -> baked texture under assets/textures.
+const SURFACE_TEXTURES: Dictionary = {"asphalt_tex": "asphalt_road", "sidewalk_tex": "sidewalk_slab",
+	"curb_tex": "curb_concrete", "concrete_tex": "concrete_block", "roof_tex": "roof_tar",
+	"wall_brick_red": "brick_red", "wall_brick_brown": "brick_brown", "wall_clapboard": "clapboard_painted",
+	"wall_block": "concrete_block", "wall_motel": "motel_block_painted", "window_tex": "window_frame", "door_tex": "door_wood"}
 const NAV_BORDER_M: float = 2.0
 const HERO_SOLID_M: float = 0.6 ## hero parts taller than this block paths in the chunks around it
 const HERO_LIFT_M: float = 0.04 ## heroes sit a hair above the yard so their slabs and the yard never z-fight
@@ -41,6 +47,7 @@ var _curbs: CurbMesher ## from design/map/streets_v2.py: run it first
 var _rail: RailCut
 var _lanes: Array = [] ## [a: Vector2, b: Vector2, half_width] alleys and driveways: road level, no sidewalk
 var _footprints: Array = [] ## {rect: Rect2, pts: PackedVector3Array} of every drawn building, for navmesh obstructions
+var _material: ShaderMaterial
 var _nav_heroes: Array = [] ## heroes with nav_walls, all of them: one can spill into the chunks around its own
 var _place_centres: Dictionary = {} ## place name -> lot centre in map px, for heroes that face a place
 
@@ -290,7 +297,7 @@ func _add_quay_side(st: SurfaceTool, img: Image, m_per_px: float, x0: float, z0:
 	else:
 		size = Vector3(length, tuning.quay_height_m, 0.2)
 	var center := Vector3(midx, tuning.water_level_m + tuning.quay_height_m / 2.0, midz)
-	WorldMeshBuilder.add_box(st, center, size, Basis.IDENTITY, tuning.concrete_color)
+	WorldMeshBuilder.add_box(st, center, size, Basis.IDENTITY, WorldMeshBuilder.surf(WorldMeshBuilder.SURF_CONCRETE))
 
 
 func _build_chunk(ix: int, iz: int, chunk_ox: float, chunk_oz: float, cs: float, land_rects: Array, lots_here: Array,
@@ -309,7 +316,7 @@ func _build_chunk(ix: int, iz: int, chunk_ox: float, chunk_oz: float, cs: float,
 		var sz: float = r.z1 - r.z0
 		var center := Vector3(cx, 0.0, cz)
 		var size := Vector3(sx, 0.1, sz)
-		WorldMeshBuilder.add_box(st, center, size, Basis.IDENTITY, tuning.asphalt_color)
+		WorldMeshBuilder.add_box(st, center, size, Basis.IDENTITY, WorldMeshBuilder.surf(WorldMeshBuilder.SURF_ASPHALT))
 		colliders.append(WorldMeshBuilder.make_collider(center, size, Basis.IDENTITY,
 			LAYER_WORLD | LAYER_DRIVABLE_ROAD, 0, &"asphalt"))
 		_add_quay_side(st, img, m_per_px, r.x0, r.z0, r.x0, r.z1, -1.0, 0.0, tuning)
@@ -317,7 +324,8 @@ func _build_chunk(ix: int, iz: int, chunk_ox: float, chunk_oz: float, cs: float,
 		_add_quay_side(st, img, m_per_px, r.x0, r.z0, r.x1, r.z0, 0.0, -1.0, tuning)
 		_add_quay_side(st, img, m_per_px, r.x0, r.z1, r.x1, r.z1, 0.0, 1.0, tuning)
 
-	var walk_faces: PackedVector3Array = _curbs.build(st, chunk_ox, chunk_oz, cs, tuning.curb_h, tuning.concrete_color, tuning.yard_color,
+	var walk_faces: PackedVector3Array = _curbs.build(st, chunk_ox, chunk_oz, cs, tuning.curb_h, WorldMeshBuilder.surf(WorldMeshBuilder.SURF_SIDEWALK),
+		WorldMeshBuilder.tagged(tuning.yard_color, WorldMeshBuilder.SURF_DETAIL),
 		func(x: float, z: float) -> bool: return _is_land(img, int(x / m_per_px), int(z / m_per_px)),
 		func(x: float, z: float) -> float: return minf(_rail.walk_edge(Vector2(x, z)), _lane_edge(Vector2(x, z))))
 	if not walk_faces.is_empty():
@@ -334,8 +342,9 @@ func _build_chunk(ix: int, iz: int, chunk_ox: float, chunk_oz: float, cs: float,
 		walk.add_child(cshape)
 		colliders.append(walk)
 
-	var cut_faces: PackedVector3Array = _rail.build(st, Rect2(chunk_ox, chunk_oz, cs, cs), tuning.concrete_color,
-		tuning.gravel_color, tuning.asphalt_color)
+	var cut_faces: PackedVector3Array = _rail.build(st, Rect2(chunk_ox, chunk_oz, cs, cs),
+		WorldMeshBuilder.surf(WorldMeshBuilder.SURF_CONCRETE), WorldMeshBuilder.tagged(tuning.gravel_color, WorldMeshBuilder.SURF_DETAIL),
+		tuning.asphalt_color)
 	if not cut_faces.is_empty():
 		var cut := StaticBody3D.new()
 		cut.collision_layer = LAYER_WORLD
@@ -395,7 +404,9 @@ func _build_chunk(ix: int, iz: int, chunk_ox: float, chunk_oz: float, cs: float,
 				var f_floors: int = floors if fronts == 1 else clampi(floors + rng.randi_range(-1, 1), range_v.x, range_v.y)
 				var f_h: float = height if fronts == 1 else tuning.ground_floor_h + maxi(0, f_floors - 1) * tuning.upper_floor_h 					+ rng.randf_range(0.0, tuning.rowhouse_parapet_jitter_m)
 				var f_jit: float = 0.0 if fronts == 1 else rng.randf_range(-tuning.rowhouse_color_jitter, tuning.rowhouse_color_jitter)
-				var f_color: Color = color.lightened(f_jit) if f_jit >= 0.0 else color.darkened(-f_jit)
+				var walls: Array = tuning.district_walls.get(district_name, ["concrete_block"])
+				var f_color: Color = WorldMeshBuilder.surf(WorldMeshBuilder.WALLS[walls[rng.randi() % walls.size()]],
+					0.5 + (jitter + f_jit) * 0.5)
 				var center := Vector3(wx, f_h / 2.0, wz) + basis * Vector3(-length_m / 2.0 + (k + 0.5) * front_l, 0.0, 0.0)
 				var size := Vector3(front_l, f_h, width_m)
 				WorldMeshBuilder.add_box(st, center, size, basis, f_color)
@@ -411,7 +422,7 @@ func _build_chunk(ix: int, iz: int, chunk_ox: float, chunk_oz: float, cs: float,
 		elif kind == "open":
 			var center3 := Vector3(wx, tuning.curb_h + 0.01, wz)
 			var size3 := Vector3(length_m, 0.02, width_m)
-			WorldMeshBuilder.add_box(st, center3, size3, basis, tuning.gravel_color)
+			WorldMeshBuilder.add_box(st, center3, size3, basis, WorldMeshBuilder.tagged(tuning.gravel_color, WorldMeshBuilder.SURF_DETAIL))
 			colliders.append(WorldMeshBuilder.make_collider(center3, size3, basis, LAYER_WORLD, 0, &"gravel"))
 		# Plain blocks and yards: the sidewalk mask above already covers them.
 
@@ -426,13 +437,7 @@ func _build_chunk(ix: int, iz: int, chunk_ox: float, chunk_oz: float, cs: float,
 	var mi := MeshInstance3D.new()
 	mi.name = "Geometry"
 	mi.mesh = mesh
-	var mat := StandardMaterial3D.new()
-	mat.vertex_color_use_as_albedo = true
-	mat.roughness = 1.0
-	mat.metallic_specular = 0.0
-	mat.diffuse_mode = BaseMaterial3D.DIFFUSE_LAMBERT
-	mat.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
-	mi.material_override = mat
+	mi.material_override = _surface_material(tuning)
 	chunk_root.add_child(mi)
 
 	var collision_root := Node3D.new()
@@ -530,6 +535,22 @@ func _build_chunk(ix: int, iz: int, chunk_ox: float, chunk_oz: float, cs: float,
 
 ## Hero scenes put their origin on a lot corner with +X along the long side; the hero entry says
 ## which local Z edge faces the street. The street is whichever long edge has more street pixels.
+## The city's one material (shaders/world_surface.gdshader), saved once and shared by every chunk.
+func _surface_material(tuning: WorldBuildTuning) -> ShaderMaterial:
+	if _material:
+		return _material
+	_material = ShaderMaterial.new()
+	_material.shader = load("res://shaders/world_surface.gdshader")
+	for k: String in SURFACE_TEXTURES:
+		_material.set_shader_parameter(k, load("res://assets/textures/%s.png" % SURFACE_TEXTURES[k]))
+	_material.set_shader_parameter("floor_base_m", tuning.curb_h)
+	_material.set_shader_parameter("ground_floor_h", tuning.ground_floor_h)
+	_material.set_shader_parameter("upper_floor_h", tuning.upper_floor_h)
+	ResourceSaver.save(_material, MATERIAL_PATH)
+	_material = load(MATERIAL_PATH)
+	return _material
+
+
 func _add_hero_obstructions(source: NavigationMeshSourceGeometryData3D, h: Dictionary, parent: Node3D) -> void:
 	var t: Node3D = (load(h.scene) as PackedScene).instantiate()
 	t.transform = h.xform

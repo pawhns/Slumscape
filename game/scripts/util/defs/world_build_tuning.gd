@@ -63,6 +63,13 @@ extends Resource
 ## Drawn buildings in these districts are rows of houses: split into fronts this wide, each with
 ## its own floor count (one either side of the row's), parapet height and shade.
 @export var rowhouse_districts: Array[String] = ["MERCER FLATS", "THE DOCKS: OLD HARBOR"]
+## Wall textures a building mass can wear, per district (WorldMeshBuilder.WALLS names), picked per
+## front by the lot's seed; repeats weight the pick. Whitebox stand-ins until Phase 3B's facades.
+@export var district_walls: Dictionary = {
+	"MERCER FLATS": ["brick_red", "brick_red", "brick_red", "brick_brown", "clapboard"],
+	"THE DOCKS: OLD HARBOR": ["brick_brown", "brick_red", "concrete_block"],
+	"THE DOCKS: CONTAINER PORT": ["concrete_block"],
+}
 @export var rowhouse_width_m: float = 7.0
 @export var rowhouse_parapet_jitter_m: float = 0.6
 @export var rowhouse_color_jitter: float = 0.06

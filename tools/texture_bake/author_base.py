@@ -190,7 +190,7 @@ def sidewalk(rng: np.random.Generator):
 # ---------------------------------------------------------------------------
 def asphalt(rng: np.random.Generator, with_lane: bool):
     size = 256
-    base = np.array([58, 57, 60], float)
+    base = np.array([66, 65, 68], float)
     rgb = np.tile(base, (size, size, 1))
     speck = jitter(rng, (size, size, 1), 14)
     rgb += speck
@@ -209,17 +209,17 @@ def asphalt(rng: np.random.Generator, with_lane: bool):
         # top/bottom seam only (not a full rectangle outline, so it reads as a repave seam
         # rather than a drawn box); a flat step, since the gentle multiply alone softens away
         # under the bake's box blur. Kept just over the detection threshold (measured directly
-        # against print_bake.bake) so it stays a faint line, not a bright rule.
+        # against print_bake.bake). Dark, like tar-filled seams in the concepts.
         rim = inside & ((dy < 2) | (dy >= ph - 2))
         rgb[inside] *= 0.85
-        rgb[rim] = base + 110
+        rgb[rim] = base * 0.15
     # 2-3 short jagged cracks (0.3-1.5m, random walk, not a long drawn line); plus a little
     # ravelling (scattered broken-edge speckle) right next to the patch seams
     for _ in range(int(rng.integers(3, 5))):
         y0, x0 = int(rng.integers(0, size)), int(rng.integers(0, size))
         length = rng.uniform(30, 96)  # 0.3 to 1.5m at 64px/m
         pts = jagged_crack(rng, y0, x0, length, size, fork_chance=0.25)
-        ink_points(rgb, pts, base + 110)
+        ink_points(rgb, pts, base * 0.15)
     for py, px, ph, pw in patches:
         for _ in range(int(rng.integers(12, 20))):
             side = rng.integers(0, 2)
@@ -227,7 +227,7 @@ def asphalt(rng: np.random.Generator, with_lane: bool):
             x0 = (px + int(rng.integers(0, pw))) % size
             yy0 = (y0 + int(rng.integers(-2, 3))) % size
             xx0 = (x0 + int(rng.integers(-2, 3))) % size
-            ink_points(rgb, [(yy0, xx0)], base + 110)  # 2x2 blob: a lone pixel softens away under the blur
+            ink_points(rgb, [(yy0, xx0)], base * 0.15)  # 2x2 blob: a lone pixel softens away under the blur
     if with_lane:
         # one 2m dash centered vertically per 4m tile -> dash rows [64,192), gap elsewhere
         dash_w = 10
