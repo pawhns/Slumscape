@@ -26,6 +26,7 @@ const LAYER_WORLD: int = 1
 const LAYER_DRIVABLE_ROAD: int = 8
 const NAV_BORDER_M: float = 2.0
 const HERO_SOLID_M: float = 0.6 ## hero parts taller than this block paths in the chunks around it
+const HERO_LIFT_M: float = 0.04 ## heroes sit a hair above the yard so their slabs and the yard never z-fight
 const HERO_REACH_M: float = 80.0 ## a hero scene reaches at most this far from its origin
 
 const MAP_DIR: String = "C:/slumscape/design/map/"
@@ -563,7 +564,7 @@ func _hero_transform(img: Image, m_per_px: float, lot: Dictionary, tuning: World
 	var back_z: float = hw - float(hero.back_m) # back edge on the lot line
 	if hero.has("depth_m"):
 		back_z = float(hero.depth_m) - float(hero.back_m) - hw # street edge on the lot line instead
-	var origin: Vector3 = c - x_axis * float(lot.length_m) / 2.0 - z_axis * back_z + Vector3.UP * tuning.curb_h
+	var origin: Vector3 = c - x_axis * float(lot.length_m) / 2.0 - z_axis * back_z + Vector3.UP * (tuning.curb_h + HERO_LIFT_M)
 	return {"scene": hero.scene, "xform": Transform3D(Basis(x_axis, Vector3.UP, z_axis), origin),
 		"nav_walls": hero.get("nav_walls", false)}
 

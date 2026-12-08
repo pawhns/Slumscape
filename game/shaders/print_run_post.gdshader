@@ -82,12 +82,18 @@ void fragment() {
 		c = floor(c * banding + bay) / banding;
 	}
 
-	// paper and grit
+	// paper and grit. The paper turns with the camera (shifted by yaw and pitch, like the halftone
+	// grid) so looking around and head bob don't drag the world under a pattern fixed to the screen;
+	// film grain is re-rolled 24 times a second, as film is, instead of sitting still on the glass.
 	vec2 fp = FRAGCOORD.xy / k;
-	float fib = fbm(vec2(fp.x / 1.4, fp.y / 7.0)) * 0.5 + fbm(fp / 3.0) * 0.5;
+	vec3 fwd = -INV_VIEW_MATRIX[2].xyz;
+	float px_per_rad = 540.0 * PROJECTION_MATRIX[1][1];
+	vec2 pp = fp + vec2(atan(fwd.x, -fwd.z), -asin(clamp(fwd.y, -1.0, 1.0))) * px_per_rad;
+	float fib = fbm(vec2(pp.x / 1.4, pp.y / 7.0)) * 0.5 + fbm(pp / 3.0) * 0.5;
 	c *= mix(vec3(1.0), paper, paper_tint) * (1.0 - grit * 0.07 * fib);
-	c += (hash(floor(fp / 2.0)) - 0.5) * grain_amount * grit + (fbm(fp / 140.0) - 0.5) * 0.02 * grit;
-	c *= 1.0 - 0.18 * smoothstep(0.86, 0.98, fbm(fp / 22.0 + 11.0)) * grit;
+	vec2 grain_seed = vec2(37.0, 17.0) * mod(floor(TIME * 24.0), 61.0);
+	c += (hash(floor(fp / 2.0) + grain_seed) - 0.5) * grain_amount * grit + (fbm(pp / 140.0) - 0.5) * 0.02 * grit;
+	c *= 1.0 - 0.18 * smoothstep(0.86, 0.98, fbm(pp / 22.0 + 11.0)) * grit;
 	c = mix(c, key_ink, edge * line_strength);
 	vec2 q = uv - 0.5;
 	c *= 1.0 - grit * vignette * smoothstep(0.45, 0.85, length(q));

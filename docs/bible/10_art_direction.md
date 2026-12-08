@@ -151,7 +151,7 @@ The two-ink version read as grey and washed out. The default print is now **four
 
 **Inks:** cyan `#22a8dc`, magenta `#e63a84`, yellow `#f8d820`, key `#18171c`, on paper `#f2ece0`. The fluoro plate still prints on top for neon.
 
-**Grit (one `grit` slider, default 1.0):** uneven ink density at two scales, pinholes in solids, paper tooth and fibre, rare toner specks, dust clumps, faint vertical hairline scratches, and edge burn toward the corners. All of these are screen-anchored noise except the dot grid, which stays pinned to the world.
+**Grit (one `grit` slider, default 1.0):** uneven ink density at two scales, pinholes in solids, paper tooth and fibre, rare toner specks, dust clumps, faint vertical hairline scratches, and edge burn toward the corners. All of these are screen-anchored noise except the dot grid, which stays pinned to the world. In the game's post (`print_run_post.gdshader`) the paper fibre, mottling and blotches are shifted by the camera's yaw and pitch the same way, so looking around and head bob don't drag the world under them, and the film grain is re-rolled 24 times a second, as film is.
 
 **Scene lighting for process color:** a blue-haze sky (`#6f9fd8`, fog `#8fb4dc` from 30 to 150 m), a cool hemisphere light and a warm key light from the side. The colors in the 3D scene now matter, because the print keeps them.
 
