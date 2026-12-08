@@ -412,9 +412,11 @@ func _push_ajar_doors() -> void:
 func _update_crouch_hold() -> void:
 	if input_locked:
 		return
-	if Input.is_action_just_pressed("crouch_hold"):
+	if Input.is_action_just_pressed("crouch_hold") and Settings.is_toggle("crouch_hold"):
+		_try_crouch(not crouched)
+	elif Input.is_action_just_pressed("crouch_hold"):
 		_try_crouch(true)
-	elif Input.is_action_just_released("crouch_hold"):
+	elif Input.is_action_just_released("crouch_hold") and not Settings.is_toggle("crouch_hold"):
 		_try_crouch(false)
 
 

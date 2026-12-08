@@ -55,7 +55,7 @@ Needs can never kill the player. They exist to make time and home matter.
 
 ## Controls
 
-Full remapping is required. Defaults:
+Full remapping is required. Defaults (crouch on Ctrl and sprint on Shift are fixed by the developer: never move them):
 
 | Action | Mouse and keyboard | Gamepad (Xbox layout) |
 | --- | --- | --- |
@@ -63,7 +63,7 @@ Full remapping is required. Defaults:
 | Look | Mouse | Right stick |
 | Jog / walk toggle | Caps Lock | Click left stick (tap) |
 | Sprint | Shift (hold) | Click left stick (hold) |
-| Crouch | Z (toggle), Ctrl (hold) | B |
+| Crouch | Ctrl (hold; "hold as toggle" in settings makes it a tap) | B |
 | Zoom (squint down the street, eases in; look slows to match) | C (hold) | None by default (remappable) |
 | Jump / mantle | Space | A |
 | Lean left / right | Q / E | LB / RB (hold) |
