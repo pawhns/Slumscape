@@ -15,7 +15,7 @@ uniform float tile_m = 4.0;
 uniform float wall_show = 0.55;    // how much the wall's light and dark shows through the paint
 uniform float relief = 0.6;        // how strongly paint edges bend the light
 uniform float edge_shadow = 0.35;  // the thin shadow the paint layer throws down and right
-uniform float texel = 0.0019531;   // two baked texels (the 512 px source is baked at 2x)
+uniform float texel = 0.0019531;   // one atlas texel (1 / 512)
 
 float hash(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
 

@@ -24,6 +24,7 @@ uniform vec3 highlight_tone = vec3(1.06, 1.00, 0.88);
 uniform float saturation = 1.18;
 uniform float grain_amount = 0.03;       // film grain, 10_art_direction.md The look
 uniform float vignette = 0.28;
+uniform float retro_lines = 0.0;         // > 0: the frame is drawn on a grid this many pixels tall (448 is PS2), hard pixels, UI untouched
 uniform float banding = 64.0;             // PS2-ish colour steps; 0 disables
 
 void vertex() { POSITION = vec4(VERTEX.xy, 1.0, 1.0); }
@@ -44,6 +45,13 @@ void fragment() {
 	vec2 uv = SCREEN_UV;
 	vec2 res = VIEWPORT_SIZE;
 	float k = res.y / 1080.0;
+	if (retro_lines > 0.0) {
+		// Snap to a console-sized pixel grid: each block shows the scene at its centre, and ink,
+		// grain and misregistration all work in those big pixels.
+		res = vec2(round(retro_lines * res.x / res.y), retro_lines);
+		uv = (floor(uv * res) + 0.5) / res;
+		k = 1.0 / max(line_px, 0.001); // lines one grid pixel wide
+	}
 	vec2 px = 1.0 / res;
 
 	// faint plate misregistration: red and blue drift a little

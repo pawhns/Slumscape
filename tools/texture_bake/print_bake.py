@@ -80,6 +80,10 @@ if __name__ == '__main__':
         pr = a.preset or pick(f); im = Image.open(os.path.join(a.src, f))
         name = os.path.splitext(f)[0] + '.png'
         baked, edges = bake(im, PRESETS[pr], a.scale, with_edges=True)
+        # Ink is worked out at 2x so thin mortar survives, then the result goes back to the source size
+        # with hard pixels: chunky PS2 texels (developer call, 2026-12-08).
+        baked = baked.resize(im.size, Image.NEAREST)
+        edges = edges[::a.scale, ::a.scale]
         baked.save(os.path.join(a.out, name))
         problems = style_check.check(f, im, baked, PRESETS[pr], edges)
         manifest[name] = {'preset': pr, 'md5': hashlib.md5(open(os.path.join(a.out, name), 'rb').read()).hexdigest(),
