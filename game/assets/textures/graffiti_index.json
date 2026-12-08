@@ -1,0 +1,2114 @@
+{
+ "graffiti_atlas_00.png": {
+  "cells": [
+   {
+    "col": 0,
+    "ground_only": true,
+    "row": 0,
+    "style": "handstyle",
+    "text": "CHOMP",
+    "width_m": 0.95
+   },
+   {
+    "col": 1,
+    "ground_only": false,
+    "row": 0,
+    "style": "stencil",
+    "text": "SKEW",
+    "width_m": 1.11
+   },
+   {
+    "col": 2,
+    "ground_only": true,
+    "row": 0,
+    "style": "handstyle",
+    "text": "FF",
+    "width_m": 1.01
+   },
+   {
+    "col": 3,
+    "ground_only": false,
+    "row": 0,
+    "style": "throwup",
+    "text": "DBS",
+    "width_m": 1.26
+   },
+   {
+    "col": 0,
+    "ground_only": true,
+    "row": 1,
+    "style": "message",
+    "text": "ST BRENDANS LIVES",
+    "width_m": 1.48
+   },
+   {
+    "col": 1,
+    "ground_only": false,
+    "row": 1,
+    "style": "stencil",
+    "text": "OXID",
+    "width_m": 1.46
+   },
+   {
+    "col": 2,
+    "ground_only": true,
+    "row": 1,
+    "style": "crossout",
+    "text": "OXID",
+    "width_m": 1.06
+   },
+   {
+    "col": 3,
+    "ground_only": true,
+    "row": 1,
+    "style": "handstyle",
+    "text": "VEX",
+    "width_m": 0.88
+   },
+   {
+    "col": 0,
+    "ground_only": true,
+    "row": 2,
+    "style": "message",
+    "text": "LUCKYS GOT RATS",
+    "width_m": 1.47
+   },
+   {
+    "col": 1,
+    "ground_only": true,
+    "row": 2,
+    "style": "message",
+    "text": "CALL 555 0199",
+    "width_m": 1.42
+   },
+   {
+    "col": 2,
+    "ground_only": true,
+    "row": 2,
+    "style": "message",
+    "text": "DOCKS 4 LIFE",
+    "width_m": 1.5
+   },
+   {
+    "col": 3,
+    "ground_only": false,
+    "row": 2,
+    "style": "stencil",
+    "text": "GLUE",
+    "width_m": 1.07
+   },
+   {
+    "col": 0,
+    "ground_only": false,
+    "row": 3,
+    "style": "throwup",
+    "text": "SNIP",
+    "width_m": 0.76
+   },
+   {
+    "col": 1,
+    "ground_only": true,
+    "row": 3,
+    "style": "handstyle",
+    "text": "SKEW",
+    "width_m": 1.03
+   },
+   {
+    "col": 2,
+    "ground_only": false,
+    "row": 3,
+    "style": "throwup",
+    "text": "QFP",
+    "width_m": 0.94
+   },
+   {
+    "col": 3,
+    "ground_only": true,
+    "row": 3,
+    "style": "handstyle",
+    "text": "VC",
+    "width_m": 1.1
+   }
+  ]
+ },
+ "graffiti_atlas_01.png": {
+  "cells": [
+   {
+    "col": 0,
+    "ground_only": true,
+    "row": 0,
+    "style": "message",
+    "text": "MB OWNS MERCER",
+    "width_m": 1.64
+   },
+   {
+    "col": 1,
+    "ground_only": false,
+    "row": 0,
+    "style": "stencil",
+    "text": "LOKI",
+    "width_m": 1.38
+   },
+   {
+    "col": 2,
+    "ground_only": true,
+    "row": 0,
+    "style": "message",
+    "text": "FREE TEDDY",
+    "width_m": 1.44
+   },
+   {
+    "col": 3,
+    "ground_only": false,
+    "row": 0,
+    "style": "throwup",
+    "text": "VANDL",
+    "width_m": 0.91
+   },
+   {
+    "col": 0,
+    "ground_only": true,
+    "row": 1,
+    "style": "handstyle",
+    "text": "FUZZ",
+    "width_m": 1.44
+   },
+   {
+    "col": 1,
+    "ground_only": false,
+    "row": 1,
+    "style": "throwup",
+    "text": "RYZE",
+    "width_m": 1.07
+   },
+   {
+    "col": 2,
+    "ground_only": true,
+    "row": 1,
+    "style": "handstyle",
+    "text": "DBS",
+    "width_m": 1.36
+   },
+   {
+    "col": 3,
+    "ground_only": false,
+    "row": 1,
+    "style": "throwup",
+    "text": "MB",
+    "width_m": 0.91
+   },
+   {
+    "col": 0,
+    "ground_only": true,
+    "row": 2,
+    "style": "handstyle",
+    "text": "LOKI",
+    "width_m": 1.07
+   },
+   {
+    "col": 1,
+    "ground_only": false,
+    "row": 2,
+    "style": "stencil",
+    "text": "DICE",
+    "width_m": 1.1
+   },
+   {
+    "col": 2,
+    "ground_only": true,
+    "row": 2,
+    "style": "handstyle",
+    "text": "GLUE",
+    "width_m": 1.09
+   },
+   {
+    "col": 3,
+    "ground_only": true,
+    "row": 2,
+    "style": "handstyle",
+    "text": "REKT",
+    "width_m": 1.35
+   },
+   {
+    "col": 0,
+    "ground_only": true,
+    "row": 3,
+    "style": "handstyle",
+    "text": "VANDL",
+    "width_m": 0.84
+   },
+   {
+    "col": 1,
+    "ground_only": false,
+    "row": 3,
+    "style": "throwup",
+    "text": "VC",
+    "width_m": 1.11
+   },
+   {
+    "col": 2,
+    "ground_only": false,
+    "row": 3,
+    "style": "sticker",
+    "text": "KILR",
+    "width_m": 0.67
+   },
+   {
+    "col": 3,
+    "ground_only": false,
+    "row": 3,
+    "style": "throwup",
+    "text": "TAGG",
+    "width_m": 1.11
+   }
+  ]
+ },
+ "graffiti_atlas_02.png": {
+  "cells": [
+   {
+    "col": 0,
+    "ground_only": true,
+    "row": 0,
+    "style": "crossout",
+    "text": "CHOMP",
+    "width_m": 1.04
+   },
+   {
+    "col": 1,
+    "ground_only": true,
+    "row": 0,
+    "style": "handstyle",
+    "text": "OXID",
+    "width_m": 1.09
+   },
+   {
+    "col": 2,
+    "ground_only": true,
+    "row": 0,
+    "style": "message",
+    "text": "DORSEY KINGS",
+    "width_m": 1.44
+   },
+   {
+    "col": 3,
+    "ground_only": true,
+    "row": 0,
+    "style": "message",
+    "text": "MERCER BOYS RUN THIS",
+    "width_m": 1.59
+   },
+   {
+    "col": 0,
+    "ground_only": false,
+    "row": 1,
+    "style": "sticker",
+    "text": "VANDL",
+    "width_m": 0.81
+   },
+   {
+    "col": 1,
+    "ground_only": false,
+    "row": 1,
+    "style": "sticker",
+    "text": "MOTH",
+    "width_m": 0.7
+   },
+   {
+    "col": 2,
+    "ground_only": true,
+    "row": 1,
+    "style": "handstyle",
+    "text": "SNIP",
+    "width_m": 0.91
+   },
+   {
+    "col": 3,
+    "ground_only": true,
+    "row": 1,
+    "style": "handstyle",
+    "text": "CROW",
+    "width_m": 1.22
+   },
+   {
+    "col": 0,
+    "ground_only": true,
+    "row": 2,
+    "style": "message",
+    "text": "CALL 555 0142",
+    "width_m": 1.62
+   },
+   {
+    "col": 1,
+    "ground_only": true,
+    "row": 2,
+    "style": "handstyle",
+    "text": "DRIP",
+    "width_m": 0.87
+   },
+   {
+    "col": 2,
+    "ground_only": true,
+    "row": 2,
+    "style": "handstyle",
+    "text": "RYZE",
+    "width_m": 0.98
+   },
+   {
+    "col": 3,
+    "ground_only": false,
+    "row": 2,
+    "style": "stencil",
+    "text": "VEX",
+    "width_m": 1.56
+   },
+   {
+    "col": 0,
+    "ground_only": false,
+    "row": 3,
+    "style": "throwup",
+    "text": "KILR",
+    "width_m": 1.34
+   },
+   {
+    "col": 1,
+    "ground_only": false,
+    "row": 3,
+    "style": "throwup",
+    "text": "FF",
+    "width_m": 1.17
+   },
+   {
+    "col": 2,
+    "ground_only": false,
+    "row": 3,
+    "style": "stencil",
+    "text": "DORSEY",
+    "width_m": 1.12
+   },
+   {
+    "col": 3,
+    "ground_only": true,
+    "row": 3,
+    "style": "handstyle",
+    "text": "KILR",
+    "width_m": 1.33
+   }
+  ]
+ },
+ "graffiti_atlas_03.png": {
+  "cells": [
+   {
+    "col": 0,
+    "ground_only": false,
+    "row": 0,
+    "style": "throwup",
+    "text": "MOTH",
+    "width_m": 1.23
+   },
+   {
+    "col": 1,
+    "ground_only": true,
+    "row": 0,
+    "style": "crossout",
+    "text": "FUZZ",
+    "width_m": 1.35
+   },
+   {
+    "col": 2,
+    "ground_only": false,
+    "row": 0,
+    "style": "throwup",
+    "text": "DOBBS",
+    "width_m": 0.82
+   },
+   {
+    "col": 3,
+    "ground_only": false,
+    "row": 0,
+    "style": "sticker",
+    "text": "SPIKE",
+    "width_m": 0.72
+   },
+   {
+    "col": 0,
+    "ground_only": false,
+    "row": 1,
+    "style": "stencil",
+    "text": "CHOMP",
+    "width_m": 1.31
+   },
+   {
+    "col": 1,
+    "ground_only": true,
+    "row": 1,
+    "style": "handstyle",
+    "text": "NERVE",
+    "width_m": 1.35
+   },
+   {
+    "col": 2,
+    "ground_only": true,
+    "row": 1,
+    "style": "message",
+    "text": "TINA WAS HERE",
+    "width_m": 1.73
+   },
+   {
+    "col": 3,
+    "ground_only": false,
+    "row": 1,
+    "style": "sticker",
+    "text": "NERVE",
+    "width_m": 0.62
+   },
+   {
+    "col": 0,
+    "ground_only": false,
+    "row": 2,
+    "style": "sticker",
+    "text": "DICE",
+    "width_m": 0.64
+   },
+   {
+    "col": 1,
+    "ground_only": true,
+    "row": 2,
+    "style": "handstyle",
+    "text": "SPIKE",
+    "width_m": 1.23
+   },
+   {
+    "col": 2,
+    "ground_only": true,
+    "row": 2,
+    "style": "crossout",
+    "text": "DICE",
+    "width_m": 0.96
+   },
+   {
+    "col": 3,
+    "ground_only": true,
+    "row": 2,
+    "style": "handstyle",
+    "text": "FELIX",
+    "width_m": 1.05
+   },
+   {
+    "col": 0,
+    "ground_only": false,
+    "row": 3,
+    "style": "throwup",
+    "text": "CHOMP",
+    "width_m": 1.24
+   },
+   {
+    "col": 1,
+    "ground_only": true,
+    "row": 3,
+    "style": "crossout",
+    "text": "MOTH",
+    "width_m": 1.28
+   },
+   {
+    "col": 2,
+    "ground_only": true,
+    "row": 3,
+    "style": "crossout",
+    "text": "LOKI",
+    "width_m": 1.05
+   },
+   {
+    "col": 3,
+    "ground_only": false,
+    "row": 3,
+    "style": "stencil",
+    "text": "CROW",
+    "width_m": 1.07
+   }
+  ]
+ },
+ "graffiti_atlas_04.png": {
+  "cells": [
+   {
+    "col": 0,
+    "ground_only": true,
+    "row": 0,
+    "style": "crossout",
+    "text": "DRIP",
+    "width_m": 0.94
+   },
+   {
+    "col": 1,
+    "ground_only": false,
+    "row": 0,
+    "style": "sticker",
+    "text": "LOKI",
+    "width_m": 0.78
+   },
+   {
+    "col": 2,
+    "ground_only": true,
+    "row": 0,
+    "style": "message",
+    "text": "OKAFOR 2A SAYS HI",
+    "width_m": 1.5
+   },
+   {
+    "col": 3,
+    "ground_only": false,
+    "row": 0,
+    "style": "stencil",
+    "text": "FLATS",
+    "width_m": 0.9
+   },
+   {
+    "col": 0,
+    "ground_only": false,
+    "row": 1,
+    "style": "sticker",
+    "text": "FADE",
+    "width_m": 0.68
+   },
+   {
+    "col": 1,
+    "ground_only": false,
+    "row": 1,
+    "style": "throwup",
+    "text": "REKT",
+    "width_m": 1.1
+   },
+   {
+    "col": 2,
+    "ground_only": false,
+    "row": 1,
+    "style": "throwup",
+    "text": "GUTTR",
+    "width_m": 1.03
+   },
+   {
+    "col": 3,
+    "ground_only": false,
+    "row": 1,
+    "style": "sticker",
+    "text": "GUTTR",
+    "width_m": 0.54
+   },
+   {
+    "col": 0,
+    "ground_only": true,
+    "row": 2,
+    "style": "handstyle",
+    "text": "DOBBS",
+    "width_m": 1.22
+   },
+   {
+    "col": 1,
+    "ground_only": true,
+    "row": 2,
+    "style": "crossout",
+    "text": "KILR",
+    "width_m": 1.17
+   },
+   {
+    "col": 2,
+    "ground_only": true,
+    "row": 2,
+    "style": "handstyle",
+    "text": "HALO",
+    "width_m": 1.18
+   },
+   {
+    "col": 3,
+    "ground_only": true,
+    "row": 2,
+    "style": "message",
+    "text": "VOSKO GO HOME",
+    "width_m": 1.48
+   },
+   {
+    "col": 0,
+    "ground_only": true,
+    "row": 3,
+    "style": "message",
+    "text": "HALO SEES ALL",
+    "width_m": 1.38
+   },
+   {
+    "col": 1,
+    "ground_only": true,
+    "row": 3,
+    "style": "handstyle",
+    "text": "RASP",
+    "width_m": 1.09
+   },
+   {
+    "col": 2,
+    "ground_only": true,
+    "row": 3,
+    "style": "handstyle",
+    "text": "DICE",
+    "width_m": 1.05
+   },
+   {
+    "col": 3,
+    "ground_only": false,
+    "row": 3,
+    "style": "sticker",
+    "text": "CROW",
+    "width_m": 0.48
+   }
+  ]
+ },
+ "graffiti_atlas_05.png": {
+  "cells": [
+   {
+    "col": 0,
+    "ground_only": true,
+    "row": 0,
+    "style": "message",
+    "text": "RIP LITTLE J",
+    "width_m": 1.44
+   },
+   {
+    "col": 1,
+    "ground_only": false,
+    "row": 0,
+    "style": "throwup",
+    "text": "GUTTR0",
+    "width_m": 1.32
+   },
+   {
+    "col": 2,
+    "ground_only": true,
+    "row": 0,
+    "style": "handstyle",
+    "text": "FADE",
+    "width_m": 1.38
+   },
+   {
+    "col": 3,
+    "ground_only": true,
+    "row": 0,
+    "style": "message",
+    "text": "DOBBS LOVES RITA",
+    "width_m": 1.52
+   },
+   {
+    "col": 0,
+    "ground_only": true,
+    "row": 1,
+    "style": "message",
+    "text": "PRAY FOR PIER 9",
+    "width_m": 1.51
+   },
+   {
+    "col": 1,
+    "ground_only": false,
+    "row": 1,
+    "style": "stencil",
+    "text": "PIER9",
+    "width_m": 0.95
+   },
+   {
+    "col": 2,
+    "ground_only": false,
+    "row": 1,
+    "style": "stencil",
+    "text": "DRIP",
+    "width_m": 1.23
+   },
+   {
+    "col": 3,
+    "ground_only": true,
+    "row": 1,
+    "style": "handstyle",
+    "text": "MB",
+    "width_m": 0.94
+   },
+   {
+    "col": 0,
+    "ground_only": true,
+    "row": 2,
+    "style": "handstyle",
+    "text": "TAGG",
+    "width_m": 1.1
+   },
+   {
+    "col": 1,
+    "ground_only": true,
+    "row": 2,
+    "style": "handstyle",
+    "text": "GUTTR",
+    "width_m": 1.02
+   },
+   {
+    "col": 2,
+    "ground_only": false,
+    "row": 2,
+    "style": "sticker",
+    "text": "DRIP",
+    "width_m": 0.59
+   },
+   {
+    "col": 3,
+    "ground_only": true,
+    "row": 2,
+    "style": "message",
+    "text": "FERRANTE WATCH YOUR BACK",
+    "width_m": 1.44
+   },
+   {
+    "col": 0,
+    "ground_only": false,
+    "row": 3,
+    "style": "stencil",
+    "text": "FADE",
+    "width_m": 1.05
+   },
+   {
+    "col": 1,
+    "ground_only": true,
+    "row": 3,
+    "style": "handstyle",
+    "text": "QFP",
+    "width_m": 0.82
+   },
+   {
+    "col": 2,
+    "ground_only": false,
+    "row": 3,
+    "style": "throwup",
+    "text": "VC0",
+    "width_m": 1.25
+   },
+   {
+    "col": 3,
+    "ground_only": false,
+    "row": 3,
+    "style": "throwup",
+    "text": "DBS0",
+    "width_m": 1.25
+   }
+  ]
+ },
+ "graffiti_atlas_06.png": {
+  "cells": [
+   {
+    "col": 0,
+    "ground_only": true,
+    "row": 0,
+    "style": "message",
+    "text": "REKT WAS HERE",
+    "width_m": 1.54
+   },
+   {
+    "col": 1,
+    "ground_only": false,
+    "row": 0,
+    "style": "throwup",
+    "text": "VANDL0",
+    "width_m": 1.04
+   },
+   {
+    "col": 2,
+    "ground_only": true,
+    "row": 0,
+    "style": "crossout",
+    "text": "FF",
+    "width_m": 0.92
+   },
+   {
+    "col": 3,
+    "ground_only": true,
+    "row": 0,
+    "style": "handstyle",
+    "text": "MOTH",
+    "width_m": 1.25
+   },
+   {
+    "col": 0,
+    "ground_only": false,
+    "row": 1,
+    "style": "throwup",
+    "text": "DOBBS0",
+    "width_m": 1.08
+   },
+   {
+    "col": 1,
+    "ground_only": false,
+    "row": 1,
+    "style": "stencil",
+    "text": "MERCER",
+    "width_m": 0.92
+   },
+   {
+    "col": 2,
+    "ground_only": true,
+    "row": 1,
+    "style": "handstyle",
+    "text": "NERVE0",
+    "width_m": 0.88
+   },
+   {
+    "col": 3,
+    "ground_only": true,
+    "row": 1,
+    "style": "message",
+    "text": "NO SNITCH ST",
+    "width_m": 1.62
+   },
+   {
+    "col": 0,
+    "ground_only": false,
+    "row": 2,
+    "style": "throwup",
+    "text": "RYZE0",
+    "width_m": 1.24
+   },
+   {
+    "col": 1,
+    "ground_only": true,
+    "row": 2,
+    "style": "handstyle",
+    "text": "GLUE0",
+    "width_m": 1.28
+   },
+   {
+    "col": 2,
+    "ground_only": true,
+    "row": 2,
+    "style": "handstyle",
+    "text": "SPIKE0",
+    "width_m": 1.18
+   },
+   {
+    "col": 3,
+    "ground_only": true,
+    "row": 2,
+    "style": "handstyle",
+    "text": "DRIP0",
+    "width_m": 0.86
+   },
+   {
+    "col": 0,
+    "ground_only": true,
+    "row": 3,
+    "style": "handstyle",
+    "text": "TAGG0",
+    "width_m": 1.23
+   },
+   {
+    "col": 1,
+    "ground_only": true,
+    "row": 3,
+    "style": "crossout",
+    "text": "FADE",
+    "width_m": 0.97
+   },
+   {
+    "col": 2,
+    "ground_only": true,
+    "row": 3,
+    "style": "handstyle",
+    "text": "NERVE1",
+    "width_m": 1.12
+   },
+   {
+    "col": 3,
+    "ground_only": false,
+    "row": 3,
+    "style": "stencil",
+    "text": "TAGG",
+    "width_m": 1.16
+   }
+  ]
+ },
+ "graffiti_atlas_07.png": {
+  "cells": [
+   {
+    "col": 0,
+    "ground_only": true,
+    "row": 0,
+    "style": "crossout",
+    "text": "RYZE",
+    "width_m": 1.09
+   },
+   {
+    "col": 1,
+    "ground_only": false,
+    "row": 0,
+    "style": "sticker",
+    "text": "CHOMP",
+    "width_m": 0.62
+   },
+   {
+    "col": 2,
+    "ground_only": true,
+    "row": 0,
+    "style": "message",
+    "text": "RYZE AND VEX 4EVER",
+    "width_m": 1.61
+   },
+   {
+    "col": 3,
+    "ground_only": false,
+    "row": 0,
+    "style": "stencil",
+    "text": "NERVE",
+    "width_m": 1.37
+   },
+   {
+    "col": 0,
+    "ground_only": true,
+    "row": 1,
+    "style": "message",
+    "text": "MB OWNS MERCER0",
+    "width_m": 1.6
+   },
+   {
+    "col": 1,
+    "ground_only": false,
+    "row": 1,
+    "style": "sticker",
+    "text": "DOBBS",
+    "width_m": 0.55
+   },
+   {
+    "col": 2,
+    "ground_only": true,
+    "row": 1,
+    "style": "crossout",
+    "text": "REKT",
+    "width_m": 1.29
+   },
+   {
+    "col": 3,
+    "ground_only": true,
+    "row": 1,
+    "style": "handstyle",
+    "text": "DBS0",
+    "width_m": 1.52
+   },
+   {
+    "col": 0,
+    "ground_only": true,
+    "row": 2,
+    "style": "handstyle",
+    "text": "CHOMP0",
+    "width_m": 0.84
+   },
+   {
+    "col": 1,
+    "ground_only": true,
+    "row": 2,
+    "style": "message",
+    "text": "DORSEY KINGS0",
+    "width_m": 1.41
+   },
+   {
+    "col": 2,
+    "ground_only": true,
+    "row": 2,
+    "style": "message",
+    "text": "CALL 555 01420",
+    "width_m": 1.3
+   },
+   {
+    "col": 3,
+    "ground_only": false,
+    "row": 2,
+    "style": "throwup",
+    "text": "DBS1",
+    "width_m": 1.27
+   },
+   {
+    "col": 0,
+    "ground_only": false,
+    "row": 3,
+    "style": "sticker",
+    "text": "FELIX",
+    "width_m": 0.53
+   },
+   {
+    "col": 1,
+    "ground_only": true,
+    "row": 3,
+    "style": "handstyle",
+    "text": "CROW0",
+    "width_m": 1.43
+   },
+   {
+    "col": 2,
+    "ground_only": false,
+    "row": 3,
+    "style": "sticker",
+    "text": "RASP",
+    "width_m": 0.62
+   },
+   {
+    "col": 3,
+    "ground_only": false,
+    "row": 3,
+    "style": "stencil",
+    "text": "DOBBS",
+    "width_m": 1.17
+   }
+  ]
+ },
+ "graffiti_atlas_08.png": {
+  "cells": [
+   {
+    "col": 0,
+    "ground_only": true,
+    "row": 0,
+    "style": "handstyle",
+    "text": "DBS1",
+    "width_m": 0.92
+   },
+   {
+    "col": 1,
+    "ground_only": false,
+    "row": 0,
+    "style": "throwup",
+    "text": "KILR0",
+    "width_m": 1.16
+   },
+   {
+    "col": 2,
+    "ground_only": true,
+    "row": 0,
+    "style": "handstyle",
+    "text": "VC0",
+    "width_m": 1.04
+   },
+   {
+    "col": 3,
+    "ground_only": false,
+    "row": 0,
+    "style": "sticker",
+    "text": "SNIP",
+    "width_m": 0.69
+   },
+   {
+    "col": 0,
+    "ground_only": false,
+    "row": 1,
+    "style": "stencil",
+    "text": "HALO",
+    "width_m": 1.23
+   },
+   {
+    "col": 1,
+    "ground_only": false,
+    "row": 1,
+    "style": "stencil",
+    "text": "DOCKS",
+    "width_m": 0.87
+   },
+   {
+    "col": 2,
+    "ground_only": true,
+    "row": 1,
+    "style": "message",
+    "text": "REKT WAS HERE0",
+    "width_m": 1.53
+   },
+   {
+    "col": 3,
+    "ground_only": false,
+    "row": 1,
+    "style": "throwup",
+    "text": "VC1",
+    "width_m": 0.95
+   },
+   {
+    "col": 0,
+    "ground_only": true,
+    "row": 2,
+    "style": "message",
+    "text": "DOBBS LOVES RITA0",
+    "width_m": 1.5
+   },
+   {
+    "col": 1,
+    "ground_only": true,
+    "row": 2,
+    "style": "handstyle",
+    "text": "LOKI0",
+    "width_m": 1.02
+   },
+   {
+    "col": 2,
+    "ground_only": false,
+    "row": 2,
+    "style": "throwup",
+    "text": "VC2",
+    "width_m": 1.25
+   },
+   {
+    "col": 3,
+    "ground_only": false,
+    "row": 2,
+    "style": "stencil",
+    "text": "FUZZ",
+    "width_m": 1.17
+   },
+   {
+    "col": 0,
+    "ground_only": false,
+    "row": 3,
+    "style": "sticker",
+    "text": "FUZZ",
+    "width_m": 0.65
+   },
+   {
+    "col": 1,
+    "ground_only": false,
+    "row": 3,
+    "style": "sticker",
+    "text": "VEX",
+    "width_m": 0.55
+   },
+   {
+    "col": 2,
+    "ground_only": true,
+    "row": 3,
+    "style": "handstyle",
+    "text": "KILR0",
+    "width_m": 1.15
+   },
+   {
+    "col": 3,
+    "ground_only": false,
+    "row": 3,
+    "style": "sticker",
+    "text": "HALO",
+    "width_m": 0.59
+   }
+  ]
+ },
+ "graffiti_atlas_09.png": {
+  "cells": [
+   {
+    "col": 0,
+    "ground_only": true,
+    "row": 0,
+    "style": "handstyle",
+    "text": "FADE0",
+    "width_m": 1.15
+   },
+   {
+    "col": 1,
+    "ground_only": true,
+    "row": 0,
+    "style": "message",
+    "text": "NO SNITCH ST0",
+    "width_m": 1.39
+   },
+   {
+    "col": 2,
+    "ground_only": false,
+    "row": 0,
+    "style": "stencil",
+    "text": "IRONSIDE",
+    "width_m": 0.98
+   },
+   {
+    "col": 3,
+    "ground_only": false,
+    "row": 0,
+    "style": "sticker",
+    "text": "RYZE",
+    "width_m": 0.75
+   },
+   {
+    "col": 0,
+    "ground_only": true,
+    "row": 1,
+    "style": "message",
+    "text": "DOBBS LOVES RITA1",
+    "width_m": 1.54
+   },
+   {
+    "col": 1,
+    "ground_only": true,
+    "row": 1,
+    "style": "message",
+    "text": "OKAFOR 2A SAYS HI0",
+    "width_m": 1.41
+   },
+   {
+    "col": 2,
+    "ground_only": true,
+    "row": 1,
+    "style": "handstyle",
+    "text": "TAGG1",
+    "width_m": 0.87
+   },
+   {
+    "col": 3,
+    "ground_only": true,
+    "row": 1,
+    "style": "crossout",
+    "text": "MB",
+    "width_m": 0.9
+   },
+   {
+    "col": 0,
+    "ground_only": false,
+    "row": 2,
+    "style": "sticker",
+    "text": "TAGG",
+    "width_m": 0.51
+   },
+   {
+    "col": 1,
+    "ground_only": true,
+    "row": 2,
+    "style": "message",
+    "text": "DORSEY KINGS1",
+    "width_m": 1.55
+   },
+   {
+    "col": 2,
+    "ground_only": false,
+    "row": 2,
+    "style": "throwup",
+    "text": "RYZE1",
+    "width_m": 1.28
+   },
+   {
+    "col": 3,
+    "ground_only": false,
+    "row": 2,
+    "style": "stencil",
+    "text": "GUTTR",
+    "width_m": 1.53
+   },
+   {
+    "col": 0,
+    "ground_only": false,
+    "row": 3,
+    "style": "sticker",
+    "text": "OXID",
+    "width_m": 0.59
+   },
+   {
+    "col": 1,
+    "ground_only": false,
+    "row": 3,
+    "style": "stencil",
+    "text": "REKT",
+    "width_m": 1.13
+   },
+   {
+    "col": 2,
+    "ground_only": false,
+    "row": 3,
+    "style": "sticker",
+    "text": "GLUE",
+    "width_m": 0.65
+   },
+   {
+    "col": 3,
+    "ground_only": true,
+    "row": 3,
+    "style": "handstyle",
+    "text": "DOBBS0",
+    "width_m": 1.14
+   }
+  ]
+ },
+ "graffiti_atlas_10.png": {
+  "cells": [
+   {
+    "col": 0,
+    "ground_only": false,
+    "row": 0,
+    "style": "throwup",
+    "text": "SNIP0",
+    "width_m": 0.81
+   },
+   {
+    "col": 1,
+    "ground_only": true,
+    "row": 0,
+    "style": "crossout",
+    "text": "RASP",
+    "width_m": 1.01
+   },
+   {
+    "col": 2,
+    "ground_only": true,
+    "row": 0,
+    "style": "handstyle",
+    "text": "VANDL0",
+    "width_m": 0.83
+   },
+   {
+    "col": 3,
+    "ground_only": true,
+    "row": 0,
+    "style": "message",
+    "text": "RIP LITTLE J0",
+    "width_m": 1.72
+   },
+   {
+    "col": 0,
+    "ground_only": false,
+    "row": 1,
+    "style": "sticker",
+    "text": "REKT",
+    "width_m": 0.72
+   },
+   {
+    "col": 1,
+    "ground_only": false,
+    "row": 1,
+    "style": "stencil",
+    "text": "RYZE",
+    "width_m": 1.53
+   },
+   {
+    "col": 2,
+    "ground_only": false,
+    "row": 1,
+    "style": "sticker",
+    "text": "SKEW",
+    "width_m": 0.68
+   },
+   {
+    "col": 3,
+    "ground_only": true,
+    "row": 1,
+    "style": "message",
+    "text": "ST BRENDANS LIVES0",
+    "width_m": 1.23
+   },
+   {
+    "col": 0,
+    "ground_only": true,
+    "row": 2,
+    "style": "message",
+    "text": "LUCKYS GOT RATS0",
+    "width_m": 1.49
+   },
+   {
+    "col": 1,
+    "ground_only": false,
+    "row": 2,
+    "style": "sticker",
+    "text": "KILR0",
+    "width_m": 0.8
+   },
+   {
+    "col": 2,
+    "ground_only": true,
+    "row": 2,
+    "style": "handstyle",
+    "text": "VEX0",
+    "width_m": 1.18
+   },
+   {
+    "col": 3,
+    "ground_only": false,
+    "row": 2,
+    "style": "stencil",
+    "text": "SNIP",
+    "width_m": 0.73
+   },
+   {
+    "col": 0,
+    "ground_only": true,
+    "row": 3,
+    "style": "crossout",
+    "text": "SKEW",
+    "width_m": 1.38
+   },
+   {
+    "col": 1,
+    "ground_only": true,
+    "row": 3,
+    "style": "message",
+    "text": "MB OWNS MERCER1",
+    "width_m": 1.64
+   },
+   {
+    "col": 2,
+    "ground_only": true,
+    "row": 3,
+    "style": "handstyle",
+    "text": "DBS2",
+    "width_m": 1.13
+   },
+   {
+    "col": 3,
+    "ground_only": true,
+    "row": 3,
+    "style": "crossout",
+    "text": "SNIP",
+    "width_m": 1.03
+   }
+  ]
+ },
+ "graffiti_atlas_11.png": {
+  "cells": [
+   {
+    "col": 0,
+    "ground_only": false,
+    "row": 0,
+    "style": "throwup",
+    "text": "REKT0",
+    "width_m": 1.29
+   },
+   {
+    "col": 1,
+    "ground_only": true,
+    "row": 0,
+    "style": "message",
+    "text": "ST BRENDANS LIVES1",
+    "width_m": 1.67
+   },
+   {
+    "col": 2,
+    "ground_only": true,
+    "row": 0,
+    "style": "crossout",
+    "text": "GUTTR",
+    "width_m": 1.06
+   },
+   {
+    "col": 3,
+    "ground_only": true,
+    "row": 0,
+    "style": "handstyle",
+    "text": "TAGG2",
+    "width_m": 0.99
+   },
+   {
+    "col": 0,
+    "ground_only": true,
+    "row": 1,
+    "style": "handstyle",
+    "text": "QFP0",
+    "width_m": 0.81
+   },
+   {
+    "col": 1,
+    "ground_only": false,
+    "row": 1,
+    "style": "sticker",
+    "text": "DRIP0",
+    "width_m": 0.61
+   },
+   {
+    "col": 2,
+    "ground_only": false,
+    "row": 1,
+    "style": "sticker",
+    "text": "DICE0",
+    "width_m": 0.73
+   },
+   {
+    "col": 3,
+    "ground_only": false,
+    "row": 1,
+    "style": "sticker",
+    "text": "SKEW0",
+    "width_m": 0.49
+   },
+   {
+    "col": 0,
+    "ground_only": false,
+    "row": 2,
+    "style": "stencil",
+    "text": "HARBOR",
+    "width_m": 1.52
+   },
+   {
+    "col": 1,
+    "ground_only": true,
+    "row": 2,
+    "style": "handstyle",
+    "text": "OXID0",
+    "width_m": 1.07
+   },
+   {
+    "col": 2,
+    "ground_only": true,
+    "row": 2,
+    "style": "crossout",
+    "text": "QFP",
+    "width_m": 1.04
+   },
+   {
+    "col": 3,
+    "ground_only": false,
+    "row": 2,
+    "style": "throwup",
+    "text": "QFP0",
+    "width_m": 1.31
+   },
+   {
+    "col": 0,
+    "ground_only": true,
+    "row": 3,
+    "style": "handstyle",
+    "text": "MB0",
+    "width_m": 1.32
+   },
+   {
+    "col": 1,
+    "ground_only": false,
+    "row": 3,
+    "style": "throwup",
+    "text": "VANDL1",
+    "width_m": 0.9
+   },
+   {
+    "col": 2,
+    "ground_only": true,
+    "row": 3,
+    "style": "message",
+    "text": "RIP LITTLE J1",
+    "width_m": 1.24
+   },
+   {
+    "col": 3,
+    "ground_only": true,
+    "row": 3,
+    "style": "handstyle",
+    "text": "VEX1",
+    "width_m": 1.23
+   }
+  ]
+ },
+ "graffiti_atlas_12.png": {
+  "cells": [
+   {
+    "col": 0,
+    "ground_only": true,
+    "row": 0,
+    "style": "message",
+    "text": "DOBBS LOVES RITA2",
+    "width_m": 1.48
+   },
+   {
+    "col": 1,
+    "ground_only": true,
+    "row": 0,
+    "style": "message",
+    "text": "PRAY FOR PIER 90",
+    "width_m": 1.52
+   },
+   {
+    "col": 2,
+    "ground_only": false,
+    "row": 0,
+    "style": "throwup",
+    "text": "KILR1",
+    "width_m": 1.25
+   },
+   {
+    "col": 3,
+    "ground_only": true,
+    "row": 0,
+    "style": "message",
+    "text": "CALL 555 01421",
+    "width_m": 1.64
+   },
+   {
+    "col": 0,
+    "ground_only": true,
+    "row": 1,
+    "style": "crossout",
+    "text": "SPIKE",
+    "width_m": 0.88
+   },
+   {
+    "col": 1,
+    "ground_only": true,
+    "row": 1,
+    "style": "handstyle",
+    "text": "GLUE1",
+    "width_m": 0.98
+   },
+   {
+    "col": 2,
+    "ground_only": false,
+    "row": 1,
+    "style": "throwup",
+    "text": "TAGG0",
+    "width_m": 1.25
+   },
+   {
+    "col": 3,
+    "ground_only": true,
+    "row": 1,
+    "style": "handstyle",
+    "text": "GUTTR0",
+    "width_m": 1.15
+   },
+   {
+    "col": 0,
+    "ground_only": false,
+    "row": 2,
+    "style": "sticker",
+    "text": "TAGG0",
+    "width_m": 0.74
+   },
+   {
+    "col": 1,
+    "ground_only": true,
+    "row": 2,
+    "style": "handstyle",
+    "text": "FF0",
+    "width_m": 1.06
+   },
+   {
+    "col": 2,
+    "ground_only": false,
+    "row": 2,
+    "style": "sticker",
+    "text": "FELIX0",
+    "width_m": 0.47
+   },
+   {
+    "col": 3,
+    "ground_only": false,
+    "row": 2,
+    "style": "stencil",
+    "text": "RASP",
+    "width_m": 1.26
+   },
+   {
+    "col": 0,
+    "ground_only": true,
+    "row": 3,
+    "style": "handstyle",
+    "text": "QFP1",
+    "width_m": 1.31
+   },
+   {
+    "col": 1,
+    "ground_only": false,
+    "row": 3,
+    "style": "stencil",
+    "text": "SPIKE",
+    "width_m": 0.82
+   },
+   {
+    "col": 2,
+    "ground_only": true,
+    "row": 3,
+    "style": "message",
+    "text": "LUCKYS GOT RATS1",
+    "width_m": 1.57
+   },
+   {
+    "col": 3,
+    "ground_only": false,
+    "row": 3,
+    "style": "sticker",
+    "text": "SNIP0",
+    "width_m": 0.63
+   }
+  ]
+ },
+ "graffiti_atlas_13.png": {
+  "cells": [
+   {
+    "col": 0,
+    "ground_only": false,
+    "row": 0,
+    "style": "throwup",
+    "text": "KILR2",
+    "width_m": 1.29
+   },
+   {
+    "col": 1,
+    "ground_only": false,
+    "row": 0,
+    "style": "stencil",
+    "text": "FELIX",
+    "width_m": 1.16
+   },
+   {
+    "col": 2,
+    "ground_only": true,
+    "row": 0,
+    "style": "handstyle",
+    "text": "MB1",
+    "width_m": 1.46
+   },
+   {
+    "col": 3,
+    "ground_only": true,
+    "row": 0,
+    "style": "crossout",
+    "text": "CROW",
+    "width_m": 1.07
+   },
+   {
+    "col": 0,
+    "ground_only": true,
+    "row": 1,
+    "style": "crossout",
+    "text": "FELIX",
+    "width_m": 1.05
+   },
+   {
+    "col": 1,
+    "ground_only": false,
+    "row": 1,
+    "style": "stencil",
+    "text": "KILR",
+    "width_m": 0.84
+   },
+   {
+    "col": 2,
+    "ground_only": false,
+    "row": 1,
+    "style": "throwup",
+    "text": "MOTH0",
+    "width_m": 1.16
+   },
+   {
+    "col": 3,
+    "ground_only": false,
+    "row": 1,
+    "style": "sticker",
+    "text": "OXID0",
+    "width_m": 0.73
+   },
+   {
+    "col": 0,
+    "ground_only": true,
+    "row": 2,
+    "style": "handstyle",
+    "text": "NERVE2",
+    "width_m": 1.08
+   },
+   {
+    "col": 1,
+    "ground_only": true,
+    "row": 2,
+    "style": "message",
+    "text": "REKT WAS HERE1",
+    "width_m": 1.47
+   },
+   {
+    "col": 2,
+    "ground_only": false,
+    "row": 2,
+    "style": "stencil",
+    "text": "VANDL",
+    "width_m": 1.19
+   },
+   {
+    "col": 3,
+    "ground_only": false,
+    "row": 2,
+    "style": "throwup",
+    "text": "CHOMP0",
+    "width_m": 1.41
+   },
+   {
+    "col": 0,
+    "ground_only": true,
+    "row": 3,
+    "style": "message",
+    "text": "FERRANTE WATCH YOUR BACK0",
+    "width_m": 1.49
+   },
+   {
+    "col": 1,
+    "ground_only": false,
+    "row": 3,
+    "style": "throwup",
+    "text": "REKT1",
+    "width_m": 0.97
+   },
+   {
+    "col": 2,
+    "ground_only": false,
+    "row": 3,
+    "style": "stencil",
+    "text": "MOTH",
+    "width_m": 1.5
+   },
+   {
+    "col": 3,
+    "ground_only": true,
+    "row": 3,
+    "style": "handstyle",
+    "text": "MOTH0",
+    "width_m": 1.15
+   }
+  ]
+ },
+ "graffiti_atlas_14.png": {
+  "cells": [
+   {
+    "col": 0,
+    "ground_only": true,
+    "row": 0,
+    "style": "handstyle",
+    "text": "RASP0",
+    "width_m": 1.13
+   },
+   {
+    "col": 1,
+    "ground_only": false,
+    "row": 0,
+    "style": "sticker",
+    "text": "HALO0",
+    "width_m": 0.6
+   },
+   {
+    "col": 2,
+    "ground_only": false,
+    "row": 0,
+    "style": "sticker",
+    "text": "DRIP1",
+    "width_m": 0.66
+   },
+   {
+    "col": 3,
+    "ground_only": false,
+    "row": 0,
+    "style": "sticker",
+    "text": "GLUE0",
+    "width_m": 0.61
+   },
+   {
+    "col": 0,
+    "ground_only": true,
+    "row": 1,
+    "style": "message",
+    "text": "HALO SEES ALL0",
+    "width_m": 1.25
+   },
+   {
+    "col": 1,
+    "ground_only": true,
+    "row": 1,
+    "style": "handstyle",
+    "text": "CHOMP1",
+    "width_m": 1.29
+   },
+   {
+    "col": 2,
+    "ground_only": true,
+    "row": 1,
+    "style": "handstyle",
+    "text": "SPIKE1",
+    "width_m": 0.9
+   },
+   {
+    "col": 3,
+    "ground_only": false,
+    "row": 1,
+    "style": "sticker",
+    "text": "CHOMP0",
+    "width_m": 0.57
+   },
+   {
+    "col": 0,
+    "ground_only": true,
+    "row": 2,
+    "style": "message",
+    "text": "REKT WAS HERE2",
+    "width_m": 1.42
+   },
+   {
+    "col": 1,
+    "ground_only": true,
+    "row": 2,
+    "style": "message",
+    "text": "DOCKS 4 LIFE0",
+    "width_m": 1.67
+   },
+   {
+    "col": 2,
+    "ground_only": true,
+    "row": 2,
+    "style": "handstyle",
+    "text": "QFP2",
+    "width_m": 1.49
+   },
+   {
+    "col": 3,
+    "ground_only": true,
+    "row": 2,
+    "style": "handstyle",
+    "text": "MOTH1",
+    "width_m": 0.83
+   },
+   {
+    "col": 0,
+    "ground_only": true,
+    "row": 3,
+    "style": "handstyle",
+    "text": "KILR1",
+    "width_m": 1.01
+   },
+   {
+    "col": 1,
+    "ground_only": false,
+    "row": 3,
+    "style": "throwup",
+    "text": "VANDL2",
+    "width_m": 1.1
+   },
+   {
+    "col": 2,
+    "ground_only": true,
+    "row": 3,
+    "style": "handstyle",
+    "text": "QFP3",
+    "width_m": 1.32
+   },
+   {
+    "col": 3,
+    "ground_only": true,
+    "row": 3,
+    "style": "handstyle",
+    "text": "TAGG3",
+    "width_m": 1.15
+   }
+  ]
+ },
+ "graffiti_atlas_15.png": {
+  "cells": [
+   {
+    "col": 0,
+    "ground_only": false,
+    "row": 0,
+    "style": "throwup",
+    "text": "TAGG1",
+    "width_m": 1.19
+   },
+   {
+    "col": 1,
+    "ground_only": true,
+    "row": 0,
+    "style": "crossout",
+    "text": "DBS",
+    "width_m": 1.11
+   },
+   {
+    "col": 2,
+    "ground_only": true,
+    "row": 0,
+    "style": "handstyle",
+    "text": "SKEW0",
+    "width_m": 1.18
+   },
+   {
+    "col": 3,
+    "ground_only": true,
+    "row": 0,
+    "style": "handstyle",
+    "text": "GUTTR1",
+    "width_m": 0.79
+   },
+   {
+    "col": 0,
+    "ground_only": true,
+    "row": 1,
+    "style": "handstyle",
+    "text": "SPIKE2",
+    "width_m": 1.04
+   },
+   {
+    "col": 1,
+    "ground_only": false,
+    "row": 1,
+    "style": "throwup",
+    "text": "GUTTR1",
+    "width_m": 1.0
+   },
+   {
+    "col": 2,
+    "ground_only": true,
+    "row": 1,
+    "style": "message",
+    "text": "LUCKYS GOT RATS2",
+    "width_m": 1.64
+   },
+   {
+    "col": 3,
+    "ground_only": true,
+    "row": 1,
+    "style": "message",
+    "text": "PRAY FOR PIER 91",
+    "width_m": 1.43
+   },
+   {
+    "col": 0,
+    "ground_only": true,
+    "row": 2,
+    "style": "message",
+    "text": "ST BRENDANS LIVES2",
+    "width_m": 1.61
+   },
+   {
+    "col": 1,
+    "ground_only": true,
+    "row": 2,
+    "style": "crossout",
+    "text": "VEX",
+    "width_m": 1.1
+   },
+   {
+    "col": 2,
+    "ground_only": false,
+    "row": 2,
+    "style": "sticker",
+    "text": "DOBBS0",
+    "width_m": 0.63
+   },
+   {
+    "col": 3,
+    "ground_only": true,
+    "row": 2,
+    "style": "crossout",
+    "text": "VANDL",
+    "width_m": 0.97
+   },
+   {
+    "col": 0,
+    "ground_only": true,
+    "row": 3,
+    "style": "message",
+    "text": "RYZE AND VEX 4EVER0",
+    "width_m": 1.47
+   },
+   {
+    "col": 1,
+    "ground_only": false,
+    "row": 3,
+    "style": "throwup",
+    "text": "GUTTR2",
+    "width_m": 1.14
+   },
+   {
+    "col": 2,
+    "ground_only": false,
+    "row": 3,
+    "style": "sticker",
+    "text": "HALO1",
+    "width_m": 0.74
+   },
+   {
+    "col": 3,
+    "ground_only": false,
+    "row": 3,
+    "style": "sticker",
+    "text": "TAGG1",
+    "width_m": 0.68
+   }
+  ]
+ }
+}

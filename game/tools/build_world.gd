@@ -31,6 +31,7 @@ const SURFACE_TEXTURES: Dictionary = {"asphalt_tex": "asphalt_road", "sidewalk_t
 	"wall_brick_red": "brick_red", "wall_brick_brown": "brick_brown", "wall_clapboard": "clapboard_painted",
 	"wall_block": "concrete_block", "wall_motel": "motel_block_painted", "window_tex": "window_frame", "door_tex": "door_wood"}
 const DECAL_MATERIAL_PATH: String = "res://data/world/grime_decals.tres"
+const GRAFFITI_MATERIAL_DIR: String = "res://data/world/graffiti/"
 const ROAD_TOP_M: float = 0.05 ## asphalt slabs are centred on y = 0
 const NAV_BORDER_M: float = 2.0
 const HERO_SOLID_M: float = 0.6 ## hero parts taller than this block paths in the chunks around it
@@ -52,6 +53,9 @@ var _footprints: Array = [] ## {rect: Rect2, pts: PackedVector3Array} of every d
 var _marks: RoadMarks
 var _decals: GrimeDecals
 var _decal_material: StandardMaterial3D
+var _graffiti: Graffiti
+var _graffiti_materials: Dictionary = {} ## atlas index -> material
+var _building_line: float
 var _material: ShaderMaterial
 var _nav_heroes: Array = [] ## heroes with nav_walls, all of them: one can spill into the chunks around its own
 var _place_centres: Dictionary = {} ## place name -> lot centre in map px, for heroes that face a place
@@ -156,6 +160,8 @@ func _build() -> void:
 	var nx: int = int(ceil((max_x - offset_x) / cs)) + 1
 	var nz: int = int(ceil((max_z - offset_z) / cs)) + 1
 
+	_graffiti = Graffiti.new(tuning)
+	_building_line = float(field_meta.building_line_m)
 	_marks = RoadMarks.new(field_meta.lines, tuning, Vector2(offset_x, offset_z), ROAD_TOP_M)
 	_decals = GrimeDecals.new(field_meta.lines, tuning, Vector2(offset_x, offset_z),
 		func(x: float, z: float, want: String) -> float: return _surface_y(img, m_per_px, x, z, want, tuning, float(field_meta.building_line_m)))
@@ -196,6 +202,7 @@ func _build() -> void:
 			chunk_infos.append(info)
 
 	_write_index(offset_x, offset_z, cs, chunk_infos, building_index)
+	print("graffiti pieces left unplaced: %d" % _graffiti.remaining())
 	print("chunks: %d, buildings: %d, navmesh baked headless: %d/%d" %
 		[chunk_infos.size(), building_index.size(), nav_bakes, nav_attempts])
 
@@ -420,6 +427,11 @@ func _build_chunk(ix: int, iz: int, chunk_ox: float, chunk_oz: float, cs: float,
 				var center := Vector3(wx, f_h / 2.0, wz) + basis * Vector3(-length_m / 2.0 + (k + 0.5) * front_l, 0.0, 0.0)
 				var size := Vector3(front_l, f_h, width_m)
 				WorldMeshBuilder.add_box(st, center, size, basis, f_color)
+				for side: float in [-1.0, 1.0]:
+					var n: Vector3 = (basis.z * side).normalized()
+					var base: Vector3 = center - Vector3.UP * f_h * 0.5 + n * width_m * 0.5
+					if _street_facing(base + n * 1.5):
+						_graffiti.offer(Vector2i(ix, iz), base, n, front_l, f_h, district_name)
 				colliders.append(WorldMeshBuilder.make_collider(center, size, basis, LAYER_WORLD, 0, &"building",
 					"building_id", String(lot.id)))
 			building_ids.append(String(lot.id))
@@ -442,6 +454,7 @@ func _build_chunk(ix: int, iz: int, chunk_ox: float, chunk_oz: float, cs: float,
 	var has_decals: bool = _decals.build(dst, ix, iz)
 	if has_decals:
 		dst.commit(mesh)
+	var graffiti_atlases: Array[int] = _graffiti.build(mesh, Vector2i(ix, iz))
 	var mesh_path: String = "res://scenes/world/chunks/chunk_%d_%d_base.res" % [ix, iz]
 	ResourceSaver.save(mesh, mesh_path)
 	mesh = load(mesh_path)
@@ -455,6 +468,8 @@ func _build_chunk(ix: int, iz: int, chunk_ox: float, chunk_oz: float, cs: float,
 	mi.set_surface_override_material(0, _surface_material(tuning))
 	if has_decals:
 		mi.set_surface_override_material(1, _grime_material())
+	for g in graffiti_atlases.size():
+		mi.set_surface_override_material(g + (2 if has_decals else 1), _graffiti_material(graffiti_atlases[g]))
 	chunk_root.add_child(mi)
 
 	var collision_root := Node3D.new()
@@ -563,6 +578,7 @@ func _surface_material(tuning: WorldBuildTuning) -> ShaderMaterial:
 	_material.set_shader_parameter("floor_base_m", tuning.curb_h)
 	_material.set_shader_parameter("ground_floor_h", tuning.ground_floor_h)
 	_material.set_shader_parameter("upper_floor_h", tuning.upper_floor_h)
+	_material.set_shader_parameter("bay_m", tuning.bay_m)
 	ResourceSaver.save(_material, MATERIAL_PATH)
 	_material = load(MATERIAL_PATH)
 	return _material
@@ -584,6 +600,24 @@ func _grime_material() -> StandardMaterial3D:
 	ResourceSaver.save(m, DECAL_MATERIAL_PATH)
 	_decal_material = load(DECAL_MATERIAL_PATH)
 	return _decal_material
+
+
+## One material per graffiti atlas, shared by every chunk; same settings as the grime decals.
+func _graffiti_material(atlas: int) -> StandardMaterial3D:
+	if _graffiti_materials.has(atlas):
+		return _graffiti_materials[atlas]
+	var m: StandardMaterial3D = _grime_material().duplicate()
+	m.albedo_texture = load(Graffiti.ATLAS_PATH % _graffiti.atlases[atlas])
+	var path: String = GRAFFITI_MATERIAL_DIR + _graffiti.atlases[atlas].get_basename() + ".tres"
+	DirAccess.make_dir_recursive_absolute(GRAFFITI_MATERIAL_DIR)
+	ResourceSaver.save(m, path)
+	_graffiti_materials[atlas] = load(path)
+	return _graffiti_materials[atlas]
+
+
+## True when p, just outside a wall, is on or near the sidewalk: the wall fronts a street.
+func _street_facing(p: Vector3) -> bool:
+	return _curbs.distance_at(int((p.x - _curbs.origin.x) / _curbs.cell), int((p.z - _curbs.origin.y) / _curbs.cell)) < _building_line + 1.0
 
 
 ## Top of the road ("road") or sidewalk ("walk") at x, z, or NAN where that surface isn't.

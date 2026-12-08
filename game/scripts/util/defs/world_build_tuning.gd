@@ -98,3 +98,13 @@ extends Resource
 @export var oil_size_m: Vector2 = Vector2(0.9, 1.8) ## across, along
 @export var stain_size_m: Vector2 = Vector2(1.8, 1.8)
 @export var litter_size_m: Vector2 = Vector2(1.0, 1.0)
+
+@export_group("Graffiti")
+@export var graffiti_seed: int = 2003
+@export var bay_m: float = 3.2 ## one window per bay; graffiti goes between them (the wall shader uses the same)
+## Chance a street-facing front takes the next unused piece. Every piece is used once at most.
+@export var graffiti_chance: Dictionary = {
+	"MERCER FLATS": 0.8,
+	"THE DOCKS: OLD HARBOR": 0.65,
+	"THE DOCKS: CONTAINER PORT": 0.45,
+}
