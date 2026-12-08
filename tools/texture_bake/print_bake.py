@@ -4,15 +4,32 @@ PS2 textures keep their detail; ink lines go on real edges (mortar, cracks, seam
 grime and fine grain are baked in. Skin gets no ink. Port of printBake(noTone) in prototype/index.html.
 
 Usage:
+  python print_bake.py                                 # the game: game/assets/textures/src -> game/assets/textures
   python print_bake.py SRC_DIR OUT_DIR                 # preset picked from the file name (see PRESETS)
   python print_bake.py SRC_DIR OUT_DIR --preset brick  # force one preset
 Name hints: *_skin*, *_face*, *_head* -> skin; *asphalt*, *road* -> asphalt; *sidewalk*, *concrete* -> sidewalk;
 *cloth*, *shirt*, *jeans*, *jacket* -> clothing; everything else -> default.
 """
-import sys, os, argparse
+import sys, os, argparse, hashlib, json
 import numpy as np
 from PIL import Image
-from scipy.ndimage import uniform_filter, sobel
+
+ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..')
+GAME_SRC = os.path.join(ROOT, 'game', 'assets', 'textures', 'src')
+GAME_OUT = os.path.join(ROOT, 'game', 'assets', 'textures')
+MANIFEST = 'baked.json'  # every baked file with its preset and md5; tests/unit/test_textures.gd checks it
+
+
+def uniform_filter(a, size, mode='wrap'):
+    """3x3 box blur with wrap-around (what scipy.ndimage.uniform_filter did here)."""
+    return sum(np.roll(np.roll(a, dy, 0), dx, 1) for dy in (-1, 0, 1) for dx in (-1, 0, 1)) / 9.0
+
+
+def sobel(a, axis, mode='wrap'):
+    """Sobel derivative along axis, smoothed across the other, with wrap-around."""
+    d = np.roll(a, -1, axis) - np.roll(a, 1, axis)
+    other = 1 - axis
+    return np.roll(d, 1, other) + 2.0 * d + np.roll(d, -1, other)
 
 PRESETS = {   # line strength, edge threshold, grime, grain, saturation, softening passes
     'default':  dict(line=0.60, edge=0.32, grime=0.20, grain=0.10, sat=1.12, soft=1),
@@ -23,9 +40,9 @@ PRESETS = {   # line strength, edge threshold, grime, grain, saturation, softeni
     'skin':     dict(line=0.00, edge=0.60, grime=0.03, grain=0.025, sat=1.03, soft=1),
 }
 INK = np.array([22, 24, 38], float)
-HINTS = [(('skin', 'face', 'head', 'eye', 'brow', 'lash'), 'skin'), (('asphalt', 'road'), 'asphalt'),
-         (('sidewalk', 'concrete', 'pavement'), 'sidewalk'), (('cloth', 'shirt', 'jean', 'jacket', 'hoodie', 'pants', 'tee'), 'clothing'),
-         (('brick',), 'brick')]
+HINTS = [(('brick',), 'brick'),  # first: brick_brown would read as an eyebrow
+         (('skin', 'face', 'head', 'eye', 'brow', 'lash'), 'skin'), (('asphalt', 'road'), 'asphalt'),
+         (('sidewalk', 'concrete', 'pavement'), 'sidewalk'), (('cloth', 'shirt', 'jean', 'jacket', 'hoodie', 'pants', 'tee'), 'clothing')]
 
 def pick(name):
     n = name.lower()
@@ -51,10 +68,15 @@ def bake(img, p, scale=2):
     return Image.fromarray(np.clip(np.concatenate([rgb, alpha], -1), 0, 255).astype(np.uint8), 'RGBA' if img.mode == 'RGBA' else None).convert(img.mode if img.mode in ('RGB', 'RGBA') else 'RGB')
 
 if __name__ == '__main__':
-    ap = argparse.ArgumentParser(); ap.add_argument('src'); ap.add_argument('out'); ap.add_argument('--preset', choices=list(PRESETS)); ap.add_argument('--scale', type=int, default=2)
+    ap = argparse.ArgumentParser(); ap.add_argument('src', nargs='?', default=GAME_SRC); ap.add_argument('out', nargs='?', default=GAME_OUT)
+    ap.add_argument('--preset', choices=list(PRESETS)); ap.add_argument('--scale', type=int, default=2)
     a = ap.parse_args(); os.makedirs(a.out, exist_ok=True)
+    manifest = {}
     for f in sorted(os.listdir(a.src)):
         if not f.lower().endswith(('.png', '.jpg', '.jpeg', '.tga')): continue
         pr = a.preset or pick(f); im = Image.open(os.path.join(a.src, f))
-        bake(im, PRESETS[pr], a.scale).save(os.path.join(a.out, os.path.splitext(f)[0] + '.png'))
+        name = os.path.splitext(f)[0] + '.png'
+        bake(im, PRESETS[pr], a.scale).save(os.path.join(a.out, name))
+        manifest[name] = {'preset': pr, 'md5': hashlib.md5(open(os.path.join(a.out, name), 'rb').read()).hexdigest()}
         print(f'{f}: {pr}')
+    json.dump(manifest, open(os.path.join(a.out, MANIFEST), 'w'), indent=1, sort_keys=True)

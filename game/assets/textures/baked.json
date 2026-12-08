@@ -1,0 +1,50 @@
+{
+ "asphalt_lane.png": {
+  "md5": "4c334b980eb1696f7909ebc3216efa70",
+  "preset": "asphalt"
+ },
+ "asphalt_road.png": {
+  "md5": "27167a3980cae1a3b5379fd1aa98a7dc",
+  "preset": "asphalt"
+ },
+ "brick_brown.png": {
+  "md5": "db2c558ad160de76966d4aba31b03c18",
+  "preset": "brick"
+ },
+ "brick_red.png": {
+  "md5": "667857b4045ebe5ded52803d8feec360",
+  "preset": "brick"
+ },
+ "clapboard_painted.png": {
+  "md5": "b950e5aaec43da160453f2e2832ee8e3",
+  "preset": "default"
+ },
+ "concrete_block.png": {
+  "md5": "6b3106f52bce344a0d88838027800249",
+  "preset": "sidewalk"
+ },
+ "curb_concrete.png": {
+  "md5": "d38dc640894a343d46f90c837282ad6c",
+  "preset": "sidewalk"
+ },
+ "door_wood.png": {
+  "md5": "2adcf0d4edf07d3b4da3fd887765320f",
+  "preset": "default"
+ },
+ "motel_block_painted.png": {
+  "md5": "ea36eeddd44f86d9f0bbf34d17c7c036",
+  "preset": "default"
+ },
+ "roof_tar.png": {
+  "md5": "87ac5cdce45facc02ccf96a169bf8c46",
+  "preset": "default"
+ },
+ "sidewalk_slab.png": {
+  "md5": "2b0f3c3a632779ac59905b794764336c",
+  "preset": "sidewalk"
+ },
+ "window_frame.png": {
+  "md5": "9b3a1527d261f79776afdf6f2e57d977",
+  "preset": "default"
+ }
+}
