@@ -145,43 +145,132 @@ def block(rng: np.random.Generator, base_rgb, mortar_rgb, size=256):
 
 
 # ---------------------------------------------------------------------------
-# Sidewalk: 256x256 = 4m, 1.5m square slabs with joints and a few cracks/stains.
+# Sidewalk: a strip laid along the street (WalkFrames), 32 px per metre. Columns run along the
+# street (256 px = 8 m), rows run out from the curb (128 px = 4 m; the walk is 2.5 m = 80 px, the
+# rest is for wider pavement). Poured the way a city pours them: slabs the full width of the walk,
+# a tooled joint across every 2 m, no lengthwise joint. Broom-finished across the walk.
+# Decades of use run with it: a lighter worn path down the middle, gutter grime at the curb, dirt
+# against the buildings, gum where people wait, cracks across slabs, a tar-sealed crack, a
+# replaced slab, a couple of spalls. Every slab nearly the same grey, so it reads as one walk.
 # ---------------------------------------------------------------------------
+def tile_noise(rng: np.random.Generator, size, cells) -> np.ndarray:
+    """Smooth value noise in -1..1 that wraps at the tile edge (bilinear over a wrapped grid).
+    size and cells are ints, or (rows, cols) pairs for a non-square tile or stretched blotches."""
+    h, w = (size, size) if np.isscalar(size) else size
+    ch, cw = (cells, cells) if np.isscalar(cells) else cells
+    g = rng.random((ch, cw)) * 2 - 1
+
+    def axis(n, c):
+        t = np.arange(n) * c / n
+        i0 = np.floor(t).astype(int)
+        f = t - i0
+        return i0, (i0 + 1) % c, f * f * (3 - 2 * f)
+    y0, y1, fy = axis(h, ch)
+    x0, x1, fx = axis(w, cw)
+    top = g[y0][:, x0] * (1 - fx) + g[y0][:, x1] * fx
+    bot = g[y1][:, x0] * (1 - fx) + g[y1][:, x1] * fx
+    return top * (1 - fy)[:, None] + bot * fy[:, None]
+
+
+def wrap_dist(yy, xx, cy, cx, size):
+    h, w = (size, size) if np.isscalar(size) else size
+    dy = np.minimum(np.abs(yy - cy), h - np.abs(yy - cy))
+    dx = np.minimum(np.abs(xx - cx), w - np.abs(xx - cx))
+    return np.hypot(dy, dx)
+
+
 def sidewalk(rng: np.random.Generator):
-    size = 256
-    slab = 96  # 1.5m at 64px/m
-    yy, xx = grid(size)
-    joint = (yy % slab < 2) | (xx % slab < 2)
-    base = np.array([176, 172, 164], float)
-    rgb = np.tile(base, (size, size, 1))
-    rgb += jitter(rng, (size, size, 1), 7)
-    joint_rgb = base - 100  # flat, hard-edged: a clear value step for the bake to ink
-    for c in range(3):
-        rgb[..., c] = np.where(joint, joint_rgb[c], rgb[..., c])
-    # cracks: most slabs are uncracked; a cracked slab gets one short jagged crack, roughly
-    # joint to joint or dying out mid-slab, never a long line across the whole tile
-    crack_rgb = base - 95
-    n_cells = (size + slab - 1) // slab
-    for row in range(n_cells):
-        for col in range(n_cells):
-            if rng.random() > 0.3:
-                continue
-            y_lo, y_hi = row * slab, min((row + 1) * slab, size)
-            x_lo, x_hi = col * slab, min((col + 1) * slab, size)
-            y0 = rng.integers(y_lo + 4, max(y_lo + 5, y_hi - 4))
-            x0 = rng.integers(x_lo + 4, max(x_lo + 5, x_hi - 4))
-            length = rng.uniform(20, min(y_hi - y_lo, x_hi - x_lo) - 6)
-            pts = jagged_crack(rng, y0, x0, length, size, fork_chance=0.25)
-            ink_points(rgb, pts, crack_rgb)
-    # stains: soft dark blotches, tileable via wrap distance
-    for i in range(3):
-        cy, cx = rng.integers(0, size), rng.integers(0, size)
-        dy = np.minimum(np.abs(yy - cy), size - np.abs(yy - cy))
-        dx = np.minimum(np.abs(xx - cx), size - np.abs(xx - cx))
-        d = np.hypot(dy, dx)
-        r = rng.uniform(10, 20)
-        fall = np.clip(1 - d / r, 0, 1) ** 2
-        rgb -= (fall * 20)[..., None]
+    h, w = 128, 256
+    walk = 80  # rows: curb to building line
+    n_slabs = 4
+    slab = w / n_slabs  # 2 m
+    yy, xx = np.mgrid[0:h, 0:w]
+    base = np.array([138, 140, 141], float)  # weathered cool grey: reads grey, not tan, under the warm sun
+    rgb = np.tile(base, (h, w, 1))
+    col = np.floor(xx / slab).astype(int)
+    # nearly the same pour everywhere: a whisper of per-slab value
+    pour = rng.uniform(-4, 4, n_slabs)
+    rgb += pour[col][..., None]
+    # one slab replaced at some point: lighter, cleaner
+    rc = rng.integers(0, n_slabs)
+    rgb[col == rc] += 12
+    # blotches stretched along the walk, the way rain and traffic spread them
+    rgb += (tile_noise(rng, (h, w), (4, 6)) * 7 + tile_noise(rng, (h, w), (16, 24)) * 3)[..., None]
+    # across the walk: grime at the curb, a worn lighter path, dirt along the building line
+    v = yy / walk
+    across = np.where(yy < walk,
+                      -16 * np.clip(1 - v / 0.12, 0, 1) ** 1.5      # gutter splash at the curb
+                      + 7 * np.exp(-((v - 0.5) / 0.22) ** 2)        # the worn path
+                      - 14 * np.clip((v - 0.78) / 0.22, 0, 1) ** 1.5,  # dirt against the building
+                      -14)  # past the building line the dirt carries on: no step, no line
+    wob = tile_noise(rng, (h, w), (8, 32)) * 0.35 + 1
+    rgb += (across * wob)[..., None]
+    # chunky aggregate speckle, low contrast so it reads as stone, not ink
+    sp = rng.random((h, w))
+    rgb[sp < 0.08] -= 14
+    rgb[sp > 0.93] += 11
+    # broom finish: faint streaks running across the walk, uneven from one sweep to the next
+    broom = rng.normal(0, 1, w)
+    broom = (broom + np.roll(broom, 1) * 0.5) * 3.5
+    sweep = 0.6 + 0.4 * (tile_noise(rng, (h, w), (4, 16)) + 1) / 2
+    rgb += (broom[None, :] * sweep)[..., None]
+    # pitting: clusters of small dark pores where the cream wore off
+    pores = (tile_noise(rng, (h, w), (8, 16)) > 0.25) & (rng.random((h, w)) < 0.12)
+    rgb[pores] -= 18
+    # fine grain blotches between the big ones
+    rgb += (tile_noise(rng, (h, w), (32, 64)) * 5)[..., None]
+    # joints across the walk every slab; dirt creeps out of them
+    jx = np.abs(xx - np.round(xx / slab) * slab)
+    jd = jx
+    creep = np.clip(1 - jd / 4.0, 0, 1) ** 1.5 * (0.6 + 0.4 * (tile_noise(rng, (h, w), (16, 32)) + 1) / 2)
+    rgb -= (creep * 20)[..., None]
+    rgb[jx < 1.0] = base - 100
+    chip = (jd < 2.0) & (tile_noise(rng, (h, w), (32, 64)) > 0.75)
+    rgb[chip] = base - 100
+    crack_rgb = base - 98
+
+    def crack_across(x0, length):
+        # a crack that runs across the slab, the way slabs settle and break, wandering a little
+        pts, x = [], float(x0)
+        for y in range(2, min(length, walk - 2)):
+            x += rng.uniform(-0.8, 0.8)
+            pts.append((y % h, int(round(x)) % w))
+        return pts
+    for c in range(n_slabs):
+        if c == rc:
+            continue
+        x_lo = c * slab
+        r = rng.random()
+        if r < 0.35:
+            ink_points(rgb, crack_across(x_lo + rng.uniform(12, slab - 12), rng.integers(walk // 2, walk)), crack_rgb)
+        elif r < 0.6:
+            # a corner break at the curb or the building line
+            y0 = 3 if rng.random() < 0.5 else walk - 4
+            x0 = int(x_lo + (3 if rng.random() < 0.5 else slab - 4))
+            ink_points(rgb, jagged_crack(rng, y0, x0, rng.uniform(8, 14), w, 0.2), crack_rgb)
+    # one old crack sealed with tar, running across
+    tc = (rc + 2) % n_slabs
+    ink_points(rgb, crack_across(tc * slab + rng.uniform(14, slab - 14), walk - 4), np.array([32, 31, 32], float))
+    # spalls: shallow pits where the surface flaked off
+    for _ in range(3):
+        cy, cx = rng.integers(6, walk - 6), rng.integers(0, w)
+        d = wrap_dist(yy, xx, cy, cx, (h, w))
+        rad = rng.uniform(2.5, 4.0)
+        rgb[d < rad] -= 26
+        rgb[(d < rad) & (sp > 0.7)] -= 12
+        rgb[(d >= rad) & (d < rad + 1.5)] += 10
+    # gum: most near the curb where people wait to cross or for the bus
+    for _ in range(40):
+        y = int(min(abs(rng.normal(0, 0.3)), 0.95) * walk)
+        x = rng.integers(0, w)
+        d = wrap_dist(yy, xx, y, x, (h, w))
+        rgb[d < rng.uniform(0.8, 1.5)] = np.array([56, 55, 57]) + rng.uniform(-6, 10)
+    # stains: soft blots, more toward the curb
+    for _ in range(6):
+        cy = int(abs(rng.normal(0, 0.35)) * walk) % walk
+        d = wrap_dist(yy, xx, cy, rng.integers(0, w), (h, w))
+        fall = np.clip(1 - d / rng.uniform(5, 10), 0, 1) ** 1.6
+        rgb -= (fall * 22)[..., None]
     return rgb
 
 
@@ -245,10 +334,12 @@ def asphalt(rng: np.random.Generator, with_lane: bool):
 # Curb: 128x128 pale concrete with a few chips.
 # ---------------------------------------------------------------------------
 def curb(rng: np.random.Generator):
+    # the same decades-old grey as the sidewalk, blotched and dirtied, so no edge looks new-poured
     size = 128
-    base = np.array([188, 184, 172], float)
+    base = np.array([142, 143, 143], float)
     rgb = np.tile(base, (size, size, 1))
     rgb += jitter(rng, (size, size, 1), 8)
+    rgb += (tile_noise(rng, size, 8) * 10 + tile_noise(rng, size, 32) * 5)[..., None]
     yy, xx = grid(size)
     # expansion joint: flat, hard-edged band (2px) so the bake's Sobel step catches it
     joint = (xx % 64 < 2)

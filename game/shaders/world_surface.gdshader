@@ -21,6 +21,10 @@ uniform sampler2D door_tex : source_color, filter_nearest_mipmap;
 
 uniform float tile_m = 4.0;          // a 256 px texture at 64 px per metre (10_art_direction.md)
 uniform float small_tile_m = 2.0;    // the 128 px ones: curb and roof
+uniform vec2 sidewalk_tile_m = vec2(8.0, 4.0); // along the street, out from the curb: 256x128 px at 32 px per metre
+uniform float corner_joint_m = 0.025; // half the groove of the diagonal joint where two sidewalks meet
+uniform float corner_bevel_m = 0.04;  // the rounded slab edge either side of it
+uniform float corner_bevel_tilt = 1.2; // how steeply that edge falls into the groove
 uniform float paving_shade = 0.75;   // sidewalks and curbs read as grey concrete under the warm sun, not tan
 uniform float floor_base_m = 0.15;   // walls start on the sidewalk
 uniform float ground_floor_h = 3.6;
@@ -47,15 +51,41 @@ uniform vec3 grime_tint = vec3(0.92, 0.96, 1.0); // darkens blue most, so grime 
 
 varying vec3 world_pos;
 varying vec3 world_n;
+varying vec4 walk_other; // the crossing street's frame on sidewalk tops (WalkFrames), else zero
 
 void vertex() {
 	world_pos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	world_n = normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz);
+	walk_other = CUSTOM0;
 }
 
 float hash(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
 
 // World-space box projection: tops take x and z, sides run along their own face.
+// Sidewalk tops carry their street's frame (WalkFrames): slabs run along the street from the curb.
+// Near a corner or a bend they also carry the other street piece's; each pixel follows the nearer
+// curb, and where the two are equally near a joint runs along the bisector, as on a real corner.
+// seam_dir: the direction across the joint toward it, in world xz (zero away from corners).
+vec3 walk_uv(vec2 dir, vec2 off, out vec2 seam_dir) {
+	vec2 p = world_pos.xz;
+	vec2 uv = vec2(dot(p, dir) - off.x, dot(p, vec2(-dir.y, dir.x)) - off.y);
+	float seam = 1e6;
+	seam_dir = vec2(0.0);
+	if (dot(walk_other.xy, walk_other.xy) > 0.5) {
+		vec2 d2 = walk_other.xy;
+		vec2 n1 = vec2(-dir.y, dir.x);
+		vec2 n2 = vec2(-d2.y, d2.x);
+		vec2 uv2 = vec2(dot(p, d2) - walk_other.z, dot(p, n2) - walk_other.w);
+		// distance to the bisector, so the joint keeps its width at a slight bend as at a corner
+		float k = max(length(n1 - n2), 0.001);
+		float s = uv.y - uv2.y;
+		seam = abs(s) / k;
+		seam_dir = -sign(s) * (n1 - n2) / k;
+		if (uv2.y < uv.y) uv = uv2;
+	}
+	return vec3(uv / sidewalk_tile_m, seam);
+}
+
 vec2 project(float size) {
 	if (abs(world_n.y) > 0.5) {
 		return world_pos.xz / size;
@@ -136,7 +166,22 @@ void fragment() {
 	if (id == 1) {
 		c = texture(asphalt_tex, project(tile_m)).rgb * shade;
 	} else if (id == 2) {
-		c = paving_shade * (abs(world_n.y) > 0.5 ? texture(sidewalk_tex, project(tile_m)).rgb : texture(curb_tex, project(small_tile_m)).rgb) * shade;
+		if (abs(world_n.y) > 0.5) {
+			vec2 sd;
+			vec3 w = walk_uv(UV, UV2, sd);
+			c = texture(sidewalk_tex, w.xy).rgb;
+			// A tooled joint: a dark groove with rounded slab edges falling into it, so one lip
+			// catches the sun and the other sits in shade, and grime that settles beside it.
+			if (w.z < corner_joint_m + corner_bevel_m) {
+				float t = clamp((w.z - corner_joint_m) / corner_bevel_m, 0.0, 1.0);
+				vec3 n = normalize(vec3(sd.x, 0.0, sd.y) * corner_bevel_tilt * (1.0 - t) + vec3(0.0, 1.0, 0.0));
+				NORMAL = w.z < corner_joint_m ? NORMAL : normalize((VIEW_MATRIX * vec4(n, 0.0)).xyz);
+				c *= w.z < corner_joint_m ? 0.22 : 0.85 + 0.15 * t;
+			}
+		} else {
+			c = texture(curb_tex, project(small_tile_m)).rgb;
+		}
+		c *= paving_shade * shade;
 	} else if (id == 3) {
 		c = paving_shade * (abs(world_n.y) > 0.5 ? texture(curb_tex, project(small_tile_m)).rgb : texture(concrete_tex, project(tile_m)).rgb) * shade;
 	} else if (id == 5) {

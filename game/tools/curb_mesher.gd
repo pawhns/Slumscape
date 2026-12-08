@@ -9,6 +9,7 @@ var cell: float
 var step: float
 var road_m: float
 var yard_m: float ## past this distance from the street the raised ground is yard, not sidewalk
+var walk_frame: Callable ## Vector2 -> Array of two Vector4, WalkFrames.at: sidewalk tops get their streets' frames in UV, UV2 and CUSTOM0
 
 
 func _init(meta: Dictionary, image: Image) -> void:
@@ -154,8 +155,18 @@ func _tri(st: SurfaceTool, faces: PackedVector3Array, a: Vector3, b: Vector3, c:
 		var t: Vector3 = b
 		b = c
 		c = t
+	var frame := Vector4.ZERO
+	var other := Vector4.ZERO
+	if walk_frame.is_valid() and n.y > 0.5 and roundi(color.a * 255.0) == WorldMeshBuilder.SURF_SIDEWALK:
+		var mid: Vector3 = (a + b + c) / 3.0
+		var both: Array = walk_frame.call(Vector2(mid.x, mid.z))
+		frame = both[0]
+		other = both[1]
 	for p: Vector3 in [a, b, c]:
 		st.set_color(color)
+		st.set_uv(Vector2(frame.x, frame.y))
+		st.set_uv2(Vector2(frame.z, frame.w))
+		st.set_custom(0, Color(other.x, other.y, other.z, other.w))
 		st.set_normal(n)
 		st.add_vertex(p)
 		faces.append(p)

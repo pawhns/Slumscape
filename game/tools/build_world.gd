@@ -48,6 +48,7 @@ const RailCut = preload("res://tools/rail_cut.gd")
 const WORLD_DIR: String = "res://data/world/"
 
 var _curbs: CurbMesher ## from design/map/streets_v2.py: run it first
+var _walk_frames: WalkFrames
 var _rail: RailCut
 var _lanes: Array = [] ## [a: Vector2, b: Vector2, half_width] alleys and driveways: road level, no sidewalk
 var _footprints: Array = [] ## {rect: Rect2, pts: PackedVector3Array} of every drawn building, for navmesh obstructions
@@ -168,6 +169,8 @@ func _build() -> void:
 		func(x: float, z: float, want: String) -> float: return _surface_y(img, m_per_px, x, z, want, tuning, float(field_meta.building_line_m)))
 	_building_line = float(field_meta.building_line_m)
 	_marks = RoadMarks.new(field_meta.lines, tuning, Vector2(offset_x, offset_z), ROAD_TOP_M)
+	_walk_frames = WalkFrames.new(field_meta.lines, cs, Vector2(offset_x, offset_z)) # held: a Callable doesn't keep it alive
+	_curbs.walk_frame = _walk_frames.at
 	_decals = GrimeDecals.new(field_meta.lines, tuning, Vector2(offset_x, offset_z),
 		func(x: float, z: float, want: String) -> float: return _surface_y(img, m_per_px, x, z, want, tuning, float(field_meta.building_line_m)))
 	var by_chunk: Dictionary = {}
@@ -325,6 +328,8 @@ func _build_chunk(ix: int, iz: int, chunk_ox: float, chunk_oz: float, cs: float,
 		tuning: WorldBuildTuning, building_index: Dictionary, img: Image) -> Dictionary:
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	st.set_custom_format(0, SurfaceTool.CUSTOM_RGBA_FLOAT) ## a sidewalk's second street frame (WalkFrames)
+	st.set_custom(0, Color(0, 0, 0, 0)) # the first vertex fixes the format: every vertex carries it
 	var colliders: Array = []
 	var heroes: Array = [] ## {scene, xform}: hand-built hero scenes replace the builder's mass
 	var building_ids: Array = []
