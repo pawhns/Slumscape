@@ -222,7 +222,7 @@ The bar for buildings is high, decided by the developer: every building the play
 **Tasks**
 - [ ] `Economy` autoload: dirty and clean money, physical cash items, transactions log.
 - [ ] Stashes as containers with search difficulty.
-- [ ] The home ladder (`07_economy.md`): motel room 12 (no customization, housekeeping, Do Not Disturb), the garage apartment and Carver Arms 4B with furniture placement, moving and deposits. Chandlery Lofts can wait for Phase 13.
+- [ ] The home ladder (`07_economy.md`): motel room 2 (no customization, housekeeping, Do Not Disturb), the garage apartment and Carver Arms 4B with furniture placement, moving and deposits. Chandlery Lofts can wait for Phase 13.
 - [ ] Rent cycle with the missed-rent escalation, the landlord as an A-Life NPC.
 - [ ] Hunger, eating, the 04:00 rule, sleep fast-forward with the offline sim running.
 - [ ] The starting debt with Rosa's due date and weekly interest.

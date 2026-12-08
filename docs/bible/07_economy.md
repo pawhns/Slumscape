@@ -68,7 +68,7 @@ A front can only launder what it could believably earn. **Believable revenue ris
 
 | Cost | Amount | When |
 | --- | --- | --- |
-| Starting rent (Harborview Motor Inn, room 12) | $95 | Weekly, Sunday 18:00 |
+| Starting rent (Harborview Motor Inn, room 2) | $95 | Weekly, Sunday 18:00 |
 | Starting debt to the Ferrantes | $8,000, 10% weekly interest on the unpaid balance after day 30 | Due day 30 |
 | Enrun power bill | $30 base + equipment use | Monthly |
 | Food | $3 to $12 per meal | As needed |
@@ -88,9 +88,9 @@ Where you sleep is the clearest sign of how far you've come. There are four home
 
 | Step | Home | Where | Rent | Move-in needs | Customize | What it does for you |
 | --- | --- | --- | --- | --- | --- | --- |
-| 1 | **Harborview Motor Inn, room 12** | Old Harbor by the river, three blocks from Mercer Park | $95/wk, paid at the office window | Nothing. This is where you start | **Nothing.** Bolted-down furniture, a TV on a chain, a painting of a sailboat you can't take down | Bed (save, sleep), a dresser drawer (20 L stash), a mini-fridge, a microwave. No stove, no grow space except one plant in the bathtub. **Housekeeping** knocks at 11:00 every day unless the Do Not Disturb sign is out, and the sign only holds 2 days before the manager comes in himself |
+| 1 | **Harborview Motor Inn, room 2** | Old Harbor by the river, three blocks from Mercer Park | $95/wk, paid at the office window | Nothing. This is where you start | **Nothing.** Bolted-down furniture, a TV on a chain, a painting of a sailboat you can't take down | Bed (save, sleep), a dresser drawer (20 L stash), a mini-fridge, a microwave. No stove, no grow space except one plant in the bathtub. **Housekeeping** knocks at 11:00 every day unless the Do Not Disturb sign is out, and the sign only holds 2 days before the manager comes in himself |
 | 2 | **Garage apartment** behind 1418 Dorsey Street | Mercer Flats, on the service alley | $130/wk + $400 deposit | Rep 1 milestone and the deposit | **Rearrange and add:** move furniture, buy secondhand pieces from the swap meet, hang things on the walls | Own door on the alley (customers can come by at night), a one-car garage bay (park a car or the scooter, strip parts, hide a car off the street), a hot plate and a two-burner stove, a closet tent (2 plants), 80 L storage, a workbench. The landlord, old Mr. Dombrowski, lives in the house and naps from 13:00 to 15:00 |
-| 3 | **The Carver Arms, 4B** | Mercer Flats, Hale Street | $260/wk + $1,200 deposit | Two weeks of legal pay stubs (gig jobs or a front) and a reference | **Full:** furniture, paint, rugs, lighting, a real bed | The best building in Mercer Flats: a working buzzer (visitors are logged, raids are slowed), a kitchen with a full stove cook, a spare room for a 6-plant grow, 200 L storage, a hidden floor safe slot. Mrs. Okafor lives downstairs in 2A |
+| 3 | **The Carver Arms, 4B** | Mercer Flats, Dorsey Street | $260/wk + $1,200 deposit | Two weeks of legal pay stubs (gig jobs or a front) and a reference | **Full:** furniture, paint, rugs, lighting, a real bed | The best building in Mercer Flats: a working buzzer (visitors are logged, raids are slowed), a kitchen with a full stove cook, a spare room for a 6-plant grow, 200 L storage, a hidden floor safe slot. Mrs. Okafor lives downstairs in 2A |
 | 4 | **Chandlery Lofts, penthouse** | Old Harbor, Water Street | $650/wk + $3,500 deposit | A legal business you own, case file evidence under 40, and laundered income that covers the rent | **Full, plus upgrades:** a wall safe, a hidden room, security cameras, a home gym, a view of the harbor | A converted 1840 ship chandlery, Harbor Light's first condo project: exposed brick, a doorman who stops cops at the desk for 30 seconds and tips you off, 400 L storage, a guest room for staff meetings, a balcony over the bar strip. Intimidation +1 for meetings held here. Status: NPCs who visit treat you as Rep 4 |
 
 **Rules for every home:**
@@ -105,7 +105,7 @@ Every owned or rented property is a base: a bed (save, sleep), storage, workspac
 
 | Property | District | Price | Rent | Workspace | Staff slots |
 | --- | --- | --- | --- | --- | --- |
-| Harborview Motor Inn, room 12 (start) | Docks | Rented | $95/wk | 1 bathtub plant, microwave only | 0 |
+| Harborview Motor Inn, room 2 (start) | Docks | Rented | $95/wk | 1 bathtub plant, microwave only | 0 |
 | Garage apartment, 1418 Dorsey | Mercer Flats | Rented | $130/wk | Closet grow (2 plants), hot plate cook, workbench | 1 |
 | Carver Arms 4B | Mercer Flats | Rented | $260/wk | Spare-room grow (6 plants), full stove cook, floor safe | 2 |
 | Chandlery Lofts penthouse | Old Harbor | Rented | $650/wk | Wall safe, hidden room, guest room for meetings | 3 |

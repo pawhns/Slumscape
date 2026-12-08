@@ -81,7 +81,7 @@ Rowhouse blocks on the east bank of the Carver River, between Old Post Road alon
 
 ### The Docks in detail (v1)
 
-- **The Harborview Motor Inn** in the Old Harbor by the river, three blocks from Mercer Park (moved here 2026-12-07 so the first home sits inside Mercer Flats' two-minute world), a motel block with its parking lot: where the player starts, in room 12. Weekly rates, a manager behind bulletproof glass, housekeeping at 11:00.
+- **The Harborview Motor Inn** in the Old Harbor by the river, three blocks from Mercer Park (moved here 2026-12-07 so the first home sits inside Mercer Flats' two-minute world), a motel block with its parking lot: where the player starts, in room 2. Weekly rates, a manager behind bulletproof glass, housekeeping at 11:00.
 - **Chandlery Lofts** on Harbor Boulevard: an 1840 ship chandlery Harbor Light turned into condos. The top of the home ladder, with a doorman and a view of the bar strip.
 - **Pier 9** and the **storm outfall** beneath it (accessible at low tide).
 - **The container yard** with a gatehouse, cranes, stacks that change daily with ship schedules.

@@ -10,7 +10,7 @@ liberty when the time comes (graybox in Phase 3, hero model later); the layout i
 - Pole sign on the right: "No Tell Motel".
 
 Decided 2026-12-07: the name stays the Harborview Motor Inn (01_world.md). "No Tell" is what the
-locals call it, or what the sign reads after letters fell off. Room numbering is settled when it's built.
+locals call it, or what the sign reads after letters fell off. Rooms are numbered 1 to 7 as built; the player starts in room 2 (decided 2026-12-08).
 
 Reference photo from the developer (2026-12-07): `reference_motel.jpg`. Taken into the graybox:
 fieldstone piers on every party wall running both floors, a door plus a wide picture window per

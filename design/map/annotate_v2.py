@@ -111,7 +111,7 @@ PLACES = [
     (1, "Rusty's", "bar, back-room card game", (1675, 648)),
     (1, "Chandlery Lofts", "home 4, the penthouse", (1718, 560)),
     # Container Port
-    (1, "Harborview Motor Inn", "home 1, room 12 (start)", (1432, 406)),  # moved 2026-12-07: within a jog of Mercer Park
+    (1, "Harborview Motor Inn", "home 1, room 2 (start)", (1432, 406)),  # moved 2026-12-07: within a jog of Mercer Park
     (2, "Local 214 Union Hall", "Teddy Bracco", (1505, 768)),
     (2, "Black Sea Trading", "Vosko crew, 'auto parts export'", (1600, 790)),
     (2, "Container yard and gatehouse", "", (1555, 845)),
