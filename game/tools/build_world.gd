@@ -30,6 +30,7 @@ const SURFACE_TEXTURES: Dictionary = {"asphalt_tex": "asphalt_road", "sidewalk_t
 	"curb_tex": "curb_concrete", "concrete_tex": "concrete_block", "roof_tex": "roof_tar",
 	"wall_brick_red": "brick_red", "wall_brick_brown": "brick_brown", "wall_clapboard": "clapboard_painted",
 	"wall_block": "concrete_block", "wall_motel": "motel_block_painted", "window_tex": "window_frame", "door_tex": "door_wood"}
+const ROAD_TOP_M: float = 0.05 ## asphalt slabs are centred on y = 0
 const NAV_BORDER_M: float = 2.0
 const HERO_SOLID_M: float = 0.6 ## hero parts taller than this block paths in the chunks around it
 const HERO_LIFT_M: float = 0.04 ## heroes sit a hair above the yard so their slabs and the yard never z-fight
@@ -47,6 +48,7 @@ var _curbs: CurbMesher ## from design/map/streets_v2.py: run it first
 var _rail: RailCut
 var _lanes: Array = [] ## [a: Vector2, b: Vector2, half_width] alleys and driveways: road level, no sidewalk
 var _footprints: Array = [] ## {rect: Rect2, pts: PackedVector3Array} of every drawn building, for navmesh obstructions
+var _marks: RoadMarks
 var _material: ShaderMaterial
 var _nav_heroes: Array = [] ## heroes with nav_walls, all of them: one can spill into the chunks around its own
 var _place_centres: Dictionary = {} ## place name -> lot centre in map px, for heroes that face a place
@@ -151,6 +153,7 @@ func _build() -> void:
 	var nx: int = int(ceil((max_x - offset_x) / cs)) + 1
 	var nz: int = int(ceil((max_z - offset_z) / cs)) + 1
 
+	_marks = RoadMarks.new(field_meta.lines, tuning, Vector2(offset_x, offset_z), ROAD_TOP_M)
 	var by_chunk: Dictionary = {}
 	for lot in launch_lots:
 		var ix: int = int(floor((float(lot.cx) * m_per_px - offset_x) / cs))
@@ -315,7 +318,7 @@ func _build_chunk(ix: int, iz: int, chunk_ox: float, chunk_oz: float, cs: float,
 		var sx: float = r.x1 - r.x0
 		var sz: float = r.z1 - r.z0
 		var center := Vector3(cx, 0.0, cz)
-		var size := Vector3(sx, 0.1, sz)
+		var size := Vector3(sx, ROAD_TOP_M * 2.0, sz)
 		WorldMeshBuilder.add_box(st, center, size, Basis.IDENTITY, WorldMeshBuilder.surf(WorldMeshBuilder.SURF_ASPHALT))
 		colliders.append(WorldMeshBuilder.make_collider(center, size, Basis.IDENTITY,
 			LAYER_WORLD | LAYER_DRIVABLE_ROAD, 0, &"asphalt"))
@@ -323,6 +326,8 @@ func _build_chunk(ix: int, iz: int, chunk_ox: float, chunk_oz: float, cs: float,
 		_add_quay_side(st, img, m_per_px, r.x1, r.z0, r.x1, r.z1, 1.0, 0.0, tuning)
 		_add_quay_side(st, img, m_per_px, r.x0, r.z0, r.x1, r.z0, 0.0, -1.0, tuning)
 		_add_quay_side(st, img, m_per_px, r.x0, r.z1, r.x1, r.z1, 0.0, 1.0, tuning)
+
+	_marks.build(st, ix, iz)
 
 	var walk_faces: PackedVector3Array = _curbs.build(st, chunk_ox, chunk_oz, cs, tuning.curb_h, WorldMeshBuilder.surf(WorldMeshBuilder.SURF_SIDEWALK),
 		WorldMeshBuilder.tagged(tuning.yard_color, WorldMeshBuilder.SURF_DETAIL),

@@ -74,3 +74,17 @@ extends Resource
 @export var rowhouse_parapet_jitter_m: float = 0.6
 @export var rowhouse_color_jitter: float = 0.06
 @export var building_color_jitter: float = 0.12
+
+@export_group("Road markings")
+@export var lane_yellow: Color = Color("#b8963a") ## worn paint, kept under the saturation the textures allow
+@export var lane_white: Color = Color("#c9c6bc")
+@export var mark_w_m: float = 0.1
+@export var centre_gap_m: float = 0.1 ## between the two yellow lines
+@export var mark_min_half_m: float = 3.5 ## narrower roads are one lane and get no centre line
+@export var multi_lane_half_m: float = 6.5 ## wider roads get white lane dashes
+@export var lane_dash_m: float = 3.0 ## 10 ft dash, 30 ft gap
+@export var lane_gap_m: float = 9.0
+@export var stop_bar_w_m: float = 0.45
+@export var crosswalk_len_m: float = 3.0
+@export var crosswalk_stripe_m: float = 0.45
+@export var crosswalk_pitch_m: float = 1.0

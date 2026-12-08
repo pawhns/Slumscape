@@ -27,7 +27,7 @@ from lots_v2 import M_PER_PX, label
 HERE = __file__.rsplit("\\", 1)[0].rsplit("/", 1)[0]
 WORLD = HERE + "/../../game/data/world/"
 
-ROAD_M = 2.75  # curb distance from the nearest (sealed) street pixel centre: side streets come out about 9 m
+ROAD_M = 2.25  # curb distance from the nearest (sealed) street pixel centre: side streets come out about 8 m
 SIDEWALK_M = 2.5  # curb to building line
 CELL_M = 0.5  # field resolution
 STEP_M = 0.05  # field value step (8-bit PNG, so it saturates at 12.75 m)
@@ -235,7 +235,10 @@ def main() -> None:
                "road_m": ROAD_M, "building_line_m": ROAD_M + SIDEWALK_M,
                "rail_cut": rail, "rail_cut_width_m": RAIL_CUT_W_M, "rail_coping_m": RAIL_COPING_M,
                "alleys": [[[round(x * M_PER_PX, 2), round(y * M_PER_PX, 2)] for x, y in a] for a in ALLEYS],
-               "alley_width_m": ALLEY_W_M},
+               "alley_width_m": ALLEY_W_M,
+               # Centre lines with each road's half-width to the curb, for the painted markings.
+               "lines": [[round(a * M_PER_PX, 2), round(b * M_PER_PX, 2), round(c * M_PER_PX, 2), round(d * M_PER_PX, 2),
+                          round(half * M_PER_PX + ROAD_M, 2)] for a, b, c, d, half in segs]},
               open(WORLD + "street_field.json", "w"), indent=1)
 
     lots = json.load(open(HERE + "/lots_v2.json"))

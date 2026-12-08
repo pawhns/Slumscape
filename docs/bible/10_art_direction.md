@@ -50,16 +50,22 @@ Ground surfaces get the lightest lines, because cracks and seams inked as hard a
 - **Density:** a sidewalk stain or litter piece every 4 to 11 m, oil in the lanes every 3 to 9 m.
 - **Rendering:** decals use polygon offset and don't write depth.
 
-**Day lighting:** late-afternoon sun (`#ffb870`, strength 3.0, low from the side), sky `#8fa6c4`, warm haze fog `#c9b49a` from 26 to 135 m, and a cool fill light from the opposite side. Shadows fall long and warm, which matches the night frames.
+**Low Tide grade (decided 2026-12-07, after a study of HOOD's frames):** the frame is unified by a few global passes instead of stacked effects.
+- **Half resolution:** the 3D view renders at 50% and scales up bilinear, so every surface carries the same level of detail and the baked ink sits inside the paint instead of on top of it.
+- **Sky and fog are one colour:** close depth fog that also covers the sky, so the horizon dissolves and distant blocks turn into tinted silhouettes.
+- **Saturated light, muted surfaces:** fog and a tinted ambient keep surfaces restrained, while practicals (sodium lamps, neon, lit windows, screens) burn fully saturated with additive glow and soft volumetric halos.
+- **Dark nights:** night is near-black navy. Colour at night comes only from practicals, so the city must be built with them (lit windows, signs, lamp posts).
+
+**Palettes:** day is a warm low sun `#ffc488` in blue-grey haze `#9fb0c4`, so distant buildings go cool. Dusk (also dawn) is a plum sky and fog `#4e3656`, an orange-red sun `#ff6a3a` and the lamps coming on. Night is navy fog `#0d1428` with a dim blue fill `#34477e`; sodium lamps are `#ff8a24`, neon is magenta, cyan, amber and green.
 
 **Environment:** grime gradients at wall bases and under ledges (vertex color on modeled assets; the whitebox does it in its wall shader), stain and tag decals, real light pools at night (shop windows, sodium lamps, porch lights). Composition and lighting carry the mood: dark sky, warm practical lights, cool shadows.
 
 **Post (light):**
-- **Silhouette lines:** linework from depth and normals at 85% opacity.
-- **Grade:** gamma 1.12 to crush blacks, teal shadows (0.90, 0.98, 1.04) and sodium highlights (1.06, 1.0, 0.88).
-- **Grain:** saturation x1.08 with film grain at 6%, plus low-frequency mottling and smudges.
-- **Print touches:** faint misregistration (1.4 px at 1080p) and an 18% paper tint.
-- **Corners:** edge burn darkens toward the corners.
+- **Silhouette lines** at 50%, softened by the half-resolution render.
+- **Grade:** gamma 1.18 to crush blacks, teal shadows (0.90, 0.98, 1.04) and sodium highlights (1.06, 1.0, 0.88), saturation x1.18.
+- **Grain:** film grain at 3%, grit 0.6 (mottling and smudges).
+- **Print touches:** faint misregistration (0.6 px at 1080p), no paper tint.
+- **Corners:** edge burn at 28%.
 
 **Kept as special effects:** the full four-color process print and the two-ink print, for wanted posters, the Carver Ledger, flashbacks and photo mode.
 
@@ -74,13 +80,20 @@ The locked look runs in Godot 4.5.1 (Forward+). The test project is `reference/g
 **Post (`print_run_post.gdshader`):** a 2 by 2 quad parented to the camera, with an unshaded spatial shader that reads the screen, depth and normal-roughness buffers.
 - **Ink lines:** where depth jumps more than 6% or normals turn more than about 55 degrees, sampled 1.6 px apart at 1080p. Lines fade to 30% by 70 m and are broken slightly with noise so they look hand-inked.
 - **Skin mask:** skin materials write `ROUGHNESS = 0.13` (`skin.gdshader`). The post erodes that mask by one sample and drops lines inside it to 5%, so faces and hands get only their outer silhouette.
-- **Grade:** gamma 1.12, teal shadows (0.90, 0.98, 1.04), sodium highlights (1.06, 1.00, 0.88), saturation 1.08, 64-step banding with a 2 px dither, 18% paper tint, paper fibre, 6% film grain in 2 px cells (decided by the developer, matched to the concept panels), rare smudges, 12% corner burn, 1.4 px red and blue misregistration.
+- **Line strength** 0.5.
+- **Grade:** gamma 1.18, teal shadows (0.90, 0.98, 1.04), sodium highlights (1.06, 1.00, 0.88), saturation 1.18, 64-step banding with a 2 px dither, no paper tint, paper fibre, 3% film grain in 2 px cells, grit 0.6, rare smudges, 28% corner burn, 0.6 px red and blue misregistration.
 
 **Materials:** standard materials with nearest filtering and mipmaps, Lambert diffuse and no specular. Roughness is 1.0 everywhere except skin.
 
-**Day preset:** linear tonemap; background `#bcc8d2`; ambient `#b3aea6` (neutral, so day shadows read grey-brown as in `final_look.jpg`) at 0.75; depth fog `#c9b49a` from 35 to 160 m (curve 1.4, sky unaffected); sun `#ffb870` at 1.9 from low east with shadows to 90 m; a neutral fill `#98a0aa` at 0.35 from the opposite side; SSAO radius 0.8, intensity 1.2.
+**Presets (`data/tuning/light_day/dusk/night.tres`):** all three share linear tonemap, sky covered by fog (`fog_sky_affect` 1), glow on (threshold 0.85, intensity 1.1, bloom 0.08, additive), SSAO radius 0.8 and intensity 1.2. The day-night cycle blends day to dusk to night (and back through dusk at dawn). Project render scale 0.5, bilinear.
 
-**Night preset:** background `#05050a`; ambient `#333547` at 0.45; depth fog from 20 to 110 m; glow on (threshold 1.2). Streetlights are downward spotlights (`#ffa04a`, energy 18, range 14 m, 58 degree cone), every 16 m on both sides, with shadows within 40 m of the player. Shop windows get an omni light (`#f6eccc`, energy 4, range 10 m). Lit apartment windows are amber (`#f2c672`), not white.
+| Preset | Fog (and sky) | Fog m | Ambient | Sun | Fill | Volumetric | Lamps |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Day | `#9fb0c4` | 14 to 105, curve 1.2 | `#8a95a8` at 0.8 | `#ffc488` at 1.6, shadows to 90 m | `#7f9cc0` at 0.45 | off | off |
+| Dusk | `#4e3656` | 8 to 90 | `#6a5a96` at 0.6 | `#ff6a3a` at 0.9 | `#4a5fa0` at 0.35 | 0.008 | 16 |
+| Night | `#0d1428` | 5 to 70 | `#34477e` at 0.5 | off | off | 0.012 | 22 |
+
+**Practicals:** streetlights are downward spotlights (`#ff8a24`, range 14 m, 58 degree cone, volumetric energy 0.25 so they make halos rather than hard cones), every 16 m on both sides, with shadows within 40 m of the player. Shop windows get an omni light (`#f6eccc`, energy 4, range 10 m). Lit apartment windows are amber (`#f2c672`), not white.
 
 **Texture bake (`tools/texture_bake/print_bake.py`):** bakes ink on real edges, grime and grain into every albedo at 2x, with presets by material (the line-strength table above). Sources live in `game/assets/textures/src/`; run with no arguments it bakes them all into `game/assets/textures/`. Every texture then has to pass `tools/texture_bake/style_check.py` (128 to 256 px source, 1% to 60% of texels solidly inked so edges are real and clear, values inside 0.03 to 0.95, mean saturation under 0.55, seamless tiling except one-off pieces), and `test_textures.gd` fails the build on any texture that skipped the bake or the check. Run it as a batch before import or wrap it in an editor import script. Skin is baked without ink.
 
@@ -285,7 +298,7 @@ Each district has its own print: a paper stock, a key ink, a spot ink, and a flu
 
 ### Time of day
 
-In the main game, time of day is the day and night light presets (see Godot implementation), with dusk and dawn blended between them. In the special-screen print the stock changes with the clock:
+In the main game, time of day is the day, dusk and night light presets (see Godot implementation); dusk and dawn pass through the plum dusk preset. In the special-screen print the stock changes with the clock:
 
 | Time | Print |
 | --- | --- |
@@ -305,7 +318,7 @@ Interiors use the district print with an override by room type: grow rooms flood
 The style carries information. Every rule here must stay readable.
 
 - **Darkness is safety.** Crushed blacks make shadow areas read as solid dark, and sodium light pools read as bright warm islands. The player reads hiding spots from the image itself, with no stealth meter needed to see them.
-- **Adrenaline is misregistration.** During an alarm, a chase or an armed confrontation, the post's misregistration grows from 1.4 px up to 4 px and the grain thickens. It settles back as heat falls.
+- **Adrenaline is misregistration.** During an alarm, a chase or an armed confrontation, the post's misregistration grows from 0.6 px up to 4 px and the grain thickens. It settles back as heat falls.
 - **Neon means it matters.** Only high-value interactables, product, grow lamps, shop neon and police lights glow. Players learn that glow is worth a look.
 - **Your work in print.** The Carver Ledger front page, flyers for your dealers' corners, wanted posters, pill stamps and packaging use the special-screen print, so the player's own story shows up as printed matter in the world.
 
@@ -321,13 +334,13 @@ The style carries information. Every rule here must stay readable.
 
 | Feature | Rule | Godot implementation |
 | --- | --- | --- |
-| Resolution | Native, any aspect ratio, up to 3840 x 2160; resolution scale 50% to 100% | Render directly to the window |
+| Resolution | Native window, any aspect ratio, up to 3840 x 2160; the 3D view renders at 50% and upscales bilinear (part of the look) | `scaling_3d` in project settings |
 | Anti-aliasing | MSAA 2x or FXAA; no TAA (smears the ink lines and grain) | Project settings |
 | Texture filtering | Nearest with mipmaps: crisp PS2 texels up close, no shimmer far away | Project default and per material |
 | Geometry | Characters about 6,000 triangles (hero), 2,000 and 600 LODs; props 50 to 800; facade chunks 500 to 3,000 | Budgets below |
 | Lighting | Real-time sun with shadows to 90 m; streetlights as downward spots with shadows near the player; Lambert diffuse, no specular | Day and night presets (Godot implementation) |
 | Ambient occlusion | SSAO, radius 0.8, intensity 1.2 | `Environment` |
-| Fog | Depth fog, warm haze by day, near-black by night; sky unaffected | `Environment` depth fog |
+| Fog | Close depth fog in the preset colour, sky included; light volumetric fog at dusk and night for halos | `Environment` depth and volumetric fog |
 | Ink lines, grade, misregistration, paper, grain | As in "Godot implementation" | `print_run_post.gdshader` on a camera quad |
 | Skin | No ink inside faces and hands | `skin.gdshader` (roughness tag 0.13) |
 | Frame rate | 60 fps target; animations at 30 fps | |
@@ -437,7 +450,7 @@ Port Carver is built the way open-world studios build cities: blockout for scale
 
 ### The streets (decided)
 
-Streets come from the drawn street lines of the map, not from its pixels: `design/map/street_lines.py` traces each street's centre line between junctions, straightens it, and gives the whole street one width (the median of what was drawn); `design/map/streets_v2.py` then measures how far every point is from those lines and puts the curb a fixed distance out, so curbs run straight and blocks have square corners (plazas and aprons keep their drawn shape), so every street is a real two-lane road (side streets about 9 m curb to curb, main streets wider because they are drawn wider) with smooth curbs at any angle and rounded corners. Buildings are pulled back behind a 2.5 m sidewalk. The world builder raises the sidewalks 0.15 m with marching squares on that field (`game/tools/curb_mesher.gd`). Lots are squared to their block (or to the nearest streets when the block is oddly shaped). In Mercer Flats and the Old Harbor they are pushed up to the building line, 5.25 m from the street line, so rows front the sidewalk; anything left between the building line and the lot is a raised yard in a duller tone. Drawn buildings in those two districts are rows of houses, split into fronts about 7 m wide, each one floor up or down from its neighbour with its own parapet height and shade. A placeless building that can only fit as a stub, under 30% of its drawn area, is a map slip and is left out. The Rail Cut is a 14 m trench, 6 m deep, along the line drawn in `design/map/annotate_v2.py`, with a concrete coping band and a railing along both edges, streets crossing on decks, and 10% ramps up to street level at both ends (`game/tools/rail_cut.gd`). Service alleys are 4 m, paved, at road level with no sidewalks; they are hand drawn in the same file (`ALLEYS`), and hero places can ask for a driveway. Both are curb cuts where they meet a street. More alleys, driveways and crossings are pass 2 work.
+Streets come from the drawn street lines of the map, not from its pixels: `design/map/street_lines.py` traces each street's centre line between junctions, straightens it, and gives the whole street one width (the median of what was drawn); `design/map/streets_v2.py` then measures how far every point is from those lines and puts the curb a fixed distance out, so curbs run straight and blocks have square corners (plazas and aprons keep their drawn shape), so every street is a real two-lane road (side streets about 8 m curb to curb, main streets wider because they are drawn wider) with smooth curbs at any angle and rounded corners. Roads are painted from the same centre lines (`game/scripts/util/road_marks.gd`, sizes and colours in the build tuning): a double yellow centre line on every two-way street, white 3 m dashes with 9 m gaps on roads over 13 m wide, and a stop bar and a ladder crosswalk where a street meets a junction. Streets under 7 m are one lane and get no centre line. Buildings are pulled back behind a 2.5 m sidewalk. The world builder raises the sidewalks 0.15 m with marching squares on that field (`game/tools/curb_mesher.gd`). Lots are squared to their block (or to the nearest streets when the block is oddly shaped). In Mercer Flats and the Old Harbor they are pushed up to the building line, 4.75 m from the street line, so rows front the sidewalk; anything left between the building line and the lot is a raised yard in a duller tone. Drawn buildings in those two districts are rows of houses, split into fronts about 7 m wide, each one floor up or down from its neighbour with its own parapet height and shade. A placeless building that can only fit as a stub, under 30% of its drawn area, is a map slip and is left out. The Rail Cut is a 14 m trench, 6 m deep, along the line drawn in `design/map/annotate_v2.py`, with a concrete coping band and a railing along both edges, streets crossing on decks, and 10% ramps up to street level at both ends (`game/tools/rail_cut.gd`). Service alleys are 4 m, paved, at road level with no sidewalks; they are hand drawn in the same file (`ALLEYS`), and hero places can ask for a driveway. Both are curb cuts where they meet a street. More alleys, driveways and crossings are pass 2 work.
 
 ### The agents
 

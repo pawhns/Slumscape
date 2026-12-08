@@ -17,7 +17,7 @@ Regenerate everything: `python annotate_v2.py` (it runs `lots_v2.py` too). Needs
 
 ## Scale
 
-**1 px of the base = 1.5 m.** The city is about 2.1 by 1.4 km and the launch area (east of the river) about 0.7 by 1 km. At this scale the drawn rowhouses come out about 7.5 m wide, blocks about 50 by 100 m, and the streets about 9 m: two lanes with tight sidewalks, right for an old East Coast city. To change it, edit `M_PER_PX` in `lots_v2.py` and rerun.
+**1 px of the base = 1.5 m.** The city is about 2.1 by 1.4 km and the launch area (east of the river) about 0.7 by 1 km. At this scale the drawn rowhouses come out about 7.5 m wide, blocks about 50 by 100 m, and the streets about 8 m: two lanes with tight sidewalks, right for an old East Coast city. To change it, edit `M_PER_PX` in `lots_v2.py` and rerun.
 
 ## Districts
 
