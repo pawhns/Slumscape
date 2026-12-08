@@ -9,6 +9,7 @@ render_mode diffuse_lambert, specular_disabled;
 uniform sampler2D asphalt_tex : source_color, filter_nearest_mipmap, repeat_enable;
 uniform sampler2D sidewalk_tex : source_color, filter_nearest_mipmap, repeat_enable;
 uniform sampler2D curb_tex : source_color, filter_nearest_mipmap, repeat_enable;
+uniform sampler2D curb_side_tex : source_color, filter_nearest_mipmap, repeat_enable;
 uniform sampler2D concrete_tex : source_color, filter_nearest_mipmap, repeat_enable;
 uniform sampler2D roof_tex : source_color, filter_nearest_mipmap, repeat_enable;
 uniform sampler2D wall_brick_red : source_color, filter_nearest_mipmap, repeat_enable;
@@ -22,6 +23,23 @@ uniform sampler2D door_tex : source_color, filter_nearest_mipmap;
 uniform float tile_m = 4.0;          // a 256 px texture at 64 px per metre (10_art_direction.md)
 uniform float small_tile_m = 2.0;    // the 128 px ones: curb and roof
 uniform vec2 sidewalk_tile_m = vec2(8.0, 4.0); // along the street, out from the curb: 256x128 px at 32 px per metre
+uniform float curb_side_shade = 0.6;  // the face takes road spray and full low sun: kept dark so it never reads as painted
+uniform float curb_foot_m = 0.055;   // the gutter's top at the curb, where the face's texture starts (build_world sets it)
+uniform float gutter_tile_m = 4.0;   // the 128 px concrete over 4 m: chunky like the walk, a joint every 2 m
+uniform float gutter_flow_dark = 0.55; // the flow line against the curb: wet, silted, darkest
+uniform float gutter_flow_w = 0.25;  // how far that darkening reaches out from the curb
+uniform float gutter_w_m = 0.45;     // build_world sets it from the tuning
+uniform float asphalt_lap_m = 0.08;  // how far the road's ragged edge laps onto the gutter
+uniform float drain_spacing_m = 45.0;
+uniform float drain_first_m = 9.0;
+uniform float drain_open_m = 1.5;    // the opening in the curb face
+uniform float drain_grate_m = 0.9;   // the grate in the gutter in front of it
+uniform vec3 drain_iron = vec3(0.075, 0.06, 0.05); // rusted cast iron, dark even in sun
+uniform float curb_side_tile_m = 4.0;
+uniform float curb_top_w = 0.15;     // the curb's own top strip, before the joint to the slabs
+uniform float curb_top_light = 1.08; // polished by feet and tyres, a touch lighter than the walk
+uniform float curb_arris_m = 0.04;   // the rounded road-side edge
+uniform float curb_arris_tilt = 1.6; // 256 px along at 64 px per metre, joints every 2 m like the slabs
 uniform float corner_joint_m = 0.025; // half the groove of the diagonal joint where two sidewalks meet
 uniform float corner_bevel_m = 0.04;  // the rounded slab edge either side of it
 uniform float corner_bevel_tilt = 1.2; // how steeply that edge falls into the groove
@@ -61,16 +79,29 @@ void vertex() {
 
 float hash(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
 
+float vnoise1(float x) {
+	float i = floor(x);
+	float f = fract(x);
+	return mix(hash(vec2(i, 0.0)), hash(vec2(i + 1.0, 0.0)), f * f * (3.0 - 2.0 * f));
+}
+
+// Metres from the nearest storm drain's centre, along the street: one every drain_spacing_m on each
+// street piece, the first drain_first_m from its start so most sit just past a corner.
+float drain_d(float along) {
+	return along - (floor((along - drain_first_m) / drain_spacing_m + 0.5) * drain_spacing_m + drain_first_m);
+}
+
 // World-space box projection: tops take x and z, sides run along their own face.
 // Sidewalk tops carry their street's frame (WalkFrames): slabs run along the street from the curb.
 // Near a corner or a bend they also carry the other street piece's; each pixel follows the nearer
 // curb, and where the two are equally near a joint runs along the bisector, as on a real corner.
 // seam_dir: the direction across the joint toward it, in world xz (zero away from corners).
-vec3 walk_uv(vec2 dir, vec2 off, out vec2 seam_dir) {
+vec3 walk_uv(vec2 dir, vec2 off, out vec2 seam_dir, out vec2 walk_n) {
 	vec2 p = world_pos.xz;
 	vec2 uv = vec2(dot(p, dir) - off.x, dot(p, vec2(-dir.y, dir.x)) - off.y);
 	float seam = 1e6;
 	seam_dir = vec2(0.0);
+	walk_n = vec2(-dir.y, dir.x);
 	if (dot(walk_other.xy, walk_other.xy) > 0.5) {
 		vec2 d2 = walk_other.xy;
 		vec2 n1 = vec2(-dir.y, dir.x);
@@ -81,7 +112,7 @@ vec3 walk_uv(vec2 dir, vec2 off, out vec2 seam_dir) {
 		float s = uv.y - uv2.y;
 		seam = abs(s) / k;
 		seam_dir = -sign(s) * (n1 - n2) / k;
-		if (uv2.y < uv.y) uv = uv2;
+		if (uv2.y < uv.y) { uv = uv2; walk_n = n2; }
 	}
 	return vec3(uv / sidewalk_tile_m, seam);
 }
@@ -168,8 +199,21 @@ void fragment() {
 	} else if (id == 2) {
 		if (abs(world_n.y) > 0.5) {
 			vec2 sd;
-			vec3 w = walk_uv(UV, UV2, sd);
+			vec2 wn;
+			vec3 w = walk_uv(UV, UV2, sd, wn);
+			float out_m = w.y * sidewalk_tile_m.y; // metres in from the curb's road edge
 			c = texture(sidewalk_tex, w.xy).rgb;
+			// The curb is its own piece: a strip of smoother, sun-polished concrete along the road
+			// edge, a joint between it and the slabs, and a rounded arris falling to the road.
+			if (out_m < curb_top_w + 0.02) {
+				vec2 a = vec2(w.x * sidewalk_tile_m.x, out_m);
+				c = out_m < curb_top_w ? texture(curb_tex, a / gutter_tile_m).rgb * curb_top_light : c * 0.25;
+				if (out_m < curb_arris_m) {
+					float t = out_m / curb_arris_m;
+					vec3 n = normalize(vec3(-wn.x, 0.0, -wn.y) * curb_arris_tilt * (1.0 - t * t) + vec3(0.0, 1.0, 0.0));
+					NORMAL = normalize((VIEW_MATRIX * vec4(n, 0.0)).xyz);
+				}
+			}
 			// A tooled joint: a dark groove with rounded slab edges falling into it, so one lip
 			// catches the sun and the other sits in shade, and grime that settles beside it.
 			if (w.z < corner_joint_m + corner_bevel_m) {
@@ -179,9 +223,38 @@ void fragment() {
 				c *= w.z < corner_joint_m ? 0.22 : 0.85 + 0.15 * t;
 			}
 		} else {
-			c = texture(curb_tex, project(small_tile_m)).rgb;
+			// The curb face: along the street as the slabs above it, its full height once (top row at the edge).
+			float along = dot(world_pos.xz, UV) - UV2.x;
+			float up = clamp((world_pos.y - curb_foot_m) / (floor_base_m - curb_foot_m), 0.001, 0.999);
+			c = texture(curb_side_tex, vec2(along / curb_side_tile_m, 1.0 - up)).rgb * curb_side_shade;
+			// A storm drain: a long black throat in the face, a steel lip over it.
+			if (abs(drain_d(along)) < drain_open_m * 0.5) {
+				c = up < 0.55 ? vec3(0.02) : (up < 0.75 ? drain_iron * (0.8 + 0.4 * hash(vec2(floor(along * 8.0), 3.0))) : c);
+			}
 		}
 		c *= paving_shade * shade;
+	} else if (id == 6) {
+		// The gutter pan, laid along the street like the walk; out from the curb is negative here.
+		vec2 g = vec2(dot(world_pos.xz, UV) - UV2.x, dot(world_pos.xz, vec2(-UV.y, UV.x)) - UV2.y);
+		c = texture(curb_tex, g / gutter_tile_m).rgb;
+		c *= mix(gutter_flow_dark, 1.0, smoothstep(0.0, gutter_flow_w, -g.y) * (0.8 + 0.2 * c.g * 2.0));
+		c *= paving_shade * (abs(world_n.y) > 0.5 ? 0.92 : 0.75); // the lip's face sits in its own shade
+		float dd = abs(drain_d(g.x));
+		// The road was laid after the gutter and laps onto it in a ragged edge.
+		float lap = asphalt_lap_m * (0.25 + 0.75 * vnoise1(g.x * 2.7) * vnoise1(g.x * 9.0 + 4.0));
+		if (-g.y > gutter_w_m - lap && dd > drain_open_m * 0.5 + 0.3) {
+			c = texture(asphalt_tex, project(tile_m)).rgb;
+		}
+		// The grate: iron bars across the flow over black, in a pan sunk toward the curb opening.
+		if (dd < drain_grate_m * 0.5 && -g.y > 0.04 && -g.y < gutter_w_m - 0.06) {
+			// a solid frame, then bars across the flow with black between
+			bool frame = dd > drain_grate_m * 0.5 - 0.05 || -g.y < 0.08 || -g.y > gutter_w_m - 0.1;
+			bool bar = fract(g.x / 0.065) < 0.45;
+			c = frame || bar ? drain_iron * (0.8 + 0.4 * hash(vec2(floor(g.x / 0.065), 1.0))) : vec3(0.008);
+		} else if (dd < drain_open_m * 0.5 + 0.3) {
+			c *= 0.8; // silt and leaves washed toward the inlet
+		}
+		c *= shade;
 	} else if (id == 3) {
 		c = paving_shade * (abs(world_n.y) > 0.5 ? texture(curb_tex, project(small_tile_m)).rgb : texture(concrete_tex, project(tile_m)).rgb) * shade;
 	} else if (id == 5) {

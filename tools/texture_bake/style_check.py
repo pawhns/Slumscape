@@ -14,6 +14,7 @@ VALUE_RANGE = (0.03, 0.95)    # 1st and 99th luminance percentiles: no pure blac
 MAX_SATURATION = 0.55         # mean saturation of the bake: muted, like the concepts
 SEAM_RATIO = 1.25             # step across the wrap vs the sharpest step inside: above, it shows a seam
 ONE_OFF = ('window', 'door', 'sign', 'poster', 'decal')  # single pieces, not tiled
+STRIPS = ('curb_side',)  # tile along only: the curb face spans the texture's height once
 
 
 def _lum(a):
@@ -53,7 +54,7 @@ def check(name, src, baked, p, edge_map):
     if not any(k in name.lower() for k in ONE_OFF):
         s = _lum(np.asarray(src.convert('RGB')).astype(float))
         worst = 0.0
-        for axis in (0, 1):
+        for axis in ((1,) if any(k in name.lower() for k in STRIPS) else (0, 1)):
             steps = np.abs(np.diff(s, axis=axis)).mean(axis=1 - axis)  # one value per row (or column) pair
             wrap = np.abs(np.take(s, 0, axis) - np.take(s, -1, axis)).mean()
             worst = max(worst, wrap / (steps.max() + 1e-3))

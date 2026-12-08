@@ -1,37 +1,58 @@
 [gd_resource type="ShaderMaterial" format=3]
 
-[ext_resource type="Shader" path="res://shaders/world_surface.gdshader" id="1_24tva"]
-[ext_resource type="Texture2D" path="res://assets/textures/asphalt_road.png" id="2_8r3fo"]
-[ext_resource type="Texture2D" path="res://assets/textures/concrete_block.png" id="3_sfv4o"]
-[ext_resource type="Texture2D" path="res://assets/textures/curb_concrete.png" id="4_5nppp"]
-[ext_resource type="Texture2D" path="res://assets/textures/door_wood.png" id="5_hbp3p"]
-[ext_resource type="Texture2D" path="res://assets/textures/roof_tar.png" id="6_g1lnq"]
-[ext_resource type="Texture2D" path="res://assets/textures/sidewalk_slab.png" id="7_pnu1a"]
-[ext_resource type="Texture2D" path="res://assets/textures/brick_brown.png" id="8_u36ov"]
-[ext_resource type="Texture2D" path="res://assets/textures/brick_red.png" id="9_ks6wa"]
-[ext_resource type="Texture2D" path="res://assets/textures/clapboard_painted.png" id="10_dcuv8"]
-[ext_resource type="Texture2D" path="res://assets/textures/motel_block_painted.png" id="11_5g8vg"]
-[ext_resource type="Texture2D" path="res://assets/textures/window_frame.png" id="12_odpss"]
+[ext_resource type="Shader" path="res://shaders/world_surface.gdshader" id="1_8r3fo"]
+[ext_resource type="Texture2D" path="res://assets/textures/asphalt_road.png" id="2_sfv4o"]
+[ext_resource type="Texture2D" path="res://assets/textures/concrete_block.png" id="3_5nppp"]
+[ext_resource type="Texture2D" path="res://assets/textures/curb_side_concrete.png" id="4_hbp3p"]
+[ext_resource type="Texture2D" path="res://assets/textures/curb_concrete.png" id="5_g1lnq"]
+[ext_resource type="Texture2D" path="res://assets/textures/door_wood.png" id="6_pnu1a"]
+[ext_resource type="Texture2D" path="res://assets/textures/roof_tar.png" id="7_u36ov"]
+[ext_resource type="Texture2D" path="res://assets/textures/sidewalk_slab.png" id="8_ks6wa"]
+[ext_resource type="Texture2D" path="res://assets/textures/brick_brown.png" id="9_dcuv8"]
+[ext_resource type="Texture2D" path="res://assets/textures/brick_red.png" id="10_5g8vg"]
+[ext_resource type="Texture2D" path="res://assets/textures/clapboard_painted.png" id="11_odpss"]
+[ext_resource type="Texture2D" path="res://assets/textures/motel_block_painted.png" id="12_7dxyj"]
+[ext_resource type="Texture2D" path="res://assets/textures/window_frame.png" id="13_ldei6"]
 
 [resource]
 render_priority = 0
-shader = ExtResource("1_24tva")
-shader_parameter/asphalt_tex = ExtResource("2_8r3fo")
-shader_parameter/sidewalk_tex = ExtResource("7_pnu1a")
-shader_parameter/curb_tex = ExtResource("4_5nppp")
-shader_parameter/concrete_tex = ExtResource("3_sfv4o")
-shader_parameter/roof_tex = ExtResource("6_g1lnq")
-shader_parameter/wall_brick_red = ExtResource("9_ks6wa")
-shader_parameter/wall_brick_brown = ExtResource("8_u36ov")
-shader_parameter/wall_clapboard = ExtResource("10_dcuv8")
-shader_parameter/wall_block = ExtResource("3_sfv4o")
-shader_parameter/wall_motel = ExtResource("11_5g8vg")
-shader_parameter/window_tex = ExtResource("12_odpss")
-shader_parameter/door_tex = ExtResource("5_hbp3p")
+shader = ExtResource("1_8r3fo")
+shader_parameter/asphalt_tex = ExtResource("2_sfv4o")
+shader_parameter/sidewalk_tex = ExtResource("8_ks6wa")
+shader_parameter/curb_tex = ExtResource("5_g1lnq")
+shader_parameter/curb_side_tex = ExtResource("4_hbp3p")
+shader_parameter/concrete_tex = ExtResource("3_5nppp")
+shader_parameter/roof_tex = ExtResource("7_u36ov")
+shader_parameter/wall_brick_red = ExtResource("10_5g8vg")
+shader_parameter/wall_brick_brown = ExtResource("9_dcuv8")
+shader_parameter/wall_clapboard = ExtResource("11_odpss")
+shader_parameter/wall_block = ExtResource("3_5nppp")
+shader_parameter/wall_motel = ExtResource("12_7dxyj")
+shader_parameter/window_tex = ExtResource("13_ldei6")
+shader_parameter/door_tex = ExtResource("6_pnu1a")
 shader_parameter/tile_m = null
 shader_parameter/small_tile_m = null
 shader_parameter/sidewalk_tile_m = null
+shader_parameter/curb_side_shade = null
+shader_parameter/curb_foot_m = 0.055
+shader_parameter/gutter_tile_m = null
+shader_parameter/gutter_flow_dark = null
+shader_parameter/gutter_flow_w = null
+shader_parameter/gutter_w_m = 0.45
+shader_parameter/asphalt_lap_m = null
+shader_parameter/drain_spacing_m = null
+shader_parameter/drain_first_m = null
+shader_parameter/drain_open_m = null
+shader_parameter/drain_grate_m = null
+shader_parameter/drain_iron = null
+shader_parameter/curb_side_tile_m = null
+shader_parameter/curb_top_w = null
+shader_parameter/curb_top_light = null
+shader_parameter/curb_arris_m = null
+shader_parameter/curb_arris_tilt = null
 shader_parameter/corner_joint_m = null
+shader_parameter/corner_bevel_m = null
+shader_parameter/corner_bevel_tilt = null
 shader_parameter/paving_shade = null
 shader_parameter/floor_base_m = 0.15
 shader_parameter/ground_floor_h = 3.5

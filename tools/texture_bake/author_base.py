@@ -356,6 +356,48 @@ def curb(rng: np.random.Generator):
     return rgb
 
 
+# Curb face: 256 px along (4 m, 64 px/m) by 128 rows for the whole face, top edge at row 0.
+# Painted on 8 bands of 16 rows, so a 15 cm curb gets texels about as tall as they are wide.
+# Joints every 2 m line up with the sidewalk's slab joints (same along offset in the shader).
+def curb_face(rng: np.random.Generator):
+    h, w, band = 8, 256, 16
+    # darker than the walk's top: the face takes road spray and never gets swept
+    base = np.array([116, 117, 117], float)
+    rgb = np.tile(base, (h, w, 1))
+    rgb += jitter(rng, (h, w, 1), 10)
+    rgb += (np.tile(tile_noise(rng, (1, w), (1, 20)), (h, 1)) * 10)[..., None]
+    yy = np.arange(h)[:, None].repeat(w, 1)
+    # the rounded top edge, polished by tyres and feet, with notches knocked out of it
+    rgb[0] += 22
+    rgb[1] += 6
+    for _ in range(10):
+        x0, n = rng.integers(0, w), rng.integers(2, 6)
+        cols = (np.arange(x0, x0 + n)) % w
+        rgb[0, cols] = base - 50
+        if rng.random() < 0.4:
+            rgb[1, cols[1:-1]] = base - 35
+    # gutter grime climbing the foot, ragged along the curb, warm with road dirt
+    rise = 2.0 + 1.5 * (tile_noise(rng, (1, w), (1, 24))[0] + 1)
+    g = np.clip((yy - (h - 1 - rise[None, :])) / rise[None, :] + 0.3, 0, 1)
+    rgb -= (g * 52)[..., None] * np.array([0.85, 1.0, 1.15])
+    # tyre scuffs: black rubber rubbed along the face, heavy in the middle, fading at the ends
+    for _ in range(6):
+        y, x0, n = rng.integers(2, 5), rng.integers(0, w), rng.integers(16, 48)
+        cols = (np.arange(x0, x0 + n)) % w
+        fade = np.sin(np.linspace(0, np.pi, n)) ** 0.6
+        rgb[y, cols] -= (rng.uniform(28, 42) * fade)[:, None]
+    # joints every 2 m, a broken corner beside most
+    for jx in (0, 128):
+        rgb[:, [jx % w, (jx + 1) % w]] = base - 85
+        if rng.random() < 0.7:
+            x0 = jx + (2 if rng.random() < 0.5 else -4)
+            rgb[:rng.integers(2, 4), (x0 + np.arange(3)) % w] = base - 40
+    # a spall: a chunk gone from the face, darker and rough
+    x0 = rng.integers(20, 100)
+    rgb[1:4, x0:x0 + 9] = base - 28 + jitter(rng, (3, 9, 1), 12)
+    return np.clip(np.repeat(rgb, band, axis=0), 0, 255)
+
+
 # ---------------------------------------------------------------------------
 # Roof tar: 128x128 near-black with gravel speckle and seams.
 # ---------------------------------------------------------------------------
@@ -435,6 +477,7 @@ def main():
     save('asphalt_road.png', asphalt(np.random.default_rng(6), with_lane=False))
     save('asphalt_lane.png', asphalt(np.random.default_rng(6), with_lane=True))  # same base seed as asphalt_road
     save('curb_concrete.png', curb(np.random.default_rng(7)))
+    save('curb_side_concrete.png', curb_face(np.random.default_rng(13)))
     save('roof_tar.png', roof_tar(np.random.default_rng(8)))
     save('window_frame.png', window_frame(np.random.default_rng(9)))
     save('door_wood.png', door_wood(np.random.default_rng(10)))

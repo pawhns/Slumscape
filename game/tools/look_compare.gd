@@ -20,6 +20,8 @@ const SHOTS: Array = [
 	["day_close", Vector2i(800, 1350), "day", [11.5, 0.0, 1.75, -12.0, -4.0]],
 	["night_close", Vector2i(0, 1350), "night", [11.5, 0.0, 1.75, -12.0, -4.0]],
 	["first_person", Vector2i(800, 450), "day", [9.3, 0.0, 1.7, 25.0, -55.0]],
+	["curb_close", Vector2i(800, 450), "day", [7.6, 0.0, 0.7, 18.0, -18.0]], # low on the road, along the curb face
+	["drain_close", Vector2i(800, 450), "day", [7.4, 7.6, 1.1, 30.0, -38.0]], # a storm drain inlet, about 9 m along this street piece
 ]
 
 

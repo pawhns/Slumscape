@@ -34,6 +34,11 @@
   "preset": "sidewalk",
   "style": []
  },
+ "curb_side_concrete.png": {
+  "md5": "022023dde440b045f583a548eb0a66f4",
+  "preset": "sidewalk",
+  "style": []
+ },
  "decal_grime_atlas.png": {
   "md5": "5154cf620947faa35a6da3f9fd6b4d37",
   "preset": "default",

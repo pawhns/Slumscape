@@ -7,6 +7,9 @@ extends Resource
 @export var ground_floor_h: float = 3.5
 @export var upper_floor_h: float = 3.2
 @export var curb_h: float = 0.15
+@export var gutter_w_m: float = 0.45 ## concrete gutter pan between the asphalt and the curb face
+@export var gutter_lip_m: float = 0.015 ## its outer edge stands this far proud of the asphalt
+@export var gutter_flow_m: float = 0.005 ## and it falls to this far above the asphalt at the curb
 @export var water_level_m: float = -1.0
 @export var quay_height_m: float = 1.0 ## wall face from water up to road level
 @export var container_shed_h: float = 8.0 ## tall single-storey sheds, Container Port only

@@ -9,6 +9,10 @@ var cell: float
 var step: float
 var road_m: float
 var yard_m: float ## past this distance from the street the raised ground is yard, not sidewalk
+var gutter_w: float = 0.0 ## the gutter pan's width; 0 builds none
+var gutter_y_curb: float ## its top at the curb
+var gutter_y_lip: float ## its top at the outer edge, over the asphalt
+var road_top: float ## the asphalt's top, where the lip face starts
 var walk_frame: Callable ## Vector2 -> Array of two Vector4, WalkFrames.at: sidewalk tops get their streets' frames in UV, UV2 and CUSTOM0
 
 
@@ -81,7 +85,72 @@ func build(st: SurfaceTool, ox: float, oz: float, cs: float, curb_h: float, colo
 				continue
 			if i < n:
 				_mixed_cell(st, faces, i0 + i, j0 + j, quad, curb_h, color)
+	if gutter_w > 0.0:
+		_gutters(st, faces, i0, j0, n, is_land)
 	return faces
+
+
+## The gutter pan: the strip of the street within gutter_w of the curb, falling from a lip over the
+## asphalt's edge down to the curb's foot. Follows the street only, so it runs on across driveways.
+func _gutters(st: SurfaceTool, faces: PackedVector3Array, i0: int, j0: int, n: int, is_land: Callable) -> void:
+	var g := PackedFloat32Array()
+	g.resize((n + 1) * (n + 1))
+	for j in n + 1:
+		for i in n + 1:
+			var p: Vector2 = _node_pos(i0 + i, j0 + j)
+			g[j * (n + 1) + i] = distance_at(i0 + i, j0 + j) - road_m if is_land.call(p.x, p.y) else 1.0
+	var color: Color = WorldMeshBuilder.surf(WorldMeshBuilder.SURF_GUTTER)
+	for j in n:
+		for i in n:
+			var vals: Array = [g[j * (n + 1) + i], g[j * (n + 1) + i + 1], g[(j + 1) * (n + 1) + i + 1], g[(j + 1) * (n + 1) + i]]
+			if vals.max() <= -gutter_w or vals.min() >= 0.0:
+				continue
+			# [point, distance past the curb (negative on the road), on the lip line]
+			var poly: Array = []
+			var corners: Array[Vector2] = _corners(i0 + i, j0 + j)
+			for k in 4:
+				poly.append([corners[k], float(vals[k]), false])
+			poly = _keep(poly, -gutter_w, 1.0, true)
+			poly = _keep(poly, 0.0, -1.0, false)
+			if poly.size() < 3:
+				continue
+			var pts: Array[Vector3] = []
+			var centre := Vector2.ZERO
+			for q: Array in poly:
+				pts.append(_v3(q[0], lerpf(gutter_y_curb, gutter_y_lip, clampf(-float(q[1]) / gutter_w, 0.0, 1.0))))
+				centre += q[0]
+			centre /= poly.size()
+			for k in range(1, pts.size() - 1):
+				var nrm: Vector3 = (pts[k] - pts[0]).cross(pts[k + 1] - pts[0]).normalized()
+				_tri(st, faces, pts[0], pts[k], pts[k + 1], nrm if nrm.y > 0.0 else -nrm, color)
+			for k in poly.size():
+				var k2: int = (k + 1) % poly.size()
+				if not (poly[k][2] and poly[k2][2]):
+					continue
+				var a: Vector2 = poly[k][0]
+				var b: Vector2 = poly[k2][0]
+				var e := Vector2(b.y - a.y, a.x - b.x).normalized()
+				if e.dot((a + b) * 0.5 - centre) < 0.0:
+					e = -e
+				var out := Vector3(e.x, 0.0, e.y)
+				_tri(st, faces, _v3(a, road_top), _v3(b, road_top), _v3(b, gutter_y_lip), out, color)
+				_tri(st, faces, _v3(a, road_top), _v3(b, gutter_y_lip), _v3(a, gutter_y_lip), out, color)
+
+
+## Clips a polygon of [point, value, flag] to the side where (value - at) * sign > 0; new points on
+## the cut line take value `at` and `flag`.
+func _keep(poly: Array, at: float, sign: float, flag: bool) -> Array:
+	var out: Array = []
+	for k in poly.size():
+		var a: Array = poly[k]
+		var b: Array = poly[(k + 1) % poly.size()]
+		var fa: float = (float(a[1]) - at) * sign
+		var fb: float = (float(b[1]) - at) * sign
+		if fa >= 0.0:
+			out.append(a)
+		if (fa >= 0.0) != (fb >= 0.0):
+			out.append([(a[0] as Vector2).lerp(b[0], fa / (fa - fb)), at, flag])
+	return out
 
 
 func _node_pos(i: int, j: int) -> Vector2:
@@ -157,11 +226,15 @@ func _tri(st: SurfaceTool, faces: PackedVector3Array, a: Vector3, b: Vector3, c:
 		c = t
 	var frame := Vector4.ZERO
 	var other := Vector4.ZERO
-	if walk_frame.is_valid() and n.y > 0.5 and roundi(color.a * 255.0) == WorldMeshBuilder.SURF_SIDEWALK:
+	var id: int = roundi(color.a * 255.0)
+	if walk_frame.is_valid() and (id == WorldMeshBuilder.SURF_SIDEWALK or id == WorldMeshBuilder.SURF_GUTTER):
 		var mid: Vector3 = (a + b + c) / 3.0
+		if id == WorldMeshBuilder.SURF_SIDEWALK and n.y <= 0.5:
+			mid -= n * 0.1 # the curb face takes the walk's frame, so its joints meet the slab joints
 		var both: Array = walk_frame.call(Vector2(mid.x, mid.z))
 		frame = both[0]
-		other = both[1]
+		if n.y > 0.5 and id == WorldMeshBuilder.SURF_SIDEWALK:
+			other = both[1]
 	for p: Vector3 in [a, b, c]:
 		st.set_color(color)
 		st.set_uv(Vector2(frame.x, frame.y))

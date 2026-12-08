@@ -27,7 +27,7 @@ const LAYER_DRIVABLE_ROAD: int = 8
 const MATERIAL_PATH: String = "res://data/world/world_surface.tres"
 ## Shader parameter -> baked texture under assets/textures.
 const SURFACE_TEXTURES: Dictionary = {"asphalt_tex": "asphalt_road", "sidewalk_tex": "sidewalk_slab",
-	"curb_tex": "curb_concrete", "concrete_tex": "concrete_block", "roof_tex": "roof_tar",
+	"curb_tex": "curb_concrete", "curb_side_tex": "curb_side_concrete", "concrete_tex": "concrete_block", "roof_tex": "roof_tar",
 	"wall_brick_red": "brick_red", "wall_brick_brown": "brick_brown", "wall_clapboard": "clapboard_painted",
 	"wall_block": "concrete_block", "wall_motel": "motel_block_painted", "window_tex": "window_frame", "door_tex": "door_wood"}
 const DECAL_MATERIAL_PATH: String = "res://data/world/grime_decals.tres"
@@ -171,6 +171,10 @@ func _build() -> void:
 	_marks = RoadMarks.new(field_meta.lines, tuning, Vector2(offset_x, offset_z), ROAD_TOP_M)
 	_walk_frames = WalkFrames.new(field_meta.lines, cs, Vector2(offset_x, offset_z)) # held: a Callable doesn't keep it alive
 	_curbs.walk_frame = _walk_frames.at
+	_curbs.gutter_w = tuning.gutter_w_m
+	_curbs.road_top = ROAD_TOP_M
+	_curbs.gutter_y_curb = ROAD_TOP_M + tuning.gutter_flow_m
+	_curbs.gutter_y_lip = ROAD_TOP_M + tuning.gutter_lip_m
 	_decals = GrimeDecals.new(field_meta.lines, tuning, Vector2(offset_x, offset_z),
 		func(x: float, z: float, want: String) -> float: return _surface_y(img, m_per_px, x, z, want, tuning, float(field_meta.building_line_m)))
 	var by_chunk: Dictionary = {}
@@ -605,6 +609,8 @@ func _surface_material(tuning: WorldBuildTuning) -> ShaderMaterial:
 	for k: String in SURFACE_TEXTURES:
 		_material.set_shader_parameter(k, load("res://assets/textures/%s.png" % SURFACE_TEXTURES[k]))
 	_material.set_shader_parameter("floor_base_m", tuning.curb_h)
+	_material.set_shader_parameter("curb_foot_m", ROAD_TOP_M + tuning.gutter_flow_m)
+	_material.set_shader_parameter("gutter_w_m", tuning.gutter_w_m)
 	_material.set_shader_parameter("ground_floor_h", tuning.ground_floor_h)
 	_material.set_shader_parameter("upper_floor_h", tuning.upper_floor_h)
 	_material.set_shader_parameter("bay_m", tuning.bay_m)
