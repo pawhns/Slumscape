@@ -56,3 +56,9 @@ strip under the day and night `LightPreset`s (same rig pattern as `style_corner.
 `docs/screens/props/props_day.png` / `props_night.png`, then a per-prop close study at a 1.6 m
 eye height, ~2.5 m away, slight three-quarter angle, with every other prop hidden so the shot
 isolates the one being photographed: `docs/screens/props/<name>_day.png` / `_night.png`.
+
+## items/ — stored for later
+
+`prop_pistol_a.glb` (Glock 17 style, 648 tris) and `prop_baggie_a.glb` (bag of Green, 284 tris),
+textures embedded. No scene or mechanic uses them yet, so they never appear in game. Built by
+`assets/blender/items/items_test.py`.
