@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="DistrictCardDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/util/defs/district_card_def.gd" id="1_c"]
+
+[resource]
+script = ExtResource("1_c")
+title = "Old Harbor"
+kicker = "Port Carver"
+entrance = 2
+title_fonts = PackedStringArray("Georgia")
+title_size = 100
+ink = Color(0.847, 0.949, 0.918, 1)
+accent = Color(0.247, 0.761, 0.659, 1)
+backing = Color(0, 0, 0, 0)
+italic = true

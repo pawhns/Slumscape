@@ -92,6 +92,7 @@ func _ready() -> void:
 	var hud := InteractHud.new()
 	hud.interactor = interactor
 	_hud_layer.add_child(hud)
+	_hud_layer.add_child(DistrictCard.new())
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
 

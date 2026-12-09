@@ -17,6 +17,7 @@ var _from: DayNightCycle
 var _to: DayNightCycle
 var _fade: float = 1.0
 var _since_check: float = 0.0
+var _slug: StringName = &""
 
 
 func _ready() -> void:
@@ -31,7 +32,11 @@ func _process(delta: float) -> void:
 	_since_check += delta
 	if _since_check >= check_s:
 		_since_check = 0.0
-		var here: DayNightCycle = _cycle_at_camera()
+		var d: Dictionary = _district_at_camera()
+		if not d.is_empty() and d.slug != _slug:
+			_slug = d.slug
+			Events.district_entered.emit(_slug)
+		var here: DayNightCycle = d.get("cycle", _to)
 		if here != _to:
 			_from = _current_or_to()
 			_to = here
@@ -56,15 +61,16 @@ func _current_or_to() -> DayNightCycle:
 	return _to if _fade >= 0.5 else _from
 
 
-func _cycle_at_camera() -> DayNightCycle:
+## Empty off every outline (river, sea): the light and the district stay as they were.
+func _district_at_camera() -> Dictionary:
 	var cam: Camera3D = get_viewport().get_camera_3d()
 	if cam == null:
-		return _to
+		return {}
 	var p := Vector2(cam.global_position.x, cam.global_position.z)
 	for d: Dictionary in _districts:
 		if Geometry2D.is_point_in_polygon(p, d.polygon):
-			return d.cycle
-	return _to # off every outline (river, sea): keep the light we have
+			return d
+	return {}
 
 
 func _load_districts() -> void:
@@ -77,4 +83,4 @@ func _load_districts() -> void:
 			poly.append(Vector2(float(pt[0]), float(pt[1])))
 		var path: String = CYCLE_DIR % String(d.slug)
 		var c: DayNightCycle = load(path) if ResourceLoader.exists(path) else cycle
-		_districts.append({"slug": String(d.slug), "polygon": poly, "cycle": c})
+		_districts.append({"slug": StringName(String(d.slug)), "polygon": poly, "cycle": c})

@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="DistrictCardDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/util/defs/district_card_def.gd" id="1_c"]
+
+[resource]
+script = ExtResource("1_c")
+title = "IRONSIDE"
+kicker = "Port Carver"
+entrance = 1
+title_fonts = PackedStringArray("Impact")
+title_size = 110
+ink = Color(0.910, 0.886, 0.847, 1)
+accent = Color(0.784, 0.380, 0.122, 1)
+backing = Color(0.18, 0.15, 0.13, 0.92)
+italic = false

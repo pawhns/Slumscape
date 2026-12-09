@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="DistrictCardDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/util/defs/district_card_def.gd" id="1_c"]
+
+[resource]
+script = ExtResource("1_c")
+title = "MERCER FLATS"
+kicker = "Port Carver"
+entrance = 3
+title_fonts = PackedStringArray("Impact")
+title_size = 104
+ink = Color(1.000, 0.824, 0.604, 1)
+accent = Color(1.000, 0.478, 0.102, 1)
+backing = Color(0, 0, 0, 0)
+italic = false

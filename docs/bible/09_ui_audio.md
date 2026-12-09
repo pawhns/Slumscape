@@ -10,6 +10,8 @@ Almost all UI lives in the world as objects the player holds or looks at. The de
 
 All of these, plus page alerts and the status strip, use one component: the pager LCD module (see Audio, Voice, The look).
 
+**District cards (decided 2026-12-08, the developer's call).** The one flat-screen exception besides the default HUD: crossing into a district shows its name at the top centre of the screen for about four seconds, styled like the district: Mercer Flats in white block caps on a brick slab, the Container Port stencilled on a safety-yellow container side, Downtown as an office lobby sign by day and a striking magenta neon tube at night, Old Harbor and Bayview in serif that rolls in like fog, Ironside stamped on steel, Gilman Heights in welcome-sign script. Every district has a day card and a night card (`game/data/ui/district_cards/<slug>.tres` and `<slug>_night.tres`, a DistrictCardDef: title, inks, fonts, one of four entrances: slide, stamp, fog, neon flicker). The same district does not show again within 90 s, so walking a border doesn't spam it. `game/scripts/ui/district_card.gd` plays them on `Events.district_entered`; `godot -s res://tools/district_card_study.gd` renders every card. Fonts are Windows system faces for now.
+
 Everything else is diegetic. A **flat HUD** accessibility option keeps the LCD status strip up at all times and shows full page and text messages on screen.
 
 ## Diegetic devices

@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="DistrictCardDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/util/defs/district_card_def.gd" id="1_c"]
+
+[resource]
+script = ExtResource("1_c")
+title = "DOWNTOWN"
+kicker = "Port Carver"
+entrance = 3
+title_fonts = PackedStringArray("Bahnschrift Light", "Bahnschrift")
+title_size = 112
+ink = Color(1.000, 0.902, 0.980, 1)
+accent = Color(1.000, 0.184, 0.690, 1)
+backing = Color(0, 0, 0, 0)
+italic = false

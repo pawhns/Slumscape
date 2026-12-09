@@ -1,0 +1,144 @@
+class_name DistrictCard
+extends Control
+## Plays a district's title card, top centre, when Events.district_entered fires
+## (09_ui_audio.md, District cards). Each district picks its look and entrance in its DistrictCardDef.
+
+const CARD_DIR: String = "res://data/ui/district_cards/%s.tres" ## after dark, "<slug>_night" if it exists
+const CYCLE: DayNightCycle = preload("res://data/tuning/day_night.tres") ## when night falls
+const REPEAT_S: float = 90.0 ## the same district again within this long shows nothing (border dithering)
+const TOP_PX: float = 70.0 ## from the top of the screen, at 1080p
+
+var _last_shown: Dictionary = {} # slug -> msec
+var _box: VBoxContainer
+var _tween: Tween
+
+
+func _ready() -> void:
+	set_anchors_preset(Control.PRESET_FULL_RECT)
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	Events.district_entered.connect(_on_district_entered)
+
+
+func _on_district_entered(slug: StringName) -> void:
+	var path: String = CARD_DIR % slug
+	var night_path: String = CARD_DIR % (String(slug) + "_night")
+	if CYCLE.night_weight(GameClock.total_minutes % (24 * 60)) >= 0.5 and ResourceLoader.exists(night_path):
+		path = night_path
+	if not ResourceLoader.exists(path):
+		return
+	var now: int = Time.get_ticks_msec()
+	if _last_shown.has(slug) and now - int(_last_shown[slug]) < REPEAT_S * 1000.0:
+		return
+	var def := load(path) as DistrictCardDef
+	if def == null:
+		return
+	_last_shown[slug] = now
+	play(def)
+
+
+func play(def: DistrictCardDef) -> void:
+	if _tween:
+		_tween.kill()
+	if _box:
+		_box.queue_free()
+	var s: float = get_viewport_rect().size.y / 1080.0
+	_box = _build(def, s)
+	add_child(_box)
+	var sz: Vector2 = _box.get_combined_minimum_size()
+	_box.size = sz
+	_box.position = Vector2((get_viewport_rect().size.x - sz.x) * 0.5, TOP_PX * s)
+	_box.pivot_offset = sz * 0.5
+	_tween = create_tween()
+	match def.entrance:
+		DistrictCardDef.Entrance.SLIDE:
+			var home: Vector2 = _box.position
+			_box.position.y -= 160.0 * s
+			_box.modulate.a = 0.0
+			_tween.tween_property(_box, "position", home, 0.45).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_OUT)
+			_tween.parallel().tween_property(_box, "modulate:a", 1.0, 0.25)
+		DistrictCardDef.Entrance.STAMP:
+			_box.scale = Vector2.ONE * 1.6
+			_box.rotation = deg_to_rad(-4.0)
+			_box.modulate.a = 0.0
+			_tween.tween_property(_box, "scale", Vector2.ONE, 0.18).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+			_tween.parallel().tween_property(_box, "modulate:a", 1.0, 0.1)
+			_tween.parallel().tween_property(_box, "rotation", deg_to_rad(-2.0), 0.18)
+		DistrictCardDef.Entrance.FOG:
+			_box.modulate.a = 0.0
+			_box.position.y += 24.0 * s
+			_tween.tween_property(_box, "modulate:a", 1.0, 1.6).set_trans(Tween.TRANS_SINE)
+			_tween.parallel().tween_property(_box, "position:y", _box.position.y - 24.0 * s, 1.6).set_trans(Tween.TRANS_SINE)
+		DistrictCardDef.Entrance.FLICKER:
+			# A neon tube striking: off, a few stutters, then on.
+			_box.modulate.a = 0.0
+			for a: float in [0.9, 0.0, 0.6, 0.1, 1.0, 0.3, 1.0]:
+				_tween.tween_property(_box, "modulate:a", a, 0.05)
+				_tween.tween_interval(randf_range(0.03, 0.12))
+	_tween.tween_interval(def.hold_s)
+	_tween.tween_property(_box, "modulate:a", 0.0, 0.8)
+	_tween.tween_callback(_box.queue_free)
+
+
+func _build(def: DistrictCardDef, s: float) -> VBoxContainer:
+	var box := VBoxContainer.new()
+	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	box.add_theme_constant_override("separation", int(4 * s))
+	box.alignment = BoxContainer.ALIGNMENT_CENTER
+	var body := _font(def.body_fonts, false)
+	if def.kicker != "":
+		box.add_child(_label(def.kicker.to_upper(), body, int(22 * s), def.accent, Color(0, 0, 0, 0), 0))
+	var title := _label(def.title, _font(def.title_fonts, def.italic), int(def.title_size * s), def.ink, def.accent, int(4 * s))
+	# A soft drop shadow keeps pale type readable on a bright sky; neon gets a glow instead.
+	title.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.55))
+	title.add_theme_constant_override("shadow_offset_x", int(3 * s))
+	title.add_theme_constant_override("shadow_offset_y", int(4 * s))
+	title.add_theme_constant_override("shadow_outline_size", int(10 * s))
+	if def.entrance == DistrictCardDef.Entrance.FLICKER:
+		title.add_theme_color_override("font_shadow_color", Color(def.accent, 0.8)) # the tube's glow
+		title.add_theme_constant_override("shadow_offset_x", 0)
+		title.add_theme_constant_override("shadow_offset_y", 0)
+		title.add_theme_constant_override("shadow_outline_size", int(22 * s))
+	if def.backing.a > 0.0:
+		var slab := PanelContainer.new()
+		var sb := StyleBoxFlat.new()
+		sb.bg_color = def.backing
+		sb.content_margin_left = 22 * s
+		sb.content_margin_right = 22 * s
+		sb.content_margin_top = 6 * s
+		sb.content_margin_bottom = 6 * s
+		slab.add_theme_stylebox_override("panel", sb)
+		slab.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+		slab.add_child(title)
+		box.add_child(slab)
+	else:
+		box.add_child(title)
+	var bar := ColorRect.new()
+	bar.color = def.accent
+	bar.custom_minimum_size = Vector2(180 * s, 6 * s)
+	bar.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	box.add_child(bar)
+	if def.tagline != "":
+		box.add_child(_label(def.tagline, body, int(26 * s), Color(0.92, 0.92, 0.9), Color(0, 0, 0, 0.85), int(5 * s)))
+	return box
+
+
+func _label(text: String, font: Font, size: int, color: Color, outline: Color, outline_px: int) -> Label:
+	var l := Label.new()
+	l.text = text
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	l.add_theme_font_override("font", font)
+	l.add_theme_font_size_override("font_size", size)
+	l.add_theme_color_override("font_color", color)
+	l.add_theme_color_override("font_outline_color", outline)
+	l.add_theme_constant_override("outline_size", outline_px)
+	return l
+
+
+## ponytail: Windows system fonts (the game ships on Windows only); a licensed display face per
+## district replaces these when the UI art pass comes (docs/IDEAS.md).
+func _font(names: PackedStringArray, italic: bool) -> SystemFont:
+	var f := SystemFont.new()
+	f.font_names = names + PackedStringArray(["Arial"])
+	f.font_italic = italic
+	return f

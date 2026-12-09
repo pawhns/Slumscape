@@ -6,3 +6,5 @@ extends Node
 signal noise_emitted(noise: NoiseEvent)
 @warning_ignore("unused_signal")
 signal player_collapsed(cause: StringName)
+@warning_ignore("unused_signal")
+signal district_entered(slug: StringName) ## the camera crossed into a district (data/world/districts.json)
