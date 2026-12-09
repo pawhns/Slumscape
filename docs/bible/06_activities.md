@@ -25,7 +25,7 @@ The player grows and cooks product and gets it onto the streets. This is the eco
 
 | Line | Made by | Unit | Base street price at Good quality | Unlock |
 | --- | --- | --- | --- | --- |
-| **Green** | Growing plants | Gram | $10 | Rep 1 |
+| **Weed** | Growing plants | Gram | $10 | Rep 1 |
 | **Saltwater** | Cooking at a station (fictional) | Bag (1 unit) | $40 | Rep 2 |
 | **Pearls** | Pressing Saltwater with a binder into pills | Pill | $18 | Rep 3 |
 
@@ -43,7 +43,7 @@ Every batch has quality from 0 to 100.
 | Premium | 80 to 94 | x1.4 | Referrals more likely, loyalty grows faster |
 | Legendary | 95 to 100 | x2.0 | City-wide reputation, the mob takes notice |
 
-### Green: growing
+### Weed: growing
 
 **Grow spaces**
 
@@ -105,7 +105,7 @@ Problems are always telegraphed visually at least one in-game day before they co
 
 ### Additives and effects
 
-Additives are dropped in during the last cooking step, or mixed into Green during curing. Each adds one effect tag. Up to one additive at Chemistry rank 1 to 2, two at rank 3+.
+Additives are dropped in during the last cooking step, or mixed into weed during curing. Each adds one effect tag. Up to one additive at Chemistry rank 1 to 2, two at rank 3+.
 
 | Additive (brand) | Effect tag | Notes |
 | --- | --- | --- |
@@ -121,7 +121,7 @@ Effects are fictional tags that match customer preferences. Combining two tags c
 
 ### Packaging
 
-- Baggies (cheap, standard), jars (Green only, +5% price, bulky), blister packs (Pearls, +10%, look professional, raise suspicion if found).
+- Baggies (cheap, standard), jars (weed only, +5% price, bulky), blister packs (Pearls, +10%, look professional, raise suspicion if found).
 - Packaging affects stop-and-search: jars and blister packs are easier for police to spot in a bag.
 
 ### Distribution channels

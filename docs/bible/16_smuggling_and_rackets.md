@@ -4,7 +4,7 @@ Port Carver is a port, so its crime runs on the port. Almost everything illegal 
 
 ## Your product stays the core loop
 
-Growing Green, cooking Saltwater and pressing Pearls (`06_activities.md`) are still the heart of the player's money. Smuggling surrounds that loop; it never replaces it. The port changes what home production means:
+Growing weed, cooking Saltwater and pressing Pearls (`06_activities.md`) are still the heart of the player's money. Smuggling surrounds that loop; it never replaces it. The port changes what home production means:
 
 - **Homegrown is immune to the port.** The player's product never pays the dock tax and never gets seized at a gate. When a Quintero or Vosko shipment is seized and street prices spike, local supply is the only supply, and it sells high.
 - **The catalog feeds production.** Most of the Book's sections (Genetics, Grow, Lab, Press) exist to make the player's own product better: stronger seeds, quieter grow rooms, a higher quality ceiling, custom pill stamps.
@@ -118,7 +118,7 @@ When the player can't get something in Port Carver, they can order it from overs
 
 | Section | Examples | Why the player wants it | Unlock |
 | --- | --- | --- | --- |
-| Genetics | Rare seed strains with stronger base effects | Better Green than anything Wendell sells | Hollis tier 1 |
+| Genetics | Rare seed strains with stronger base effects | Better weed than anything Wendell sells | Hollis tier 1 |
 | Grow | European grow lights, hydroponic systems, carbon filters | Bigger, quieter grow rooms | Tier 1 |
 | Lab | Fictional reagent kits and a better cook rig for Saltwater | Higher quality ceiling, fewer fumes | Tier 2 |
 | Press | Pill press upgrades and custom stamp dies | Faster Pearls with the player's own logo | Tier 2 |

@@ -21,7 +21,7 @@
 | **Telegraph rule** | NPCs give at least two warnings before acting against the player |
 | **Tap / hold rule** | Tap does an action normally; hold does it carefully and quietly |
 | **2 + 1 rule** | Every hand-built job has at least two approaches plus one route found by exploring |
-| **Green** | The grown product line (fictional strains) |
+| **Weed** | The grown product line (fictional strains) |
 | **Saltwater** | The cooked product line (fictional recipe) |
 | **Pearls** | Pressed pills made from Saltwater; each has a stamp |
 | **Stamp** | A pill design that builds its own brand reputation |

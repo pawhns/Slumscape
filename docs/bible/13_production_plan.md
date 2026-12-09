@@ -16,7 +16,7 @@ The order follows one principle: **build the foundation that everything stands o
 | 3B | City art I: the build passes on the starter blocks, flow across the city | 5 |
 | 4 | Embodied NPCs: perception, awareness, schedules, homes | 5 |
 | 5 | Money, inventory, apartment, rent, saving | 3 |
-| 6 | Product I: growing Green and selling it yourself | 5 |
+| 6 | Product I: growing weed and selling it yourself | 5 |
 | 7 | Heat I: witnesses, police, stop and search, arrest | 4 |
 | 8 | Burglary and fencing | 4 |
 | 9 | **Vertical slice gate** | 3 |
@@ -236,9 +236,9 @@ The bar for buildings is high, decided by the developer: every building the play
 
 ---
 
-## Phase 6: Product I: growing Green and selling it yourself
+## Phase 6: Product I: growing weed and selling it yourself
 
-**Read:** `06_activities.md` (Product: Green, Channel 1), `07_economy.md` (Prices and demand), `03_player_and_controls.md` (Planting and tending, Bagging, Haggling, Counting cash).
+**Read:** `06_activities.md` (Product: Weed, Channel 1), `07_economy.md` (Prices and demand), `03_player_and_controls.md` (Planting and tending, Bagging, Haggling, Counting cash).
 
 **Tasks**
 - [ ] Wendell as a supplier (seeds, closet tent kit, pots, soil, nutrients, watering can, timer).

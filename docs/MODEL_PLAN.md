@@ -34,6 +34,6 @@ Models are exported to `game/assets/models/items/` and not placed in any scene u
 | Saltwater bag | Pale blue-green crystals | ~300 |
 | Pearls | One pill, five stamps: anchor, crown, smiley, fish, star | ~50 |
 | Blister pack | Foil card of Pearls | ~200 |
-| Green jar | Glass jar of nugs | ~300 |
+| Weed jar | Glass jar of nugs | ~300 |
 | Heroin brick | Coke brick with brown wrap, different stamp | ~100 |
 | Painkiller bottle | Orange script bottle (Gilman clinic) | ~150 |
