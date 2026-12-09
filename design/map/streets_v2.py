@@ -228,8 +228,10 @@ def main() -> None:
     # Straight streets from their centre lines; plazas and aprons keep their drawn (smoothed) edge.
     plaza = smooth(distance_field(street_lines.wide(st), x0, z0, w, h))
     field = np.minimum(street_lines.field(segs, xs, zs, M_PER_PX, SEARCH_PX * M_PER_PX), plaza)
-    # Curbs come from the capped field; lots below keep the uncapped one, so no building moves.
-    curb = np.minimum(street_lines.field(segs, xs, zs, M_PER_PX, SEARCH_PX * M_PER_PX,
+    # Curbs come from the capped field, with dead-end caps reaching real stub tips that trace()'s
+    # noise pruning cut short; lots above keep the plain uncapped segs, so no building moves.
+    curb_segs = segs + street_lines.dead_end_caps(st, segs)
+    curb = np.minimum(street_lines.field(curb_segs, xs, zs, M_PER_PX, SEARCH_PX * M_PER_PX,
                                          ROAD_M, ROAD_M + SIDEWALK_M, MAX_ROAD_HALF_M), plaza)
     print(len(segs), "straight street segments")
     img = np.clip(np.round(curb / STEP_M), 0, 255).astype(np.uint8)

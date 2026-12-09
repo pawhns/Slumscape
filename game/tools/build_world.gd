@@ -32,7 +32,10 @@ const MATERIAL_PATH: String = "res://data/world/world_surface.tres"
 const SURFACE_TEXTURES: Dictionary = {"asphalt_tex": "asphalt_road", "sidewalk_tex": "sidewalk_slab",
 	"curb_tex": "curb_concrete", "curb_side_tex": "curb_side_concrete", "concrete_tex": "concrete_block", "roof_tex": "roof_tar",
 	"wall_brick_red": "brick_red", "wall_brick_brown": "brick_brown", "wall_clapboard": "clapboard_painted",
-	"wall_block": "concrete_block", "wall_motel": "motel_block_painted", "window_tex": "window_frame", "door_tex": "door_wood"}
+	"wall_block": "concrete_block", "wall_motel": "motel_block_painted", "window_tex": "window_frame", "door_tex": "door_wood",
+	"sidewalk_tex_1": "sidewalk_slab_1m", "sidewalk_tex_2": "sidewalk_slab_patched", "curb_tex_1": "curb_granite",
+	"curb_side_tex_1": "curb_side_painted", "gutter_tex_1": "gutter_dark", "gutter_tex_2": "gutter_cobble",
+	"yard_dirt_tex": "yard_dirt", "yard_grass_tex": "yard_dead_grass", "yard_pad_tex": "yard_concrete_pad"}
 const DECAL_MATERIAL_PATH: String = "res://data/world/grime_decals.tres"
 const GRAFFITI_MATERIAL_DIR: String = "res://data/world/graffiti/"
 const NAV_POST_CLEAR_M: float = 0.6 ## square kept clear of navmesh round each lamp post

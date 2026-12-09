@@ -214,6 +214,66 @@ def trace(mask: np.ndarray) -> list:
     return segs
 
 
+def dead_end_caps(mask: np.ndarray, segs: list) -> list:
+    """Short extra segments reaching a real dead-end tip that trace()'s noise pruning cut short of
+    the drawn street: walks each true tip of the unpruned skeleton inward along its own branch to
+    the point prune() actually cut, so a nearby unrelated street can never be mistaken for the
+    missing stub. A cut of SPUR_PX or less is left alone: at that length it is the pixel noise
+    prune() is meant to remove, not a real street end. For the curb only (street_field.png), never
+    for lot placement, so no building moves."""
+    from lots_v2 import label
+    lab, n = label(~mask)
+    sizes = np.bincount(lab.ravel(), minlength=n + 1)
+    sizes[0] = HOLE_PX + 1
+    m = mask | (sizes[lab] <= HOLE_PX)
+    m = _dilate(_erode(m))
+    dep = depth(m)
+    sk_pre = skeleton(m)  # unpruned: every true tip of the drawn street network, noise included
+    sk = prune(sk_pre, dep)
+    h, w = sk_pre.shape
+    nb_pre = sum(_shift(sk_pre, -dy, -dx).astype(np.int8) for dy, dx in N8)
+    tips = list(zip(*np.nonzero(sk_pre & (nb_pre == 1))))
+    if not segs:
+        return []
+    a = np.array([[s[0], s[1]] for s in segs])
+    b = np.array([[s[2], s[3]] for s in segs])
+    halves = np.array([s[4] for s in segs])
+    ab = b - a
+    l2 = (ab * ab).sum(axis=1)
+    l2[l2 == 0.0] = 1e-9
+
+    def nearest_seg(p: np.ndarray):
+        t = np.clip(((p - a) * ab).sum(axis=1) / l2, 0.0, 1.0)
+        q = a + ab * t[:, None]
+        d = np.hypot(*(p - q).T)
+        i = int(np.argmin(d))
+        return float(d[i]), halves[i]
+
+    caps = []
+    for ty, tx in tips:
+        if sk[ty, tx]:
+            continue  # trace() itself reaches this tip; nothing to add
+        path, prev, cur = [(ty, tx)], None, (ty, tx)
+        while True:
+            nxt = [(cur[0] + dy, cur[1] + dx) for dy, dx in N8
+                   if 0 <= cur[0] + dy < h and 0 <= cur[1] + dx < w and sk_pre[cur[0] + dy, cur[1] + dx]
+                   and (cur[0] + dy, cur[1] + dx) != prev]
+            if len(nxt) != 1:
+                break
+            prev, cur = cur, nxt[0]
+            path.append(cur)
+            if sk[cur]:
+                break
+        if not sk[cur] or len(path) <= SPUR_PX:
+            continue  # ran into another noise branch, or too short to be a real street end
+        tip = np.array([tx + 0.5, ty + 0.5])
+        anchor = np.array([cur[1] + 0.5, cur[0] + 0.5])
+        gap_d, half = nearest_seg(anchor)
+        if gap_d < SPUR_PX:  # anchor really is on a traced segment, as expected
+            caps.append((anchor[0], anchor[1], tip[0], tip[1], half))
+    return caps
+
+
 def field(segs: list, xs: np.ndarray, zs: np.ndarray, m_per_px: float, reach_m: float,
           road_m: float = 0.0, line_m: float = 0.0, max_half_m: float = 0.0) -> np.ndarray:
     """Distance (m) from each field cell to the nearest street's drawn edge pixel centres.
