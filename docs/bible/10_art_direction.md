@@ -2,7 +2,7 @@
 
 ## The look in one line
 
-**Built like a PS2 game, inked and dirty like a 2003 street.**
+**Built like a PS2 game, clean enough to live in for hours, every district lit like its own place.**
 
 Port Carver is rendered as a PS2-era game: low polygon counts, small photographic and painted textures, real-time sun and streetlight shadows. The style lives in the assets: every texture has ink lines painted on its real edges (mortar, cracks, seams, folds), baked grime and grain. A light post-process finishes the frame with silhouette ink lines, a gritty grade (crushed blacks, teal shadows, sodium highlights, film grain), faint plate misregistration and a paper tint. Faces and hands never get ink inside them.
 
@@ -19,7 +19,16 @@ The decided look and its tested Godot values are in the next two sections. The h
 | Vertex wobble, affine warping | PS1 artifacts; wrong era |
 | Halftone dots over the whole game view | Tested and rejected: grey, washed out, swims on small details. Dots are for special screens only |
 
-## The look (decided): PS2 textures, inked lines, gritty color
+## Style lock: Clean PS2 (decided 2026-12-08)
+
+The developer locked the look after playing it: the inked, gritty Print Run frame tired the eyes within a couple of hours, so the main view is now **Clean PS2**, with the indie game HOOD as the direct reference for simplicity and variety. Simple shapes, small point-sampled textures (128 to 256 px, nearest filtering) with bold, readable patterns, and a lot of material variety side by side: one street's sidewalk, curb and gutter differ from the next, every lot's ground is its own. Character comes from variety and props (litter, signs, clutter), never from filters.
+
+- **Textures:** no ink baked in. `tools/texture_bake/print_bake.py` keeps light grime (10%) and faint grain (4%) at true colour (saturation 1.0). Grime, stains and litter are decals.
+- **Post:** a faint silhouette line (0.18), no grit, misregistration, film grain or colour banding, an almost neutral grade (gamma 1.0, saturation 1.05, shadow and highlight tones within 2% of white), a light vignette (0.08). The 448-line pixel grid stays (the developer's earlier call).
+- **Light:** neutral, readable day (near-white sun, cool grey ambient). Night is readable blue-grey, never black: you can see the street at a glance, lamps make pools. Each district has its own striking light (see District light).
+- Everything below about baked ink, grime and the gritty grade describes the earlier Print Run look and is superseded where it disagrees with this section. The special-screen print is unchanged.
+
+## The look (Print Run, superseded 2026-12-08): PS2 textures, inked lines, gritty color
 
 Chosen after comparing PS2, the full-screen print and a halftone-baked hybrid. The winner keeps PS2 textures and lighting as they are, adds ink linework and grime, and grades the image gritty. No halftone dots in the main game view.
 
@@ -299,6 +308,17 @@ Each district has its own print: a paper stock, a key ink, a spot ink, and a flu
 | Gilman Heights | Bright white | Slate blue | Lawn green | Fluoro cyan |
 | Downtown | Ivory | Black | Metallic gold (warm ochre) | Fluoro red |
 | Bayview | Pale blue-white | Midnight blue | Sea glass | Fluoro violet |
+
+### District light (decided 2026-12-08)
+
+Every district has its own light for day, dusk and night: `game/data/tuning/districts/<slug>.tres` (a DayNightCycle of three LightPresets). The outlines come from `design/map/districts_v2.py` (`game/data/world/districts.json`); `game/scripts/world/day_night.gd` looks up the district under the camera twice a second and crossfades the light over 4 s at a border. A district without a file uses the city-wide `day_night.tres`. Render all of them side by side with `godot -s res://tools/district_study.gd`.
+
+| District | Day | Dusk | Night |
+| --- | --- | --- | --- |
+| Mercer Flats | Warm afternoon sun, grey haze | Amber rose | Blue night, sodium-orange lamp pools |
+| Old Harbor | Green-grey sea haze, close fog | Slate | Teal fog, cool green-white lamps, heavy halos |
+| Container Port | Hard bright light, far views | Blue-violet | Cold cyan, white high-mast floodlight |
+| Downtown (Update 3) | Clean neutral | Magenta | The most lit: violet and magenta haze, strong glow, pink shop light; neon signs to come with the district |
 
 ### Time of day
 

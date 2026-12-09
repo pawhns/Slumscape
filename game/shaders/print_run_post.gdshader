@@ -10,22 +10,22 @@ uniform sampler2D nr_tex : hint_normal_roughness_texture, filter_nearest;
 
 uniform vec3 key_ink : source_color = vec3(0.094, 0.090, 0.110);
 uniform vec3 paper : source_color = vec3(0.949, 0.925, 0.878);
-uniform float line_strength : hint_range(0.0, 1.0) = 0.5;
+uniform float line_strength : hint_range(0.0, 1.0) = 0.18; // Clean PS2: a faint silhouette, not ink
 uniform float line_px = 1.6;              // line width at 1080p
 uniform float depth_edge = 0.06;          // relative depth jump that counts as an edge
 uniform float normal_edge = 0.55;         // 1 - dot(n, n_neighbour) that counts as a crease
 uniform float far_fade_m = 70.0;          // lines thin out with distance like ink on a far plate
-uniform float grit : hint_range(0.0, 1.5) = 0.6;
-uniform float misreg_px = 0.6;
+uniform float grit : hint_range(0.0, 1.5) = 0.0;
+uniform float misreg_px = 0.0;
 uniform float paper_tint : hint_range(0.0, 1.0) = 0.0;
-uniform float gamma_crush = 1.18;
-uniform vec3 shadow_tone = vec3(0.90, 0.98, 1.04);
-uniform vec3 highlight_tone = vec3(1.06, 1.00, 0.88);
-uniform float saturation = 1.18;
-uniform float grain_amount = 0.03;       // film grain, 10_art_direction.md The look
-uniform float vignette = 0.28;
+uniform float gamma_crush = 1.0;
+uniform vec3 shadow_tone = vec3(0.98, 0.99, 1.02);
+uniform vec3 highlight_tone = vec3(1.01, 1.00, 0.98);
+uniform float saturation = 1.05;
+uniform float grain_amount = 0.0;        // no film grain: it tires the eye over hours (Clean PS2, 2026-12-08)
+uniform float vignette = 0.08;
 uniform float retro_lines = 448.0;       // > 0: the frame is drawn on a grid this many pixels tall (448 is PS2, the developer's pick), hard pixels, UI untouched; 0 is off
-uniform float banding = 64.0;             // PS2-ish colour steps; 0 disables
+uniform float banding = 0.0;              // PS2-ish colour steps; 0 disables (off since Clean PS2)
 
 void vertex() { POSITION = vec4(VERTEX.xy, 1.0, 1.0); }
 

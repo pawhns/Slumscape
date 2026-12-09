@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="LightPreset" format=3]
+
+[ext_resource type="Script" path="res://scripts/util/defs/light_preset.gd" id="1_lp"]
+
+[resource]
+script = ExtResource("1_lp")
+glow_enabled = true
+glow_threshold = 0.85
+glow_intensity = 1.1
+streetlight_color = Color(1, 0.541176, 0.141176, 1)
+streetlight_energy = 0.0
+shop_energy = 0.0
+fog_color = Color(0.78, 0.78, 0.78, 1)
+sun_color = Color(1, 0.9, 0.76, 1)
+sun_energy = 1.6
+ambient_color = Color(0.72, 0.7, 0.68, 1)
+ambient_energy = 0.85

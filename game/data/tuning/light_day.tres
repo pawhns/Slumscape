@@ -11,3 +11,7 @@ streetlight_color = Color(1, 0.541176, 0.141176, 1)
 streetlight_energy = 0.0
 shop_energy = 0.0
 fog_color = Color(0.737255, 0.784314, 0.823529, 1)
+sun_color = Color(1, 0.94, 0.86, 1)
+sun_energy = 1.6
+ambient_color = Color(0.67, 0.71, 0.76, 1)
+ambient_energy = 0.85

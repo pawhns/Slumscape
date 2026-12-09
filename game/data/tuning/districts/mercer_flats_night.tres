@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="LightPreset" format=3]
+
+[ext_resource type="Script" path="res://scripts/util/defs/light_preset.gd" id="1_lp"]
+
+[resource]
+script = ExtResource("1_lp")
+background_color = Color(0.13, 0.17, 0.25, 1)
+ambient_color = Color(0.42, 0.5, 0.68, 1)
+ambient_energy = 1.0
+fog_color = Color(0.17, 0.22, 0.31, 1)
+fog_begin = 15.0
+fog_end = 150.0
+fog_curve = 1.0
+glow_enabled = true
+glow_threshold = 0.85
+glow_intensity = 1.1
+volumetric_density = 0.012
+sun_energy = 0.0
+fill_color = Color(0.55, 0.63, 0.82, 1)
+fill_energy = 0.3
+streetlight_color = Color(1, 0.58, 0.2, 1)
+streetlight_energy = 26.0
+practical_glow = 1.0
