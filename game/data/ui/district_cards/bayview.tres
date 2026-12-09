@@ -5,7 +5,6 @@
 [resource]
 script = ExtResource("1_c")
 title = "Bayview"
-kicker = "Port Carver"
 entrance = 2
 title_fonts = PackedStringArray("Georgia")
 title_size = 100

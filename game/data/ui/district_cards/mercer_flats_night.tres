@@ -5,7 +5,6 @@
 [resource]
 script = ExtResource("1_c")
 title = "MERCER FLATS"
-kicker = "Port Carver"
 entrance = 3
 title_fonts = PackedStringArray("Impact")
 title_size = 104

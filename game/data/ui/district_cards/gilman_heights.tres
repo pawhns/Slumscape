@@ -5,7 +5,6 @@
 [resource]
 script = ExtResource("1_c")
 title = "Gilman Heights"
-kicker = "Port Carver"
 entrance = 0
 title_fonts = PackedStringArray("Segoe Script", "Georgia")
 title_size = 92

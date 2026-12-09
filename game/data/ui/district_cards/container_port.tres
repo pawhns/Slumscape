@@ -5,11 +5,10 @@
 [resource]
 script = ExtResource("1_c")
 title = "CONTAINER PORT"
-kicker = "Port Carver"
 entrance = 1
 title_fonts = PackedStringArray("Bahnschrift SemiBold Condensed", "Bahnschrift", "Impact")
 title_size = 96
 ink = Color(0.086, 0.086, 0.086, 1)
 accent = Color(0.949, 0.761, 0.106, 1)
-backing = Color(0.95, 0.76, 0.11, 0.95)
+backing = Color(0.95, 0.76, 0.11, 1)
 italic = false

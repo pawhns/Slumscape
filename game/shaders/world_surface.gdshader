@@ -10,7 +10,6 @@ uniform sampler2D asphalt_tex : source_color, filter_nearest_mipmap, repeat_enab
 uniform sampler2D sidewalk_tex : source_color, filter_nearest_mipmap, repeat_enable;
 uniform sampler2D sidewalk_tex_1 : source_color, filter_nearest_mipmap, repeat_enable; // 1m slabs
 uniform sampler2D sidewalk_tex_2 : source_color, filter_nearest_mipmap, repeat_enable; // older patched
-uniform sampler2D sidewalk_tex_3 : source_color, filter_nearest_mipmap, repeat_enable; // brick pavers
 uniform sampler2D curb_tex : source_color, filter_nearest_mipmap, repeat_enable;
 uniform sampler2D curb_tex_1 : source_color, filter_nearest_mipmap, repeat_enable; // granite
 uniform sampler2D curb_side_tex : source_color, filter_nearest_mipmap, repeat_enable;
@@ -145,7 +144,6 @@ vec2 project(float size) {
 vec3 sidewalk_sample(int v, vec2 uv) {
 	if (v == 1) return texture(sidewalk_tex_1, uv).rgb;
 	if (v == 2) return texture(sidewalk_tex_2, uv).rgb;
-	if (v == 3) return texture(sidewalk_tex_3, uv).rgb;
 	return texture(sidewalk_tex, uv).rgb;
 }
 
@@ -246,7 +244,7 @@ void fragment() {
 			vec2 wn;
 			vec3 w = walk_uv(UV, UV2, sd, wn);
 			float out_m = w.y * sidewalk_tile_m.y; // metres in from the curb's road edge
-			int walk_v = pick_variant(UV2, 0.0, 4);
+			int walk_v = pick_variant(UV2, 0.0, 3);
 			int curb_v = pick_variant(UV2, 5.3, 2);
 			c = sidewalk_sample(walk_v, w.xy);
 			// The curb is its own piece: a strip of smoother, sun-polished concrete along the road

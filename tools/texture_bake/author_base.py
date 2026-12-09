@@ -181,13 +181,11 @@ def wrap_dist(yy, xx, cy, cx, size):
 
 def sidewalk(rng: np.random.Generator, variant: int = 0):
     """variant 0: 2m poured slabs (below). 1: 1m square slabs, lighter. 2: older patched
-    slabs. 3: brick pavers. Picked per street piece in the shader (world_surface.gdshader)."""
+    slabs. (No brick pavers: the developer's call, 2026-12-08.) Picked per street piece in the shader (world_surface.gdshader)."""
     if variant == 1:
         return _sidewalk_1m(rng)
     if variant == 2:
         return _sidewalk_patched(rng)
-    if variant == 3:
-        return _sidewalk_brick(rng)
     h, w = 128, 256
     walk = 80  # rows: curb to building line
     n_slabs = 4
@@ -331,27 +329,6 @@ def _sidewalk_patched(rng: np.random.Generator):
     rim = patch & ((dy < 2) | (dy >= ph - 2) | (dx < 2) | (dx >= pw - 2))
     rgb[patch] = np.array([148, 149, 147]) + jitter(rng, np.count_nonzero(patch), 6)[:, None]
     rgb[rim] = base - 70
-    return rgb
-
-
-# Brick pavers: small running-bond bricks across the whole walk, warm brown.
-def _sidewalk_brick(rng: np.random.Generator):
-    h, w = 128, 256
-    brick_w, brick_h = 8, 4  # 0.25 x 0.125m at 32px/m; divides the tile exactly so it wraps clean
-    yy, xx = np.mgrid[0:h, 0:w]
-    row = yy // brick_h
-    offset = (row % 2) * (brick_w // 2)
-    col = (xx + offset) // brick_w
-    local_y, local_x = yy % brick_h, (xx + offset) % brick_w
-    mortar = (local_y == 0) | (local_x == 0)
-    brick_id = row * 10007 + col
-    hsh = (np.sin(brick_id.astype(float) * 12.9898) * 43758.5453) % 1.0
-    base = np.array([150, 96, 76], float)
-    rgb = np.tile(base, (h, w, 1)) + ((hsh - 0.5) * 22)[..., None]
-    rgb += jitter(rng, (h, w, 1), 6)
-    mortar_rgb = np.array([150, 148, 142], float)
-    for c in range(3):
-        rgb[..., c] = np.where(mortar, mortar_rgb[c], rgb[..., c])
     return rgb
 
 
@@ -722,7 +699,6 @@ def main():
     # picked per street piece / lot by a stable hash in world_surface.gdshader.
     save('sidewalk_slab_1m.png', sidewalk(np.random.default_rng(14), variant=1))
     save('sidewalk_slab_patched.png', sidewalk(np.random.default_rng(15), variant=2))
-    save('sidewalk_slab_pavers.png', sidewalk(np.random.default_rng(16), variant=3))
     save('curb_granite.png', curb(np.random.default_rng(17), variant=1))
     save('curb_side_painted.png', curb_face(np.random.default_rng(18), variant=1))
     save('gutter_dark.png', gutter_dark(np.random.default_rng(19)))

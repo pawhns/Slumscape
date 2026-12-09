@@ -5,12 +5,11 @@
 [resource]
 script = ExtResource("1_c")
 title = "IRONSIDE"
-kicker = "Port Carver"
 entrance = 1
 title_fonts = PackedStringArray("Impact")
 title_size = 110
 ink = Color(0.910, 0.886, 0.847, 1)
 accent = Color(0.784, 0.380, 0.122, 1)
-backing = Color(0.18, 0.15, 0.13, 0.92)
+backing = Color(0.18, 0.15, 0.13, 1)
 italic = false
 ink_low = Color(0.78, 0.66, 0.55, 1)
