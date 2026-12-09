@@ -191,10 +191,21 @@ look for a burglary target or a hideout, tying into the burglary target pool
 The first pass's roof route (the Carver Arms fire escape, a jump across to a second roof, a ladder
 back down) is dropped: the first pass placed its fire escape at a hand-picked point that turned out
 to be 1.8 m from the Carver Arms' own footprint centre (inside the building), and the second had no
-real wall within 12 m at all. The real nearest rowhouse back to the Carver Arms (L12485) is usable
-for a climb, but every candidate near it, within a wide search, sits under a neighbouring building's
-overhang or mass, so there's no honest ladder placement here either. Logged to `docs/IDEAS.md` for a
-Pass 3 revisit. The chase loop's trash-can and dumpster vaults are kept, each snapped to the nearest
+real wall within 12 m at all. The real nearest rowhouse back to the Carver Arms (L12485) was
+flagged as unusable at the time (every candidate near it, within a wide search, read as sitting under
+a neighbouring building's overhang or mass) -- that turned out to be the clearance check's own bug
+(it told a tightly-packed neighbour apart from "self" by whether its bounding box, not its real
+rotated footprint, touched the wall; two rotated rowhouse fronts in a row commonly fail that test
+either way). Fixed in `tools/build_world.gd`'s `_fire_escape_clear`/`_rect_contains` (2026-12-08,
+clearance pass; see `docs/PROGRESS.md`), which also now rejects seeded fire escapes that really do
+clip a neighbour (401 offered city-wide, 224 placed). L12485 and its neighbour L12149 both come out
+clear with real seeded fire escapes, close together and a near-matching height (6.85 m and 7.07 m, 2
+floors each). `mercer_dorsey_roof_route` (`mercer_dorsey.tres`) climbs L12149's escape (bin, drop
+ladder, one landing, last ladder), runs `roof` across to L12485's roof (about 10 m, no mantle needed
+at that height difference), and climbs down L12485's escape. 26 m total, 7 s at a jog
+(`docs/screens/flow/block_routes.md`); a shot from the roof is
+`docs/screens/look/mercer_dorsey_roof_route.png` (`tools/look_compare.gd`). The chase loop's
+trash-can and dumpster vaults are kept, each snapped to the nearest
 real clear yard ground near its authored spot (same per-front jitter issue as the fire escapes: a
 map-sketch point rarely lands exactly on the built wall). Hiding spots at the vacant L13298 board and
 the Dorsey Street Garage back bay stay data only (no hiding system yet).

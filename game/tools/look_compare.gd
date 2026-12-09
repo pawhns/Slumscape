@@ -117,18 +117,37 @@ func _block_route_shots(cam: Camera3D, city: Node3D) -> void:
 	files.sort()
 	for f: String in files:
 		var block: Resource = load(BLOCKS_DIR + "/" + f)
-		var loop: Dictionary = (block.routes as Array).filter(func(r: Dictionary) -> bool: return r.kind == "chase_loop")[0]
-		var wps: Array = loop.waypoints
-		var at_i: int = 0
-		for i in wps.size():
-			if wps[i].how in ["start", "walk"] and absf(wps[i].pos.y) < 0.01:
-				at_i = i
-				break
-		var at: Vector3 = wps[at_i].pos
-		var ahead: Vector3 = wps[(at_i + 1) % wps.size()].pos
-		cam.global_position = Vector3(at.x, 1.7, at.z)
-		cam.look_at(Vector3(ahead.x, 1.7, ahead.z))
-		await create_timer(0.5).timeout
 		var block_name: String = String(block.block_id)
-		root.get_texture().get_image().save_png(OUT + "%s_chase_loop.png" % block_name)
-		print("block route shot: ", OUT, "%s_chase_loop.png" % block_name)
+		var loops: Array = (block.routes as Array).filter(func(r: Dictionary) -> bool: return r.kind == "chase_loop")
+		if not loops.is_empty():
+			var wps: Array = loops[0].waypoints
+			var at_i: int = 0
+			for i in wps.size():
+				if wps[i].how in ["start", "walk"] and absf(wps[i].pos.y) < 0.01:
+					at_i = i
+					break
+			var at: Vector3 = wps[at_i].pos
+			var ahead: Vector3 = wps[(at_i + 1) % wps.size()].pos
+			cam.global_position = Vector3(at.x, 1.7, at.z)
+			cam.look_at(Vector3(ahead.x, 1.7, ahead.z))
+			await create_timer(0.5).timeout
+			root.get_texture().get_image().save_png(OUT + "%s_chase_loop.png" % block_name)
+			print("block route shot: ", OUT, "%s_chase_loop.png" % block_name)
+		# One shot from the roof route, standing on its first "roof" waypoint, looking toward
+		# wherever the route goes next (the roof walk, or the ladder down).
+		var roofs: Array = (block.routes as Array).filter(func(r: Dictionary) -> bool: return r.kind == "roof_route")
+		if not roofs.is_empty():
+			var rwps: Array = roofs[0].waypoints
+			var r_i: int = -1
+			for i in rwps.size():
+				if rwps[i].how == "roof":
+					r_i = i
+					break
+			if r_i >= 0 and r_i + 1 < rwps.size():
+				var rat: Vector3 = rwps[r_i].pos
+				var rahead: Vector3 = rwps[r_i + 1].pos
+				cam.global_position = Vector3(rat.x, rat.y + 1.7, rat.z)
+				cam.look_at(Vector3(rahead.x, rahead.y + 1.7, rahead.z))
+				await create_timer(0.5).timeout
+				root.get_texture().get_image().save_png(OUT + "%s_roof_route.png" % block_name)
+				print("block roof route shot: ", OUT, "%s_roof_route.png" % block_name)

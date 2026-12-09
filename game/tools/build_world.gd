@@ -38,6 +38,12 @@ const GRAFFITI_MATERIAL_DIR: String = "res://data/world/graffiti/"
 const NAV_POST_CLEAR_M: float = 0.6 ## square kept clear of navmesh round each lamp post
 const ROAD_TOP_M: float = 0.05 ## asphalt slabs are centred on y = 0
 const NAV_BORDER_M: float = 2.0
+## Fire escape clearance (phase 3B pass 2 review): grown onto every OTHER building's footprint
+## AABB before testing a landing against it, standing in for the eave/overhang a kit-less
+## whitebox mass doesn't model. Checked out to this depth from the wall, past the 1.2 m landing
+## and the ~1.3 m bin under the drop ladder, so both are covered by one rect test.
+const FIRE_ESCAPE_CLEARANCE_M: float = 0.4
+const FIRE_ESCAPE_CHECK_DEPTH_M: float = 1.6
 const HERO_SOLID_M: float = 0.6 ## hero parts taller than this block paths in the chunks around it
 const HERO_LIFT_M: float = 0.04 ## heroes sit a hair above the yard so their slabs and the yard never z-fight
 const HERO_REACH_M: float = 80.0 ## a hero scene reaches at most this far from its origin
@@ -134,7 +140,7 @@ func _build() -> void:
 					var p3: Vector3 = c + bas * Vector3(k.x * float(lot.length_m) * 0.5, 0.0, k.y * float(lot.width_m) * 0.5)
 					pts.append(p3)
 					rect = rect.expand(Vector2(p3.x, p3.z))
-				_footprints.append({"rect": rect, "pts": pts})
+				_footprints.append({"rect": rect, "pts": pts, "id": String(lot.id)})
 
 	# Alleys and driveways leave the ground at road level, which is also their curb cut.
 	for alley: Array in field_meta.alleys:
@@ -183,7 +189,9 @@ func _build() -> void:
 		func(x: float, z: float, want: String) -> float: return _surface_y(img, m_per_px, x, z, want, tuning, float(field_meta.building_line_m)))
 	var route_tuning: RouteKitTuning = load("res://data/tuning/route_kit.tres")
 	_route = RoutePlacer.new(route_tuning, cs, Vector2(offset_x, offset_z),
-		func(x: float, z: float) -> float: return _lane_edge(Vector2(x, z)), _street_facing)
+		func(x: float, z: float) -> float: return _lane_edge(Vector2(x, z)), _street_facing,
+		func(lot_id: String, base: Vector3, normal: Vector3, along: Vector3, bay_w: float) -> bool:
+			return _fire_escape_clear(lot_id, base, normal, along, bay_w))
 	# Pre-pass (phase 3B pass 2d): register every anonymous rowhouse back wall's REAL geometry
 	# before any chunk mesh is built, so the starter blocks' hand-placed fire escapes resolve to
 	# an actual wall (below), not a fictional point nobody built. Mirrors the main loop's per-front
@@ -742,6 +750,43 @@ func _street_facing(p: Vector3) -> bool:
 	return _curbs.distance_at(int((p.x - _curbs.origin.x) / _curbs.cell), int((p.z - _curbs.origin.y) / _curbs.cell)) < _building_line + 1.0
 
 
+## True when a fire escape's whole volume at this wall (landing + ladders, out to
+## FIRE_ESCAPE_CHECK_DEPTH_M, which covers the 1.2 m landing and the ~1.3 m bin under the drop
+## ladder) clears every OTHER building's footprint, grown by FIRE_ESCAPE_CLEARANCE_M for the eave/
+## overhang a whitebox mass doesn't model. _footprints is filled before any fire escape is offered
+## (the lot loop that builds it runs before the pre-pass in _build(), both before chunk building).
+func _fire_escape_clear(lot_id: String, base: Vector3, normal: Vector3, along: Vector3, bay_w: float) -> bool:
+	# A sparse grid, not just the 4 corners: a neighbour's rect can cross through the MIDDLE of
+	# this depth range while clearing both the near and far edge, which a corners-only test misses.
+	var corners: Array[Vector2] = []
+	for s: float in [-0.5, -0.25, 0.0, 0.25, 0.5]:
+		for d: float in [0.0, 0.25, 0.5, 0.75, 1.0]:
+			var p3: Vector3 = base + along * (bay_w * s) + normal * (FIRE_ESCAPE_CHECK_DEPTH_M * d)
+			corners.append(Vector2(p3.x, p3.z))
+	for f: Dictionary in _footprints:
+		# Skip by lot id, not by "does this footprint's rect happen to contain my own wall point":
+		# a rowhouse back can sit hard against a big neighbour's real wall (not just its AABB), so a
+		# geometric self-test can mistake that neighbour for "self" and never test it at all.
+		if String(f.get("id", "")) == lot_id:
+			continue
+		for c: Vector2 in corners:
+			if _rect_contains(c, f.pts, FIRE_ESCAPE_CLEARANCE_M):
+				return false
+	return true
+
+
+## True if p falls within a building's real rotated footprint (its 4 corners, in local axes),
+## grown by margin -- precise, unlike the footprint's own AABB (f.rect), which a tightly-packed
+## rotated row inflates past its neighbours.
+func _rect_contains(p: Vector2, pts: PackedVector3Array, margin: float) -> bool:
+	var c: Vector2 = (Vector2(pts[0].x, pts[0].z) + Vector2(pts[2].x, pts[2].z)) * 0.5
+	var ax1: Vector2 = Vector2(pts[1].x, pts[1].z) - Vector2(pts[0].x, pts[0].z)
+	var ax2: Vector2 = Vector2(pts[3].x, pts[3].z) - Vector2(pts[0].x, pts[0].z)
+	var rel: Vector2 = p - c
+	return absf(rel.dot(ax1.normalized())) <= ax1.length() * 0.5 + margin \
+		and absf(rel.dot(ax2.normalized())) <= ax2.length() * 0.5 + margin
+
+
 ## Top of the road ("road") or sidewalk ("walk") at x, z, or NAN where that surface isn't.
 func _surface_y(img: Image, m_per_px: float, x: float, z: float, want: String, tuning: WorldBuildTuning, building_line: float) -> float:
 	if not _is_land(img, int(x / m_per_px), int(z / m_per_px)) or _rail.cuts_ground(Vector2(x, z)):
@@ -820,7 +865,9 @@ func _write_index(offset_x: float, offset_z: float, cs: float, chunk_infos: Arra
 	f.close()
 
 
-## Counts and one sample location, for GUT and tools/look_compare.gd's rowhouse-back shot.
+## Counts and one sample location, for GUT and tools/look_compare.gd's rowhouse-back shot; also
+## every built fire escape's real geometry, so a block's roof route (scenes/world/blocks/*.tres)
+## can be grounded in one instead of a design-sketch guess (design/blocks/*.md "Pass 2").
 func _write_route_index() -> void:
 	var data: Dictionary = {"counts": _route.counts}
 	if not _route.first_fire_escape.is_empty():
@@ -828,6 +875,15 @@ func _write_route_index() -> void:
 		var base: Vector3 = e.base
 		var n: Vector3 = e.normal
 		data["sample_fire_escape"] = {"wall_x": base.x, "wall_z": base.z, "normal_x": n.x, "normal_z": n.z, "height_m": e.height_m}
+	var escapes: Array = []
+	for e: Dictionary in _route.all_fire_escapes():
+		var base: Vector3 = e.base
+		var n: Vector3 = e.normal
+		var a: Vector3 = e.along
+		escapes.append({"wall_x": base.x, "wall_y": base.y, "wall_z": base.z, "normal_x": n.x, "normal_z": n.z,
+			"along_x": a.x, "along_z": a.z, "bay_w": e.bay_w, "height_m": e.height_m, "floors": e.floors,
+			"ground_floor_h": e.ground_floor_h, "upper_floor_h": e.upper_floor_h})
+	data["fire_escapes"] = escapes
 	var f := FileAccess.open("res://data/world/route_kit_index.json", FileAccess.WRITE)
 	f.store_string(JSON.stringify(data, "\t"))
 	f.close()

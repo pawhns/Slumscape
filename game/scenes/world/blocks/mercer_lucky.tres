@@ -30,6 +30,34 @@ routes = Array[Dictionary]([{
 "how": "walk",
 "pos": Vector3(2077.2, 0.14999771, 1013.55)
 }]
+}, {
+"kind": "roof_route",
+"name": "mercer_lucky_roof_route",
+"waypoints": [{
+"how": "start",
+"pos": Vector3(2064.9716084480287, 0.15, 1164.073332309723)
+}, {
+"how": "mantle",
+"pos": Vector3(2065.0791832357645, 1.55, 1163.7402742654085)
+}, {
+"how": "ladder",
+"pos": Vector3(2065.278964984417, 3.5, 1163.121737897396)
+}, {
+"how": "ladder",
+"pos": Vector3(2065.7707354426384, 6.73141589090228, 1161.5991868376732)
+}, {
+"how": "roof",
+"pos": Vector3(2068.8137372136116, 6.73141589090228, 1152.1784010529568)
+}, {
+"how": "ladder",
+"pos": Vector3(2069.305507671833, 3.5, 1150.655849993234)
+}, {
+"how": "ladder",
+"pos": Vector3(2069.5052894204855, 1.55, 1150.0373136252215)
+}, {
+"how": "drop",
+"pos": Vector3(2069.6128642082213, 0.15, 1149.704255580907)
+}]
 }])
 kit_pieces = Array[Dictionary]([{
 "gap": false,
@@ -39,6 +67,14 @@ kit_pieces = Array[Dictionary]([{
 }, {
 "kind": "trash_can",
 "pos": Vector3(2069.874, 0.14999771, 1056.9142)
+}, {
+"floors": 2,
+"kind": "fire_escape",
+"pos": Vector3(2065.46337890625, 0.0, 1162.55078125)
+}, {
+"floors": 2,
+"kind": "fire_escape",
+"pos": Vector3(2069.12109375, 0.0, 1151.22680664063)
 }])
 hiding_spots = Array[Dictionary]([{
 "kind": "woodpile",

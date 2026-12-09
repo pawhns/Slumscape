@@ -36,8 +36,11 @@ var _cs: float
 var _origin: Vector2
 var _lane_edge: Callable ## Vector2 (x, z) -> signed distance to the nearest alley/driveway edge
 var _street_facing: Callable ## Vector3 -> true near a street/sidewalk: never place or fence there
+## (lot_id, base, normal, along, bay_w) -> true if the fire escape's whole volume (landing +
+## ladders + the bin under the drop ladder) is clear of every OTHER building's mass/overhang.
+var _mass_clear: Callable
 var _by_chunk: Dictionary = {} ## Vector2i chunk -> Array[Dictionary] of placed items
-var counts: Dictionary = {"fire_escape": 0, "fence": 0, "dumpster": 0, "trash_can": 0, "ac_unit": 0, "pallet": 0}
+var counts: Dictionary = {"fire_escape": 0, "fire_escape_rejected": 0, "fence": 0, "dumpster": 0, "trash_can": 0, "ac_unit": 0, "pallet": 0}
 var first_fire_escape: Dictionary = {} ## for tools/look_compare.gd and data/world/route_kit_index.json
 ## Every anonymous rowhouse back wall in the launch area (lot_id, base, normal, along, length_m,
 ## height_m, floors), registered by tools/build_world.gd's pre-pass before any chunk mesh is built,
@@ -46,12 +49,14 @@ var first_fire_escape: Dictionary = {} ## for tools/look_compare.gd and data/wor
 var all_backs: Array[Dictionary] = []
 
 
-func _init(tuning: RouteKitTuning, cs: float, origin: Vector2, lane_edge: Callable, street_facing: Callable) -> void:
+func _init(tuning: RouteKitTuning, cs: float, origin: Vector2, lane_edge: Callable, street_facing: Callable,
+		mass_clear: Callable) -> void:
 	_tuning = tuning
 	_cs = cs
 	_origin = origin
 	_lane_edge = lane_edge
 	_street_facing = street_facing
+	_mass_clear = mass_clear
 
 
 ## One rowhouse front's back wall: base (ground point, wall centre, y=0), normal (unit, points
@@ -127,14 +132,18 @@ func offer_back(lot_id: String, front_idx: int, base: Vector3, normal: Vector3, 
 			"depth_m": _tuning.dumpster_size.z + 0.9, "height_m": _tuning.dumpster_size.y})
 
 	if floors >= 2 and _rng.randf() < _tuning.fire_escape_share:
-		var escape: Dictionary = {"kind": "fire_escape", "base": base, "normal": normal, "along": along, "basis": basis,
-			"bay_w": minf(length_m, 3.0), "height_m": height_m, "floors": floors,
-			"ground_floor_h": ground_floor_h, "upper_floor_h": upper_floor_h}
-		items.append(escape)
-		counts.fire_escape += 1
-		if first_fire_escape.is_empty():
-			first_fire_escape = escape.duplicate()
-			first_fire_escape.position = yard_pt
+		var bay_w: float = minf(length_m, 3.0)
+		if not _mass_clear.call(lot_id, base, normal, along, bay_w):
+			counts.fire_escape_rejected += 1
+		else:
+			var escape: Dictionary = {"kind": "fire_escape", "base": base, "normal": normal, "along": along, "basis": basis,
+				"bay_w": bay_w, "height_m": height_m, "floors": floors,
+				"ground_floor_h": ground_floor_h, "upper_floor_h": upper_floor_h}
+			items.append(escape)
+			counts.fire_escape += 1
+			if first_fire_escape.is_empty():
+				first_fire_escape = escape.duplicate()
+				first_fire_escape.position = yard_pt
 
 	_by_chunk[key] = items
 
@@ -174,6 +183,18 @@ func place_fixed(item: Dictionary) -> void:
 	_by_chunk[key] = items
 	if counts.has(item.kind):
 		counts[item.kind] += 1
+
+
+## Every seeded + hand-placed fire escape actually built, for tools/build_world.gd's data dump
+## (data/world/route_kit_index.json) so a roof route can be grounded in a REAL one instead of a
+## design-sketch guess.
+func all_fire_escapes() -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	for items: Array in _by_chunk.values():
+		for item: Dictionary in items:
+			if item.kind == &"fire_escape":
+				out.append(item)
+	return out
 
 
 func _near_seam(p: Vector3) -> bool:

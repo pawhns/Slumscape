@@ -7,7 +7,9 @@ Every waypoint checked against the built world (`tools/block_routes_check.gd`, 9
 
 ## mercer_dorsey
 - **mercer_dorsey_chase_loop** (chase_loop): 331 m, 93 s at a jog
+- **mercer_dorsey_roof_route** (roof_route): 26 m, 7 s at a jog
 
 ## mercer_lucky
 - **mercer_lucky_chase_loop** (chase_loop): 606 m, 169 s at a jog -- navmesh note: leg 1 (walk): 114 m navmesh vs 56 m straight; leg 2 (walk): 120 m navmesh vs 15 m straight; leg 5 (walk): 183 m navmesh vs 100 m straight
+- **mercer_lucky_roof_route** (roof_route): 36 m, 11 s at a jog -- navmesh note: leg 4 (roof): 22 m navmesh vs 10 m straight
 
