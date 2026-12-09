@@ -15,8 +15,9 @@ this pass; the bible's "one prop per file" convention can split it later if a pi
 own revision history).
 
 All seven props are built: 1) hydrant, 2) dumpster, 3) trashcan, 4) newsbox (The Carver
-Ledger), 5) mailbox, 6) bench, 7) chain-link fence. Each model's front (the hydrant's pumper
-nozzle, the bench seat, the newsbox window, the mailbox chute) faces local +Z, matching the
+Ledger), 5) mailbox, 6) bench, 7) chain-link fence. Two back-yard climbing step aids were added
+in a later round: 8) pallet stack, 9) AC unit. Each model's front (the hydrant's pumper
+nozzle, the bench seat, the newsbox window, the mailbox chute, the AC unit's grille) faces local +Z, matching the
 `BuildWorld`/`StreetKit` placer convention that turns +Z to face the road or walk; every
 model's lowest point sits at local y = 0 and is centred on x/z, so the placer's origin is the
 ground contact point.
@@ -30,6 +31,8 @@ ground contact point.
 | `prop_mailbox_a` | 0.47 x 0.54 x 1.25 | 186 | `prop_mailbox_a.png` + `_decal.png` (MAIL) + `_decal2.png` (collection-times placard) | `BoxShape3D`, 0.47 x 0.54 x 1.25 | Sidewalk, USPS-style collection box: domed top, pull-down chute, short legs |
 | `prop_bench_a` | 1.42 x 0.58 x 0.98 | 168 | `prop_bench_a.png` + `_decal.png` (ad back) | `BoxShape3D`, 1.42 x 0.58 x 0.98 | Bus stops and street furniture pass; ad reads "CASH HUSTLE / PAYDAY ADVANCE" |
 | `prop_fence_chainlink_a` | 2.57 x 0.08 x 1.92 | - | `prop_fence_chainlink_a.png`, RGBA alpha-cut weave | `BoxShape3D`, 2.5 x 0.08 x 1.9 | Lot edges and cut-throughs, alpha-scissor mesh + opaque posts/rail |
+| `prop_pallet_stack_a` | 1.04 x 1.2 x 0.8 | 270 faces | `prop_pallet_stack_a.png`, 128 px, weathered grey-brown wood | `BoxShape3D`, 1.0 x 0.8 x 1.2 (matches `route_kit_tuning.pallet_stack_size`) | Back yards, climbing step aid: 5 stacked pallet layers (stringers + deck boards), top layer offset for visual interest, flat standable deck at 0.8 m |
+| `prop_ac_unit_a` | 0.7 x 0.5 x 0.6 | 6 faces | `prop_ac_unit_a.png` + `_decal.png` (front grille/knob plate), 128 px, beige sheet metal with rust streaks | `BoxShape3D`, 0.7 x 0.6 x 0.5 (matches `route_kit_tuning.ac_unit_size`) | Back yards against a wall, climbing step aid: through-wall AC box, front grille at +Z, flat top |
 
 **Texture size note:** `10_art_direction.md`'s small-prop budget calls for a 64 px texture, but
 `tools/texture_bake/style_check.py`'s `SIZE_PX` floor is 128 px (shared with every other baked

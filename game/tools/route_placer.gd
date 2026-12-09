@@ -236,9 +236,9 @@ func build_chunk(ix: int, iz: int, st: SurfaceTool, colliders: Array, layer: int
 			"trash_can":
 				_prop_or_box(st, colliders, item.pos, _tuning.trash_can_size, Color(0.35, 0.33, 0.28), layer, item.basis, false, _tuning.trash_can_scene)
 			"ac_unit":
-				_box(st, colliders, item.pos, _tuning.ac_unit_size, Color(0.55, 0.55, 0.58), layer, item.basis, false)
+				_prop_or_box(st, colliders, item.pos, _tuning.ac_unit_size, Color(0.55, 0.55, 0.58), layer, item.basis, false, _tuning.ac_unit_scene)
 			"pallet":
-				_box(st, colliders, item.pos, _tuning.pallet_stack_size, Color(0.45, 0.36, 0.22), layer, item.basis, false)
+				_prop_or_box(st, colliders, item.pos, _tuning.pallet_stack_size, Color(0.45, 0.36, 0.22), layer, item.basis, false, _tuning.pallet_scene)
 			"obstruct_zone":
 				_build_obstruct_zone(colliders, item, layer)
 	return ladders

@@ -1,6 +1,16 @@
 {
+ "prop_ac_unit_a.png": {
+  "md5": "5fb056efa8e712da961d1abfc1a53310",
+  "preset": "default",
+  "style": []
+ },
+ "prop_ac_unit_a_decal.png": {
+  "md5": "7c85b2c5656c221a9ca65e53828ce9fe",
+  "preset": "default",
+  "style": []
+ },
  "prop_bench_a.png": {
-  "md5": "5a59993b2168a897d728adeaee1ca840",
+  "md5": "a77ee108f19ccdb40bf30e05baa281d5",
   "preset": "default",
   "style": []
  },
@@ -10,37 +20,37 @@
   "style": []
  },
  "prop_dumpster_a.png": {
-  "md5": "57b68de8cb615348973c0a184a7d5fd7",
+  "md5": "a1a183582231c77b7147db9109e8ddd4",
   "preset": "default",
   "style": []
  },
  "prop_dumpster_a_decal.png": {
-  "md5": "1a0b8f9c09b746b6ab3056e47f68c9dd",
+  "md5": "0edd02299de56d3e90e5483251e804a4",
   "preset": "default",
   "style": []
  },
  "prop_dumpster_a_decal2.png": {
-  "md5": "21127ae6965ccceb3f9dcd0070b2952e",
+  "md5": "c95a575a238548a73e2339434d3a26a9",
   "preset": "default",
   "style": []
  },
  "prop_fence_chainlink_a.png": {
-  "md5": "e26edda34ce77503a7136c61939fbb7d",
+  "md5": "615232b1968cba9e66c12e3ac0db5564",
   "preset": "default",
   "style": []
  },
  "prop_hydrant_a.png": {
-  "md5": "f2f954d59cd8003d6c5e4975163903b0",
+  "md5": "f5bf98eef03e474d88a96d26cd10b922",
   "preset": "default",
   "style": []
  },
  "prop_hydrant_a_decal.png": {
-  "md5": "a21a5f5cc7df704bae24d1f82994b749",
+  "md5": "2ac43972c5392f2b6b396c3593e103f1",
   "preset": "default",
   "style": []
  },
  "prop_mailbox_a.png": {
-  "md5": "f73bdc096f9ff047412a78842b394f5b",
+  "md5": "c2893c8c7ca949347a13c1e67eb1716a",
   "preset": "default",
   "style": []
  },
@@ -55,7 +65,7 @@
   "style": []
  },
  "prop_newsbox_a.png": {
-  "md5": "1bcbb08c5ba32598abbfc0473f87e343",
+  "md5": "debce295f5738dd742d266c1f90cc258",
   "preset": "default",
   "style": []
  },
@@ -69,8 +79,13 @@
   "preset": "default",
   "style": []
  },
+ "prop_pallet_stack_a.png": {
+  "md5": "90cfc04439cdcd5f69cab8c9a67b1130",
+  "preset": "default",
+  "style": []
+ },
  "prop_trashcan_a.png": {
-  "md5": "895c1e9226068538deaa6f4b30914f94",
+  "md5": "74fbfe59fa1951d7f48ba6ea5daf34e8",
   "preset": "default",
   "style": []
  }

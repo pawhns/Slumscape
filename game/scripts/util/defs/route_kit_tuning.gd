@@ -24,6 +24,8 @@ extends Resource
 ## physics cost shows up.
 @export var dumpster_scene: String = "res://scenes/props/prop_dumpster_a.tscn"
 @export var trash_can_scene: String = "res://scenes/props/prop_trashcan_a.tscn"
+@export var ac_unit_scene: String = "res://scenes/props/prop_ac_unit_a.tscn" ## front (+Z) faces out from the wall
+@export var pallet_scene: String = "res://scenes/props/prop_pallet_stack_a.tscn"
 @export var fence_scene: String = "res://scenes/props/prop_fence_chainlink_a.tscn"
 @export var fence_panel_w: float = 2.5 ## the chain-link panel's width; runs tile it at native size
 

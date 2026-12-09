@@ -280,6 +280,61 @@ def bench_ad_decal(rng):
 
 
 # ---------------------------------------------------------------------------
+# prop_pallet_stack_a: weathered wooden shipping pallets, climbing step aid
+PALLET_SIZE = 128
+
+
+def pallet_stack(rng):
+    size = PALLET_SIZE
+    yy, xx = grid(size)
+    wood = np.array([112.0, 94.0, 74.0])  # weathered grey-brown
+    rgb = np.ones((size, size, 3)) * wood
+    grain = np.sin(xx * 2 * np.pi * 14 + np.sin(yy * 2 * np.pi * 4) * 1.5) * 0.5 + 0.5
+    rgb *= (0.85 + grain[..., None] * 0.15)
+    plank = np.sin(yy * 2 * np.pi * 8) * 0.5 + 0.5
+    plank = np.clip((plank - 0.82) * 6.0, 0, 1)[..., None]  # dark gap line between boards
+    rgb = rgb * (1 - plank * 0.7) + np.array([50.0, 42.0, 34.0]) * (plank * 0.7)
+    rgb = paint_wear(rgb, rng, (72.0, 62.0, 50.0), n=14)  # grey weathering, not paint, same clustering
+    rgb += jitter(rng, rgb.shape, 6)
+    return rgb
+
+
+# ---------------------------------------------------------------------------
+# prop_ac_unit_a: through-wall AC box, climbing step aid
+AC_SIZE = 128
+
+
+def ac_unit(rng):
+    size = AC_SIZE
+    yy, xx = grid(size)
+    beige = np.array([196.0, 188.0, 170.0])
+    rgb = np.ones((size, size, 3)) * beige
+    louvre = np.sin(yy * 2 * np.pi * 12) * 0.5 + 0.5
+    rgb *= (0.88 + louvre[..., None] * 0.12)
+    for _ in range(4):
+        cx = rng.random()
+        d = np.minimum(np.abs(xx - cx), 1 - np.abs(xx - cx))
+        streak = np.clip(1 - d * 55.0, 0, 1) * rng.uniform(0.25, 0.5)
+        streak = streak[..., None] * np.clip(yy[..., None] * 1.3, 0, 1)  # rust runs down from the top
+        rgb = rgb * (1 - streak) + np.array([120.0, 78.0, 48.0]) * streak
+    rgb = paint_wear(rgb, rng, (140.0, 128.0, 104.0), n=8)
+    rgb += jitter(rng, rgb.shape, 5)
+    return rgb
+
+
+def ac_unit_grille_decal(rng):
+    def draw(d, w, h):
+        d.rectangle((0, 0, w, h), fill=(176, 170, 154))
+        for row in range(int(h * 0.12), int(h * 0.78), 5):
+            d.line((w * 0.08, row, w * 0.92, row), fill=(90, 86, 78), width=2)
+        d.rectangle((w * 0.1, h * 0.82, w * 0.4, h * 0.92), fill=(70, 70, 70))   # control knob plate
+        d.ellipse((w * 0.46, h * 0.83, w * 0.56, h * 0.93), fill=(60, 60, 60))   # knob
+    img = flat_decal(AC_SIZE, draw)
+    img += jitter(rng, img.shape, 8)
+    return img
+
+
+# ---------------------------------------------------------------------------
 # prop_fence_chainlink_a: alpha-cut chain-link mesh, tileable diamond weave (whole object, one material)
 FENCE_SIZE = 128
 
@@ -317,6 +372,9 @@ if __name__ == '__main__':
         'prop_mailbox_a_decal2.png': mailbox_placard_decal,
         'prop_bench_a.png': bench,
         'prop_bench_a_decal.png': bench_ad_decal,
+        'prop_pallet_stack_a.png': pallet_stack,
+        'prop_ac_unit_a.png': ac_unit,
+        'prop_ac_unit_a_decal.png': ac_unit_grille_decal,
     }
     for name, fn in makers.items():
         rng = np.random.default_rng(abs(hash(name)) % (2 ** 32))
