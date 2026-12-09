@@ -214,8 +214,13 @@ def trace(mask: np.ndarray) -> list:
     return segs
 
 
-def field(segs: list, xs: np.ndarray, zs: np.ndarray, m_per_px: float, reach_m: float) -> np.ndarray:
-    """Distance (m) from each field cell to the nearest street's drawn edge pixel centres."""
+def field(segs: list, xs: np.ndarray, zs: np.ndarray, m_per_px: float, reach_m: float,
+          road_m: float = 0.0, line_m: float = 0.0, max_half_m: float = 0.0) -> np.ndarray:
+    """Distance (m) from each field cell to the nearest street's drawn edge pixel centres.
+
+    With max_half_m set, a road drawn wider than that keeps its curb at max_half_m from the centre
+    line and the field is stretched out to the original building line (line_m), so the extra width
+    becomes sidewalk and buildings stay where the unstretched field put them."""
     d = np.full((zs.size, xs.size), 99.0)
     for x0, y0, x1, y1, half in segs:
         a = np.array([x0, y0]) * m_per_px
@@ -232,7 +237,14 @@ def field(segs: list, xs: np.ndarray, zs: np.ndarray, m_per_px: float, reach_m: 
         ab = b - a
         l2 = float(ab @ ab) or 1e-9
         t = np.clip(((px - a[0]) * ab[0] + (pz - a[1]) * ab[1]) / l2, 0.0, 1.0)
-        dist = np.hypot(px - (a[0] + ab[0] * t), pz - (a[1] + ab[1] * t)) - half * m_per_px
+        r_m = np.hypot(px - (a[0] + ab[0] * t), pz - (a[1] + ab[1] * t))
+        h_m = half * m_per_px
+        hc = min(h_m, max_half_m - road_m) if max_half_m > 0.0 else h_m
+        dist = r_m - h_m
+        if hc < h_m:
+            span = (h_m + line_m) - (hc + road_m)
+            mid = road_m + (r_m - hc - road_m) * (line_m - road_m) / span
+            dist = np.where(r_m <= hc + road_m, r_m - hc, np.where(r_m >= h_m + line_m, dist, mid))
         d[j0:j1, i0:i1] = np.minimum(d[j0:j1, i0:i1], np.maximum(dist, 0.0))
     return d
 

@@ -11,7 +11,7 @@ const PANEL := Vector2i(800, 450)
 ## The street: two points on its centre line (world m), and its curb offset from the centre.
 const STREET_A := Vector2(2092.0, 1008.0)
 const STREET_B := Vector2(2139.0, 1031.0)
-const CURB_M: float = 9.0
+const CURB_M: float = 8.0
 const SIDE: float = 1.0 ## which side of the street the sidewalk shots stand on
 ## name, concept panel's top-left in final_look.jpg, light preset, [across m, along m, eye y, yaw deg, pitch deg]
 const SHOTS: Array = [
@@ -20,8 +20,8 @@ const SHOTS: Array = [
 	["day_close", Vector2i(800, 1350), "day", [11.5, 0.0, 1.75, -12.0, -4.0]],
 	["night_close", Vector2i(0, 1350), "night", [11.5, 0.0, 1.75, -12.0, -4.0]],
 	["first_person", Vector2i(800, 450), "day", [9.3, 0.0, 1.7, 25.0, -55.0]],
-	["curb_close", Vector2i(800, 450), "day", [7.6, 0.0, 0.7, 18.0, -18.0]], # low on the road, along the curb face
-	["drain_close", Vector2i(800, 450), "day", [7.4, 7.6, 1.1, 30.0, -38.0]], # a storm drain inlet, about 9 m along this street piece
+	["curb_close", Vector2i(800, 450), "day", [6.6, 0.0, 0.7, 18.0, -18.0]], # low on the road, along the curb face
+	["drain_close", Vector2i(800, 450), "day", [6.4, 7.6, 1.1, 30.0, -38.0]], # a storm drain inlet, about 9 m along this street piece
 	["corner_close", Vector2i(800, 450), "day", [6.5, 40.5, 1.7, 45.0, -50.0]], # the X crossing at STREET_B: corner curbs, gutters and joints
 ]
 ## Phase 3B pass 2c: a rowhouse back yard with its fire escape, data/world/route_kit_index.json's

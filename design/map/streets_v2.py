@@ -27,8 +27,9 @@ from lots_v2 import M_PER_PX, label
 HERE = __file__.rsplit("\\", 1)[0].rsplit("/", 1)[0]
 WORLD = HERE + "/../../game/data/world/"
 
-ROAD_M = 2.25  # curb distance from the nearest (sealed) street pixel centre: side streets come out about 8 m
-SIDEWALK_M = 2.5  # curb to building line
+ROAD_M = 1.25  # curb distance from the nearest (sealed) street pixel centre: side streets come out about 6 m (two narrow lanes, thinned 2026-12-08)
+SIDEWALK_M = 3.5  # curb to building line: wide walks, the building line stays at 4.75 m
+MAX_ROAD_HALF_M = 5.0  # no road is wider than 10 m (two lanes and parking); the rest of a wide drawn street is sidewalk
 CELL_M = 0.5  # field resolution
 STEP_M = 0.05  # field value step (8-bit PNG, so it saturates at 12.75 m)
 SEARCH_PX = 10  # 15 m: far enough to square buildings set well back from their street
@@ -225,10 +226,13 @@ def main() -> None:
     zs = z0 + (np.arange(h) + 0.5) * CELL_M
     segs = street_lines.trace(st)
     # Straight streets from their centre lines; plazas and aprons keep their drawn (smoothed) edge.
-    field = np.minimum(street_lines.field(segs, xs, zs, M_PER_PX, SEARCH_PX * M_PER_PX),
-                       smooth(distance_field(street_lines.wide(st), x0, z0, w, h)))
+    plaza = smooth(distance_field(street_lines.wide(st), x0, z0, w, h))
+    field = np.minimum(street_lines.field(segs, xs, zs, M_PER_PX, SEARCH_PX * M_PER_PX), plaza)
+    # Curbs come from the capped field; lots below keep the uncapped one, so no building moves.
+    curb = np.minimum(street_lines.field(segs, xs, zs, M_PER_PX, SEARCH_PX * M_PER_PX,
+                                         ROAD_M, ROAD_M + SIDEWALK_M, MAX_ROAD_HALF_M), plaza)
     print(len(segs), "straight street segments")
-    img = np.clip(np.round(field / STEP_M), 0, 255).astype(np.uint8)
+    img = np.clip(np.round(curb / STEP_M), 0, 255).astype(np.uint8)
     Image.fromarray(img, "L").save(WORLD + "street_field.png")
     rail = [[round(x * M_PER_PX, 2), round(y * M_PER_PX, 2)] for x, y in RAIL_CUT]
     json.dump({"origin": {"x": x0, "z": z0}, "cell_m": CELL_M, "step_m": STEP_M,
@@ -238,7 +242,7 @@ def main() -> None:
                "alley_width_m": ALLEY_W_M,
                # Centre lines with each road's half-width to the curb, for the painted markings.
                "lines": [[round(a * M_PER_PX, 2), round(b * M_PER_PX, 2), round(c * M_PER_PX, 2), round(d * M_PER_PX, 2),
-                          round(half * M_PER_PX + ROAD_M, 2)] for a, b, c, d, half in segs]},
+                          round(min(half * M_PER_PX + ROAD_M, max(MAX_ROAD_HALF_M, ROAD_M)), 2)] for a, b, c, d, half in segs]},
               open(WORLD + "street_field.json", "w"), indent=1)
 
     lots = json.load(open(HERE + "/lots_v2.json"))
