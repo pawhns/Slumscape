@@ -1,56 +1,56 @@
 {
  "prop_ac_unit_a.png": {
-  "md5": "7789ac1391292973350d416c4e2a25be",
+  "md5": "faaa10bf2335469a88a09d240af425f6",
   "preset": "default",
   "style": []
  },
  "prop_ac_unit_a_decal.png": {
-  "md5": "387f2cb838bbab4c06f55b996faf00c1",
+  "md5": "1bdde4ab68c5a894ed6ebb54f81f6a01",
   "preset": "default",
   "style": []
  },
  "prop_bench_a.png": {
-  "md5": "e11077fef83d88baeccfc1807ab81ba7",
+  "md5": "41bb17012905a1859455dc5256026d68",
   "preset": "default",
   "style": []
  },
  "prop_bench_a_decal.png": {
-  "md5": "487634794b0a40ed85e2811528829b21",
+  "md5": "f1195673141fcfbbd9ccad0e53954621",
   "preset": "default",
   "style": []
  },
  "prop_dumpster_a.png": {
-  "md5": "650a798a7865f8cdc9a4e8f77227b1fd",
+  "md5": "f8a6b071fa734fec68c79c18de5edee5",
   "preset": "default",
   "style": []
  },
  "prop_dumpster_a_decal.png": {
-  "md5": "471b1355db401a14b12eda2cdf9ada70",
+  "md5": "ccf8795ba41f73480ad5d98d0618a607",
   "preset": "default",
   "style": []
  },
  "prop_dumpster_a_decal2.png": {
-  "md5": "eca67ca0ca8c8da6e2da62c489c7d995",
+  "md5": "36851c066cb72fb1c8bfdc032b9e255d",
   "preset": "default",
   "style": []
  },
  "prop_fence_chainlink_a.png": {
-  "md5": "4fef9be290e0bf25d8cc15a944ea63c1",
+  "md5": "173624c9a4711194daf4915fcc843759",
   "preset": "default",
   "style": []
  },
  "prop_hydrant_a.png": {
-  "md5": "c01f6ddee33aaf45557f13f8574a25ef",
+  "md5": "da3f0b280ff8a51ba70342192dcf0209",
   "preset": "default",
   "style": []
  },
  "prop_hydrant_a_decal.png": {
-  "md5": "343a1e35339547949c63423088ccb392",
+  "md5": "fd73531be5d8cc4a4974eb88df307090",
   "preset": "default",
   "style": []
  },
  "prop_mailbox_a.png": {
-  "md5": "5cc356747ead2be9fc13d052899b7ff5",
+  "md5": "742dbc205bfb57aa673e58768e55a1bf",
   "preset": "default",
   "style": []
  },
@@ -65,27 +65,32 @@
   "style": []
  },
  "prop_newsbox_a.png": {
-  "md5": "f0a4e893243546812e651e2289319a02",
+  "md5": "790467bc30645de2b67d0a9e5c3449a2",
   "preset": "default",
   "style": []
  },
  "prop_newsbox_a_decal.png": {
-  "md5": "471086caebe236fb5ffc104f73db1a80",
+  "md5": "f35001c27dfb914ecc32962392c51b27",
   "preset": "default",
   "style": []
  },
  "prop_newsbox_a_decal2.png": {
-  "md5": "8712c156665dc8be9910adc38c0300c0",
+  "md5": "f9202943862ed56314d087ed02c92490",
   "preset": "default",
   "style": []
  },
  "prop_pallet_stack_a.png": {
-  "md5": "90357bad1e0747951feb36a0ef30e075",
+  "md5": "382c01a21ca6d16fbdad96dd518b902b",
   "preset": "default",
   "style": []
  },
  "prop_trashcan_a.png": {
-  "md5": "dd069c63e607898aa186bfa0e1536769",
+  "md5": "dc7551c976dd175839f4be8c828f2001",
+  "preset": "default",
+  "style": []
+ },
+ "prop_trashcan_a_decal.png": {
+  "md5": "10d062da88cab9dc4e0ff76ff9820409",
   "preset": "default",
   "style": []
  }

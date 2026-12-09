@@ -138,34 +138,38 @@ DUMPSTER_SIZE = 256
 
 
 def dumpster(rng):
+    """One flat municipal green, not a multi-hue plaid: corrugation ribs are flat
+    floor-quantized light/dark stripes (not a sine gradient), a few dark grime streaks
+    run down, both edges (bottom and the lid hinge line) get a flat grime band, and rust
+    is a handful of flat blotches (paint_wear's own clustering), not a broad wash."""
     size = DUMPSTER_SIZE
     yy, xx = grid(size)
-    green = np.array([46.0, 70.0, 42.0])
+    green = np.array([44.0, 78.0, 46.0])
     rgb = np.ones((size, size, 3)) * green
-    ridge = np.sin(xx * 2 * np.pi * 18) * 0.5 + 0.5
-    rgb *= (0.85 + ridge[..., None] * 0.15)
-    bottom_rust = np.clip((0.16 - (np.sin(yy * 2 * np.pi * 3) * 0.5 + 0.5)) * 5.0, 0, 1)[..., None]
-    rgb = rgb * (1 - bottom_rust * 0.6) + np.array([104.0, 62.0, 32.0]) * (bottom_rust * 0.6)
-    for _ in range(5):
+    stripe = np.floor(xx * 18) % 2
+    rgb = rgb * (0.88 + stripe[..., None] * 0.12)
+    for _ in range(4):
         cx = rng.random()
         d = np.minimum(np.abs(xx - cx), 1 - np.abs(xx - cx))
-        streak = np.clip(1 - d * 50.0, 0, 1) * rng.uniform(0.3, 0.55)
-        rgb = rgb * (1 - streak[..., None]) + np.array([96.0, 60.0, 30.0]) * streak[..., None]
-    splash = np.clip((np.sin(yy * 2 * np.pi * 3 + 1.6) * 0.5 + 0.5 - 0.82) * 6.0, 0, 1)[..., None]
-    rgb = rgb * (1 - splash * 0.5) + np.array([40.0, 36.0, 28.0]) * (splash * 0.5)
-    rgb = paint_wear(rgb, rng, (90.0, 56.0, 34.0), n=14)  # rust showing through at corners/bottom
-    rgb += jitter(rng, rgb.shape, 5)
+        streak = np.clip(1 - d * 60.0, 0, 1) * rng.uniform(0.3, 0.5)
+        rgb = rgb * (1 - streak[..., None]) + np.array([26.0, 32.0, 26.0]) * streak[..., None]
+    edge = np.clip(1.0 - np.minimum(yy, 1 - yy) * 10.0, 0, 1)[..., None]  # bottom and hinge-line edges
+    rgb = rgb * (1 - edge * 0.35) + np.array([30.0, 32.0, 28.0]) * (edge * 0.35)
+    rgb = paint_wear(rgb, rng, (112.0, 64.0, 34.0), n=7, r_range=(2.0, 4.0))
+    rgb += jitter(rng, rgb.shape, 4)
     return rgb
 
 
 def dumpster_lid_decal(rng):
-    """Black plastic lid, distinct from the green steel body: ribbed, flat-lit, no rust."""
+    """Black plastic lid, distinct from the green steel body: ribbed, flat-lit, a little
+    scuffing, no rust (solid black plastic, not steel)."""
     size = 128
     yy, xx = grid(size)
     black = np.array([26.0, 26.0, 28.0])
     rgb = np.ones((size, size, 3)) * black
     rib = np.sin(xx * 2 * np.pi * 6) * 0.5 + 0.5
     rgb *= (0.82 + rib[..., None] * 0.18)
+    rgb = paint_wear(rgb, rng, (58.0, 58.0, 60.0), n=6, r_range=(1.5, 3.0))  # scuff marks, still dark
     rgb += jitter(rng, rgb.shape, 6)
     return rgb
 
@@ -184,27 +188,66 @@ def dumpster_placard_decal(rng):
 TRASHCAN_SIZE = 128
 
 
+def _flat_blotches(size, rng, n_bands=4, swing=9.0):
+    """Mottled flat blotches (galvanized spangle), not a smooth gradient: blur then
+    floor-quantize the noise into a few bands so each patch of the surface reads as one
+    flat tone, not a sine ramp."""
+    noise = rng.random((size, size))
+    acc = np.zeros((size, size))
+    for dx, dy in ((0, 0), (3, 0), (-3, 0), (0, 3), (0, -3)):
+        acc += np.roll(np.roll(noise, dy, axis=0), dx, axis=1)
+    acc /= 5.0
+    bands = np.floor(acc * n_bands) / max(n_bands - 1, 1)
+    return (bands - 0.5) * swing
+
+
 def trashcan(rng):
+    """Galvanized steel can body: 16-sided smooth-shaded geometry carries the ribs, rolled
+    rim and taper now, so the texture is just the metal finish -- flat zinc blotches, a
+    blocky (not gradient) grime step near the bottom, a few rust/dent blobs at the foot, and
+    a darker worn band lined up exactly on each of the 3 raised ribs.
+
+    The body's UV is cylindrical and built in Blender (not cube_project): v = z / 0.79 at
+    each ring, and image row 0 (yy=0 here) renders at the TOP of the can (confirmed with a
+    throwaway two-stripe test texture, not assumed) -- so yy = 1 - v. The ribs sit at raw
+    z 0.19/0.40/0.60 (profile in the Blender build script), giving v 0.2405/0.5063/0.7595
+    and therefore yy 0.7595/0.4937/0.2405.
+    """
     size = TRASHCAN_SIZE
     yy, xx = grid(size)
-    grey = np.array([132.0, 136.0, 138.0])
-    rgb = np.ones((size, size, 3)) * grey
-    mottle = (np.sin(xx * 2 * np.pi * 5 + np.sin(yy * 2 * np.pi * 3) * 2) * 0.5
-              + np.sin(yy * 2 * np.pi * 7) * 0.5)
-    rgb *= (0.92 + mottle[..., None] * 0.08)
-    rib = np.sin(yy * 2 * np.pi * 6) * 0.5 + 0.5
-    rib = np.clip((rib - 0.75) * 8.0, 0, 1)[..., None]
-    rgb = rgb * (1 - rib * 0.3) + np.array([100.0, 104.0, 106.0]) * (rib * 0.3)
-    rim = np.sin(yy * 2 * np.pi * 4) * 0.5 + 0.5
-    rim = np.clip((rim - 0.9) * 10.0, 0, 1)[..., None]
-    rgb = rgb * (1 - rim) + np.array([70.0, 72.0, 74.0]) * rim
-    grime = np.clip((np.sin(yy * 2 * np.pi * 4 + 2.4) * 0.5 + 0.5 - 0.84) * 7.0, 0, 1)[..., None]
-    rgb = rgb * (1 - grime * 0.45) + np.array([60.0, 58.0, 54.0]) * (grime * 0.45)
-    dy, dx = 0.42, 0.28
-    dd = np.sqrt(((yy - dy) * 1.0) ** 2 + ((xx - dx) * 2.2) ** 2)
-    dent = np.clip((0.09 - dd) * 10.0, 0, 1)[..., None]
-    rgb = rgb * (1 - dent * 0.35) + np.array([95.0, 98.0, 100.0]) * (dent * 0.35)
-    rgb += jitter(rng, rgb.shape, 5)
+    base = np.array([150.0, 150.0, 152.0])
+    rgb = np.ones((size, size, 3)) * base + _flat_blotches(size, rng)[..., None]
+
+    rib_yy = (0.7595, 0.4937, 0.2405)
+    band = np.zeros((size, size))
+    for ry in rib_yy:
+        band = np.maximum(band, np.clip(1.0 - np.abs(yy - ry) / 0.028, 0, 1))
+    rgb = rgb * (1 - band[..., None] * 0.45) + np.array([78.0, 74.0, 68.0]) * (band[..., None] * 0.45)
+
+    grime_step = np.clip(np.floor((yy - 0.72) * 4), 0, 2) / 2.0  # yy near 1 is the can's foot
+    rgb = rgb * (1 - grime_step[..., None] * 0.4) + np.array([70.0, 66.0, 60.0]) * (grime_step[..., None] * 0.4)
+    rgb = paint_wear(rgb, rng, (120.0, 80.0, 50.0), n=10, r_range=(1.5, 3.0))  # rust at the foot ring
+    rgb = paint_wear(rgb, rng, (100.0, 102.0, 104.0), n=6, r_range=(2.0, 4.0))  # dents/scuffs
+    rgb += jitter(rng, rgb.shape, 4)
+    return rgb
+
+
+def trashcan_lid(rng):
+    """Lid gets its own texture region: same zinc finish but with a radial (concentric)
+    pattern, since the lid UV is a top-down planar projection, plus one off-centre grime
+    patch at the dome's low point (it sits a little askew)."""
+    size = TRASHCAN_SIZE
+    yy, xx = grid(size)
+    base = np.array([148.0, 148.0, 150.0])
+    rgb = np.ones((size, size, 3)) * base + _flat_blotches(size, rng, n_bands=3, swing=7.0)[..., None]
+    dist = np.sqrt((xx - 0.5) ** 2 + (yy - 0.5) ** 2)
+    ring = (np.floor(dist * 9.0) % 3 - 1) * 9.0
+    rgb += ring[..., None]
+    low = np.sqrt((xx - 0.62) ** 2 + (yy - 0.42) ** 2)
+    grime = np.clip(1.0 - low * 6.0, 0, 1)[..., None]
+    rgb = rgb * (1 - grime * 0.5) + np.array([70.0, 66.0, 58.0]) * (grime * 0.5)
+    rgb = paint_wear(rgb, rng, (115.0, 78.0, 50.0), n=6, r_range=(1.5, 2.5))
+    rgb += jitter(rng, rgb.shape, 4)
     return rgb
 
 
@@ -384,6 +427,7 @@ if __name__ == '__main__':
         'prop_dumpster_a_decal.png': dumpster_placard_decal,
         'prop_dumpster_a_decal2.png': dumpster_lid_decal,
         'prop_trashcan_a.png': trashcan,
+        'prop_trashcan_a_decal.png': trashcan_lid,
         'prop_newsbox_a.png': newsbox,
         'prop_newsbox_a_decal.png': newsbox_masthead_decal,
         'prop_newsbox_a_decal2.png': newsbox_window_decal,

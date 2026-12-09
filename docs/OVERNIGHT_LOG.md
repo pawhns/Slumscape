@@ -19,3 +19,4 @@ Started 2026-12-08 23:06. Developer asleep; working without input.
 - 07:35 Route fences now chain-link (model tiled at native size). 89/89, routes pass. Committed.
 - 07:50 Pallet stack and AC unit models (props agent, one round) placed as the route kit step aids. Back yards fully modeled. 89/89, routes pass. Committed.
 - 10:57 Developer play-test fixes landed (texel cap, alley invisible walls, fence wire, rusted fire escapes with ladders at hatch edges, 2 m/s ladders, solid district cards, 360-line grid, sidewalk corner variant sawtooth). 89/89, routes pass.
+- 11:29 Trash can rebuilt as a galvanized can (16-sided tapered body, raised ribs with dark bands on them, domed askew lid with handle, side handles); dumpster rebuilt without splayed legs or arms, solid black lids across the whole top, flat municipal green. 89/89, texel 0 over.
