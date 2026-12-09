@@ -11,7 +11,7 @@ extends Resource
 ## field yet. Good enough for a pass-2 whitebox; read real yard polygons if pass 3 needs them.
 
 @export_group("Obstacle sizes (m)")
-@export var fence_h: float = 1.8 ## too tall to mantle alone (mantle_max_m 1.6)
+@export var fence_h: float = 1.9 ## too tall to mantle alone (mantle_max_m 1.6); the chain-link panel's height
 @export var fence_thick: float = 0.1
 @export var fence_gap_w: float = 1.1
 @export var dumpster_size: Vector3 = Vector3(1.8, 1.3, 1.3) ## mantle-able (within 0.5 to 1.6)
@@ -24,6 +24,8 @@ extends Resource
 ## physics cost shows up.
 @export var dumpster_scene: String = "res://scenes/props/prop_dumpster_a.tscn"
 @export var trash_can_scene: String = "res://scenes/props/prop_trashcan_a.tscn"
+@export var fence_scene: String = "res://scenes/props/prop_fence_chainlink_a.tscn"
+@export var fence_panel_w: float = 2.5 ## the chain-link panel's width; runs tile it at native size
 
 @export_group("Placement density (share of eligible rowhouse backs)")
 ## Kept modest (brief: "a believable density, not every building"): ground pieces now carve the

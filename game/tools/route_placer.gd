@@ -7,7 +7,7 @@ extends RefCounted
 ## 01_world.md "Every district is a small world"; 10_art_direction.md "Building the city" pass 2.
 ##
 ## Mantle/ladder rules this kit must keep (03_player_and_controls.md, PlayerMovementTuning):
-## - fence_h (1.8) is above mantle_max_m (1.6): every fenced back gets a gap OR a step aid
+## - fence_h (1.9) is above mantle_max_m (1.6): every fenced back gets a gap OR a step aid
 ##   (trash can / pallet, both within mantle_min..mantle_max) beside it.
 ## - the drop ladder's bottom rung sits drop_ladder_reach_m above the bin under it, which must
 ##   be <= mantle_reach_m (0.7) so a player standing on the bin can reach it.
@@ -296,10 +296,24 @@ func _build_fence(st: SurfaceTool, colliders: Array, item: Dictionary, layer: in
 		return
 	var center: Vector3 = base + Vector3.UP * _tuning.fence_h * 0.5 + along * (-length_m * 0.5 + run_len * 0.5)
 	var size := Vector3(run_len, _tuning.fence_h, _tuning.fence_thick)
-	WorldMeshBuilder.add_box(st, center, size, basis, WorldMeshBuilder.tagged(Color(0.4, 0.38, 0.32), WorldMeshBuilder.SURF_DETAIL))
+	var drawn: bool = run_len >= _tuning.fence_panel_w and ResourceLoader.exists(_tuning.fence_scene) # a shorter run stays a box: a panel would overhang into the gap
+	if not drawn:
+		WorldMeshBuilder.add_box(st, center, size, basis, WorldMeshBuilder.tagged(Color(0.4, 0.38, 0.32), WorldMeshBuilder.SURF_DETAIL))
 	var body: StaticBody3D = WorldMeshBuilder.make_collider(center, size, basis, layer, 0, SURF_ROUTE_KIT)
 	body.set_meta(&"nav_obstruct", true) # its own run, one polygon; the gap stays uncarved so it's walkable
 	colliders.append(body)
+	if not drawn:
+		return
+	# Chain-link panels at native size (scaling would scale their colliders too): the last one butts
+	# against the run's end, overlapping the one before, pushed back a little so the wire doesn't flicker.
+	var w: float = _tuning.fence_panel_w
+	var start: Vector3 = base + along * (-length_m * 0.5)
+	var n: int = maxi(1, ceili(run_len / w - 0.05))
+	for i in n:
+		var c: float = minf(w * (i + 0.5), run_len - w * 0.5)
+		var push: Vector3 = basis.z * (0.02 if i == n - 1 and n > 1 else 0.0)
+		_chunk_props.get_or_add(_building, []).append({"scene": _tuning.fence_scene,
+			"xform": Transform3D(basis, start + along * c + push)})
 
 
 ## A landing per upper floor on the back wall (at its floor level, flush and level with the wall,
