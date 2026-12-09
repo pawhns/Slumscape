@@ -50,8 +50,16 @@ func at(p: Vector2) -> Array:
 		var g: Vector4 = f[1]
 		# The next piece of the same straight street, or the far side of the street, is no corner.
 		if absf(first.x * g.x + first.y * g.y) < SAME_LINE_DOT:
-			return [first, g]
+			# The shader picks the nearer of the two per pixel, so order doesn't matter to it, but the
+			# frames are interpolated across each triangle: vertices either side of the bisector must
+			# hand over the pair in the same order, or a corner smears into streaks.
+			return [first, g] if _key(first) < _key(g) else [g, first]
 	return [first, Vector4.ZERO]
+
+
+## A stable sort key for a frame, the same at every point that sees it.
+func _key(f: Vector4) -> float:
+	return snappedf(atan2(f.y, f.x), 0.001) * 1e6 + f.z
 
 
 func _chunk(p: Vector2) -> Vector2i:

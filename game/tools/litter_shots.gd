@@ -48,6 +48,7 @@ func _run() -> void:
 		var back := Vector3.FORWARD.rotated(Vector3.UP, rng.randf() * TAU) * 3.0
 		cam.global_position = t + back + Vector3(0.0, 1.7, 0.0)
 		cam.look_at(t)
+		print("panel ", i, " looks at ", t)
 		await create_timer(3.0 if i == 0 else 0.6).timeout
 		var f: Image = root.get_texture().get_image()
 		f.resize(PANEL.x, PANEL.y, Image.INTERPOLATE_NEAREST)
