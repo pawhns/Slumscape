@@ -19,6 +19,7 @@ uniform sampler2D gutter_tex_2 : source_color, filter_nearest_mipmap, repeat_ena
 uniform sampler2D yard_dirt_tex : source_color, filter_nearest_mipmap, repeat_enable;
 uniform sampler2D yard_grass_tex : source_color, filter_nearest_mipmap, repeat_enable;
 uniform sampler2D yard_pad_tex : source_color, filter_nearest_mipmap, repeat_enable;
+uniform sampler2D rust_tex : source_color, filter_nearest_mipmap, repeat_enable; // fire escapes and their ladders
 uniform sampler2D concrete_tex : source_color, filter_nearest_mipmap, repeat_enable;
 uniform sampler2D roof_tex : source_color, filter_nearest_mipmap, repeat_enable;
 uniform sampler2D wall_brick_red : source_color, filter_nearest_mipmap, repeat_enable;
@@ -112,12 +113,16 @@ float drain_d(float along) {
 // Near a corner or a bend they also carry the other street piece's; each pixel follows the nearer
 // curb, and where the two are equally near a joint runs along the bisector, as on a real corner.
 // seam_dir: the direction across the joint toward it, in world xz (zero away from corners).
-vec3 walk_uv(vec2 dir, vec2 off, out vec2 seam_dir, out vec2 walk_n) {
+// key: the chosen street's offsets, so a pixel's texture variant follows the street it is laid
+// along, not whichever street was nearest its triangle's centre (that flipped per triangle at
+// corners, a sawtooth of two textures).
+vec3 walk_uv(vec2 dir, vec2 off, out vec2 seam_dir, out vec2 walk_n, out vec2 key) {
 	vec2 p = world_pos.xz;
 	vec2 uv = vec2(dot(p, dir) - off.x, dot(p, vec2(-dir.y, dir.x)) - off.y);
 	float seam = 1e6;
 	seam_dir = vec2(0.0);
 	walk_n = vec2(-dir.y, dir.x);
+	key = off;
 	if (dot(walk_other.xy, walk_other.xy) > 0.5) {
 		vec2 d2 = walk_other.xy;
 		vec2 n1 = vec2(-dir.y, dir.x);
@@ -128,7 +133,7 @@ vec3 walk_uv(vec2 dir, vec2 off, out vec2 seam_dir, out vec2 walk_n) {
 		float s = uv.y - uv2.y;
 		seam = abs(s) / k;
 		seam_dir = -sign(s) * (n1 - n2) / k;
-		if (uv2.y < uv.y) { uv = uv2; walk_n = n2; }
+		if (uv2.y < uv.y) { uv = uv2; walk_n = n2; key = walk_other.zw; }
 	}
 	return vec3(uv / sidewalk_tile_m, seam);
 }
@@ -242,10 +247,11 @@ void fragment() {
 		if (abs(world_n.y) > 0.5) {
 			vec2 sd;
 			vec2 wn;
-			vec3 w = walk_uv(UV, UV2, sd, wn);
+			vec2 key;
+			vec3 w = walk_uv(UV, UV2, sd, wn, key);
 			float out_m = w.y * sidewalk_tile_m.y; // metres in from the curb's road edge
-			int walk_v = pick_variant(UV2, 0.0, 3);
-			int curb_v = pick_variant(UV2, 5.3, 2);
+			int walk_v = pick_variant(key, 0.0, 3);
+			int curb_v = pick_variant(key, 5.3, 2);
 			c = sidewalk_sample(walk_v, w.xy);
 			// The curb is its own piece: a strip of smoother, sun-polished concrete along the road
 			// edge, a joint between it and the slabs, and a rounded arris falling to the road.
@@ -303,6 +309,8 @@ void fragment() {
 		c *= shade;
 	} else if (id == 3) {
 		c = paving_shade * (abs(world_n.y) > 0.5 ? texture(curb_tex, project(small_tile_m)).rgb : texture(concrete_tex, project(tile_m)).rgb) * shade;
+	} else if (id == 7) {
+		c = texture(rust_tex, project(small_tile_m)).rgb * shade;
 	} else if (id == 5) {
 		c = vec3(0.1);
 		EMISSION = lamp_glow * 3.0 * practical_glow * step(world_n.y, -0.5); // the bulb faces down

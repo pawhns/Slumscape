@@ -12,11 +12,20 @@ two faces built for it (manually UV'd 0..1, never touched by cube_project) -- na
 
 Usage: python author_props.py   (writes into game/assets/textures/props_src)
 """
+import json
 import os
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
+import texel  # same dir: tools/texture_bake/texel.py
+
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'game', 'assets', 'textures', 'props_src')
+
+# Native px/m per texture, measured in Blender from each prop's UVs (see texel.json's own
+# comment history / PROGRESS.md): anything over texel.MAX_PX_PER_M gets pixelated down to match
+# the world's 64 px/m projection, so small props don't read sharper than the walls beside them.
+_TEXEL_PATH = os.path.join(OUT, 'texel.json')
+_NATIVE_PX_PER_M = json.load(open(_TEXEL_PATH)) if os.path.exists(_TEXEL_PATH) else {}
 
 
 def save(name: str, rgb: np.ndarray, alpha=None) -> None:
@@ -26,6 +35,17 @@ def save(name: str, rgb: np.ndarray, alpha=None) -> None:
     else:
         rgba = np.concatenate([np.clip(rgb, 0, 255), np.clip(alpha, 0, 255)[..., None]], -1)
         img = Image.fromarray(rgba.astype(np.uint8), 'RGBA')
+    native = _NATIVE_PX_PER_M.get(name)
+    if native and native > texel.MAX_PX_PER_M:
+        colors = 6 + abs(hash(name)) % 3  # 6-8, deterministic per texture
+        scale = texel.MAX_PX_PER_M / native
+        img = texel.chunky(img, img.width * scale, img.height * scale, colors=colors)
+        # chunky()'s own floor (9) sits close enough to style_check's 0.03 black floor that
+        # print_bake's grime/AO can push a texture under it; a little extra headroom here,
+        # after chunky, keeps that from happening without touching texel.py itself.
+        arr = np.array(img)
+        arr[..., :3] = np.clip(arr[..., :3], 20, None)
+        img = Image.fromarray(arr, img.mode)
     img.save(os.path.join(OUT, name))
 
 

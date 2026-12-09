@@ -12,6 +12,7 @@ const SURF_CONCRETE: int = 3
 const SURF_DETAIL: int = 4 ## keeps its own colour, takes grain from concrete (yards, gravel)
 const SURF_LAMP: int = 5 ## lamp heads: glow with practical_glow
 const SURF_GUTTER: int = 6 ## the concrete gutter pan along the curb (CurbMesher)
+const SURF_RUST: int = 7 ## painted steel gone to rust: fire escape landings and ladders
 const WALLS: Dictionary = {"brick_red": 10, "brick_brown": 11, "clapboard": 12, "concrete_block": 13, "motel_block": 14}
 
 const _FACES: Array = [

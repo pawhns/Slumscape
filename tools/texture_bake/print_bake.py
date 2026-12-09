@@ -15,6 +15,7 @@ import numpy as np
 from PIL import Image
 
 import style_check
+import texel
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..')
 GAME_SRC = os.path.join(ROOT, 'game', 'assets', 'textures', 'src')
@@ -97,3 +98,8 @@ if __name__ == '__main__':
     json.dump(manifest, open(os.path.join(a.out, MANIFEST), 'w'), indent=1, sort_keys=True)
     if any(m['style'] for m in manifest.values()):
         sys.exit('Some textures are off style; fix their sources (see above).')
+    sharp = texel.check_paper() + texel.check_props()
+    for q in sharp:
+        print('  TOO SHARP: ' + q)
+    if sharp:
+        sys.exit(f'Some textures are sharper than {texel.MAX_PX_PER_M:.0f} px/m; paint them down with texel.chunky.')

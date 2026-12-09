@@ -18,3 +18,4 @@ Started 2026-12-08 23:06. Developer asleep; working without input.
 - 07:27 All green: 89/89 GUT, test_streaming 3/3 three times, block routes ALL CHECKS PASSED. Committed street kit, props, fire escape hatches, wall paper and the streaming fixes.
 - 07:35 Route fences now chain-link (model tiled at native size). 89/89, routes pass. Committed.
 - 07:50 Pallet stack and AC unit models (props agent, one round) placed as the route kit step aids. Back yards fully modeled. 89/89, routes pass. Committed.
+- 10:57 Developer play-test fixes landed (texel cap, alley invisible walls, fence wire, rusted fire escapes with ladders at hatch edges, 2 m/s ladders, solid district cards, 360-line grid, sidewalk corner variant sawtooth). 89/89, routes pass.

@@ -22,7 +22,7 @@ extends RefCounted
 const SURF_ROUTE_KIT: StringName = &"route_kit" ## kept off the parsed navmesh (an elevated landing must not read as ground); "nav_obstruct" meta says which of these also carve a hole
 const RUNG_SPACING_M: float = 0.3
 const RAIL_T: float = 0.06 ## rail/rung box thickness
-const LADDER_COLOR: Color = Color(0.35, 0.37, 0.4) ## same flat colour as the landings
+const LADDER_COLOR: Color = Color(0.35, 0.37, 0.4) ## unused by the rust shader branch (surface 7 takes its texture), kept for the tag
 ## Keeps a whole back's items (and the nav obstructions they carve) inside one chunk's own bake,
 ## the same reason scripts/util/lamp_posts.gd keeps posts clear of a chunk seam: adjoining chunks'
 ## navmeshes are baked separately and merged at runtime, and obstruction edges landing right on
@@ -258,6 +258,7 @@ func _build_obstruct_zone(colliders: Array, item: Dictionary, layer: int) -> voi
 	var size := Vector3(along_span, item.height_m, item.depth_m)
 	var body: StaticBody3D = WorldMeshBuilder.make_collider(center, size, basis, layer, 0, SURF_ROUTE_KIT)
 	body.set_meta(&"nav_obstruct", true)
+	body.set_meta(&"nav_only", true) # steers the bake only; as a real body it walled off the alley
 	colliders.append(body)
 
 
@@ -325,7 +326,10 @@ func _build_fire_escape(st: SurfaceTool, colliders: Array, item: Dictionary, lay
 	var bay_w: float = item.bay_w
 	var basis: Basis = item.basis
 	var out: float = _tuning.landing_depth_m * 0.5
-	var ladder_out: Vector3 = base + normal * out
+	# Each ladder stands against the wall-side edge of its hatch, so the climber's body, not the
+	# ladder, fills the opening (a ladder up the hatch's middle leaves no room to pass).
+	var hatch_half_depth: float = minf(_tuning.hatch_depth_m, _tuning.landing_depth_m - 0.2) * 0.5
+	var ladder_out: Vector3 = base + normal * (out - hatch_half_depth)
 	var esc: Dictionary = layout(item.height_m, item.floors, item.ground_floor_h, item.upper_floor_h, _tuning)
 	var ladders: Array[Node3D] = []
 
@@ -375,7 +379,7 @@ func _build_landing(st: SurfaceTool, colliders: Array, center: Vector3, bay_w: f
 		if size.x <= 0.01 or size.z <= 0.01:
 			continue
 		var c: Vector3 = center + basis * Vector3((p[0] + p[1]) * 0.5, 0.0, (p[2] + p[3]) * 0.5)
-		WorldMeshBuilder.add_box(st, c, size, basis, WorldMeshBuilder.tagged(LADDER_COLOR, WorldMeshBuilder.SURF_DETAIL))
+		WorldMeshBuilder.add_box(st, c, size, basis, WorldMeshBuilder.tagged(LADDER_COLOR, WorldMeshBuilder.SURF_RUST))
 		var body: StaticBody3D = WorldMeshBuilder.make_collider(c, size, basis, layer, 0, SURF_ROUTE_KIT)
 		body.set_meta(&"nav_obstruct", false) # overhead: the ground below it stays walkable
 		colliders.append(body)
@@ -387,7 +391,7 @@ func _build_ladder(st: SurfaceTool, at: Vector3, bottom_h: float, top_h: float, 
 	var span: float = maxf(0.2, top_h - bottom_h)
 	var w: float = _tuning.ladder_w_m
 	var mid: Vector3 = at + Vector3.UP * (bottom_h + span * 0.5)
-	var color: Color = WorldMeshBuilder.tagged(LADDER_COLOR, WorldMeshBuilder.SURF_DETAIL)
+	var color: Color = WorldMeshBuilder.tagged(LADDER_COLOR, WorldMeshBuilder.SURF_RUST)
 	for side: float in [-1.0, 1.0]:
 		var rail_c: Vector3 = mid + basis.x * (side * (w * 0.5 - RAIL_T * 0.5))
 		WorldMeshBuilder.add_box(st, rail_c, Vector3(RAIL_T, span, RAIL_T), basis, color)

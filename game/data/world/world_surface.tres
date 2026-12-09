@@ -22,6 +22,7 @@
 [ext_resource type="Texture2D" path="res://assets/textures/yard_dirt.png" id="21_ydrt"]
 [ext_resource type="Texture2D" path="res://assets/textures/yard_dead_grass.png" id="22_ygrs"]
 [ext_resource type="Texture2D" path="res://assets/textures/yard_concrete_pad.png" id="23_ypad"]
+[ext_resource type="Texture2D" path="res://assets/textures/rusted_steel.png" id="24_rust"]
 
 [resource]
 render_priority = 0
@@ -39,6 +40,7 @@ shader_parameter/gutter_tex_2 = ExtResource("20_gtcb")
 shader_parameter/yard_dirt_tex = ExtResource("21_ydrt")
 shader_parameter/yard_grass_tex = ExtResource("22_ygrs")
 shader_parameter/yard_pad_tex = ExtResource("23_ypad")
+shader_parameter/rust_tex = ExtResource("24_rust")
 shader_parameter/concrete_tex = ExtResource("3_5nppp")
 shader_parameter/roof_tex = ExtResource("7_u36ov")
 shader_parameter/wall_brick_red = ExtResource("10_5g8vg")

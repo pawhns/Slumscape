@@ -9,7 +9,7 @@ const REPEAT_S: float = 90.0 ## the same district again within this long shows n
 const TOP_PX: float = 70.0 ## from the top of the screen, at 1080p
 ## The card is drawn on the same pixel grid as the world (print_run_post's retro_lines) with
 ## unsmoothed type, then scaled up with hard pixels, so it sits in the PS2 frame.
-const LINES: float = 448.0
+const LINES: float = 360.0
 const OUTLINE := Color(0.06, 0.05, 0.07) ## the dark outline and slab border on every card
 const TITLE_SHADER: Shader = preload("res://shaders/ui/card_title.gdshader")
 const SCREEN_SHADER: Shader = preload("res://shaders/ui/card_screen.gdshader")
@@ -19,6 +19,11 @@ var _box: VBoxContainer
 var _tween: Tween
 var _sub: SubViewport
 var _screen: TextureRect
+
+
+func _process(_delta: float) -> void:
+	if is_instance_valid(_box):
+		(_screen.material as ShaderMaterial).set_shader_parameter("fade", _box.modulate.a)
 
 
 func _ready() -> void:
@@ -62,7 +67,7 @@ func _on_district_entered(slug: StringName) -> void:
 func play(def: DistrictCardDef) -> void:
 	if _tween:
 		_tween.kill()
-	if _box:
+	if is_instance_valid(_box):
 		_box.queue_free()
 	var screen: Vector2 = get_viewport_rect().size
 	# Under a CanvasLayer the full-rect anchors can leave this at zero size; size it from the screen.
@@ -189,7 +194,7 @@ func _label(text: String, font: Font, size: int, color: Color, outline: Color, o
 ## district replaces these when the UI art pass comes (docs/IDEAS.md).
 func _font(names: PackedStringArray, italic: bool, weight: int) -> SystemFont:
 	var f := SystemFont.new()
-	f.font_weight = weight # bold holds up on a 448-line grid; thin script strokes break apart
+	f.font_weight = weight # bold holds up on a 360-line grid; thin script strokes break apart
 	f.font_names = names + PackedStringArray(["Arial"])
 	f.font_italic = italic
 	f.antialiasing = TextServer.FONT_ANTIALIASING_NONE # hard-edged type, like a PS2 bitmap font

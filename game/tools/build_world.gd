@@ -35,7 +35,8 @@ const SURFACE_TEXTURES: Dictionary = {"asphalt_tex": "asphalt_road", "sidewalk_t
 	"wall_block": "concrete_block", "wall_motel": "motel_block_painted", "window_tex": "window_frame", "door_tex": "door_wood",
 	"sidewalk_tex_1": "sidewalk_slab_1m", "sidewalk_tex_2": "sidewalk_slab_patched", "curb_tex_1": "curb_granite",
 	"curb_side_tex_1": "curb_side_painted", "gutter_tex_1": "gutter_dark", "gutter_tex_2": "gutter_cobble",
-	"yard_dirt_tex": "yard_dirt", "yard_grass_tex": "yard_dead_grass", "yard_pad_tex": "yard_concrete_pad"}
+	"yard_dirt_tex": "yard_dirt", "yard_grass_tex": "yard_dead_grass", "yard_pad_tex": "yard_concrete_pad",
+	"rust_tex": "rusted_steel"}
 const DECAL_MATERIAL_PATH: String = "res://data/world/grime_decals.tres"
 const GRAFFITI_MATERIAL_DIR: String = "res://data/world/graffiti/"
 const PAPER_MATERIAL_DIR: String = "res://data/world/paper/"
@@ -683,7 +684,10 @@ func _build_chunk(ix: int, iz: int, chunk_ox: float, chunk_oz: float, cs: float,
 		chunk_root.remove_child(t)
 		t.free()
 	for b: StaticBody3D in masses:
-		collision_root.add_child(b)
+		if b.get_meta(&"nav_only", false):
+			b.free()
+		else:
+			collision_root.add_child(b)
 	nav_baked = navmesh.get_vertices().size() > 0
 	self.root.remove_child(chunk_root)
 

@@ -673,6 +673,28 @@ def concrete_pad_cracked(rng: np.random.Generator):
 # ---------------------------------------------------------------------------
 # write all textures
 # ---------------------------------------------------------------------------
+# ---------------------------------------------------------------------------
+# Fire escape steel: 128x128, old black-green paint over steel, rust in flat blotches where the
+# paint has gone, rust bleeding downward in streaks, a few chipped highlights. Bold flat blocks.
+# ---------------------------------------------------------------------------
+def rusted_steel(rng: np.random.Generator):
+    size = 128
+    paint = np.array([46, 52, 46], float)
+    rust = np.array([118, 64, 36], float)
+    rust_dark = np.array([78, 44, 28], float)
+    rgb = np.tile(paint, (size, size, 1)) + jitter(rng, (size, size, 1), 6)
+    blot = tile_noise(rng, size, 6) + 0.5 * tile_noise(rng, size, 16)
+    rgb[blot > 0.55] = rust_dark
+    rgb[blot > 0.75] = rust
+    # streaks: rust running down from the blotches (v grows downward), a few px wide, wrapping
+    streak = tile_noise(rng, (size, size), (2, 24))
+    rgb[(streak > 0.55) & (blot > 0.1)] = rust_dark
+    yy, xx = grid(size)
+    chips = tile_noise(rng, size, 32) > 0.82
+    rgb[chips & (blot < 0.3)] = paint + 38
+    return rgb
+
+
 def main():
     os.makedirs(OUT, exist_ok=True)
 
@@ -701,6 +723,7 @@ def main():
     save('yard_dirt.png', yard_dirt(np.random.default_rng(21)))
     save('yard_dead_grass.png', dead_grass(np.random.default_rng(22)))
     save('yard_concrete_pad.png', concrete_pad_cracked(np.random.default_rng(23)))
+    save('rusted_steel.png', rusted_steel(np.random.default_rng(24))) # fire escapes, ladders
 
     print(f'wrote {len(os.listdir(OUT))} textures to {OUT}')
 

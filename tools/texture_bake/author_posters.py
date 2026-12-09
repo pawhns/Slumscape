@@ -18,6 +18,8 @@ import json
 import hashlib
 
 import numpy as np
+
+import texel
 from PIL import Image, ImageDraw, ImageFont
 
 from author_base import OUT
@@ -324,17 +326,22 @@ def main():
             torn = crng.random() < 0.35
             if torn:
                 img = tear_edge(img, crng)
+            wj = round(float(w_m * crng.uniform(0.92, 1.08)), 3)
+            hj = round(float(h_m * crng.uniform(0.92, 1.08)), 3)
+            # Drawn sharp, then painted down to the world's texel density (texel.py) so a flyer is
+            # no crisper than the wall it's taped to: a blocky headline, the small print a texture.
+            img = texel.chunky(img, wj * texel.MAX_PX_PER_M, hj * texel.MAX_PX_PER_M, colors=6)
             arr = np.array(img)
             h = hashlib.md5(arr.tobytes()).hexdigest()
-            # a duplicate render (same kind, same seed roll) gets a tiny jitter so pieces never repeat pixel-for-pixel
-            if h in all_hashes:
-                arr[0, 0, 0] = (int(arr[0, 0, 0]) + cell_i) % 256
+            # a duplicate render (same kind, same seed roll) gets a tiny shift so pieces never repeat pixel-for-pixel
+            k = 0
+            while h in all_hashes:
+                k += 1
+                arr[:, :, 0] = np.array(img)[:, :, 0] ^ k # the whole piece, so its blocks stay whole (texel.py counts them)
                 h = hashlib.md5(arr.tobytes()).hexdigest()
             all_hashes.add(h)
             r, c = divmod(slot, GRID)
             sheet[r * CELL:(r + 1) * CELL, c * CELL:(c + 1) * CELL, :] = arr
-            wj = round(float(w_m * crng.uniform(0.92, 1.08)), 3)
-            hj = round(float(h_m * crng.uniform(0.92, 1.08)), 3)
             cells.append({"row": r, "col": c, "kind": kind, "text": text,
                           "width_m": wj, "height_m": hj, "faded": bool(faded), "torn": bool(torn)})
         name = f"paper_atlas_{atlas_idx:02d}.png"

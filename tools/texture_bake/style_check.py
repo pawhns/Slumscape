@@ -13,7 +13,7 @@ INK_COVER = (0.01, 0.60)      # share of texels solidly inked: below, edges too 
 VALUE_RANGE = (0.03, 0.95)    # 1st and 99th luminance percentiles: no pure black or white
 MAX_SATURATION = 0.55         # mean saturation of the bake: muted, like the concepts
 SEAM_RATIO = 1.25             # step across the wrap vs the sharpest step inside: above, it shows a seam
-ONE_OFF = ('window', 'door', 'sign', 'poster', 'decal')  # single pieces, not tiled
+ONE_OFF = ('window', 'door', 'sign', 'poster', 'paper', 'decal')  # single pieces, not tiled
 STRIPS = ('curb_side',)  # tile along only: the curb face spans the texture's height once
 
 

@@ -24,7 +24,7 @@ uniform vec3 highlight_tone = vec3(1.01, 1.00, 0.98);
 uniform float saturation = 1.05;
 uniform float grain_amount = 0.0;        // no film grain: it tires the eye over hours (Clean PS2, 2026-12-08)
 uniform float vignette = 0.08;
-uniform float retro_lines = 448.0;       // > 0: the frame is drawn on a grid this many pixels tall (448 is PS2, the developer's pick), hard pixels, UI untouched; 0 is off
+uniform float retro_lines = 360.0;       // > 0: the frame is drawn on a grid this many pixels tall (360, the developer's pick after play, 2026-12-09; was 448), hard pixels, UI untouched; 0 is off
 uniform float banding = 0.0;              // PS2-ish colour steps; 0 disables (off since Clean PS2)
 
 void vertex() { POSITION = vec4(VERTEX.xy, 1.0, 1.0); }

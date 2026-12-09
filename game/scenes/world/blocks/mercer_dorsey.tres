@@ -10,10 +10,10 @@ routes = Array[Dictionary]([{
 "name": "mercer_dorsey_chase_loop",
 "waypoints": [{
 "how": "start",
-"pos": Vector3(2317, 1.2999992, 883.5)
+"pos": Vector3(2317, 0.14999771, 883.5)
 }, {
 "how": "walk",
-"pos": Vector3(2318, 1.2999992, 882)
+"pos": Vector3(2318, 0.14999771, 882)
 }, {
 "how": "walk",
 "pos": Vector3(2380.1719, 0.14999771, 870.3519)
@@ -37,7 +37,7 @@ routes = Array[Dictionary]([{
 "pos": Vector3(2214, 0.14999771, 835.2)
 }, {
 "how": "walk",
-"pos": Vector3(2317, 1.2999992, 883.5)
+"pos": Vector3(2317, 0.14999771, 883.5)
 }]
 }, {
 "kind": "roof_route",

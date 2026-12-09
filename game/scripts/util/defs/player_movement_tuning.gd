@@ -8,7 +8,7 @@ extends Resource
 @export var walk_speed: float = 1.8
 @export var jog_speed: float = 3.6
 @export var sprint_speed: float = 6.0
-@export var ladder_speed: float = 1.0
+@export var ladder_speed: float = 2.0
 @export var swim_speed: float = 1.2
 @export var accel_time: float = 0.15 ## 0 to jog
 @export var sprint_stop_time: float = 0.3

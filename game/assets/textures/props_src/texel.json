@@ -1,0 +1,20 @@
+{
+  "prop_hydrant_a.png": 123.1,
+  "prop_hydrant_a_decal.png": 125.8,
+  "prop_dumpster_a.png": 122.4,
+  "prop_dumpster_a_decal.png": 385.1,
+  "prop_dumpster_a_decal2.png": 128.0,
+  "prop_trashcan_a.png": 131.6,
+  "prop_newsbox_a.png": 128.0,
+  "prop_newsbox_a_decal.png": 580.6,
+  "prop_newsbox_a_decal2.png": 367.2,
+  "prop_mailbox_a.png": 126.5,
+  "prop_mailbox_a_decal.png": 322.7,
+  "prop_mailbox_a_decal2.png": 252.6,
+  "prop_bench_a.png": 127.8,
+  "prop_bench_a_decal.png": 153.0,
+  "prop_fence_chainlink_a.png": 200.5,
+  "prop_pallet_stack_a.png": 128.0,
+  "prop_ac_unit_a.png": 128.0,
+  "prop_ac_unit_a_decal.png": 197.5
+}

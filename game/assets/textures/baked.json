@@ -155,68 +155,73 @@
   "style": []
  },
  "paper_atlas_00.png": {
-  "md5": "3d194c4f3a2450a6dc50cc0d737904d5",
+  "md5": "161f0ae476e1bb761a0495b5920cc96f",
   "preset": "default",
   "style": []
  },
  "paper_atlas_01.png": {
-  "md5": "2fed3c52fb7c82d1394a406170831a52",
+  "md5": "01ef4a09920bec5dbe180079a9e1dd17",
   "preset": "default",
   "style": []
  },
  "paper_atlas_02.png": {
-  "md5": "65356fafaf1e508ad4e465bc10eb2532",
+  "md5": "8b5668780df2598228eaa1a532d06175",
   "preset": "default",
   "style": []
  },
  "paper_atlas_03.png": {
-  "md5": "5ac4f3c121c177305f142c4c5fa889e8",
+  "md5": "979d08fd55f09caf9561cbccc12bedd0",
   "preset": "default",
   "style": []
  },
  "paper_atlas_04.png": {
-  "md5": "5d1fd281bd0c4de45bc1d33ac1ac4d73",
+  "md5": "577d4a1660c268d3ba46c910d2a2a622",
   "preset": "default",
   "style": []
  },
  "paper_atlas_05.png": {
-  "md5": "f796f507c373ca5f40240f7374acd007",
+  "md5": "05d70d0ccec8311b9aa7df8e83a8898f",
   "preset": "default",
   "style": []
  },
  "paper_atlas_06.png": {
-  "md5": "ba2c008a007009c5784b671e10bdfff9",
+  "md5": "0a1fdf3a310a9f0c1ddf42394dc2e472",
   "preset": "default",
   "style": []
  },
  "paper_atlas_07.png": {
-  "md5": "dd3faf72bdbb874236b720ca70789f77",
+  "md5": "1ce39be196d5e041c10b86057b8c6221",
   "preset": "default",
   "style": []
  },
  "paper_atlas_08.png": {
-  "md5": "f0506698fa08bbba682c397ce50eb094",
+  "md5": "5fb99b3ed0ebc73e9da709a5c4b78ab9",
   "preset": "default",
   "style": []
  },
  "paper_atlas_09.png": {
-  "md5": "7ca61ec0f2e4f539cc5e5accef615037",
+  "md5": "53dbdd1622a967d3e1d5d700cc97f56d",
   "preset": "default",
   "style": []
  },
  "paper_atlas_10.png": {
-  "md5": "ba848c26f28bf60d2efea793a4d4107f",
+  "md5": "dad72eba4d0c86a6139cd995a92125e0",
   "preset": "default",
   "style": []
  },
  "paper_atlas_11.png": {
-  "md5": "addccea02bab59abe12bc6702af6b69c",
+  "md5": "0395be0adcd92e7cf24240dc344f6e2f",
   "preset": "default",
   "style": []
  },
  "roof_tar.png": {
   "md5": "3c1e070a146272a8ea8d56aeaa1566d7",
   "preset": "default",
+  "style": []
+ },
+ "rusted_steel.png": {
+  "md5": "e2d35cf58f54c38588c6c613e7dced89",
+  "preset": "clothing",
   "style": []
  },
  "sidewalk_slab.png": {

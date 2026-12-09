@@ -14,7 +14,7 @@ All speeds are tuning values in `data/tuning/player_movement.tres`.
 | Walk | 1.8 | 3 | Default when holding a carried object with two hands |
 | Jog | 3.6 | 8 | Default movement |
 | Sprint | 6.0 | 15 | Drains stamina; impossible while carrying two-handed |
-| Ladder climb | 1.0 vertical | 4 | |
+| Ladder climb | 2.0 vertical | 4 | Raised from 1.0 after play (2026-12-09): a floor of fire escape takes under 2 s |
 | Swim | 1.2 | 6 | Only in the harbor; cold water drains stamina fast |
 
 - **Acceleration:** 0 to jog in 0.15 s; stopping from sprint takes 0.3 s. Movement should feel weighty but never floaty.
