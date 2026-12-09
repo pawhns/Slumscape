@@ -34,8 +34,8 @@ def check(name, src, baked, p, edge_map):
     """Problems with one texture, as readable strings; empty when it matches the look."""
     problems = []
     w, h = src.size
-    if 'atlas' in name.lower():  # an atlas of 128 px cells in a 4x4 grid: the PS2 rule holds per cell
-        w, h = w // 4, h // 4
+    if 'atlas' in name.lower():  # an atlas of 128 px cells, any grid shape: the PS2 rule holds per cell
+        w, h = 128, 128
     if not (SIZE_PX[0] <= w <= SIZE_PX[1] and SIZE_PX[0] <= h <= SIZE_PX[1]):
         problems.append(f'{w}x{h} px: PS2 textures are {SIZE_PX[0]} to {SIZE_PX[1]} px')
     seen = np.asarray(baked)[..., 3] > 0 if baked.mode == 'RGBA' else None

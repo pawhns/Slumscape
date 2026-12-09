@@ -96,11 +96,21 @@ extends Resource
 @export var decal_seed: int = 3301
 @export var sidewalk_m: float = 3.5 ## curb to building line, as streets_v2.py lays it
 @export var oil_step_m: Vector2 = Vector2(3.0, 9.0) ## min and max gap between oil drips in a lane
-@export var walk_step_m: Vector2 = Vector2(4.0, 11.0) ## min and max gap between sidewalk stains or litter
-@export var litter_share: float = 0.35 ## of the sidewalk-side pieces, how many are gutter litter
+## min and max gap between sidewalk stains or litter pieces; tightened from 4-11 m, then 3-9 m, for HOOD-style
+## street clutter (developer call, 2026-12-08; see 10_art_direction.md Grime decal kit).
+@export var walk_step_m: Vector2 = Vector2(1.5, 4.5)
+@export var litter_share: float = 0.6 ## of the sidewalk pieces, how many are litter (the rest are stains)
+@export var gutter_step_m: Vector2 = Vector2(2.0, 6.0) ## min and max gap between litter in the gutter
+@export var litter_pile_share: float = 0.25 ## how often two or three pieces land together
 @export var oil_size_m: Vector2 = Vector2(0.9, 1.8) ## across, along
 @export var stain_size_m: Vector2 = Vector2(1.8, 1.8)
-@export var litter_size_m: Vector2 = Vector2(1.0, 1.0)
+@export var litter_size_m: Vector2 = Vector2(1.5, 1.5) ## the atlas cell; a piece fills about a third of it
+## Relative pick weight per litter kind (GrimeDecals.KIND_INFO has the full list and where each lands).
+@export var litter_kind_weights: Dictionary = {
+	"wrapper": 1.0, "flyer": 0.8, "newspaper": 0.6, "cardboard": 0.5, "cup": 0.9, "butts": 1.1,
+}
+@export var corner_zone_m: float = 4.0 ## within this of a junction counts as "near the corner"
+@export var litter_corner_boost: float = 2.5 ## cup/butts weight multiplier in the corner zone
 
 @export_group("Graffiti")
 @export var graffiti_seed: int = 2003

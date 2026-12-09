@@ -230,10 +230,10 @@ def sidewalk(rng: np.random.Generator, variant: int = 0):
     jd = jx
     creep = np.clip(1 - jd / 4.0, 0, 1) ** 1.5 * (0.6 + 0.4 * (tile_noise(rng, (h, w), (16, 32)) + 1) / 2)
     rgb -= (creep * 20)[..., None]
-    rgb[jx < 1.0] = base - 100
+    rgb[jx < 1.0] = base * 0.45
     chip = (jd < 2.0) & (tile_noise(rng, (h, w), (32, 64)) > 0.75)
-    rgb[chip] = base - 100
-    crack_rgb = base - 98
+    rgb[chip] = base * 0.5
+    crack_rgb = base * 0.6  # Clean PS2: a dark grey crack, never a black ink stroke
 
     def crack_across(x0, length):
         # a crack that runs across the slab, the way slabs settle and break, wandering a little
@@ -256,7 +256,7 @@ def sidewalk(rng: np.random.Generator, variant: int = 0):
             ink_points(rgb, jagged_crack(rng, y0, x0, rng.uniform(8, 14), w, 0.2), crack_rgb)
     # one old crack sealed with tar, running across
     tc = (rc + 2) % n_slabs
-    ink_points(rgb, crack_across(tc * slab + rng.uniform(14, slab - 14), walk - 4), np.array([32, 31, 32], float))
+    ink_points(rgb, crack_across(tc * slab + rng.uniform(14, slab - 14), walk - 4), base * 0.5)
     # spalls: shallow pits where the surface flaked off
     for _ in range(3):
         cy, cx = rng.integers(6, walk - 6), rng.integers(0, w)
@@ -270,7 +270,7 @@ def sidewalk(rng: np.random.Generator, variant: int = 0):
         y = int(min(abs(rng.normal(0, 0.3)), 0.95) * walk)
         x = rng.integers(0, w)
         d = wrap_dist(yy, xx, y, x, (h, w))
-        rgb[d < rng.uniform(0.8, 1.5)] = np.array([56, 55, 57]) + rng.uniform(-6, 10)
+        rgb[d < rng.uniform(0.8, 1.5)] = base * 0.7 + rng.uniform(-6, 6)  # old gum, flattened grey
     # stains: soft blots, more toward the curb
     for _ in range(6):
         cy = int(abs(rng.normal(0, 0.35)) * walk) % walk
@@ -296,7 +296,7 @@ def _sidewalk_1m(rng: np.random.Generator):
     jx = np.minimum(xx % slab, slab - xx % slab)
     jy = np.minimum(yy % slab, slab - yy % slab)
     joint = (jx < 1) | (jy < 1)
-    rgb[joint] = base - 95
+    rgb[joint] = base * 0.45
     # a worn path and curb grime, same shape as the 2m variant but gentler (newer-looking slabs)
     v = yy / h
     across = -10 * np.clip(1 - v / 0.1, 0, 1) ** 1.5 + 5 * np.exp(-((v - 0.5) / 0.22) ** 2)
@@ -313,7 +313,7 @@ def _sidewalk_patched(rng: np.random.Generator):
     rgb += jitter(rng, (h, w, 1), 9)
     rgb += (tile_noise(rng, (h, w), (4, 6)) * 9 + tile_noise(rng, (h, w), (16, 24)) * 4)[..., None]
     jx = np.abs(xx - np.round(xx / slab) * slab)
-    rgb[jx < 1.5] = base - 90
+    rgb[jx < 1.5] = base * 0.55  # tooled joint, dark grey
     sp = rng.random((h, w))
     rgb[sp < 0.1] -= 16
     rgb[sp > 0.92] += 9
@@ -321,14 +321,14 @@ def _sidewalk_patched(rng: np.random.Generator):
     for _ in range(6):
         y0, x0 = int(rng.integers(0, h)), int(rng.integers(0, w))
         pts = jagged_crack(rng, y0, x0, rng.uniform(16, 40), w, 0.35)
-        ink_points(rgb, pts, base - 90)
+        ink_points(rgb, pts, base * 0.6)
     # one newer patch: a brighter, cleaner rectangle poured in later
     py, px, ph, pw = int(rng.integers(10, h - 40)), int(rng.integers(20, w - 70)), rng.integers(28, 40), rng.integers(40, 64)
     dy, dx = (yy - py) % h, (xx - px) % w
     patch = (dy < ph) & (dx < pw)
     rim = patch & ((dy < 2) | (dy >= ph - 2) | (dx < 2) | (dx >= pw - 2))
     rgb[patch] = np.array([148, 149, 147]) + jitter(rng, np.count_nonzero(patch), 6)[:, None]
-    rgb[rim] = base - 70
+    rgb[rim] = base * 0.82  # the seam round the newer pour
     return rgb
 
 
@@ -346,8 +346,7 @@ def asphalt(rng: np.random.Generator, with_lane: bool):
     rgb[fleck > 0.985] += np.array([-6, -2, 10])   # blue-grey chips
     rgb[fleck < 0.012] += np.array([-4, 6, -6])     # faint green/mossy flecks
     # a couple of darker patch rectangles (repair patches), tiled safely by using wrap indices.
-    # flat fill + a 2px-hard rim right at the real edge (edge threshold needs a step; the
-    # gentle multiply alone softens away under the bake's box blur)
+    # Clean PS2: a slightly darker fill with a tar-sealed seam all round, grey not black.
     yy, xx = grid(size)
     patches = []
     for i in range(2):
@@ -357,20 +356,16 @@ def asphalt(rng: np.random.Generator, with_lane: bool):
         dy = (yy - py) % size
         dx = (xx - px) % size
         inside = (dy < ph) & (dx < pw)
-        # top/bottom seam only (not a full rectangle outline, so it reads as a repave seam
-        # rather than a drawn box); a flat step, since the gentle multiply alone softens away
-        # under the bake's box blur. Kept just over the detection threshold (measured directly
-        # against print_bake.bake). Dark, like tar-filled seams in the concepts.
-        rim = inside & ((dy < 2) | (dy >= ph - 2))
-        rgb[inside] *= 0.85
-        rgb[rim] = base * 0.15
+        rim = inside & ((dy < 2) | (dy >= ph - 2) | (dx < 2) | (dx >= pw - 2))
+        rgb[inside] *= 0.88
+        rgb[rim] = base * 0.62
     # 2-3 short jagged cracks (0.3-1.5m, random walk, not a long drawn line); plus a little
     # ravelling (scattered broken-edge speckle) right next to the patch seams
     for _ in range(int(rng.integers(3, 5))):
         y0, x0 = int(rng.integers(0, size)), int(rng.integers(0, size))
         length = rng.uniform(30, 96)  # 0.3 to 1.5m at 64px/m
         pts = jagged_crack(rng, y0, x0, length, size, fork_chance=0.25)
-        ink_points(rgb, pts, base * 0.15)
+        ink_points(rgb, pts, base * 0.5)  # tar-filled, dark grey: no ink outlines in Clean PS2
     for py, px, ph, pw in patches:
         for _ in range(int(rng.integers(12, 20))):
             side = rng.integers(0, 2)
@@ -378,7 +373,7 @@ def asphalt(rng: np.random.Generator, with_lane: bool):
             x0 = (px + int(rng.integers(0, pw))) % size
             yy0 = (y0 + int(rng.integers(-2, 3))) % size
             xx0 = (x0 + int(rng.integers(-2, 3))) % size
-            ink_points(rgb, [(yy0, xx0)], base * 0.15)  # 2x2 blob: a lone pixel softens away under the blur
+            ink_points(rgb, [(yy0, xx0)], base * 0.7)  # ravelled chips along the seam
     if with_lane:
         # one 2m dash centered vertically per 4m tile -> dash rows [64,192), gap elsewhere
         dash_w = 10
@@ -409,7 +404,7 @@ def curb(rng: np.random.Generator, variant: int = 0):
     yy, xx = grid(size)
     # expansion joint: flat, hard-edged band (2px) so the bake's Sobel step catches it
     joint = (xx % 64 < 2)
-    rgb[joint] = base - 100
+    rgb[joint] = base * 0.45
     for i in range(5):
         cy, cx = rng.integers(0, size), rng.integers(0, size)
         dy = np.minimum(np.abs(yy - cy), size - np.abs(yy - cy))
@@ -418,7 +413,7 @@ def curb(rng: np.random.Generator, variant: int = 0):
         chip = np.hypot(dy, dx) < r
         rim = (np.hypot(dy, dx) >= r) & (np.hypot(dy, dx) < r + 1.5)
         rgb[chip] *= 0.85
-        rgb[rim] = base - 90  # flat rim shadow: clear step at the chip's real edge
+        rgb[rim] = base * 0.65  # the chip's shadowed edge, grey not ink
     return rgb
 
 
@@ -665,7 +660,7 @@ def concrete_pad_cracked(rng: np.random.Generator):
     for _ in range(7):
         y0, x0 = int(rng.integers(0, size)), int(rng.integers(0, size))
         pts = jagged_crack(rng, y0, x0, rng.uniform(20, 48), size, 0.4)
-        colour = base - 70 if rng.random() < 0.6 else np.array([70, 82, 50], float)
+        colour = base * 0.65 if rng.random() < 0.6 else np.array([70, 82, 50], float)
         ink_points(rgb, pts, colour)
     # dark stains
     for _ in range(4):

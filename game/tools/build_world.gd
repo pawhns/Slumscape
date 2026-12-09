@@ -190,6 +190,7 @@ func _build() -> void:
 	_curbs.gutter_y_lip = ROAD_TOP_M + tuning.gutter_lip_m
 	_decals = GrimeDecals.new(field_meta.lines, tuning, Vector2(offset_x, offset_z),
 		func(x: float, z: float, want: String) -> float: return _surface_y(img, m_per_px, x, z, want, tuning, float(field_meta.building_line_m)))
+	print("decals: ", _decals.counts())
 	var route_tuning: RouteKitTuning = load("res://data/tuning/route_kit.tres")
 	_route = RoutePlacer.new(route_tuning, cs, Vector2(offset_x, offset_z),
 		func(x: float, z: float) -> float: return _lane_edge(Vector2(x, z)), _street_facing,

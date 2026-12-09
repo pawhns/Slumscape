@@ -1,11 +1,11 @@
 {
  "asphalt_lane.png": {
-  "md5": "adc18656f2d7576e09fa03604fe07d5c",
+  "md5": "044b6a91e27328ec7ebb37a2661bfd84",
   "preset": "asphalt",
   "style": []
  },
  "asphalt_road.png": {
-  "md5": "cb948501c7a959e0a2424cccd450b12f",
+  "md5": "0e8e12dec098c826786e268735aec78e",
   "preset": "asphalt",
   "style": []
  },
@@ -30,7 +30,7 @@
   "style": []
  },
  "curb_concrete.png": {
-  "md5": "5f0dcb9f48fa7c5e5e0de99879eaa16c",
+  "md5": "2917c411f08da27bb1b85dff2f72a3a2",
   "preset": "sidewalk",
   "style": []
  },
@@ -50,7 +50,7 @@
   "style": []
  },
  "decal_grime_atlas.png": {
-  "md5": "5230d6e53993ff7f4472b5a54abc558b",
+  "md5": "29a75cc8137244710e30597b19e55531",
   "preset": "default",
   "style": []
  },
@@ -160,17 +160,17 @@
   "style": []
  },
  "sidewalk_slab.png": {
-  "md5": "2b4da726a8f48adbb739c0e47d4bbaca",
+  "md5": "42b5302b658b3593379cc44f34af7d2b",
   "preset": "sidewalk",
   "style": []
  },
  "sidewalk_slab_1m.png": {
-  "md5": "3ef2e1a2b05a9f081bb497ec88912780",
+  "md5": "06bfe33006f1b09cdad5237d032b6bdc",
   "preset": "sidewalk",
   "style": []
  },
  "sidewalk_slab_patched.png": {
-  "md5": "25ae4c753d54fc9d7739aea30dea29e5",
+  "md5": "b81e643095f30ca67790144cf0753a14",
   "preset": "sidewalk",
   "style": []
  },
@@ -180,7 +180,7 @@
   "style": []
  },
  "yard_concrete_pad.png": {
-  "md5": "503d816f975e1e0efb7239b5f9d50c20",
+  "md5": "cadaa0929cb964b1cf0680dc8edb6ca7",
   "preset": "sidewalk",
   "style": []
  },
