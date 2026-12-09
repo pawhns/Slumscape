@@ -7,15 +7,33 @@ const CARD_DIR: String = "res://data/ui/district_cards/%s.tres" ## after dark, "
 const CYCLE: DayNightCycle = preload("res://data/tuning/day_night.tres") ## when night falls
 const REPEAT_S: float = 90.0 ## the same district again within this long shows nothing (border dithering)
 const TOP_PX: float = 70.0 ## from the top of the screen, at 1080p
+## The card is drawn on the same pixel grid as the world (print_run_post's retro_lines) with
+## unsmoothed type, then scaled up with hard pixels, so it sits in the PS2 frame.
+const LINES: float = 448.0
 
 var _last_shown: Dictionary = {} # slug -> msec
 var _box: VBoxContainer
 var _tween: Tween
+var _sub: SubViewport
+var _screen: TextureRect
 
 
 func _ready() -> void:
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_sub = SubViewport.new()
+	_sub.transparent_bg = true
+	_sub.disable_3d = true
+	_sub.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	add_child(_sub)
+	_screen = TextureRect.new()
+	_screen.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_screen.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_screen.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	_screen.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_screen.stretch_mode = TextureRect.STRETCH_SCALE
+	_screen.texture = _sub.get_texture()
+	add_child(_screen)
 	Events.district_entered.connect(_on_district_entered)
 
 
@@ -41,12 +59,18 @@ func play(def: DistrictCardDef) -> void:
 		_tween.kill()
 	if _box:
 		_box.queue_free()
-	var s: float = get_viewport_rect().size.y / 1080.0
+	var screen: Vector2 = get_viewport_rect().size
+	# Under a CanvasLayer the full-rect anchors can leave this at zero size; size it from the screen.
+	position = Vector2.ZERO
+	size = screen
+	_screen.size = screen
+	_sub.size = Vector2i(roundi(screen.x / screen.y * LINES), int(LINES))
+	var s: float = LINES / 1080.0
 	_box = _build(def, s)
-	add_child(_box)
+	_sub.add_child(_box)
 	var sz: Vector2 = _box.get_combined_minimum_size()
 	_box.size = sz
-	_box.position = Vector2((get_viewport_rect().size.x - sz.x) * 0.5, TOP_PX * s)
+	_box.position = Vector2((_sub.size.x - sz.x) * 0.5, TOP_PX * s)
 	_box.pivot_offset = sz * 0.5
 	_tween = create_tween()
 	match def.entrance:
@@ -86,7 +110,7 @@ func _build(def: DistrictCardDef, s: float) -> VBoxContainer:
 	box.alignment = BoxContainer.ALIGNMENT_CENTER
 	var body := _font(def.body_fonts, false)
 	if def.kicker != "":
-		box.add_child(_label(def.kicker.to_upper(), body, int(22 * s), def.accent, Color(0, 0, 0, 0), 0))
+		box.add_child(_label(def.kicker.to_upper(), body, int(36 * s), def.accent, Color(0, 0, 0, 0), 0))
 	var title := _label(def.title, _font(def.title_fonts, def.italic), int(def.title_size * s), def.ink, def.accent, int(4 * s))
 	# A soft drop shadow keeps pale type readable on a bright sky; neon gets a glow instead.
 	title.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.55))
@@ -141,4 +165,6 @@ func _font(names: PackedStringArray, italic: bool) -> SystemFont:
 	var f := SystemFont.new()
 	f.font_names = names + PackedStringArray(["Arial"])
 	f.font_italic = italic
+	f.antialiasing = TextServer.FONT_ANTIALIASING_NONE # hard-edged type, like a PS2 bitmap font
+	f.hinting = TextServer.HINTING_NONE
 	return f
