@@ -40,6 +40,8 @@ var _street_facing: Callable ## Vector3 -> true near a street/sidewalk: never pl
 ## ladders + the bin under the drop ladder) is clear of every OTHER building's mass/overhang.
 var _mass_clear: Callable
 var _by_chunk: Dictionary = {} ## Vector2i chunk -> Array[Dictionary] of placed items
+var _building: Vector2i ## the chunk build_chunk is filling
+var _chunk_props: Dictionary = {} ## Vector2i chunk -> Array of {scene, xform}: street kit models
 var counts: Dictionary = {"fire_escape": 0, "fire_escape_rejected": 0, "fence": 0, "dumpster": 0, "trash_can": 0, "ac_unit": 0, "pallet": 0}
 var first_fire_escape: Dictionary = {} ## for tools/look_compare.gd and data/world/route_kit_index.json
 ## Every anonymous rowhouse back wall in the launch area (lot_id, base, normal, along, length_m,
@@ -221,6 +223,7 @@ static func layout(height_m: float, floors: int, ground_floor_h: float, upper_fl
 ## Builds one chunk's offered items into st/colliders (StaticBody3D, surface SURF_ROUTE_KIT) and
 ## returns the ladder VolumeArea nodes to add under the chunk root (Area3D, no nav interaction).
 func build_chunk(ix: int, iz: int, st: SurfaceTool, colliders: Array, layer: int) -> Array[Node3D]:
+	_building = Vector2i(ix, iz)
 	var ladders: Array[Node3D] = []
 	for item: Dictionary in _by_chunk.get(Vector2i(ix, iz), []):
 		match item.kind:
@@ -229,9 +232,9 @@ func build_chunk(ix: int, iz: int, st: SurfaceTool, colliders: Array, layer: int
 			"fire_escape":
 				ladders.append_array(_build_fire_escape(st, colliders, item, layer))
 			"dumpster":
-				_box(st, colliders, item.pos, _tuning.dumpster_size, Color(0.3, 0.35, 0.3), layer, item.basis, false)
+				_prop_or_box(st, colliders, item.pos, _tuning.dumpster_size, Color(0.3, 0.35, 0.3), layer, item.basis, false, _tuning.dumpster_scene)
 			"trash_can":
-				_box(st, colliders, item.pos, _tuning.trash_can_size, Color(0.35, 0.33, 0.28), layer, item.basis, false)
+				_prop_or_box(st, colliders, item.pos, _tuning.trash_can_size, Color(0.35, 0.33, 0.28), layer, item.basis, false, _tuning.trash_can_scene)
 			"ac_unit":
 				_box(st, colliders, item.pos, _tuning.ac_unit_size, Color(0.55, 0.55, 0.58), layer, item.basis, false)
 			"pallet":
@@ -258,9 +261,26 @@ func _build_obstruct_zone(colliders: Array, item: Dictionary, layer: int) -> voi
 	colliders.append(body)
 
 
+## The street kit model where there is one, else the whitebox box; the route collider either way.
+func _prop_or_box(st: SurfaceTool, colliders: Array, pos: Vector3, size: Vector3, color: Color, layer: int, basis: Basis, obstructs: bool, scene: String) -> void:
+	if scene.is_empty() or not ResourceLoader.exists(scene):
+		_box(st, colliders, pos, size, color, layer, basis, obstructs)
+		return
+	_box(null, colliders, pos, size, color, layer, basis, obstructs)
+	# Filed under the chunk being built (its geometry and collider live there too), so a bin just
+	# over a chunk border still gets drawn.
+	_chunk_props.get_or_add(_building, []).append({"scene": scene, "xform": Transform3D(basis, pos)})
+
+
+## Model instances for this chunk ({scene, xform}), added by build_world after the nav bake.
+func chunk_props(ix: int, iz: int) -> Array:
+	return _chunk_props.get(Vector2i(ix, iz), [])
+
+
 func _box(st: SurfaceTool, colliders: Array, pos: Vector3, size: Vector3, color: Color, layer: int, basis: Basis, obstructs: bool) -> void:
 	var center: Vector3 = pos + Vector3.UP * size.y * 0.5
-	WorldMeshBuilder.add_box(st, center, size, basis, WorldMeshBuilder.tagged(color, WorldMeshBuilder.SURF_DETAIL))
+	if st:
+		WorldMeshBuilder.add_box(st, center, size, basis, WorldMeshBuilder.tagged(color, WorldMeshBuilder.SURF_DETAIL))
 	var body: StaticBody3D = WorldMeshBuilder.make_collider(center, size, basis, layer, 0, SURF_ROUTE_KIT)
 	body.set_meta(&"nav_obstruct", obstructs)
 	colliders.append(body)
@@ -300,22 +320,51 @@ func _build_fire_escape(st: SurfaceTool, colliders: Array, item: Dictionary, lay
 	# (fences/ground clutter get it in offer_back; this one bin is built here, not there).
 	var bin_pos: Vector3 = base + normal * (_tuning.dumpster_size.z * 0.5)
 	var bin_obstructs: bool = _lane_edge.call(bin_pos.x, bin_pos.z) > 1.5
-	_box(st, colliders, bin_pos, _tuning.dumpster_size, Color(0.3, 0.35, 0.3), layer, basis, bin_obstructs)
-	ladders.append(_build_ladder(st, ladder_out, esc.drop_ladder_bottom_h, esc.drop_ladder_top_h, basis))
+	_prop_or_box(st, colliders, bin_pos, _tuning.dumpster_size, Color(0.3, 0.35, 0.3), layer, basis, bin_obstructs, _tuning.dumpster_scene)
+	# Ladders alternate ends of the bay; each comes up through a hatch in the landing it reaches,
+	# so a climber never meets the underside of a solid slab.
+	var along: Vector3 = basis.x
+	var hatch_half: float = _tuning.ladder_w_m * 0.5 + _tuning.hatch_margin_m
+	var side_m: float = minf(_tuning.ladder_side_m, bay_w * 0.5 - hatch_half - 0.1)
+	var sides: Array[float] = [] ## per landing: which end the ladder reaching it stands at
+	for i in esc.landing_ys.size():
+		sides.append(side_m if i % 2 == 0 else -side_m)
+	ladders.append(_build_ladder(st, ladder_out + along * sides[0], esc.drop_ladder_bottom_h, esc.drop_ladder_top_h, basis))
 
-	for y: float in esc.landing_ys:
-		var landing_center: Vector3 = base + normal * out + Vector3.UP * y
-		var landing_size := Vector3(bay_w, 0.15, _tuning.landing_depth_m)
-		WorldMeshBuilder.add_box(st, landing_center, landing_size, basis, WorldMeshBuilder.tagged(LADDER_COLOR, WorldMeshBuilder.SURF_DETAIL))
-		var body: StaticBody3D = WorldMeshBuilder.make_collider(landing_center, landing_size, basis, layer, 0, SURF_ROUTE_KIT)
-		body.set_meta(&"nav_obstruct", false) # overhead: the ground below it stays walkable
-		colliders.append(body)
+	for i in esc.landing_ys.size():
+		var landing_center: Vector3 = base + normal * out + Vector3.UP * esc.landing_ys[i]
+		_build_landing(st, colliders, landing_center, bay_w, sides[i], hatch_half, basis, layer)
 
 	for i in range(1, esc.landing_ys.size()):
-		ladders.append(_build_ladder(st, ladder_out, esc.landing_ys[i - 1], esc.landing_ys[i], basis))
+		ladders.append(_build_ladder(st, ladder_out + along * sides[i], esc.landing_ys[i - 1], esc.landing_ys[i], basis))
 
-	ladders.append(_build_ladder(st, ladder_out, esc.last_ladder_bottom_h, esc.last_ladder_top_h, basis))
+	# The last ladder to the roof starts from the top landing's solid end, away from its hatch.
+	ladders.append(_build_ladder(st, ladder_out - along * sides.back(), esc.last_ladder_bottom_h, esc.last_ladder_top_h, basis))
 	return ladders
+
+
+## A landing slab with a hatch at `hatch_at` (metres along the bay from its centre): the slab is
+## four boxes round the opening, each its own collider.
+func _build_landing(st: SurfaceTool, colliders: Array, center: Vector3, bay_w: float, hatch_at: float,
+		hatch_half: float, basis: Basis, layer: int) -> void:
+	var d: float = _tuning.landing_depth_m
+	var hd: float = minf(_tuning.hatch_depth_m, d - 0.2) * 0.5
+	var t: float = 0.15
+	var x0: float = -bay_w * 0.5
+	var h0: float = hatch_at - hatch_half
+	var h1: float = hatch_at + hatch_half
+	var parts: Array = [ # [along min, along max, depth min, depth max] in the landing's frame
+		[x0, h0, -d * 0.5, d * 0.5], [h1, -x0, -d * 0.5, d * 0.5],
+		[h0, h1, -d * 0.5, -hd], [h0, h1, hd, d * 0.5]]
+	for p: Array in parts:
+		var size := Vector3(p[1] - p[0], t, p[3] - p[2])
+		if size.x <= 0.01 or size.z <= 0.01:
+			continue
+		var c: Vector3 = center + basis * Vector3((p[0] + p[1]) * 0.5, 0.0, (p[2] + p[3]) * 0.5)
+		WorldMeshBuilder.add_box(st, c, size, basis, WorldMeshBuilder.tagged(LADDER_COLOR, WorldMeshBuilder.SURF_DETAIL))
+		var body: StaticBody3D = WorldMeshBuilder.make_collider(c, size, basis, layer, 0, SURF_ROUTE_KIT)
+		body.set_meta(&"nav_obstruct", false) # overhead: the ground below it stays walkable
+		colliders.append(body)
 
 
 ## A climbable Area3D, oriented to the wall (not world axes, or it reads tilted on a rotated

@@ -310,9 +310,16 @@ void fragment() {
 		// Yards and empty lots: a real ground texture per lot (packed dirt, dead grass, an old
 		// concrete pad), picked by a stable hash of the lot's own tag colour so one lot keeps one
 		// look. The tag colour still tints it, so lots stay distinct even on the same texture.
-		int yard_v = pick_variant(COLOR.rg, 3.0, 3);
-		vec3 d = yard_sample(yard_v, project(small_tile_m));
-		c = d * (0.55 + 0.6 * dot(COLOR.rgb, vec3(0.333)));
+		// Only ground: the route kit's whitebox boxes (fences, pallets, AC units) share this id, and
+		// their sides keep their own colour with the concrete's grain, as before the yard textures.
+		if (world_n.y > 0.5 && world_pos.y < 0.4) { // yards sit at the curb height, box tops higher
+			int yard_v = pick_variant(COLOR.rg, 3.0, 3);
+			vec3 d = yard_sample(yard_v, project(small_tile_m));
+			c = d * (0.55 + 0.6 * dot(COLOR.rgb, vec3(0.333)));
+		} else {
+			vec3 d = texture(curb_tex, project(small_tile_m)).rgb;
+			c = COLOR.rgb * (0.7 + 0.6 * dot(d, vec3(0.333)));
+		}
 	} else if (id >= 10 && id <= 14) {
 		if (world_n.y > 0.5) {
 			c = texture(roof_tex, project(small_tile_m)).rgb * shade;

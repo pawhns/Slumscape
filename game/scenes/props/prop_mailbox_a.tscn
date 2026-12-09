@@ -1,0 +1,46 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/props/prop_mailbox_a.glb" id="1"]
+[ext_resource type="Texture2D" path="res://assets/textures/props/prop_mailbox_a.png" id="2"]
+[ext_resource type="Texture2D" path="res://assets/textures/props/prop_mailbox_a_decal.png" id="3"]
+[ext_resource type="Texture2D" path="res://assets/textures/props/prop_mailbox_a_decal2.png" id="4"]
+
+[sub_resource type="StandardMaterial3D" id="mat"]
+albedo_texture = ExtResource("2")
+texture_filter = 2
+roughness = 1.0
+metallic_specular = 0.0
+diffuse_mode = 1
+
+[sub_resource type="StandardMaterial3D" id="mat_label"]
+albedo_texture = ExtResource("3")
+texture_filter = 2
+roughness = 1.0
+metallic_specular = 0.0
+diffuse_mode = 1
+
+[sub_resource type="StandardMaterial3D" id="mat_placard"]
+albedo_texture = ExtResource("4")
+texture_filter = 2
+roughness = 1.0
+metallic_specular = 0.0
+diffuse_mode = 1
+
+[sub_resource type="BoxShape3D" id="col"]
+size = Vector3(0.47, 1.25, 0.54)
+
+[node name="prop_mailbox_a" type="Node3D"]
+
+[node name="model" parent="." instance=ExtResource("1")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, 0)
+
+[node name="prop_mailbox_a" parent="model" index="0"]
+surface_material_override/0 = SubResource("mat")
+surface_material_override/1 = SubResource("mat_label")
+surface_material_override/2 = SubResource("mat_placard")
+
+[node name="StaticBody3D" type="StaticBody3D" parent="."]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="StaticBody3D"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.625, 0)
+shape = SubResource("col")

@@ -1,0 +1,24 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://shaders/graffiti.gdshader" id="1_rtjwl"]
+[ext_resource type="Texture2D" path="res://assets/textures/paper_atlas_00.png" id="2_6gv7f"]
+[ext_resource type="Texture2D" path="res://assets/textures/concrete_block.png" id="3_78fwt"]
+[ext_resource type="Texture2D" path="res://assets/textures/brick_brown.png" id="4_0m1xx"]
+[ext_resource type="Texture2D" path="res://assets/textures/brick_red.png" id="5_s5jdh"]
+[ext_resource type="Texture2D" path="res://assets/textures/clapboard_painted.png" id="6_gbgr6"]
+[ext_resource type="Texture2D" path="res://assets/textures/motel_block_painted.png" id="7_xh7it"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_rtjwl")
+shader_parameter/atlas = ExtResource("2_6gv7f")
+shader_parameter/wall_brick_red = ExtResource("5_s5jdh")
+shader_parameter/wall_brick_brown = ExtResource("4_0m1xx")
+shader_parameter/wall_clapboard = ExtResource("6_gbgr6")
+shader_parameter/wall_block = ExtResource("3_78fwt")
+shader_parameter/wall_motel = ExtResource("7_xh7it")
+shader_parameter/tile_m = null
+shader_parameter/wall_show = 0.08
+shader_parameter/relief = 0.25
+shader_parameter/edge_shadow = 0.3
+shader_parameter/texel = null

@@ -38,6 +38,7 @@ const SURFACE_TEXTURES: Dictionary = {"asphalt_tex": "asphalt_road", "sidewalk_t
 	"yard_dirt_tex": "yard_dirt", "yard_grass_tex": "yard_dead_grass", "yard_pad_tex": "yard_concrete_pad"}
 const DECAL_MATERIAL_PATH: String = "res://data/world/grime_decals.tres"
 const GRAFFITI_MATERIAL_DIR: String = "res://data/world/graffiti/"
+const PAPER_MATERIAL_DIR: String = "res://data/world/paper/"
 const NAV_POST_CLEAR_M: float = 0.6 ## square kept clear of navmesh round each lamp post
 const ROAD_TOP_M: float = 0.05 ## asphalt slabs are centred on y = 0
 const NAV_BORDER_M: float = 2.0
@@ -66,11 +67,14 @@ var _lanes: Array = [] ## [a: Vector2, b: Vector2, half_width] alleys and drivew
 var _footprints: Array = [] ## {rect: Rect2, pts: PackedVector3Array} of every drawn building, for navmesh obstructions
 var _marks: RoadMarks
 var _decals: GrimeDecals
+var _street_kit: StreetKit
 var _decal_material: StandardMaterial3D
 var _graffiti: Graffiti
+var _paper: WallPaper
 var _lamps: LampPosts
 var _route: RoutePlacer
 var _graffiti_materials: Dictionary = {} ## atlas index -> ShaderMaterial
+var _paper_materials: Dictionary = {} ## atlas index -> ShaderMaterial
 var _building_line: float
 var _material: ShaderMaterial
 var _nav_heroes: Array = [] ## heroes with nav_walls, all of them: one can spill into the chunks around its own
@@ -177,6 +181,7 @@ func _build() -> void:
 	var nz: int = int(ceil((max_z - offset_z) / cs)) + 1
 
 	_graffiti = Graffiti.new(tuning)
+	_paper = WallPaper.new(tuning)
 	var lamp_h: float = (load("res://data/tuning/light_night.tres") as LightPreset).streetlight_height
 	_lamps = LampPosts.new(field_meta.lines, tuning, Vector2(offset_x, offset_z), lamp_h,
 		func(x: float, z: float, want: String) -> float: return _surface_y(img, m_per_px, x, z, want, tuning, float(field_meta.building_line_m)))
@@ -191,6 +196,9 @@ func _build() -> void:
 	_decals = GrimeDecals.new(field_meta.lines, tuning, Vector2(offset_x, offset_z),
 		func(x: float, z: float, want: String) -> float: return _surface_y(img, m_per_px, x, z, want, tuning, float(field_meta.building_line_m)))
 	print("decals: ", _decals.counts())
+	_street_kit = StreetKit.new(field_meta.lines, load("res://data/tuning/street_kit.tres"), cs, Vector2(offset_x, offset_z),
+		func(x: float, z: float, want: String) -> float: return _surface_y(img, m_per_px, x, z, want, tuning, float(field_meta.building_line_m)), _lamps)
+	print("street kit: ", _street_kit.counts)
 	var route_tuning: RouteKitTuning = load("res://data/tuning/route_kit.tres")
 	_route = RoutePlacer.new(route_tuning, cs, Vector2(offset_x, offset_z),
 		func(x: float, z: float) -> float: return _lane_edge(Vector2(x, z)), _street_facing,
@@ -279,6 +287,7 @@ func _build() -> void:
 	_write_index(offset_x, offset_z, cs, chunk_infos, building_index)
 	_write_route_index()
 	print("graffiti pieces left unplaced: %d" % _graffiti.remaining())
+	print("wall paper pieces left unplaced: %d" % _paper.remaining())
 	print("chunks: %d, buildings: %d, navmesh baked headless: %d/%d" %
 		[chunk_infos.size(), building_index.size(), nav_bakes, nav_attempts])
 	print("route kit placed: %s" % JSON.stringify(_route.counts))
@@ -512,6 +521,7 @@ func _build_chunk(ix: int, iz: int, chunk_ox: float, chunk_oz: float, cs: float,
 					var base: Vector3 = center - Vector3.UP * f_h * 0.5 + n * width_m * 0.5
 					if _street_facing(base + n * 1.5):
 						_graffiti.offer(Vector2i(ix, iz), base, n, front_l, f_h, district_name, roundi(f_color.a * 255.0))
+						_paper.offer(Vector2i(ix, iz), base, n, front_l, f_h, district_name, roundi(f_color.a * 255.0))
 					elif district_name in tuning.rowhouse_districts and not has_place:
 						_route.offer_back(String(lot.id), k, base, n, basis.x.normalized(), front_l, f_h, f_floors,
 							tuning.ground_floor_h, tuning.upper_floor_h)
@@ -540,6 +550,7 @@ func _build_chunk(ix: int, iz: int, chunk_ox: float, chunk_oz: float, cs: float,
 	if has_decals:
 		dst.commit(mesh)
 	var graffiti_atlases: Array[int] = _graffiti.build(mesh, Vector2i(ix, iz))
+	var paper_atlases: Array[int] = _paper.build(mesh, Vector2i(ix, iz))
 	var mesh_path: String = "res://scenes/world/chunks/chunk_%d_%d_base.res" % [ix, iz]
 	ResourceSaver.save(mesh, mesh_path)
 	mesh = load(mesh_path)
@@ -553,8 +564,12 @@ func _build_chunk(ix: int, iz: int, chunk_ox: float, chunk_oz: float, cs: float,
 	mi.set_surface_override_material(0, _surface_material(tuning))
 	if has_decals:
 		mi.set_surface_override_material(1, _grime_material())
+	var base_surface: int = 2 if has_decals else 1
 	for g in graffiti_atlases.size():
-		mi.set_surface_override_material(g + (2 if has_decals else 1), _graffiti_material(graffiti_atlases[g]))
+		mi.set_surface_override_material(base_surface + g, _graffiti_material(graffiti_atlases[g]))
+	base_surface += graffiti_atlases.size()
+	for g in paper_atlases.size():
+		mi.set_surface_override_material(base_surface + g, _paper_material(paper_atlases[g]))
 	chunk_root.add_child(mi)
 
 	if not bulbs.is_empty():
@@ -681,6 +696,11 @@ func _build_chunk(ix: int, iz: int, chunk_ox: float, chunk_oz: float, cs: float,
 		inst.set("spawn_extras", false) # the city brings its own rig and player
 		chunk_root.add_child(inst)
 		inst.owner = chunk_root
+	for pr: Dictionary in _route.chunk_props(ix, iz) + _street_kit.chunk_props(ix, iz): # street kit models: instances, like heroes
+		var inst: Node3D = (load(pr.scene) as PackedScene).instantiate()
+		inst.transform = pr.xform
+		chunk_root.add_child(inst)
+		inst.owner = chunk_root
 	var scene_path: String = "res://scenes/world/chunks/chunk_%d_%d_base.tscn" % [ix, iz]
 	var packed := PackedScene.new()
 	packed.pack(chunk_root)
@@ -747,6 +767,27 @@ func _graffiti_material(atlas: int) -> ShaderMaterial:
 	ResourceSaver.save(m, path)
 	_graffiti_materials[atlas] = load(path)
 	return _graffiti_materials[atlas]
+
+
+## One material per wall-paper atlas; same shader as graffiti but flatter (paper doesn't take the
+## wall's colour the way wet paint does, and it has no raised edge to speak of).
+func _paper_material(atlas: int) -> ShaderMaterial:
+	if _paper_materials.has(atlas):
+		return _paper_materials[atlas]
+	var m := ShaderMaterial.new()
+	m.shader = load("res://shaders/graffiti.gdshader")
+	m.set_shader_parameter("atlas", load(WallPaper.ATLAS_PATH % _paper.atlases[atlas]))
+	m.set_shader_parameter("wall_show", 0.08)
+	m.set_shader_parameter("relief", 0.25)
+	m.set_shader_parameter("edge_shadow", 0.3)
+	for k: String in SURFACE_TEXTURES:
+		if k.begins_with("wall_"):
+			m.set_shader_parameter(k, load("res://assets/textures/%s.png" % SURFACE_TEXTURES[k]))
+	var path: String = PAPER_MATERIAL_DIR + _paper.atlases[atlas].get_basename() + ".tres"
+	DirAccess.make_dir_recursive_absolute(PAPER_MATERIAL_DIR)
+	ResourceSaver.save(m, path)
+	_paper_materials[atlas] = load(path)
+	return _paper_materials[atlas]
 
 
 ## True when p, just outside a wall, is on or near the sidewalk: the wall fronts a street.

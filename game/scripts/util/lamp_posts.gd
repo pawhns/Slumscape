@@ -65,3 +65,15 @@ func _near_seam(p: Vector2) -> bool:
 	var fx: float = fposmod(p.x - _origin.x, _cs)
 	var fz: float = fposmod(p.y - _origin.y, _cs)
 	return minf(minf(fx, _cs - fx), minf(fz, _cs - fz)) < SEAM_CLEAR_M
+
+
+## True if a lamp post stands within r metres of p (xz), so street furniture can keep clear of it.
+func post_near(p: Vector2, r: float) -> bool:
+	var k := Vector2i(floori((p.x - _origin.x) / _cs), floori((p.y - _origin.y) / _cs))
+	for dz in range(-1, 2):
+		for dx in range(-1, 2):
+			for l: Array in _lamps.get(k + Vector2i(dx, dz), []):
+				var b: Vector3 = l[0]
+				if Vector2(b.x, b.z).distance_to(p) < r:
+					return true
+	return false

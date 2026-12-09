@@ -123,6 +123,18 @@ extends Resource
 	"THE DOCKS: CONTAINER PORT": 0.45,
 }
 
+@export_group("Wall paper")
+@export var paper_seed: int = 4109
+@export var paper_density_per_m: float = 0.12 ## clusters started per metre of street-facing frontage
+@export var paper_cluster_sizes: Array[int] = [1, 1, 2, 2, 3] ## picked at random; posters gather in twos and threes
+@export var paper_overlap_m: float = 0.08 ## pieces in a cluster shift into each other by up to this much
+## Chance a district's frontage gets wall paper at all (same shape as graffiti_chance).
+@export var paper_chance: Dictionary = {
+	"MERCER FLATS": 0.8,
+	"THE DOCKS: OLD HARBOR": 0.6,
+	"THE DOCKS: CONTAINER PORT": 0.3,
+}
+
 @export_group("Lamps and lit windows")
 @export var lamp_spacing_m: float = 13.0 ## along a street, alternating sides, so each side gets one every 26 m
 @export var lit_window_share: float = 0.35 ## windows lit at night

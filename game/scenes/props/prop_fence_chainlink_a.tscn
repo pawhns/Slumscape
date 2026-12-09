@@ -1,0 +1,42 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/props/prop_fence_chainlink_a.glb" id="1"]
+[ext_resource type="Texture2D" path="res://assets/textures/props/prop_fence_chainlink_a.png" id="2"]
+
+[sub_resource type="StandardMaterial3D" id="mat_mesh"]
+albedo_texture = ExtResource("2")
+texture_filter = 2
+roughness = 1.0
+metallic_specular = 0.0
+diffuse_mode = 1
+transparency = 4
+alpha_scissor_threshold = 0.5
+cull_mode = 2
+
+[sub_resource type="StandardMaterial3D" id="mat_posts"]
+albedo_texture = ExtResource("2")
+texture_filter = 2
+roughness = 1.0
+metallic_specular = 0.0
+diffuse_mode = 1
+
+[sub_resource type="BoxShape3D" id="col"]
+size = Vector3(2.5, 1.9, 0.08)
+
+[node name="prop_fence_chainlink_a" type="Node3D"]
+
+[node name="model" parent="." instance=ExtResource("1")]
+
+[node name="prop_fence_chainlink_a" parent="model" index="0"]
+
+[node name="mesh_plane" parent="model/prop_fence_chainlink_a" index="0"]
+surface_material_override/0 = SubResource("mat_mesh")
+
+[node name="posts_rail" parent="model/prop_fence_chainlink_a" index="1"]
+surface_material_override/0 = SubResource("mat_posts")
+
+[node name="StaticBody3D" type="StaticBody3D" parent="."]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="StaticBody3D"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.95, 0)
+shape = SubResource("col")

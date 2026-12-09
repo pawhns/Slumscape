@@ -1,0 +1,77 @@
+{
+ "prop_bench_a.png": {
+  "md5": "5a59993b2168a897d728adeaee1ca840",
+  "preset": "default",
+  "style": []
+ },
+ "prop_bench_a_decal.png": {
+  "md5": "ff2c14ec02714761cd8a2563f3b44fca",
+  "preset": "default",
+  "style": []
+ },
+ "prop_dumpster_a.png": {
+  "md5": "57b68de8cb615348973c0a184a7d5fd7",
+  "preset": "default",
+  "style": []
+ },
+ "prop_dumpster_a_decal.png": {
+  "md5": "1a0b8f9c09b746b6ab3056e47f68c9dd",
+  "preset": "default",
+  "style": []
+ },
+ "prop_dumpster_a_decal2.png": {
+  "md5": "21127ae6965ccceb3f9dcd0070b2952e",
+  "preset": "default",
+  "style": []
+ },
+ "prop_fence_chainlink_a.png": {
+  "md5": "e26edda34ce77503a7136c61939fbb7d",
+  "preset": "default",
+  "style": []
+ },
+ "prop_hydrant_a.png": {
+  "md5": "f2f954d59cd8003d6c5e4975163903b0",
+  "preset": "default",
+  "style": []
+ },
+ "prop_hydrant_a_decal.png": {
+  "md5": "a21a5f5cc7df704bae24d1f82994b749",
+  "preset": "default",
+  "style": []
+ },
+ "prop_mailbox_a.png": {
+  "md5": "f73bdc096f9ff047412a78842b394f5b",
+  "preset": "default",
+  "style": []
+ },
+ "prop_mailbox_a_decal.png": {
+  "md5": "d9b657868e9529ad5bbebef6da100335",
+  "preset": "default",
+  "style": []
+ },
+ "prop_mailbox_a_decal2.png": {
+  "md5": "8e0e01e032cd629b6f7b0bc9d508f1c3",
+  "preset": "default",
+  "style": []
+ },
+ "prop_newsbox_a.png": {
+  "md5": "1bcbb08c5ba32598abbfc0473f87e343",
+  "preset": "default",
+  "style": []
+ },
+ "prop_newsbox_a_decal.png": {
+  "md5": "ca87ba9eac85c7fba47c0880bbc98a00",
+  "preset": "default",
+  "style": []
+ },
+ "prop_newsbox_a_decal2.png": {
+  "md5": "7f6854d2b01dc216e35538c604432560",
+  "preset": "default",
+  "style": []
+ },
+ "prop_trashcan_a.png": {
+  "md5": "895c1e9226068538deaa6f4b30914f94",
+  "preset": "default",
+  "style": []
+ }
+}

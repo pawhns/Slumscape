@@ -53,7 +53,7 @@ func _init(lines: Array, tuning: WorldBuildTuning, origin: Vector2, surface_y: C
 			# 0.3 m past the curb face and the road is only road 0.3 m short of it, and a piece reaches 0.25 m from its centre, so step back 0.95 m or more.
 			s = half + 3.0 + rng.randf_range(0.0, tuning.gutter_step_m.y)
 			while s < s1:
-				var e: Vector2 = _walk_edges(a + d * s, right * side, surface_y)
+				var e: Vector2 = walk_edges(a + d * s, right * side, surface_y)
 				if e.x > 0.0:
 					var near_corner: bool = s < half + 3.0 + tuning.corner_zone_m or s > s1 - tuning.corner_zone_m
 					for k in _pile(tuning, rng):
@@ -64,7 +64,7 @@ func _init(lines: Array, tuning: WorldBuildTuning, origin: Vector2, surface_y: C
 			# The sidewalk: stains anywhere, paper and cardboard blown against the building line.
 			s = half + 3.0 + rng.randf_range(0.0, tuning.walk_step_m.y)
 			while s < s1:
-				var e: Vector2 = _walk_edges(a + d * s, right * side, surface_y)
+				var e: Vector2 = walk_edges(a + d * s, right * side, surface_y)
 				if e.x > 0.0:
 					if rng.randf() < tuning.litter_share:
 						var near_corner: bool = s < half + 3.0 + tuning.corner_zone_m or s > s1 - tuning.corner_zone_m
@@ -83,7 +83,7 @@ func _init(lines: Array, tuning: WorldBuildTuning, origin: Vector2, surface_y: C
 ## Where the sidewalk starts (curb) and ends (building line or yard) out from a street line, in
 ## metres along `out`; (-1, -1) where there is no sidewalk. Measured, not computed from the drawn
 ## width: roads are capped and the rest of a wide street is sidewalk (10_art_direction.md, The streets).
-func _walk_edges(p: Vector2, out: Vector2, surface_y: Callable) -> Vector2:
+static func walk_edges(p: Vector2, out: Vector2, surface_y: Callable) -> Vector2:
 	var curb: float = -1.0
 	var r: float = 0.0
 	while r < WALK_SCAN_M:

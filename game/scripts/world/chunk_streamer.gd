@@ -81,13 +81,19 @@ func _dist(key: Vector2i, p: Vector3) -> float:
 	return Vector2(c.x - p.x, c.z - p.z).length()
 
 
+## Headless runs (tests, tools) use the dummy renderer, whose mesh storage races when imported
+## meshes (the .glb props) load on a worker thread, so they load chunks on the main thread.
+var _threaded: bool = DisplayServer.get_name() != "headless"
+
+
 func _request(key: Vector2i) -> void:
 	var paths: Array[String] = [_paths[key]]
 	var dress: String = String(_paths[key]).replace("_base.tscn", "_dress.tscn")
 	if ResourceLoader.exists(dress):
 		paths.append(dress)
-	for p: String in paths:
-		ResourceLoader.load_threaded_request(p)
+	if _threaded:
+		for p: String in paths:
+			ResourceLoader.load_threaded_request(p)
 	_pending[key] = paths
 
 
@@ -108,7 +114,7 @@ func _poll() -> void:
 		var root := Node3D.new()
 		root.name = "chunk_%d_%d" % [key.x, key.y]
 		for p: String in _pending[key]:
-			var scene: PackedScene = ResourceLoader.load_threaded_get(p)
+			var scene: PackedScene = ResourceLoader.load_threaded_get(p) if _threaded else load(p)
 			if scene:
 				root.add_child(scene.instantiate())
 		_pending.erase(key)

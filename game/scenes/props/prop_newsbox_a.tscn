@@ -1,0 +1,45 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/props/prop_newsbox_a.glb" id="1"]
+[ext_resource type="Texture2D" path="res://assets/textures/props/prop_newsbox_a.png" id="2"]
+[ext_resource type="Texture2D" path="res://assets/textures/props/prop_newsbox_a_decal.png" id="3"]
+[ext_resource type="Texture2D" path="res://assets/textures/props/prop_newsbox_a_decal2.png" id="4"]
+
+[sub_resource type="StandardMaterial3D" id="mat"]
+albedo_texture = ExtResource("2")
+texture_filter = 2
+roughness = 1.0
+metallic_specular = 0.0
+diffuse_mode = 1
+
+[sub_resource type="StandardMaterial3D" id="mat_masthead"]
+albedo_texture = ExtResource("3")
+texture_filter = 2
+roughness = 1.0
+metallic_specular = 0.0
+diffuse_mode = 1
+
+[sub_resource type="StandardMaterial3D" id="mat_window"]
+albedo_texture = ExtResource("4")
+texture_filter = 2
+roughness = 1.0
+metallic_specular = 0.0
+diffuse_mode = 1
+
+[sub_resource type="BoxShape3D" id="col"]
+size = Vector3(0.45, 1.0, 0.44)
+
+[node name="prop_newsbox_a" type="Node3D"]
+
+[node name="model" parent="." instance=ExtResource("1")]
+
+[node name="prop_newsbox_a" parent="model" index="0"]
+surface_material_override/0 = SubResource("mat")
+surface_material_override/1 = SubResource("mat_masthead")
+surface_material_override/2 = SubResource("mat_window")
+
+[node name="StaticBody3D" type="StaticBody3D" parent="."]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="StaticBody3D"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)
+shape = SubResource("col")

@@ -74,8 +74,6 @@ func _can_spawn_at(pos: Vector3) -> bool:
 
 
 func _materialize(c: CitizenRecord, pos: Vector3) -> void:
-	var body: CharacterBody3D = _build_body()
-	add_child(body) # must be in the tree before global_position can be set
 	# Everyone at one place shares one sim point: spread them so they don't stand inside each
 	# other, seeded by id so the same citizen lands in the same spot every time.
 	var rng := RandomNumberGenerator.new()
@@ -89,6 +87,10 @@ func _materialize(c: CitizenRecord, pos: Vector3) -> void:
 		on_mesh = NavigationServer3D.map_get_closest_point(nav_map, Vector3(pos.x, 0.0, pos.z))
 	if on_mesh != Vector3.ZERO and Vector2(on_mesh.x - pos.x, on_mesh.z - pos.z).length() <= tuning.max_snap_m:
 		pos = on_mesh
+	else:
+		pos.y = 0.0 # bodies have no gravity: off the navmesh, stand at street level, not the player's height
+	var body: CharacterBody3D = _build_body()
+	add_child(body) # must be in the tree before global_position can be set
 	body.global_position = pos
 	_bodies[c.id] = body
 	_retarget(body, c)

@@ -1,0 +1,1970 @@
+{
+ "paper_atlas_00.png": {
+  "cells": [
+   {
+    "col": 0,
+    "faded": false,
+    "height_m": 0.278,
+    "kind": "lost_dog",
+    "row": 0,
+    "text": "LOST DOG DUKE",
+    "torn": true,
+    "width_m": 0.204
+   },
+   {
+    "col": 1,
+    "faded": false,
+    "height_m": 0.283,
+    "kind": "lost_cat",
+    "row": 0,
+    "text": "LOST CAT DUKE",
+    "torn": false,
+    "width_m": 0.217
+   },
+   {
+    "col": 2,
+    "faded": false,
+    "height_m": 0.263,
+    "kind": "room_rent",
+    "row": 0,
+    "text": "ROOM FOR RENT 400",
+    "torn": false,
+    "width_m": 0.205
+   },
+   {
+    "col": 3,
+    "faded": false,
+    "height_m": 0.265,
+    "kind": "band_gig",
+    "row": 0,
+    "text": "GIG CARVER ROT",
+    "torn": false,
+    "width_m": 0.223
+   },
+   {
+    "col": 0,
+    "faded": false,
+    "height_m": 0.307,
+    "kind": "church",
+    "row": 1,
+    "text": "PARISH SUPPER FADED",
+    "torn": true,
+    "width_m": 0.214
+   },
+   {
+    "col": 1,
+    "faded": true,
+    "height_m": 0.619,
+    "kind": "seaborne",
+    "row": 1,
+    "text": "SEABORNE 116",
+    "torn": false,
+    "width_m": 0.464
+   },
+   {
+    "col": 2,
+    "faded": true,
+    "height_m": 0.568,
+    "kind": "cash_hustle",
+    "row": 1,
+    "text": "CASH HUSTLE",
+    "torn": true,
+    "width_m": 0.425
+   },
+   {
+    "col": 3,
+    "faded": true,
+    "height_m": 0.582,
+    "kind": "rent_to_own",
+    "row": 1,
+    "text": "OWN-IT-NEVER SOFAS",
+    "torn": false,
+    "width_m": 0.474
+   },
+   {
+    "col": 0,
+    "faded": false,
+    "height_m": 0.293,
+    "kind": "big_nero",
+    "row": 2,
+    "text": "BIG NEROS MENU",
+    "torn": false,
+    "width_m": 0.226
+   },
+   {
+    "col": 1,
+    "faded": false,
+    "height_m": 0.571,
+    "kind": "blockhead",
+    "row": 2,
+    "text": "BLOCKHEAD VIDEO",
+    "torn": false,
+    "width_m": 0.449
+   },
+   {
+    "col": 2,
+    "faded": false,
+    "height_m": 0.611,
+    "kind": "krispy_kop",
+    "row": 2,
+    "text": "KRISPY KOP",
+    "torn": true,
+    "width_m": 0.476
+   },
+   {
+    "col": 3,
+    "faded": true,
+    "height_m": 0.648,
+    "kind": "wcrv",
+    "row": 2,
+    "text": "WCRV BUCK DANVERS",
+    "torn": true,
+    "width_m": 0.476
+   },
+   {
+    "col": 0,
+    "faded": true,
+    "height_m": 0.324,
+    "kind": "strike",
+    "row": 3,
+    "text": "STRIKE 1998",
+    "torn": true,
+    "width_m": 0.204
+   },
+   {
+    "col": 1,
+    "faded": false,
+    "height_m": 0.29,
+    "kind": "no_soliciting",
+    "row": 3,
+    "text": "NO SOLICITING",
+    "torn": false,
+    "width_m": 0.185
+   },
+   {
+    "col": 2,
+    "faded": false,
+    "height_m": 0.313,
+    "kind": "condemned",
+    "row": 3,
+    "text": "CONDEMNED",
+    "torn": false,
+    "width_m": 0.192
+   },
+   {
+    "col": 3,
+    "faded": false,
+    "height_m": 0.28,
+    "kind": "eviction",
+    "row": 3,
+    "text": "EVICTION NOTICE",
+    "torn": true,
+    "width_m": 0.205
+   }
+  ]
+ },
+ "paper_atlas_01.png": {
+  "cells": [
+   {
+    "col": 0,
+    "faded": false,
+    "height_m": 0.272,
+    "kind": "buy_houses",
+    "row": 0,
+    "text": "WE BUY HOUSES",
+    "torn": false,
+    "width_m": 0.221
+   },
+   {
+    "col": 1,
+    "faded": false,
+    "height_m": 0.282,
+    "kind": "lost_dog",
+    "row": 0,
+    "text": "LOST DOG MR. WIGGLES",
+    "torn": false,
+    "width_m": 0.226
+   },
+   {
+    "col": 2,
+    "faded": false,
+    "height_m": 0.293,
+    "kind": "lost_cat",
+    "row": 0,
+    "text": "LOST CAT SOCKS",
+    "torn": true,
+    "width_m": 0.206
+   },
+   {
+    "col": 3,
+    "faded": false,
+    "height_m": 0.258,
+    "kind": "room_rent",
+    "row": 0,
+    "text": "ROOM FOR RENT 400",
+    "torn": true,
+    "width_m": 0.203
+   },
+   {
+    "col": 0,
+    "faded": false,
+    "height_m": 0.289,
+    "kind": "band_gig",
+    "row": 1,
+    "text": "GIG LOW TIDE",
+    "torn": false,
+    "width_m": 0.204
+   },
+   {
+    "col": 1,
+    "faded": true,
+    "height_m": 0.316,
+    "kind": "church",
+    "row": 1,
+    "text": "PARISH SUPPER FADED",
+    "torn": true,
+    "width_m": 0.186
+   },
+   {
+    "col": 2,
+    "faded": true,
+    "height_m": 0.585,
+    "kind": "seaborne",
+    "row": 1,
+    "text": "SEABORNE 248",
+    "torn": false,
+    "width_m": 0.457
+   },
+   {
+    "col": 3,
+    "faded": false,
+    "height_m": 0.643,
+    "kind": "cash_hustle",
+    "row": 1,
+    "text": "CASH HUSTLE",
+    "torn": false,
+    "width_m": 0.468
+   },
+   {
+    "col": 0,
+    "faded": true,
+    "height_m": 0.619,
+    "kind": "rent_to_own",
+    "row": 2,
+    "text": "OWN-IT-NEVER TVs",
+    "torn": false,
+    "width_m": 0.429
+   },
+   {
+    "col": 1,
+    "faded": false,
+    "height_m": 0.273,
+    "kind": "big_nero",
+    "row": 2,
+    "text": "BIG NEROS MENU",
+    "torn": false,
+    "width_m": 0.214
+   },
+   {
+    "col": 2,
+    "faded": false,
+    "height_m": 0.626,
+    "kind": "blockhead",
+    "row": 2,
+    "text": "BLOCKHEAD VIDEO",
+    "torn": false,
+    "width_m": 0.422
+   },
+   {
+    "col": 3,
+    "faded": true,
+    "height_m": 0.606,
+    "kind": "krispy_kop",
+    "row": 2,
+    "text": "KRISPY KOP",
+    "torn": false,
+    "width_m": 0.428
+   },
+   {
+    "col": 0,
+    "faded": false,
+    "height_m": 0.622,
+    "kind": "wcrv",
+    "row": 3,
+    "text": "WCRV BUCK DANVERS",
+    "torn": true,
+    "width_m": 0.47
+   },
+   {
+    "col": 1,
+    "faded": false,
+    "height_m": 0.301,
+    "kind": "strike",
+    "row": 3,
+    "text": "STRIKE 1998",
+    "torn": true,
+    "width_m": 0.206
+   },
+   {
+    "col": 2,
+    "faded": true,
+    "height_m": 0.292,
+    "kind": "no_soliciting",
+    "row": 3,
+    "text": "NO SOLICITING",
+    "torn": false,
+    "width_m": 0.193
+   },
+   {
+    "col": 3,
+    "faded": false,
+    "height_m": 0.289,
+    "kind": "condemned",
+    "row": 3,
+    "text": "CONDEMNED",
+    "torn": false,
+    "width_m": 0.193
+   }
+  ]
+ },
+ "paper_atlas_02.png": {
+  "cells": [
+   {
+    "col": 0,
+    "faded": false,
+    "height_m": 0.285,
+    "kind": "eviction",
+    "row": 0,
+    "text": "EVICTION NOTICE",
+    "torn": false,
+    "width_m": 0.185
+   },
+   {
+    "col": 1,
+    "faded": false,
+    "height_m": 0.27,
+    "kind": "buy_houses",
+    "row": 0,
+    "text": "WE BUY HOUSES",
+    "torn": true,
+    "width_m": 0.236
+   },
+   {
+    "col": 2,
+    "faded": false,
+    "height_m": 0.28,
+    "kind": "lost_dog",
+    "row": 0,
+    "text": "LOST DOG SOCKS",
+    "torn": false,
+    "width_m": 0.221
+   },
+   {
+    "col": 3,
+    "faded": false,
+    "height_m": 0.3,
+    "kind": "lost_cat",
+    "row": 0,
+    "text": "LOST CAT BISCUIT",
+    "torn": false,
+    "width_m": 0.23
+   },
+   {
+    "col": 0,
+    "faded": false,
+    "height_m": 0.273,
+    "kind": "room_rent",
+    "row": 1,
+    "text": "ROOM FOR RENT 425",
+    "torn": false,
+    "width_m": 0.214
+   },
+   {
+    "col": 1,
+    "faded": false,
+    "height_m": 0.296,
+    "kind": "band_gig",
+    "row": 1,
+    "text": "GIG THE DROPOUTS",
+    "torn": true,
+    "width_m": 0.233
+   },
+   {
+    "col": 2,
+    "faded": true,
+    "height_m": 0.314,
+    "kind": "church",
+    "row": 1,
+    "text": "PARISH SUPPER FADED",
+    "torn": true,
+    "width_m": 0.211
+   },
+   {
+    "col": 3,
+    "faded": false,
+    "height_m": 0.627,
+    "kind": "seaborne",
+    "row": 1,
+    "text": "SEABORNE 153",
+    "torn": false,
+    "width_m": 0.467
+   },
+   {
+    "col": 0,
+    "faded": false,
+    "height_m": 0.608,
+    "kind": "cash_hustle",
+    "row": 2,
+    "text": "CASH HUSTLE",
+    "torn": false,
+    "width_m": 0.474
+   },
+   {
+    "col": 1,
+    "faded": false,
+    "height_m": 0.584,
+    "kind": "rent_to_own",
+    "row": 2,
+    "text": "OWN-IT-NEVER FRIDGES",
+    "torn": true,
+    "width_m": 0.429
+   },
+   {
+    "col": 2,
+    "faded": false,
+    "height_m": 0.266,
+    "kind": "big_nero",
+    "row": 2,
+    "text": "BIG NEROS MENU",
+    "torn": false,
+    "width_m": 0.217
+   },
+   {
+    "col": 3,
+    "faded": false,
+    "height_m": 0.578,
+    "kind": "blockhead",
+    "row": 2,
+    "text": "BLOCKHEAD VIDEO",
+    "torn": false,
+    "width_m": 0.462
+   },
+   {
+    "col": 0,
+    "faded": false,
+    "height_m": 0.57,
+    "kind": "krispy_kop",
+    "row": 3,
+    "text": "KRISPY KOP",
+    "torn": false,
+    "width_m": 0.437
+   },
+   {
+    "col": 1,
+    "faded": true,
+    "height_m": 0.64,
+    "kind": "wcrv",
+    "row": 3,
+    "text": "WCRV BUCK DANVERS",
+    "torn": true,
+    "width_m": 0.46
+   },
+   {
+    "col": 2,
+    "faded": true,
+    "height_m": 0.301,
+    "kind": "strike",
+    "row": 3,
+    "text": "STRIKE 1998",
+    "torn": false,
+    "width_m": 0.211
+   },
+   {
+    "col": 3,
+    "faded": true,
+    "height_m": 0.292,
+    "kind": "no_soliciting",
+    "row": 3,
+    "text": "NO SOLICITING",
+    "torn": false,
+    "width_m": 0.185
+   }
+  ]
+ },
+ "paper_atlas_03.png": {
+  "cells": [
+   {
+    "col": 0,
+    "faded": false,
+    "height_m": 0.312,
+    "kind": "condemned",
+    "row": 0,
+    "text": "CONDEMNED",
+    "torn": false,
+    "width_m": 0.206
+   },
+   {
+    "col": 1,
+    "faded": true,
+    "height_m": 0.305,
+    "kind": "eviction",
+    "row": 0,
+    "text": "EVICTION NOTICE",
+    "torn": true,
+    "width_m": 0.19
+   },
+   {
+    "col": 2,
+    "faded": false,
+    "height_m": 0.294,
+    "kind": "buy_houses",
+    "row": 0,
+    "text": "WE BUY HOUSES",
+    "torn": true,
+    "width_m": 0.22
+   },
+   {
+    "col": 3,
+    "faded": false,
+    "height_m": 0.282,
+    "kind": "lost_dog",
+    "row": 0,
+    "text": "LOST DOG BISCUIT",
+    "torn": false,
+    "width_m": 0.229
+   },
+   {
+    "col": 0,
+    "faded": false,
+    "height_m": 0.284,
+    "kind": "lost_cat",
+    "row": 1,
+    "text": "LOST CAT PEANUT",
+    "torn": false,
+    "width_m": 0.208
+   },
+   {
+    "col": 1,
+    "faded": false,
+    "height_m": 0.287,
+    "kind": "room_rent",
+    "row": 1,
+    "text": "ROOM FOR RENT 375",
+    "torn": false,
+    "width_m": 0.21
+   },
+   {
+    "col": 2,
+    "faded": false,
+    "height_m": 0.295,
+    "kind": "band_gig",
+    "row": 1,
+    "text": "GIG THE DROPOUTS",
+    "torn": true,
+    "width_m": 0.208
+   },
+   {
+    "col": 3,
+    "faded": false,
+    "height_m": 0.316,
+    "kind": "church",
+    "row": 1,
+    "text": "BINGO NIGHT FADED",
+    "torn": true,
+    "width_m": 0.199
+   },
+   {
+    "col": 0,
+    "faded": false,
+    "height_m": 0.563,
+    "kind": "seaborne",
+    "row": 2,
+    "text": "SEABORNE 253",
+    "torn": false,
+    "width_m": 0.431
+   },
+   {
+    "col": 1,
+    "faded": false,
+    "height_m": 0.59,
+    "kind": "cash_hustle",
+    "row": 2,
+    "text": "CASH HUSTLE",
+    "torn": false,
+    "width_m": 0.43
+   },
+   {
+    "col": 2,
+    "faded": true,
+    "height_m": 0.638,
+    "kind": "rent_to_own",
+    "row": 2,
+    "text": "OWN-IT-NEVER LAPTOPS",
+    "torn": false,
+    "width_m": 0.482
+   },
+   {
+    "col": 3,
+    "faded": false,
+    "height_m": 0.279,
+    "kind": "big_nero",
+    "row": 2,
+    "text": "BIG NEROS MENU",
+    "torn": true,
+    "width_m": 0.224
+   },
+   {
+    "col": 0,
+    "faded": true,
+    "height_m": 0.625,
+    "kind": "blockhead",
+    "row": 3,
+    "text": "BLOCKHEAD VIDEO",
+    "torn": false,
+    "width_m": 0.441
+   },
+   {
+    "col": 1,
+    "faded": false,
+    "height_m": 0.561,
+    "kind": "krispy_kop",
+    "row": 3,
+    "text": "KRISPY KOP",
+    "torn": false,
+    "width_m": 0.474
+   },
+   {
+    "col": 2,
+    "faded": false,
+    "height_m": 0.613,
+    "kind": "wcrv",
+    "row": 3,
+    "text": "WCRV BUCK DANVERS",
+    "torn": false,
+    "width_m": 0.453
+   },
+   {
+    "col": 3,
+    "faded": false,
+    "height_m": 0.282,
+    "kind": "strike",
+    "row": 3,
+    "text": "STRIKE 1998",
+    "torn": false,
+    "width_m": 0.197
+   }
+  ]
+ },
+ "paper_atlas_04.png": {
+  "cells": [
+   {
+    "col": 0,
+    "faded": false,
+    "height_m": 0.292,
+    "kind": "no_soliciting",
+    "row": 0,
+    "text": "NO SOLICITING",
+    "torn": false,
+    "width_m": 0.193
+   },
+   {
+    "col": 1,
+    "faded": true,
+    "height_m": 0.305,
+    "kind": "condemned",
+    "row": 0,
+    "text": "CONDEMNED",
+    "torn": false,
+    "width_m": 0.21
+   },
+   {
+    "col": 2,
+    "faded": false,
+    "height_m": 0.317,
+    "kind": "eviction",
+    "row": 0,
+    "text": "EVICTION NOTICE",
+    "torn": false,
+    "width_m": 0.204
+   },
+   {
+    "col": 3,
+    "faded": false,
+    "height_m": 0.273,
+    "kind": "buy_houses",
+    "row": 0,
+    "text": "WE BUY HOUSES",
+    "torn": false,
+    "width_m": 0.229
+   },
+   {
+    "col": 0,
+    "faded": false,
+    "height_m": 0.293,
+    "kind": "lost_dog",
+    "row": 1,
+    "text": "LOST DOG PEANUT",
+    "torn": false,
+    "width_m": 0.219
+   },
+   {
+    "col": 1,
+    "faded": false,
+    "height_m": 0.302,
+    "kind": "lost_cat",
+    "row": 1,
+    "text": "LOST CAT DUKE",
+    "torn": true,
+    "width_m": 0.219
+   },
+   {
+    "col": 2,
+    "faded": false,
+    "height_m": 0.273,
+    "kind": "room_rent",
+    "row": 1,
+    "text": "ROOM FOR RENT 375",
+    "torn": true,
+    "width_m": 0.204
+   },
+   {
+    "col": 3,
+    "faded": false,
+    "height_m": 0.266,
+    "kind": "band_gig",
+    "row": 1,
+    "text": "GIG THE SHUTOUTS",
+    "torn": true,
+    "width_m": 0.237
+   },
+   {
+    "col": 0,
+    "faded": false,
+    "height_m": 0.285,
+    "kind": "church",
+    "row": 2,
+    "text": "BINGO NIGHT FADED",
+    "torn": false,
+    "width_m": 0.201
+   },
+   {
+    "col": 1,
+    "faded": false,
+    "height_m": 0.585,
+    "kind": "seaborne",
+    "row": 2,
+    "text": "SEABORNE 262",
+    "torn": true,
+    "width_m": 0.468
+   },
+   {
+    "col": 2,
+    "faded": false,
+    "height_m": 0.599,
+    "kind": "cash_hustle",
+    "row": 2,
+    "text": "CASH HUSTLE",
+    "torn": false,
+    "width_m": 0.458
+   },
+   {
+    "col": 3,
+    "faded": false,
+    "height_m": 0.56,
+    "kind": "rent_to_own",
+    "row": 2,
+    "text": "OWN-IT-NEVER TVs",
+    "torn": false,
+    "width_m": 0.456
+   },
+   {
+    "col": 0,
+    "faded": false,
+    "height_m": 0.278,
+    "kind": "big_nero",
+    "row": 3,
+    "text": "BIG NEROS MENU",
+    "torn": true,
+    "width_m": 0.213
+   },
+   {
+    "col": 1,
+    "faded": false,
+    "height_m": 0.561,
+    "kind": "blockhead",
+    "row": 3,
+    "text": "BLOCKHEAD VIDEO",
+    "torn": false,
+    "width_m": 0.457
+   },
+   {
+    "col": 2,
+    "faded": false,
+    "height_m": 0.574,
+    "kind": "krispy_kop",
+    "row": 3,
+    "text": "KRISPY KOP",
+    "torn": false,
+    "width_m": 0.434
+   },
+   {
+    "col": 3,
+    "faded": false,
+    "height_m": 0.637,
+    "kind": "wcrv",
+    "row": 3,
+    "text": "WCRV BUCK DANVERS",
+    "torn": false,
+    "width_m": 0.446
+   }
+  ]
+ },
+ "paper_atlas_05.png": {
+  "cells": [
+   {
+    "col": 0,
+    "faded": false,
+    "height_m": 0.322,
+    "kind": "strike",
+    "row": 0,
+    "text": "STRIKE 1998",
+    "torn": false,
+    "width_m": 0.212
+   },
+   {
+    "col": 1,
+    "faded": false,
+    "height_m": 0.281,
+    "kind": "no_soliciting",
+    "row": 0,
+    "text": "NO SOLICITING",
+    "torn": false,
+    "width_m": 0.212
+   },
+   {
+    "col": 2,
+    "faded": false,
+    "height_m": 0.318,
+    "kind": "condemned",
+    "row": 0,
+    "text": "CONDEMNED",
+    "torn": true,
+    "width_m": 0.189
+   },
+   {
+    "col": 3,
+    "faded": false,
+    "height_m": 0.315,
+    "kind": "eviction",
+    "row": 0,
+    "text": "EVICTION NOTICE",
+    "torn": false,
+    "width_m": 0.204
+   },
+   {
+    "col": 0,
+    "faded": false,
+    "height_m": 0.272,
+    "kind": "buy_houses",
+    "row": 1,
+    "text": "WE BUY HOUSES",
+    "torn": true,
+    "width_m": 0.208
+   },
+   {
+    "col": 1,
+    "faded": false,
+    "height_m": 0.29,
+    "kind": "lost_dog",
+    "row": 1,
+    "text": "LOST DOG DUKE",
+    "torn": false,
+    "width_m": 0.229
+   },
+   {
+    "col": 2,
+    "faded": false,
+    "height_m": 0.298,
+    "kind": "lost_cat",
+    "row": 1,
+    "text": "LOST CAT MR. WIGGLES",
+    "torn": false,
+    "width_m": 0.204
+   },
+   {
+    "col": 3,
+    "faded": false,
+    "height_m": 0.294,
+    "kind": "room_rent",
+    "row": 1,
+    "text": "ROOM FOR RENT 375",
+    "torn": true,
+    "width_m": 0.211
+   },
+   {
+    "col": 0,
+    "faded": false,
+    "height_m": 0.293,
+    "kind": "band_gig",
+    "row": 2,
+    "text": "GIG LOW TIDE",
+    "torn": true,
+    "width_m": 0.221
+   },
+   {
+    "col": 1,
+    "faded": false,
+    "height_m": 0.304,
+    "kind": "church",
+    "row": 2,
+    "text": "BINGO NIGHT FADED",
+    "torn": false,
+    "width_m": 0.192
+   },
+   {
+    "col": 2,
+    "faded": false,
+    "height_m": 0.558,
+    "kind": "seaborne",
+    "row": 2,
+    "text": "SEABORNE 177",
+    "torn": false,
+    "width_m": 0.434
+   },
+   {
+    "col": 3,
+    "faded": false,
+    "height_m": 0.611,
+    "kind": "cash_hustle",
+    "row": 2,
+    "text": "CASH HUSTLE",
+    "torn": false,
+    "width_m": 0.485
+   },
+   {
+    "col": 0,
+    "faded": false,
+    "height_m": 0.641,
+    "kind": "rent_to_own",
+    "row": 3,
+    "text": "OWN-IT-NEVER FRIDGES",
+    "torn": true,
+    "width_m": 0.475
+   },
+   {
+    "col": 1,
+    "faded": false,
+    "height_m": 0.266,
+    "kind": "big_nero",
+    "row": 3,
+    "text": "BIG NEROS MENU",
+    "torn": false,
+    "width_m": 0.212
+   },
+   {
+    "col": 2,
+    "faded": false,
+    "height_m": 0.634,
+    "kind": "blockhead",
+    "row": 3,
+    "text": "BLOCKHEAD VIDEO",
+    "torn": false,
+    "width_m": 0.47
+   },
+   {
+    "col": 3,
+    "faded": false,
+    "height_m": 0.631,
+    "kind": "krispy_kop",
+    "row": 3,
+    "text": "KRISPY KOP",
+    "torn": false,
+    "width_m": 0.483
+   }
+  ]
+ },
+ "paper_atlas_06.png": {
+  "cells": [
+   {
+    "col": 0,
+    "faded": false,
+    "height_m": 0.616,
+    "kind": "wcrv",
+    "row": 0,
+    "text": "WCRV BUCK DANVERS",
+    "torn": false,
+    "width_m": 0.428
+   },
+   {
+    "col": 1,
+    "faded": false,
+    "height_m": 0.322,
+    "kind": "strike",
+    "row": 0,
+    "text": "STRIKE 1998",
+    "torn": false,
+    "width_m": 0.215
+   },
+   {
+    "col": 2,
+    "faded": false,
+    "height_m": 0.294,
+    "kind": "no_soliciting",
+    "row": 0,
+    "text": "NO SOLICITING",
+    "torn": false,
+    "width_m": 0.202
+   },
+   {
+    "col": 3,
+    "faded": false,
+    "height_m": 0.288,
+    "kind": "condemned",
+    "row": 0,
+    "text": "CONDEMNED",
+    "torn": true,
+    "width_m": 0.198
+   },
+   {
+    "col": 0,
+    "faded": false,
+    "height_m": 0.277,
+    "kind": "eviction",
+    "row": 1,
+    "text": "EVICTION NOTICE",
+    "torn": false,
+    "width_m": 0.214
+   },
+   {
+    "col": 1,
+    "faded": false,
+    "height_m": 0.292,
+    "kind": "buy_houses",
+    "row": 1,
+    "text": "WE BUY HOUSES",
+    "torn": true,
+    "width_m": 0.215
+   },
+   {
+    "col": 2,
+    "faded": false,
+    "height_m": 0.282,
+    "kind": "lost_dog",
+    "row": 1,
+    "text": "LOST DOG MR. WIGGLES",
+    "torn": false,
+    "width_m": 0.215
+   },
+   {
+    "col": 3,
+    "faded": false,
+    "height_m": 0.27,
+    "kind": "lost_cat",
+    "row": 1,
+    "text": "LOST CAT BISCUIT",
+    "torn": false,
+    "width_m": 0.234
+   },
+   {
+    "col": 0,
+    "faded": false,
+    "height_m": 0.288,
+    "kind": "room_rent",
+    "row": 2,
+    "text": "ROOM FOR RENT 375",
+    "torn": false,
+    "width_m": 0.216
+   },
+   {
+    "col": 1,
+    "faded": false,
+    "height_m": 0.278,
+    "kind": "band_gig",
+    "row": 2,
+    "text": "GIG LOW TIDE",
+    "torn": true,
+    "width_m": 0.217
+   },
+   {
+    "col": 2,
+    "faded": false,
+    "height_m": 0.291,
+    "kind": "church",
+    "row": 2,
+    "text": "PARISH SUPPER FADED",
+    "torn": true,
+    "width_m": 0.2
+   },
+   {
+    "col": 3,
+    "faded": false,
+    "height_m": 0.555,
+    "kind": "seaborne",
+    "row": 2,
+    "text": "SEABORNE 200",
+    "torn": false,
+    "width_m": 0.454
+   },
+   {
+    "col": 0,
+    "faded": true,
+    "height_m": 0.569,
+    "kind": "cash_hustle",
+    "row": 3,
+    "text": "CASH HUSTLE",
+    "torn": false,
+    "width_m": 0.466
+   },
+   {
+    "col": 1,
+    "faded": false,
+    "height_m": 0.553,
+    "kind": "rent_to_own",
+    "row": 3,
+    "text": "OWN-IT-NEVER LAPTOPS",
+    "torn": false,
+    "width_m": 0.483
+   },
+   {
+    "col": 2,
+    "faded": false,
+    "height_m": 0.289,
+    "kind": "big_nero",
+    "row": 3,
+    "text": "BIG NEROS MENU",
+    "torn": false,
+    "width_m": 0.236
+   },
+   {
+    "col": 3,
+    "faded": false,
+    "height_m": 0.578,
+    "kind": "blockhead",
+    "row": 3,
+    "text": "BLOCKHEAD VIDEO",
+    "torn": false,
+    "width_m": 0.439
+   }
+  ]
+ },
+ "paper_atlas_07.png": {
+  "cells": [
+   {
+    "col": 0,
+    "faded": false,
+    "height_m": 0.552,
+    "kind": "krispy_kop",
+    "row": 0,
+    "text": "KRISPY KOP",
+    "torn": false,
+    "width_m": 0.48
+   },
+   {
+    "col": 1,
+    "faded": true,
+    "height_m": 0.626,
+    "kind": "wcrv",
+    "row": 0,
+    "text": "WCRV BUCK DANVERS",
+    "torn": true,
+    "width_m": 0.478
+   },
+   {
+    "col": 2,
+    "faded": false,
+    "height_m": 0.317,
+    "kind": "strike",
+    "row": 0,
+    "text": "STRIKE 1998",
+    "torn": false,
+    "width_m": 0.211
+   },
+   {
+    "col": 3,
+    "faded": true,
+    "height_m": 0.31,
+    "kind": "no_soliciting",
+    "row": 0,
+    "text": "NO SOLICITING",
+    "torn": true,
+    "width_m": 0.197
+   },
+   {
+    "col": 0,
+    "faded": false,
+    "height_m": 0.308,
+    "kind": "condemned",
+    "row": 1,
+    "text": "CONDEMNED",
+    "torn": true,
+    "width_m": 0.195
+   },
+   {
+    "col": 1,
+    "faded": false,
+    "height_m": 0.314,
+    "kind": "eviction",
+    "row": 1,
+    "text": "EVICTION NOTICE",
+    "torn": false,
+    "width_m": 0.213
+   },
+   {
+    "col": 2,
+    "faded": false,
+    "height_m": 0.298,
+    "kind": "buy_houses",
+    "row": 1,
+    "text": "WE BUY HOUSES",
+    "torn": false,
+    "width_m": 0.23
+   },
+   {
+    "col": 3,
+    "faded": false,
+    "height_m": 0.261,
+    "kind": "lost_dog",
+    "row": 1,
+    "text": "LOST DOG OLIVE",
+    "torn": true,
+    "width_m": 0.233
+   },
+   {
+    "col": 0,
+    "faded": false,
+    "height_m": 0.272,
+    "kind": "lost_cat",
+    "row": 2,
+    "text": "LOST CAT OLIVE",
+    "torn": true,
+    "width_m": 0.232
+   },
+   {
+    "col": 1,
+    "faded": false,
+    "height_m": 0.3,
+    "kind": "room_rent",
+    "row": 2,
+    "text": "ROOM FOR RENT 450",
+    "torn": false,
+    "width_m": 0.212
+   },
+   {
+    "col": 2,
+    "faded": false,
+    "height_m": 0.272,
+    "kind": "band_gig",
+    "row": 2,
+    "text": "GIG THE SHUTOUTS",
+    "torn": false,
+    "width_m": 0.203
+   },
+   {
+    "col": 3,
+    "faded": false,
+    "height_m": 0.292,
+    "kind": "church",
+    "row": 2,
+    "text": "PARISH SUPPER FADED",
+    "torn": false,
+    "width_m": 0.208
+   },
+   {
+    "col": 0,
+    "faded": true,
+    "height_m": 0.579,
+    "kind": "seaborne",
+    "row": 3,
+    "text": "SEABORNE 195",
+    "torn": false,
+    "width_m": 0.458
+   },
+   {
+    "col": 1,
+    "faded": false,
+    "height_m": 0.579,
+    "kind": "cash_hustle",
+    "row": 3,
+    "text": "CASH HUSTLE",
+    "torn": false,
+    "width_m": 0.416
+   },
+   {
+    "col": 2,
+    "faded": false,
+    "height_m": 0.566,
+    "kind": "rent_to_own",
+    "row": 3,
+    "text": "OWN-IT-NEVER TVs",
+    "torn": false,
+    "width_m": 0.479
+   },
+   {
+    "col": 3,
+    "faded": false,
+    "height_m": 0.278,
+    "kind": "big_nero",
+    "row": 3,
+    "text": "BIG NEROS MENU",
+    "torn": true,
+    "width_m": 0.21
+   }
+  ]
+ },
+ "paper_atlas_08.png": {
+  "cells": [
+   {
+    "col": 0,
+    "faded": false,
+    "height_m": 0.553,
+    "kind": "blockhead",
+    "row": 0,
+    "text": "BLOCKHEAD VIDEO",
+    "torn": true,
+    "width_m": 0.421
+   },
+   {
+    "col": 1,
+    "faded": false,
+    "height_m": 0.591,
+    "kind": "krispy_kop",
+    "row": 0,
+    "text": "KRISPY KOP",
+    "torn": false,
+    "width_m": 0.484
+   },
+   {
+    "col": 2,
+    "faded": false,
+    "height_m": 0.624,
+    "kind": "wcrv",
+    "row": 0,
+    "text": "WCRV BUCK DANVERS",
+    "torn": true,
+    "width_m": 0.466
+   },
+   {
+    "col": 3,
+    "faded": false,
+    "height_m": 0.283,
+    "kind": "strike",
+    "row": 0,
+    "text": "STRIKE 1998",
+    "torn": true,
+    "width_m": 0.216
+   },
+   {
+    "col": 0,
+    "faded": true,
+    "height_m": 0.3,
+    "kind": "no_soliciting",
+    "row": 1,
+    "text": "NO SOLICITING",
+    "torn": false,
+    "width_m": 0.204
+   },
+   {
+    "col": 1,
+    "faded": false,
+    "height_m": 0.296,
+    "kind": "condemned",
+    "row": 1,
+    "text": "CONDEMNED",
+    "torn": false,
+    "width_m": 0.203
+   },
+   {
+    "col": 2,
+    "faded": false,
+    "height_m": 0.297,
+    "kind": "eviction",
+    "row": 1,
+    "text": "EVICTION NOTICE",
+    "torn": false,
+    "width_m": 0.208
+   },
+   {
+    "col": 3,
+    "faded": false,
+    "height_m": 0.293,
+    "kind": "buy_houses",
+    "row": 1,
+    "text": "WE BUY HOUSES",
+    "torn": false,
+    "width_m": 0.223
+   },
+   {
+    "col": 0,
+    "faded": false,
+    "height_m": 0.302,
+    "kind": "lost_dog",
+    "row": 2,
+    "text": "LOST DOG BISCUIT",
+    "torn": false,
+    "width_m": 0.234
+   },
+   {
+    "col": 1,
+    "faded": false,
+    "height_m": 0.269,
+    "kind": "lost_cat",
+    "row": 2,
+    "text": "LOST CAT MR. WIGGLES",
+    "torn": false,
+    "width_m": 0.231
+   },
+   {
+    "col": 2,
+    "faded": false,
+    "height_m": 0.294,
+    "kind": "room_rent",
+    "row": 2,
+    "text": "ROOM FOR RENT 450",
+    "torn": false,
+    "width_m": 0.202
+   },
+   {
+    "col": 3,
+    "faded": false,
+    "height_m": 0.262,
+    "kind": "band_gig",
+    "row": 2,
+    "text": "GIG RUSTBELT",
+    "torn": true,
+    "width_m": 0.204
+   },
+   {
+    "col": 0,
+    "faded": true,
+    "height_m": 0.308,
+    "kind": "church",
+    "row": 3,
+    "text": "PARISH SUPPER FADED",
+    "torn": false,
+    "width_m": 0.196
+   },
+   {
+    "col": 1,
+    "faded": false,
+    "height_m": 0.62,
+    "kind": "seaborne",
+    "row": 3,
+    "text": "SEABORNE 286",
+    "torn": true,
+    "width_m": 0.431
+   },
+   {
+    "col": 2,
+    "faded": false,
+    "height_m": 0.639,
+    "kind": "cash_hustle",
+    "row": 3,
+    "text": "CASH HUSTLE",
+    "torn": false,
+    "width_m": 0.432
+   },
+   {
+    "col": 3,
+    "faded": true,
+    "height_m": 0.639,
+    "kind": "rent_to_own",
+    "row": 3,
+    "text": "OWN-IT-NEVER SOFAS",
+    "torn": true,
+    "width_m": 0.463
+   }
+  ]
+ },
+ "paper_atlas_09.png": {
+  "cells": [
+   {
+    "col": 0,
+    "faded": false,
+    "height_m": 0.287,
+    "kind": "big_nero",
+    "row": 0,
+    "text": "BIG NEROS MENU",
+    "torn": true,
+    "width_m": 0.208
+   },
+   {
+    "col": 1,
+    "faded": false,
+    "height_m": 0.644,
+    "kind": "blockhead",
+    "row": 0,
+    "text": "BLOCKHEAD VIDEO",
+    "torn": true,
+    "width_m": 0.438
+   },
+   {
+    "col": 2,
+    "faded": false,
+    "height_m": 0.571,
+    "kind": "krispy_kop",
+    "row": 0,
+    "text": "KRISPY KOP",
+    "torn": false,
+    "width_m": 0.484
+   },
+   {
+    "col": 3,
+    "faded": false,
+    "height_m": 0.628,
+    "kind": "wcrv",
+    "row": 0,
+    "text": "WCRV BUCK DANVERS",
+    "torn": true,
+    "width_m": 0.452
+   },
+   {
+    "col": 0,
+    "faded": true,
+    "height_m": 0.315,
+    "kind": "strike",
+    "row": 1,
+    "text": "STRIKE 1998",
+    "torn": false,
+    "width_m": 0.185
+   },
+   {
+    "col": 1,
+    "faded": false,
+    "height_m": 0.309,
+    "kind": "no_soliciting",
+    "row": 1,
+    "text": "NO SOLICITING",
+    "torn": true,
+    "width_m": 0.191
+   },
+   {
+    "col": 2,
+    "faded": true,
+    "height_m": 0.322,
+    "kind": "condemned",
+    "row": 1,
+    "text": "CONDEMNED",
+    "torn": false,
+    "width_m": 0.206
+   },
+   {
+    "col": 3,
+    "faded": true,
+    "height_m": 0.309,
+    "kind": "eviction",
+    "row": 1,
+    "text": "EVICTION NOTICE",
+    "torn": true,
+    "width_m": 0.202
+   },
+   {
+    "col": 0,
+    "faded": false,
+    "height_m": 0.265,
+    "kind": "buy_houses",
+    "row": 2,
+    "text": "WE BUY HOUSES",
+    "torn": true,
+    "width_m": 0.234
+   },
+   {
+    "col": 1,
+    "faded": false,
+    "height_m": 0.276,
+    "kind": "lost_dog",
+    "row": 2,
+    "text": "LOST DOG BISCUIT",
+    "torn": false,
+    "width_m": 0.235
+   },
+   {
+    "col": 2,
+    "faded": false,
+    "height_m": 0.287,
+    "kind": "lost_cat",
+    "row": 2,
+    "text": "LOST CAT PEANUT",
+    "torn": true,
+    "width_m": 0.212
+   },
+   {
+    "col": 3,
+    "faded": false,
+    "height_m": 0.282,
+    "kind": "room_rent",
+    "row": 2,
+    "text": "ROOM FOR RENT 400",
+    "torn": true,
+    "width_m": 0.223
+   },
+   {
+    "col": 0,
+    "faded": false,
+    "height_m": 0.289,
+    "kind": "band_gig",
+    "row": 3,
+    "text": "GIG CARVER ROT",
+    "torn": false,
+    "width_m": 0.203
+   },
+   {
+    "col": 1,
+    "faded": true,
+    "height_m": 0.308,
+    "kind": "church",
+    "row": 3,
+    "text": "BINGO NIGHT FADED",
+    "torn": false,
+    "width_m": 0.198
+   },
+   {
+    "col": 2,
+    "faded": false,
+    "height_m": 0.647,
+    "kind": "seaborne",
+    "row": 3,
+    "text": "SEABORNE 293",
+    "torn": false,
+    "width_m": 0.471
+   },
+   {
+    "col": 3,
+    "faded": false,
+    "height_m": 0.642,
+    "kind": "cash_hustle",
+    "row": 3,
+    "text": "CASH HUSTLE",
+    "torn": true,
+    "width_m": 0.462
+   }
+  ]
+ },
+ "paper_atlas_10.png": {
+  "cells": [
+   {
+    "col": 0,
+    "faded": false,
+    "height_m": 0.644,
+    "kind": "rent_to_own",
+    "row": 0,
+    "text": "OWN-IT-NEVER FRIDGES",
+    "torn": false,
+    "width_m": 0.465
+   },
+   {
+    "col": 1,
+    "faded": false,
+    "height_m": 0.3,
+    "kind": "big_nero",
+    "row": 0,
+    "text": "BIG NEROS MENU",
+    "torn": false,
+    "width_m": 0.22
+   },
+   {
+    "col": 2,
+    "faded": true,
+    "height_m": 0.563,
+    "kind": "blockhead",
+    "row": 0,
+    "text": "BLOCKHEAD VIDEO",
+    "torn": false,
+    "width_m": 0.455
+   },
+   {
+    "col": 3,
+    "faded": false,
+    "height_m": 0.628,
+    "kind": "krispy_kop",
+    "row": 0,
+    "text": "KRISPY KOP",
+    "torn": true,
+    "width_m": 0.474
+   },
+   {
+    "col": 0,
+    "faded": true,
+    "height_m": 0.566,
+    "kind": "wcrv",
+    "row": 1,
+    "text": "WCRV BUCK DANVERS",
+    "torn": false,
+    "width_m": 0.466
+   },
+   {
+    "col": 1,
+    "faded": false,
+    "height_m": 0.324,
+    "kind": "strike",
+    "row": 1,
+    "text": "STRIKE 1998",
+    "torn": false,
+    "width_m": 0.206
+   },
+   {
+    "col": 2,
+    "faded": false,
+    "height_m": 0.285,
+    "kind": "no_soliciting",
+    "row": 1,
+    "text": "NO SOLICITING",
+    "torn": false,
+    "width_m": 0.211
+   },
+   {
+    "col": 3,
+    "faded": false,
+    "height_m": 0.286,
+    "kind": "condemned",
+    "row": 1,
+    "text": "CONDEMNED",
+    "torn": false,
+    "width_m": 0.185
+   },
+   {
+    "col": 0,
+    "faded": false,
+    "height_m": 0.278,
+    "kind": "eviction",
+    "row": 2,
+    "text": "EVICTION NOTICE",
+    "torn": false,
+    "width_m": 0.2
+   },
+   {
+    "col": 1,
+    "faded": false,
+    "height_m": 0.288,
+    "kind": "buy_houses",
+    "row": 2,
+    "text": "WE BUY HOUSES",
+    "torn": true,
+    "width_m": 0.219
+   },
+   {
+    "col": 2,
+    "faded": false,
+    "height_m": 0.279,
+    "kind": "lost_dog",
+    "row": 2,
+    "text": "LOST DOG PEANUT",
+    "torn": false,
+    "width_m": 0.232
+   },
+   {
+    "col": 3,
+    "faded": false,
+    "height_m": 0.263,
+    "kind": "lost_cat",
+    "row": 2,
+    "text": "LOST CAT BISCUIT",
+    "torn": true,
+    "width_m": 0.232
+   },
+   {
+    "col": 0,
+    "faded": false,
+    "height_m": 0.294,
+    "kind": "room_rent",
+    "row": 3,
+    "text": "ROOM FOR RENT 375",
+    "torn": false,
+    "width_m": 0.234
+   },
+   {
+    "col": 1,
+    "faded": false,
+    "height_m": 0.292,
+    "kind": "band_gig",
+    "row": 3,
+    "text": "GIG RUSTBELT",
+    "torn": false,
+    "width_m": 0.233
+   },
+   {
+    "col": 2,
+    "faded": false,
+    "height_m": 0.302,
+    "kind": "church",
+    "row": 3,
+    "text": "PARISH SUPPER FADED",
+    "torn": false,
+    "width_m": 0.193
+   },
+   {
+    "col": 3,
+    "faded": false,
+    "height_m": 0.628,
+    "kind": "seaborne",
+    "row": 3,
+    "text": "SEABORNE 142",
+    "torn": true,
+    "width_m": 0.461
+   }
+  ]
+ },
+ "paper_atlas_11.png": {
+  "cells": [
+   {
+    "col": 0,
+    "faded": false,
+    "height_m": 0.576,
+    "kind": "cash_hustle",
+    "row": 0,
+    "text": "CASH HUSTLE",
+    "torn": false,
+    "width_m": 0.43
+   },
+   {
+    "col": 1,
+    "faded": true,
+    "height_m": 0.619,
+    "kind": "rent_to_own",
+    "row": 0,
+    "text": "OWN-IT-NEVER LAPTOPS",
+    "torn": true,
+    "width_m": 0.431
+   },
+   {
+    "col": 2,
+    "faded": false,
+    "height_m": 0.291,
+    "kind": "big_nero",
+    "row": 0,
+    "text": "BIG NEROS MENU",
+    "torn": true,
+    "width_m": 0.234
+   },
+   {
+    "col": 3,
+    "faded": false,
+    "height_m": 0.623,
+    "kind": "blockhead",
+    "row": 0,
+    "text": "BLOCKHEAD VIDEO",
+    "torn": false,
+    "width_m": 0.477
+   },
+   {
+    "col": 0,
+    "faded": false,
+    "height_m": 0.624,
+    "kind": "krispy_kop",
+    "row": 1,
+    "text": "KRISPY KOP",
+    "torn": true,
+    "width_m": 0.419
+   },
+   {
+    "col": 1,
+    "faded": false,
+    "height_m": 0.585,
+    "kind": "wcrv",
+    "row": 1,
+    "text": "WCRV BUCK DANVERS",
+    "torn": false,
+    "width_m": 0.417
+   },
+   {
+    "col": 2,
+    "faded": false,
+    "height_m": 0.3,
+    "kind": "strike",
+    "row": 1,
+    "text": "STRIKE 1998",
+    "torn": true,
+    "width_m": 0.189
+   },
+   {
+    "col": 3,
+    "faded": false,
+    "height_m": 0.282,
+    "kind": "no_soliciting",
+    "row": 1,
+    "text": "NO SOLICITING",
+    "torn": false,
+    "width_m": 0.194
+   },
+   {
+    "col": 0,
+    "faded": false,
+    "height_m": 0.313,
+    "kind": "condemned",
+    "row": 2,
+    "text": "CONDEMNED",
+    "torn": false,
+    "width_m": 0.2
+   },
+   {
+    "col": 1,
+    "faded": false,
+    "height_m": 0.292,
+    "kind": "eviction",
+    "row": 2,
+    "text": "EVICTION NOTICE",
+    "torn": false,
+    "width_m": 0.207
+   },
+   {
+    "col": 2,
+    "faded": false,
+    "height_m": 0.259,
+    "kind": "buy_houses",
+    "row": 2,
+    "text": "WE BUY HOUSES",
+    "torn": false,
+    "width_m": 0.23
+   },
+   {
+    "col": 3,
+    "faded": false,
+    "height_m": 0.291,
+    "kind": "lost_dog",
+    "row": 2,
+    "text": "LOST DOG BISCUIT",
+    "torn": false,
+    "width_m": 0.214
+   },
+   {
+    "col": 0,
+    "faded": false,
+    "height_m": 0.277,
+    "kind": "lost_cat",
+    "row": 3,
+    "text": "LOST CAT MR. WIGGLES",
+    "torn": true,
+    "width_m": 0.225
+   },
+   {
+    "col": 1,
+    "faded": false,
+    "height_m": 0.278,
+    "kind": "room_rent",
+    "row": 3,
+    "text": "ROOM FOR RENT 425",
+    "torn": false,
+    "width_m": 0.231
+   },
+   {
+    "col": 2,
+    "faded": false,
+    "height_m": 0.295,
+    "kind": "band_gig",
+    "row": 3,
+    "text": "GIG LOW TIDE",
+    "torn": true,
+    "width_m": 0.207
+   },
+   {
+    "col": 3,
+    "faded": false,
+    "height_m": 0.278,
+    "kind": "church",
+    "row": 3,
+    "text": "PARISH SUPPER FADED",
+    "torn": true,
+    "width_m": 0.206
+   }
+  ]
+ }
+}

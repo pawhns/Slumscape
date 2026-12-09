@@ -18,6 +18,12 @@ extends Resource
 @export var trash_can_size: Vector3 = Vector3(0.6, 0.9, 0.6)
 @export var ac_unit_size: Vector3 = Vector3(0.7, 0.6, 0.5)
 @export var pallet_stack_size: Vector3 = Vector3(1.0, 0.8, 1.2)
+## Pass 4 street kit models drawn in place of the whitebox boxes (game/assets/models/README.md).
+## The route collider keeps the sizes above, so route metrics never change with the art; empty
+## means draw the box. ponytail: the model's own collider overlaps the route one; strip it if
+## physics cost shows up.
+@export var dumpster_scene: String = "res://scenes/props/prop_dumpster_a.tscn"
+@export var trash_can_scene: String = "res://scenes/props/prop_trashcan_a.tscn"
 
 @export_group("Placement density (share of eligible rowhouse backs)")
 ## Kept modest (brief: "a believable density, not every building"): ground pieces now carve the
@@ -35,5 +41,10 @@ extends Resource
 @export var landing_depth_m: float = 1.2
 @export var landing_rail_h_m: float = 1.0
 @export var ladder_w_m: float = 0.7
+## Ladders alternate ends of the bay, as on a real fire escape, each rising through a hatch in the
+## landing above: the hatch is the ladder's width plus this much each side, and runs this deep.
+@export var ladder_side_m: float = 0.55 ## from the bay centre (the drop ladder stays over the bin)
+@export var hatch_margin_m: float = 0.1
+@export var hatch_depth_m: float = 0.7
 @export var roof_step_max_m: float = 1.6 ## last ladder must land within this, horizontally, of the roof edge
 @export var drop_ladder_reach_m: float = 0.6 ## bottom rung above the bin's top, within mantle_reach_m (0.7)
