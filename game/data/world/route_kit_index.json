@@ -1,11 +1,11 @@
 {
 	"counts": {
 		"ac_unit": 174,
-		"dumpster": 306,
-		"fence": 405,
+		"dumpster": 307,
+		"fence": 406,
 		"fire_escape": 401,
 		"pallet": 267,
-		"trash_can": 505
+		"trash_can": 507
 	},
 	"sample_fire_escape": {
 		"height_m": 13.1680835470557,

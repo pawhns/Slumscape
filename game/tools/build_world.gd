@@ -23,6 +23,7 @@ const WorldBuildTuning = preload("res://scripts/util/defs/world_build_tuning.gd"
 const WorldMeshBuilder = preload("res://scripts/util/world_mesh_builder.gd")
 const RouteKitTuning = preload("res://scripts/util/defs/route_kit_tuning.gd")
 const RoutePlacer = preload("res://tools/route_placer.gd")
+const BlockRoutesLoader = preload("res://tools/block_routes_loader.gd")
 
 const LAYER_WORLD: int = 1
 const LAYER_DRIVABLE_ROAD: int = 8
@@ -183,6 +184,50 @@ func _build() -> void:
 	var route_tuning: RouteKitTuning = load("res://data/tuning/route_kit.tres")
 	_route = RoutePlacer.new(route_tuning, cs, Vector2(offset_x, offset_z),
 		func(x: float, z: float) -> float: return _lane_edge(Vector2(x, z)), _street_facing)
+	# Pre-pass (phase 3B pass 2d): register every anonymous rowhouse back wall's REAL geometry
+	# before any chunk mesh is built, so the starter blocks' hand-placed fire escapes resolve to
+	# an actual wall (below), not a fictional point nobody built. Mirrors the main loop's per-front
+	# split EXACTLY (fronts count, per-front center/height/floors, same rng seeded per lot.id) --
+	# a lot-level approximation put fire escapes inside a neighbouring front's taller/shorter box,
+	# since most rowhouse lots here split into 2-3 fronts, not 1. Because the rng is re-seeded from
+	# hash(lot.id) and called in the same order both here and in the main loop below, this pre-pass
+	# and the real build produce byte-identical per-front jitter for the same lot.
+	for lot in launch_lots:
+		var d_idx: int = int(lot.district)
+		var d_name: String = districts[d_idx] if d_idx >= 0 and d_idx < districts.size() else ""
+		if lot.kind != "building" or lot.has("place") or not (d_name in tuning.rowhouse_districts):
+			continue
+		var rb_wx: float = float(lot.cx) * m_per_px
+		var rb_wz: float = float(lot.cy) * m_per_px
+		var rb_basis := Basis(Vector3.UP, -deg_to_rad(float(lot.angle_deg)))
+		var rb_length_m: float = float(lot.length_m)
+		var rb_width_m: float = float(lot.width_m)
+		var rb_floors: int = _resolve_floors(lot, floors_override, tuning, d_name)
+		var rb_height: float = tuning.ground_floor_h + maxi(0, rb_floors - 1) * tuning.upper_floor_h
+		var rb_rng := RandomNumberGenerator.new()
+		rb_rng.seed = hash(String(lot.id))
+		rb_rng.randf_range(-tuning.building_color_jitter, tuning.building_color_jitter) # consumed by color jitter above
+		var rb_fronts: int = maxi(1, roundi(rb_length_m / tuning.rowhouse_width_m))
+		var rb_front_l: float = rb_length_m / rb_fronts
+		var rb_range: Vector2i = tuning.default_floor_ranges.get(d_name, Vector2i(rb_floors, rb_floors))
+		for k in rb_fronts:
+			var f_floors: int = rb_floors if rb_fronts == 1 else clampi(rb_floors + rb_rng.randi_range(-1, 1), rb_range.x, rb_range.y)
+			var f_h: float = rb_height if rb_fronts == 1 else tuning.ground_floor_h + maxi(0, f_floors - 1) * tuning.upper_floor_h \
+				+ rb_rng.randf_range(0.0, tuning.rowhouse_parapet_jitter_m)
+			if rb_fronts > 1:
+				rb_rng.randf_range(-tuning.rowhouse_color_jitter, tuning.rowhouse_color_jitter) # consumed by per-front color jitter
+				rb_rng.randi() # consumed by per-front wall material pick
+			var center := Vector3(rb_wx, f_h / 2.0, rb_wz) + rb_basis * Vector3(-rb_length_m / 2.0 + (k + 0.5) * rb_front_l, 0.0, 0.0)
+			for side: float in [-1.0, 1.0]:
+				var n: Vector3 = (rb_basis.z * side).normalized()
+				var base: Vector3 = center - Vector3.UP * f_h * 0.5 + n * rb_width_m * 0.5
+				if not _street_facing(base + n * 1.5):
+					_route.register_back(String(lot.id), base, n, rb_basis.x.normalized(), rb_front_l, f_h, f_floors)
+	var block_resolved: Dictionary = BlockRoutesLoader.place_all(_route, tuning) # starter blocks' hand-placed kit pieces, now grounded
+	DirAccess.make_dir_recursive_absolute("res://data/world")
+	var brf := FileAccess.open("res://data/world/block_routes_resolved.json", FileAccess.WRITE)
+	brf.store_string(JSON.stringify(block_resolved, "\t"))
+	brf.close()
 	var by_chunk: Dictionary = {}
 	for lot in launch_lots:
 		var ix: int = int(floor((float(lot.cx) * m_per_px - offset_x) / cs))

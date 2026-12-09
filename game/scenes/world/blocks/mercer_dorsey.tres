@@ -1,0 +1,58 @@
+[gd_resource type="Resource" script_class="BlockRoutes" format=3]
+
+[ext_resource type="Script" path="res://scripts/util/defs/block_routes.gd" id="1_vpr5r"]
+
+[resource]
+script = ExtResource("1_vpr5r")
+block_id = &"mercer_dorsey"
+routes = Array[Dictionary]([{
+"kind": "chase_loop",
+"name": "mercer_dorsey_chase_loop",
+"waypoints": [{
+"how": "start",
+"pos": Vector3(2317, 1.2999992, 883.5)
+}, {
+"how": "walk",
+"pos": Vector3(2318, 1.2999992, 882)
+}, {
+"how": "walk",
+"pos": Vector3(2380.1719, 0.14999771, 870.3519)
+}, {
+"how": "mantle",
+"pos": Vector3(2380.7717, 1.0499977, 870.3519)
+}, {
+"how": "drop",
+"pos": Vector3(2381.025, 0.14999771, 870.08405)
+}, {
+"how": "walk",
+"pos": Vector3(2368.9426, 0.14999771, 840.57794)
+}, {
+"how": "mantle",
+"pos": Vector3(2369.8425, 1.4499977, 840.57794)
+}, {
+"how": "drop",
+"pos": Vector3(2370.398, 0.14999771, 839.74646)
+}, {
+"how": "walk",
+"pos": Vector3(2214, 0.14999771, 835.2)
+}, {
+"how": "walk",
+"pos": Vector3(2317, 1.2999992, 883.5)
+}]
+}])
+kit_pieces = Array[Dictionary]([{
+"kind": "trash_can",
+"pos": Vector3(2380.7717, 0.14999771, 870.3519)
+}, {
+"kind": "dumpster",
+"pos": Vector3(2369.8425, 0.14999771, 840.57794)
+}])
+hiding_spots = Array[Dictionary]([{
+"kind": "boarded_vacant",
+"note": "the vacant L13298's pried board, enough to duck inside and watch the street through the gap",
+"pos": Vector3(2311.2, 0, 881.25)
+}, {
+"kind": "back_bay",
+"note": "Dorsey Street Garage's back bay, dark and one way in, a last resort not a loiter spot",
+"pos": Vector3(2407.05, 0, 933.3)
+}])

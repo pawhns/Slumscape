@@ -97,6 +97,32 @@ Hero exterior built from `design/motel/motel_sketch.png` (the developer's layout
 
 **Exploration (9):** the storeroom (locked, key TBD) holds the sign's spare acrylic letters and a leftover roll of chain-link, a loose-fence-plank-style secret tying into the cut gap's own maintenance history; the garage roof along the cut wall is a stash-spot candidate once stash systems exist (flag for Open questions, no stash system is in the bible yet to hang it on).
 
+**Pass 2 built (2026-12-08, regrounded after review):** `game/scenes/world/blocks/harbor_motor_inn.tres`
+(`BlockRoutes`), loaded by `game/tools/block_routes_loader.gd`. One chase loop
+(`harbor_motor_inn_chase_loop`, 14 waypoints, closes back at the door): the door, through the
+breezeway and the fence gap behind the ice machine, the yard, then the real `CutDumpster`/`CutAC`/
+`CutGarage` mantle chain onto the cut wall's own top, a roof run along it, and the real `CutDrop`
+landing on the street side. This reuses the exact proven path from `tests/unit/test_motel_cut.gd`
+(the same local-space waypoints, transformed by the motel's real hero origin and yaw) rather than a
+hand-placed kit: no synthetic fence/dumpster/AC pieces are added here, since the motel's own hero
+scene already has this climb built and tested. `docs/screens/flow/block_routes.md` has its measured
+length and jog time, and `game/tools/block_routes_check.gd` verifies every waypoint against the
+built world with physics. The first pass's hand-placed fire escape/fence/dumpster for this block are
+gone: the nearest real rowhouse wall was over 40 m away (outside this block's own claimed lot), so
+there was nothing honest to attach them to. The ice-machine alcove and the stair's shadow are
+data-only hiding spots (no hiding system yet).
+
+Two simplifications, flagged rather than guessed around:
+- There is no "stairs" leg in the route-data vocabulary (`walk|mantle|ladder|drop|roof`), so the
+  breezeway stair up to the walkway is modeled as a ladder leg with a hand-placed `fire_escape`
+  kit piece standing in for it at the same spot. The motel's hero scene keeps its real modeled
+  stair in Pass 3; this placeholder only exists so the pass-2 ladder check has something to verify.
+- "Mantle-down only" onto the parked car roof and the CutGarage's three stacked climbs are each
+  modeled as a plain mantle leg (the rule treats a mantle's height band the same whether stepping
+  up or down); the CutGarage uses a uniform 2-floor fire-escape height assumption where the brief's
+  own numbers (dumpster 1.3 m, AC unit 2.3 m, garage roof 3.2 m) already fit the mantle band, so no
+  further simplification was needed there.
+
 ## Proven when
 
 - Pass 2: a chase can be broken on this block (lot -> stair -> walkway -> fence gap -> roof chain), no alley or yard here is empty for no reason, and all four timed core-place jogs land at or under chapter 01's two-minute rule, with Mercer Park matching "a little over a minute and a half."

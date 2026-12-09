@@ -86,6 +86,14 @@ Lucky's Mart and Krispy Kop clear the district's "about two minutes" rule to eve
 
 **Exploration (9).** The alley shortcut behind L17164/L17755 is the "something worth finding" within two minutes of poking around, per the Runner's goal; it also sets up a fence contact or stash spot once `16_smuggling_and_rackets.md`-style systems reach Mercer Flats (not yet, since this is v1 corner dealing territory, not the port).
 
+**Pass 2 built (2026-12-08, regrounded after review):** `game/scenes/world/blocks/mercer_lucky.tres` (`BlockRoutes`, `game/scripts/util/defs/block_routes.gd`), loaded by `game/tools/block_routes_loader.gd` into the route kit the same way as the seeded placement. One chase loop (`mercer_lucky_chase_loop`), 7 waypoints, closes back at Lucky's Mart; `docs/screens/flow/block_routes.md` has its measured length and jog time. `game/tools/block_routes_check.gd` verifies every waypoint against the built world with physics (real ground/roof under it, no waypoint inside a building, no building overhead at mantle height) and exits non-zero on any violation.
+
+The first pass placed pieces at hand-picked coordinates that never matched the actually-built city (rowhouse fronts split and jitter per lot in `route_placer.gd`'s per-front pass, so real walls and real open ground sit a few metres from a map-sketch guess; one fire escape landed inside the Carver Arms). This pass instead probes the built world directly: the fence-and-trash-can vault is snapped to the nearest real clear yard ground near its authored spot, with the mantle at the trash can's own real height.
+
+Two scope changes from the first pass, both flagged rather than forced:
+- The two rowhouse fire escapes (L16318, L17164) are dropped. Both yards here turned out more tightly packed than the brief assumed: no point within a wide search of either real wall is clear of a neighbouring building's mass or roof overhang, so there's no honest place to stand a route-kit ladder. Logged to `docs/IDEAS.md` for a Pass 3 revisit once Architect-pass massing opens these yards up.
+- The brief's "mantle 0.6 m over a knocked-flat picket" is built as a trash-can step aid (0.9 m) beside a fenced-not-gapped run: the kit's fence is always 1.8 m (`RouteKitTuning.fence_h`, no per-piece override), so a true low fence isn't buildable; the trash can's height still lands in the mantle band.
+
 ## Proven when
 
 - **Pass 2:** the chase loop above can be run start to finish without a route break; both yards (L15641, L17077) read clearly as hiding spots from player height; Lucky's Mart, Krispy Kop and Carver Cab Co. are each within about two minutes of Mercer Park, the Carver Arms and the garage apartment, with Carver Cab Co.'s shortfall to the Harborview Motor Inn flagged to the developer rather than silently accepted.

@@ -39,6 +39,11 @@ var _street_facing: Callable ## Vector3 -> true near a street/sidewalk: never pl
 var _by_chunk: Dictionary = {} ## Vector2i chunk -> Array[Dictionary] of placed items
 var counts: Dictionary = {"fire_escape": 0, "fence": 0, "dumpster": 0, "trash_can": 0, "ac_unit": 0, "pallet": 0}
 var first_fire_escape: Dictionary = {} ## for tools/look_compare.gd and data/world/route_kit_index.json
+## Every anonymous rowhouse back wall in the launch area (lot_id, base, normal, along, length_m,
+## height_m, floors), registered by tools/build_world.gd's pre-pass before any chunk mesh is built,
+## so tools/block_routes_loader.gd can ground a hand-placed block kit piece in a REAL wall instead
+## of a point nobody built (the pass-2d fix: a fictional pos is a design sketch, not a route).
+var all_backs: Array[Dictionary] = []
 
 
 func _init(tuning: RouteKitTuning, cs: float, origin: Vector2, lane_edge: Callable, street_facing: Callable) -> void:
@@ -132,6 +137,43 @@ func offer_back(lot_id: String, front_idx: int, base: Vector3, normal: Vector3, 
 			first_fire_escape.position = yard_pt
 
 	_by_chunk[key] = items
+
+
+## Records one real rowhouse back wall, independent of whether the seeded kit ends up placing
+## anything on it (that's still an RNG roll in offer_back). Called from build_world.gd's pre-pass,
+## once per lot per non-street side, before any chunk is built.
+func register_back(lot_id: String, base: Vector3, normal: Vector3, along: Vector3, length_m: float,
+		height_m: float, floors: int) -> void:
+	all_backs.append({"lot_id": lot_id, "base": base, "normal": normal, "along": along,
+		"length_m": length_m, "height_m": height_m, "floors": floors})
+
+
+## The registered back nearest a point (map distance, ground plane), or {} if none registered yet
+## (an empty launch area, or called before the pre-pass -- a caller bug, not a world one).
+func nearest_back(point: Vector3) -> Dictionary:
+	var best: Dictionary = {}
+	var best_d: float = INF
+	var p2 := Vector2(point.x, point.z)
+	for back: Dictionary in all_backs:
+		var d: float = Vector2(back.base.x, back.base.z).distance_to(p2)
+		if d < best_d:
+			best_d = d
+			best = back
+	return best
+
+
+## A hand-placed block kit piece (game/scenes/world/blocks/*.tres via tools/block_routes_loader.gd):
+## guaranteed, not an RNG offer like offer_back's. item must already carry the shape build_chunk
+## expects for its kind (see offer_back above): "pos" or "base" (ground point), "basis", and for
+## fire_escape also "normal", "along", "bay_w", "height_m", "floors", "ground_floor_h", "upper_floor_h".
+func place_fixed(item: Dictionary) -> void:
+	var p: Vector3 = item.get("pos", item.get("base", Vector3.ZERO))
+	var key := Vector2i(floori((p.x - _origin.x) / _cs), floori((p.z - _origin.y) / _cs))
+	var items: Array = _by_chunk.get_or_add(key, [])
+	items.append(item)
+	_by_chunk[key] = items
+	if counts.has(item.kind):
+		counts[item.kind] += 1
 
 
 func _near_seam(p: Vector3) -> bool:

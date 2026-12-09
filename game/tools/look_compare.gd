@@ -28,6 +28,9 @@ const SHOTS: Array = [
 ## first placed one. No concept panel exists for this (it's pass-2 whitebox, not the look-locked
 ## street), so the sheet reuses "day_street"'s panel; judge the game frame (saved on its own too).
 const ROUTE_KIT_INDEX: String = "res://data/world/route_kit_index.json"
+## Phase 3B pass 2d: one look shot per starter block, from a player-height point on its chase
+## loop, looking toward the next waypoint. game/scenes/world/blocks/*.tres.
+const BLOCKS_DIR: String = "res://scenes/world/blocks"
 
 
 func _initialize() -> void:
@@ -74,6 +77,7 @@ func _run() -> void:
 	sheet.save_png(OUT + "compare.png")
 	print("sheet: ", OUT, "compare.png")
 	await _route_kit_shot(cam, city)
+	await _block_route_shots(cam, city)
 	quit()
 
 
@@ -97,3 +101,34 @@ func _route_kit_shot(cam: Camera3D, city: Node3D) -> void:
 	await create_timer(0.5).timeout
 	root.get_texture().get_image().save_png(OUT + "rowhouse_back_fire_escape.png")
 	print("route kit shot: ", OUT, "rowhouse_back_fire_escape.png")
+
+
+## One shot per starter block: stand at a ground "walk" waypoint on its chase loop, player eye
+## height, looking toward the next waypoint. No concept panel for this either; judge the frame.
+func _block_route_shots(cam: Camera3D, city: Node3D) -> void:
+	(city.get("rig") as Node).call("apply", load("res://data/tuning/light_day.tres"))
+	var dir := DirAccess.open(BLOCKS_DIR)
+	if dir == null:
+		return
+	var files: Array[String] = []
+	for f: String in dir.get_files():
+		if f.ends_with(".tres"):
+			files.append(f)
+	files.sort()
+	for f: String in files:
+		var block: Resource = load(BLOCKS_DIR + "/" + f)
+		var loop: Dictionary = (block.routes as Array).filter(func(r: Dictionary) -> bool: return r.kind == "chase_loop")[0]
+		var wps: Array = loop.waypoints
+		var at_i: int = 0
+		for i in wps.size():
+			if wps[i].how in ["start", "walk"] and absf(wps[i].pos.y) < 0.01:
+				at_i = i
+				break
+		var at: Vector3 = wps[at_i].pos
+		var ahead: Vector3 = wps[(at_i + 1) % wps.size()].pos
+		cam.global_position = Vector3(at.x, 1.7, at.z)
+		cam.look_at(Vector3(ahead.x, 1.7, ahead.z))
+		await create_timer(0.5).timeout
+		var block_name: String = String(block.block_id)
+		root.get_texture().get_image().save_png(OUT + "%s_chase_loop.png" % block_name)
+		print("block route shot: ", OUT, "%s_chase_loop.png" % block_name)

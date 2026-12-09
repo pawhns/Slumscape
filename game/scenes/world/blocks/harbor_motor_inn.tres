@@ -1,0 +1,63 @@
+[gd_resource type="Resource" script_class="BlockRoutes" format=3]
+
+[ext_resource type="Script" path="res://scripts/util/defs/block_routes.gd" id="1_imkmt"]
+
+[resource]
+script = ExtResource("1_imkmt")
+block_id = &"harbor_motor_inn"
+routes = Array[Dictionary]([{
+"kind": "chase_loop",
+"name": "harbor_motor_inn_chase_loop",
+"waypoints": Array[Dictionary]([{
+"how": "start",
+"pos": Vector3(2175.6802, 0.49, 617.6586)
+}, {
+"how": "walk",
+"pos": Vector3(2167.2617, 1.08, 614.7512)
+}, {
+"how": "walk",
+"pos": Vector3(2162.5261, 0.19, 624.6796)
+}, {
+"how": "walk",
+"pos": Vector3(2166.8237, 1.59, 627.28345)
+}, {
+"how": "walk",
+"pos": Vector3(2165.9626, 0.19, 629.0886)
+}, {
+"how": "walk",
+"pos": Vector3(2165.192, 0.19, 630.9369)
+}, {
+"how": "mantle",
+"pos": Vector3(2165.5579, 1.49, 630.1697)
+}, {
+"how": "walk",
+"pos": Vector3(2165.8843, 1.49, 630.8793)
+}, {
+"how": "mantle",
+"pos": Vector3(2165.5808, 2.49, 631.3993)
+}, {
+"how": "walk",
+"pos": Vector3(2165.7869, 2.49, 631.6638)
+}, {
+"how": "mantle",
+"pos": Vector3(2165.9224, 3.39, 631.7284)
+}, {
+"how": "roof",
+"pos": Vector3(2167.8079, 3.39, 634.5113)
+}, {
+"how": "drop",
+"pos": Vector3(2167.3774, 0.19, 635.4139)
+}, {
+"how": "walk",
+"pos": Vector3(2175.6802, 0.49, 617.6586)
+}])
+}])
+hiding_spots = Array[Dictionary]([{
+"kind": "alcove",
+"note": "the ice machine/vending alcove in the breezeway, out of sightline from the lot and the office window",
+"pos": Vector3(2174.9543, 0.19, 619.5284)
+}, {
+"kind": "stair_shadow",
+"note": "in the stair's shadow against the breezeway wall, out of the office's sightline but visible from the walkway above",
+"pos": Vector3(2167.6848, 0.19, 625.47833)
+}])

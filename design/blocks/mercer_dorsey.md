@@ -181,6 +181,33 @@ a plausible stash spot once rooftop stashes are built out (`18_building_entry_po
 look for a burglary target or a hideout, tying into the burglary target pool
 (`04_alife.md`, "Burglars... pick targets from the same building pool").
 
+**Pass 2 built (2026-12-08, regrounded after review):** `game/scenes/world/blocks/mercer_dorsey.tres`
+(`BlockRoutes`), loaded by `game/tools/block_routes_loader.gd`. One chase loop
+(`mercer_dorsey_chase_loop`, 10 waypoints, closes back at the Mercer Boys corner);
+`docs/screens/flow/block_routes.md` has its measured length and jog time, and
+`game/tools/block_routes_check.gd` verifies every waypoint against the built world with physics
+(real ground under it, no waypoint inside a building, no overhead building mass at mantle height).
+
+The first pass's roof route (the Carver Arms fire escape, a jump across to a second roof, a ladder
+back down) is dropped: the first pass placed its fire escape at a hand-picked point that turned out
+to be 1.8 m from the Carver Arms' own footprint centre (inside the building), and the second had no
+real wall within 12 m at all. The real nearest rowhouse back to the Carver Arms (L12485) is usable
+for a climb, but every candidate near it, within a wide search, sits under a neighbouring building's
+overhang or mass, so there's no honest ladder placement here either. Logged to `docs/IDEAS.md` for a
+Pass 3 revisit. The chase loop's trash-can and dumpster vaults are kept, each snapped to the nearest
+real clear yard ground near its authored spot (same per-front jitter issue as the fire escapes: a
+map-sketch point rarely lands exactly on the built wall). Hiding spots at the vacant L13298 board and
+the Dorsey Street Garage back bay stay data only (no hiding system yet).
+
+Two simplifications, flagged rather than guessed around:
+- The brief's two low yard-fence vaults (0.9 m chain-link, a 1.2 m toolbox-and-ladder climb) are
+  built as a bare trash-can and dumpster step aid instead of fence-plus-aid: the kit's fence is a
+  fixed 1.8 m (no per-piece height), so a true low chain-link fence isn't buildable yet; both aids
+  land in the mantle band (0.9 m, 1.3 m) close to the brief's numbers.
+- The roof route uses a uniform 2-floor fire-escape height (6.7 m), not the Carver Arms' real 4
+  floors from the table, so the loop stays within the ladder/mantle metrics without the Architect's
+  parapet work; Pass 3 trues up the real heights.
+
 ## Proven when
 
 - Pass 1: the strip's whitebox mass matches `lots_v2.json` footprints and floor counts for all

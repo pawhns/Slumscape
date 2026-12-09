@@ -1,0 +1,51 @@
+[gd_resource type="Resource" script_class="BlockRoutes" format=3]
+
+[ext_resource type="Script" path="res://scripts/util/defs/block_routes.gd" id="1_mp5qr"]
+
+[resource]
+script = ExtResource("1_mp5qr")
+block_id = &"mercer_lucky"
+routes = Array[Dictionary]([{
+"kind": "chase_loop",
+"name": "mercer_lucky_chase_loop",
+"waypoints": [{
+"how": "start",
+"pos": Vector3(2077.2, 0.14999771, 1013.55)
+}, {
+"how": "walk",
+"pos": Vector3(2059.1, 0.14999771, 1066.05)
+}, {
+"how": "walk",
+"pos": Vector3(2070.0828, 0.15000153, 1056.455)
+}, {
+"how": "mantle",
+"pos": Vector3(2069.874, 1.0499977, 1056.9142)
+}, {
+"how": "drop",
+"pos": Vector3(2070.774, 0.14999771, 1056.9142)
+}, {
+"how": "walk",
+"pos": Vector3(2044.7, 0.14999771, 1153.5)
+}, {
+"how": "walk",
+"pos": Vector3(2077.2, 0.14999771, 1013.55)
+}]
+}])
+kit_pieces = Array[Dictionary]([{
+"gap": false,
+"kind": "fence",
+"length_m": 6.0,
+"pos": Vector3(2069.574, 0.14999771, 1056.6141)
+}, {
+"kind": "trash_can",
+"pos": Vector3(2069.874, 0.14999771, 1056.9142)
+}])
+hiding_spots = Array[Dictionary]([{
+"kind": "woodpile",
+"note": "L17077 yard woodpile under its tarp, out of the Carver Cab street sightline",
+"pos": Vector3(2046, 0, 1142.4)
+}, {
+"kind": "yard_cover",
+"note": "L15641 yard behind the clothesline row, crouched by the dead kiddie pool, not visible from the Lucky's Mart street sidewalk",
+"pos": Vector3(2076, 0, 1072.2)
+}])
