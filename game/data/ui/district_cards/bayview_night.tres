@@ -13,3 +13,4 @@ ink = Color(0.902, 0.925, 1.000, 1)
 accent = Color(0.498, 0.608, 0.878, 1)
 backing = Color(0, 0, 0, 0)
 italic = true
+ink_low = Color(0.55, 0.63, 0.9, 1)

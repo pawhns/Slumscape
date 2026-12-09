@@ -179,7 +179,15 @@ def wrap_dist(yy, xx, cy, cx, size):
     return np.hypot(dy, dx)
 
 
-def sidewalk(rng: np.random.Generator):
+def sidewalk(rng: np.random.Generator, variant: int = 0):
+    """variant 0: 2m poured slabs (below). 1: 1m square slabs, lighter. 2: older patched
+    slabs. 3: brick pavers. Picked per street piece in the shader (world_surface.gdshader)."""
+    if variant == 1:
+        return _sidewalk_1m(rng)
+    if variant == 2:
+        return _sidewalk_patched(rng)
+    if variant == 3:
+        return _sidewalk_brick(rng)
     h, w = 128, 256
     walk = 80  # rows: curb to building line
     n_slabs = 4
@@ -274,15 +282,92 @@ def sidewalk(rng: np.random.Generator):
     return rgb
 
 
+# 1m square slabs, lighter grey, joints running both ways.
+def _sidewalk_1m(rng: np.random.Generator):
+    h, w, slab = 128, 256, 32  # 1m squares at 32px/m
+    yy, xx = np.mgrid[0:h, 0:w]
+    base = np.array([152, 153, 153], float)
+    rgb = np.tile(base, (h, w, 1))
+    cx, cy = xx // slab, yy // slab
+    pour = (np.sin((cx * 7 + cy * 13).astype(float)) * 6)
+    rgb += pour[..., None]
+    rgb += (tile_noise(rng, (h, w), (4, 8)) * 6 + tile_noise(rng, (h, w), (16, 32)) * 3)[..., None]
+    sp = rng.random((h, w))
+    rgb[sp < 0.07] -= 12
+    rgb[sp > 0.94] += 10
+    jx = np.minimum(xx % slab, slab - xx % slab)
+    jy = np.minimum(yy % slab, slab - yy % slab)
+    joint = (jx < 1) | (jy < 1)
+    rgb[joint] = base - 95
+    # a worn path and curb grime, same shape as the 2m variant but gentler (newer-looking slabs)
+    v = yy / h
+    across = -10 * np.clip(1 - v / 0.1, 0, 1) ** 1.5 + 5 * np.exp(-((v - 0.5) / 0.22) ** 2)
+    rgb += across[..., None]
+    return rgb
+
+
+# Older, patched slabs: darker, dirtier, with heavier cracking and one visibly newer patch.
+def _sidewalk_patched(rng: np.random.Generator):
+    h, w, slab = 128, 256, 64  # 2m slabs, same joint spacing as the base variant
+    yy, xx = np.mgrid[0:h, 0:w]
+    base = np.array([112, 111, 108], float)
+    rgb = np.tile(base, (h, w, 1))
+    rgb += jitter(rng, (h, w, 1), 9)
+    rgb += (tile_noise(rng, (h, w), (4, 6)) * 9 + tile_noise(rng, (h, w), (16, 24)) * 4)[..., None]
+    jx = np.abs(xx - np.round(xx / slab) * slab)
+    rgb[jx < 1.5] = base - 90
+    sp = rng.random((h, w))
+    rgb[sp < 0.1] -= 16
+    rgb[sp > 0.92] += 9
+    # a lot of settling cracks
+    for _ in range(6):
+        y0, x0 = int(rng.integers(0, h)), int(rng.integers(0, w))
+        pts = jagged_crack(rng, y0, x0, rng.uniform(16, 40), w, 0.35)
+        ink_points(rgb, pts, base - 90)
+    # one newer patch: a brighter, cleaner rectangle poured in later
+    py, px, ph, pw = int(rng.integers(10, h - 40)), int(rng.integers(20, w - 70)), rng.integers(28, 40), rng.integers(40, 64)
+    dy, dx = (yy - py) % h, (xx - px) % w
+    patch = (dy < ph) & (dx < pw)
+    rim = patch & ((dy < 2) | (dy >= ph - 2) | (dx < 2) | (dx >= pw - 2))
+    rgb[patch] = np.array([148, 149, 147]) + jitter(rng, np.count_nonzero(patch), 6)[:, None]
+    rgb[rim] = base - 70
+    return rgb
+
+
+# Brick pavers: small running-bond bricks across the whole walk, warm brown.
+def _sidewalk_brick(rng: np.random.Generator):
+    h, w = 128, 256
+    brick_w, brick_h = 8, 4  # 0.25 x 0.125m at 32px/m; divides the tile exactly so it wraps clean
+    yy, xx = np.mgrid[0:h, 0:w]
+    row = yy // brick_h
+    offset = (row % 2) * (brick_w // 2)
+    col = (xx + offset) // brick_w
+    local_y, local_x = yy % brick_h, (xx + offset) % brick_w
+    mortar = (local_y == 0) | (local_x == 0)
+    brick_id = row * 10007 + col
+    hsh = (np.sin(brick_id.astype(float) * 12.9898) * 43758.5453) % 1.0
+    base = np.array([150, 96, 76], float)
+    rgb = np.tile(base, (h, w, 1)) + ((hsh - 0.5) * 22)[..., None]
+    rgb += jitter(rng, (h, w, 1), 6)
+    mortar_rgb = np.array([150, 148, 142], float)
+    for c in range(3):
+        rgb[..., c] = np.where(mortar, mortar_rgb[c], rgb[..., c])
+    return rgb
+
+
 # ---------------------------------------------------------------------------
 # Asphalt: 256x256 = 4m, dark grey with aggregate speckle; optional lane dashes.
 # ---------------------------------------------------------------------------
 def asphalt(rng: np.random.Generator, with_lane: bool):
     size = 256
-    base = np.array([66, 65, 68], float)
+    base = np.array([72, 73, 75], float)  # cool grey, not brown-black
     rgb = np.tile(base, (size, size, 1))
     speck = jitter(rng, (size, size, 1), 14)
     rgb += speck
+    # faint blue-grey and green flecks in the aggregate, not just grey noise
+    fleck = rng.random((size, size))
+    rgb[fleck > 0.985] += np.array([-6, -2, 10])   # blue-grey chips
+    rgb[fleck < 0.012] += np.array([-4, 6, -6])     # faint green/mossy flecks
     # a couple of darker patch rectangles (repair patches), tiled safely by using wrap indices.
     # flat fill + a 2px-hard rim right at the real edge (edge threshold needs a step; the
     # gentle multiply alone softens away under the bake's box blur)
@@ -333,7 +418,11 @@ def asphalt(rng: np.random.Generator, with_lane: bool):
 # ---------------------------------------------------------------------------
 # Curb: 128x128 pale concrete with a few chips.
 # ---------------------------------------------------------------------------
-def curb(rng: np.random.Generator):
+def curb(rng: np.random.Generator, variant: int = 0):
+    """variant 0: worn concrete (below). 1: granite, darker and crystalline. Picked per
+    street piece in the shader, independently of the sidewalk variant."""
+    if variant == 1:
+        return _curb_granite(rng)
     # the same decades-old grey as the sidewalk, blotched and dirtied, so no edge looks new-poured
     size = 128
     base = np.array([142, 143, 143], float)
@@ -356,10 +445,67 @@ def curb(rng: np.random.Generator):
     return rgb
 
 
+# Granite curb top: darker, bluish-grey, bigger crystalline speckle, almost no chips (granite
+# doesn't spall like poured concrete).
+def _curb_granite(rng: np.random.Generator):
+    size = 128
+    base = np.array([96, 98, 102], float)
+    rgb = np.tile(base, (size, size, 1))
+    rgb += jitter(rng, (size, size, 1), 10)
+    sp = rng.random((size, size))
+    rgb[sp < 0.1] -= 16  # dark mica flecks
+    rgb[sp > 0.9] += 14  # quartz flecks
+    yy, xx = grid(size)
+    joint = (xx % 64 < 2)
+    rgb[joint] = base - 70
+    return rgb
+
+
+# Gutter pan variants (id==6 in the shader): an older, dirtier concrete pan, and a cobble/brick
+# channel. Both 128x128 like the default pan (curb_concrete.png, reused as variant 0).
+def gutter_dark(rng: np.random.Generator):
+    size = 128
+    base = np.array([90, 88, 84], float)
+    rgb = np.tile(base, (size, size, 1))
+    rgb += jitter(rng, (size, size, 1), 9)
+    rgb += (tile_noise(rng, size, 8) * 10 + tile_noise(rng, size, 32) * 6)[..., None]
+    yy, xx = grid(size)
+    rgb[xx % 64 < 2] = base - 60
+    # oil and silt stains, heavier than the fresh pan
+    for _ in range(5):
+        cy, cx = rng.integers(0, size), rng.integers(0, size)
+        d = wrap_dist(yy, xx, cy, cx, size)
+        rgb -= (np.clip(1 - d / rng.uniform(8, 16), 0, 1) ** 1.5 * 24)[..., None]
+    return rgb
+
+
+def gutter_cobble(rng: np.random.Generator):
+    size = 128
+    cobble = 16  # ~0.25m setts at 64px/m
+    yy, xx = grid(size)
+    row = yy // cobble
+    offset = (row % 2) * (cobble // 2)
+    col = (xx + offset) // cobble
+    local_y, local_x = yy % cobble, (xx + offset) % cobble
+    mortar = (local_y < 2) | (local_x < 2)
+    sett_id = row * 10007 + col
+    hsh = (np.sin(sett_id.astype(float) * 12.9898) * 43758.5453) % 1.0
+    base = np.array([108, 104, 98], float)
+    rgb = np.tile(base, (size, size, 1)) + ((hsh - 0.5) * 24)[..., None]
+    rgb += jitter(rng, (size, size, 1), 6)
+    mortar_rgb = np.array([70, 68, 64], float)
+    for c in range(3):
+        rgb[..., c] = np.where(mortar, mortar_rgb[c], rgb[..., c])
+    return rgb
+
+
 # Curb face: 256 px along (4 m, 64 px/m) by 128 rows for the whole face, top edge at row 0.
 # Painted on 8 bands of 16 rows, so a 15 cm curb gets texels about as tall as they are wide.
 # Joints every 2 m line up with the sidewalk's slab joints (same along offset in the shader).
-def curb_face(rng: np.random.Generator):
+def curb_face(rng: np.random.Generator, variant: int = 0):
+    """variant 0: worn concrete (below). 1: painted no-parking run, yellow or red, chipped."""
+    if variant == 1:
+        return _curb_face_painted(rng)
     h, w, band = 8, 256, 16
     # darker than the walk's top: the face takes road spray and never gets swept
     base = np.array([116, 117, 117], float)
@@ -396,6 +542,26 @@ def curb_face(rng: np.random.Generator):
     x0 = rng.integers(20, 100)
     rgb[1:4, x0:x0 + 9] = base - 28 + jitter(rng, (3, 9, 1), 12)
     return np.clip(np.repeat(rgb, band, axis=0), 0, 255)
+
+
+# A no-parking run: the worn concrete face with a paint band over the top two thirds, chipped
+# back to bare concrete in patches, picking a colour by RNG so it's deterministic.
+def _curb_face_painted(rng: np.random.Generator):
+    rgb = curb_face(rng)  # start from the plain worn face, then paint over it
+    h, w = rgb.shape[:2]
+    paint = np.array([196, 166, 40], float) if rng.random() < 0.5 else np.array([168, 42, 36], float)
+    band = rgb[: int(h * 0.68)]
+    mix = 0.78
+    band[:] = band * (1 - mix) + paint * mix
+    band += jitter(rng, band.shape[:2] + (1,), 10)
+    # chips: paint worn through to bare concrete, more near the top edge
+    yy, xx = np.mgrid[0:band.shape[0], 0:w]
+    for _ in range(14):
+        cy, cx = rng.integers(0, band.shape[0]), rng.integers(0, w)
+        d = wrap_dist(yy, xx, cy, cx, (band.shape[0], w))
+        chip = d < rng.uniform(3, 8)
+        band[chip] = np.array([118, 117, 116]) + jitter(rng, np.count_nonzero(chip), 10)[:, None]
+    return rgb
 
 
 # ---------------------------------------------------------------------------
@@ -454,12 +620,81 @@ def door_wood(rng: np.random.Generator):
         panel = (yy >= py0) & (yy < py1) & (xx >= 16) & (xx < w - 16)
         edge = panel & ((yy < py0 + 2) | (yy >= py1 - 2) | (xx < 18) | (xx >= w - 18))
         rgb[panel] = base + 10
-        rgb[edge] = base - 85
+        rgb[edge] = base - 60  # inset shadow, kept off pure black
     # knob
     ky, kx = h // 2, w - 22
     dy, dx = yy - ky, xx - kx
     knob = np.hypot(dy, dx) < 6
     rgb[knob] = np.array([30, 28, 26])
+    return rgb
+
+
+# Yard ground: 128x128 = 2m at 64px/m, matching the curb/roof tile convention. Flat lots and
+# empty ground (SURF_DETAIL) pick one of these per lot instead of a flat painted colour.
+# ---------------------------------------------------------------------------
+def yard_dirt(rng: np.random.Generator):
+    """Packed dirt with scattered gravel and a few weeds."""
+    size = 128
+    base = np.array([116, 100, 78], float)
+    rgb = np.tile(base, (size, size, 1))
+    rgb += jitter(rng, (size, size, 1), 10)
+    rgb += (tile_noise(rng, size, 6) * 14 + tile_noise(rng, size, 24) * 7)[..., None]
+    yy, xx = grid(size)
+    sp = rng.random((size, size))
+    rgb[(sp > 0.9) & (sp <= 0.96)] += 22  # pale gravel
+    rgb[sp > 0.96] -= 20  # dark stones
+    # a few dry cracks
+    for _ in range(4):
+        y0, x0 = int(rng.integers(0, size)), int(rng.integers(0, size))
+        pts = jagged_crack(rng, y0, x0, rng.uniform(14, 30), size, 0.3)
+        ink_points(rgb, pts, base - 55)
+    # sparse weed tufts: small green-tinted clusters
+    for _ in range(10):
+        cy, cx = rng.integers(0, size), rng.integers(0, size)
+        d = wrap_dist(yy, xx, cy, cx, size)
+        tuft = d < rng.uniform(1.5, 3.5)
+        rgb[tuft] = np.array([84, 96, 58]) + jitter(rng, np.count_nonzero(tuft), 10)[:, None]
+    return rgb
+
+
+def dead_grass(rng: np.random.Generator):
+    """Patchy dead grass over dirt: tan/olive mottling with bare patches showing through."""
+    size = 128
+    base = np.array([138, 126, 76], float)
+    rgb = np.tile(base, (size, size, 1))
+    rgb += jitter(rng, (size, size, 1), 9)
+    rgb += (tile_noise(rng, size, 5) * 16 + tile_noise(rng, size, 20) * 8)[..., None]
+    mottle = tile_noise(rng, size, 10)
+    rgb[mottle > 0.25] += np.array([-6, 10, -18])  # greener, living patches
+    bare = mottle < -0.4
+    rgb[bare] = np.array([112, 94, 62]) + jitter(rng, np.count_nonzero(bare), 10)[:, None]  # bare dirt
+    sp = rng.random((size, size))
+    rgb[sp > 0.95] -= 18
+    return rgb
+
+
+def concrete_pad_cracked(rng: np.random.Generator):
+    """An old concrete slab pad: pale grey, heavily cracked, stained, moss in the cracks."""
+    size = 128
+    base = np.array([134, 134, 130], float)
+    rgb = np.tile(base, (size, size, 1))
+    rgb += jitter(rng, (size, size, 1), 9)
+    rgb += (tile_noise(rng, size, 8) * 9 + tile_noise(rng, size, 32) * 5)[..., None]
+    yy, xx = grid(size)
+    sp = rng.random((size, size))
+    rgb[sp < 0.08] -= 14
+    rgb[sp > 0.93] += 9
+    # a lot of settling cracks, some with moss growing in them
+    for _ in range(7):
+        y0, x0 = int(rng.integers(0, size)), int(rng.integers(0, size))
+        pts = jagged_crack(rng, y0, x0, rng.uniform(20, 48), size, 0.4)
+        colour = base - 70 if rng.random() < 0.6 else np.array([70, 82, 50], float)
+        ink_points(rgb, pts, colour)
+    # dark stains
+    for _ in range(4):
+        cy, cx = rng.integers(0, size), rng.integers(0, size)
+        d = wrap_dist(yy, xx, cy, cx, size)
+        rgb -= (np.clip(1 - d / rng.uniform(6, 12), 0, 1) ** 1.6 * 20)[..., None]
     return rgb
 
 
@@ -482,6 +717,19 @@ def main():
     save('window_frame.png', window_frame(np.random.default_rng(9)))
     save('door_wood.png', door_wood(np.random.default_rng(10)))
     save('motel_block_painted.png', block(np.random.default_rng(11), (214, 164, 148), (104, 74, 64)))
+
+    # ground surface variety (developer, 2026-12-08): sidewalk, curb, gutter and yard variants,
+    # picked per street piece / lot by a stable hash in world_surface.gdshader.
+    save('sidewalk_slab_1m.png', sidewalk(np.random.default_rng(14), variant=1))
+    save('sidewalk_slab_patched.png', sidewalk(np.random.default_rng(15), variant=2))
+    save('sidewalk_slab_pavers.png', sidewalk(np.random.default_rng(16), variant=3))
+    save('curb_granite.png', curb(np.random.default_rng(17), variant=1))
+    save('curb_side_painted.png', curb_face(np.random.default_rng(18), variant=1))
+    save('gutter_dark.png', gutter_dark(np.random.default_rng(19)))
+    save('gutter_cobble.png', gutter_cobble(np.random.default_rng(20)))
+    save('yard_dirt.png', yard_dirt(np.random.default_rng(21)))
+    save('yard_dead_grass.png', dead_grass(np.random.default_rng(22)))
+    save('yard_concrete_pad.png', concrete_pad_cracked(np.random.default_rng(23)))
 
     print(f'wrote {len(os.listdir(OUT))} textures to {OUT}')
 

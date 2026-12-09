@@ -1,152 +1,202 @@
 {
  "asphalt_lane.png": {
-  "md5": "93ecc0955ceaa3cf543c15a8dda82957",
+  "md5": "adc18656f2d7576e09fa03604fe07d5c",
   "preset": "asphalt",
   "style": []
  },
  "asphalt_road.png": {
-  "md5": "fc1dee909b0a35b863a12c7685e9edfc",
+  "md5": "cb948501c7a959e0a2424cccd450b12f",
   "preset": "asphalt",
   "style": []
  },
  "brick_brown.png": {
-  "md5": "0026c3a43eb7aa9c444b20ca6a9a2d75",
+  "md5": "843dffb484c0700d45ff5cdd00f8af00",
   "preset": "brick",
   "style": []
  },
  "brick_red.png": {
-  "md5": "aba607e76dfc799167e98249e892b4d2",
+  "md5": "9905f0439fcf1e84e9920966676cabb8",
   "preset": "brick",
   "style": []
  },
  "clapboard_painted.png": {
-  "md5": "4775dedd589ccb27a0194bf1ded0f8a7",
+  "md5": "8baa86d5af86dc27cf1d057040345d71",
   "preset": "default",
   "style": []
  },
  "concrete_block.png": {
-  "md5": "c4b7c5d5b16b5ff940d47a14a42b38c8",
+  "md5": "0b8b27b498f2b8b7a389441d2737dc53",
   "preset": "sidewalk",
   "style": []
  },
  "curb_concrete.png": {
-  "md5": "02718a1902884fd5625cb14dfacdd4f2",
+  "md5": "5f0dcb9f48fa7c5e5e0de99879eaa16c",
+  "preset": "sidewalk",
+  "style": []
+ },
+ "curb_granite.png": {
+  "md5": "81db249bc39545e769a94aa0d2c9fb45",
   "preset": "sidewalk",
   "style": []
  },
  "curb_side_concrete.png": {
-  "md5": "022023dde440b045f583a548eb0a66f4",
+  "md5": "7561036e28cd35ecd6614b6acd9b5513",
+  "preset": "sidewalk",
+  "style": []
+ },
+ "curb_side_painted.png": {
+  "md5": "c67252509eceb872ffd1fc0f6c258599",
   "preset": "sidewalk",
   "style": []
  },
  "decal_grime_atlas.png": {
-  "md5": "5154cf620947faa35a6da3f9fd6b4d37",
+  "md5": "5230d6e53993ff7f4472b5a54abc558b",
   "preset": "default",
   "style": []
  },
  "door_wood.png": {
-  "md5": "e86c99928ec8cce1f1ecd428bb5b8049",
+  "md5": "a69b7d7931ef8c18ba9fce5b0a246e17",
   "preset": "default",
   "style": []
  },
  "graffiti_atlas_00.png": {
-  "md5": "3c11bdff32ef6723cbc9f3bff6085537",
+  "md5": "97f662f106997d11417dc8b4b6d871cf",
   "preset": "default",
   "style": []
  },
  "graffiti_atlas_01.png": {
-  "md5": "925562da4d90a13a334aa4b2bec1ba03",
+  "md5": "0634b82c6b81f7ddf24c1fc53e3ac7f7",
   "preset": "default",
   "style": []
  },
  "graffiti_atlas_02.png": {
-  "md5": "ccb651f814a8f7fb83f5245d7bcd81ce",
+  "md5": "5767bfbc5b8bad314cf40e9a0ec2a5d3",
   "preset": "default",
   "style": []
  },
  "graffiti_atlas_03.png": {
-  "md5": "13232a055d38972c22d731e3876eb6df",
+  "md5": "e47efee0b304c77104df0789309e4b8a",
   "preset": "default",
   "style": []
  },
  "graffiti_atlas_04.png": {
-  "md5": "00da5eda77cbdb4456ed4303846dd696",
+  "md5": "d7a7acde8c54dcbfd3d05a2b4bafbda4",
   "preset": "default",
   "style": []
  },
  "graffiti_atlas_05.png": {
-  "md5": "5614b18402c7ac8d4fbd6f1783938d26",
+  "md5": "8a1549605ac1fdc08a8af93d2bbf33e8",
   "preset": "default",
   "style": []
  },
  "graffiti_atlas_06.png": {
-  "md5": "f6592a80aba8973b06f7e9bfe5cfe74d",
+  "md5": "825f892fd9c70208ccdbb6cc57c1d306",
   "preset": "default",
   "style": []
  },
  "graffiti_atlas_07.png": {
-  "md5": "e4008f97871f999884111dc59661e60c",
+  "md5": "a2692102fdc10e5035268aace5b7bd79",
   "preset": "default",
   "style": []
  },
  "graffiti_atlas_08.png": {
-  "md5": "1473e783d3a817f561b329403f823191",
+  "md5": "86fab665867e20ef90ccb3dd44ad4ee8",
   "preset": "default",
   "style": []
  },
  "graffiti_atlas_09.png": {
-  "md5": "a8ba396852030aab41d71b6acc832180",
+  "md5": "45d2918a158e7e1ccac7e84ffcbf248c",
   "preset": "default",
   "style": []
  },
  "graffiti_atlas_10.png": {
-  "md5": "dd22f166c0e789891e75278414c0035d",
+  "md5": "0d81ceb0dfdc8fa48a637db23d372063",
   "preset": "default",
   "style": []
  },
  "graffiti_atlas_11.png": {
-  "md5": "7f05e62b274317c7ec3740d8ce974389",
+  "md5": "97abdba967fd69910f263d3814b9e078",
   "preset": "default",
   "style": []
  },
  "graffiti_atlas_12.png": {
-  "md5": "c99984607a2be3258924b140e21ddd90",
+  "md5": "d1fff22dc6169a82352d503333f1f697",
   "preset": "default",
   "style": []
  },
  "graffiti_atlas_13.png": {
-  "md5": "0e4acb647c3b0dad93e4812ccc3a853f",
+  "md5": "3996538290483919f328e28c86423cc6",
   "preset": "default",
   "style": []
  },
  "graffiti_atlas_14.png": {
-  "md5": "1141e4d5e0f2fec7b6b57fe5b6e3bd4f",
+  "md5": "6e99c8b72262990b2ad9932898708951",
   "preset": "default",
   "style": []
  },
  "graffiti_atlas_15.png": {
-  "md5": "d7c24bc29f237aa8d3a4167a3f99247c",
+  "md5": "f2b7191d3a5b6d6f97b00b3a769f3ea3",
   "preset": "default",
   "style": []
  },
+ "gutter_cobble.png": {
+  "md5": "df5691aa8aacf85640cc182a044ec246",
+  "preset": "sidewalk",
+  "style": []
+ },
+ "gutter_dark.png": {
+  "md5": "fbbaaaa0fb530862b24e81e9b4dcec7c",
+  "preset": "sidewalk",
+  "style": []
+ },
  "motel_block_painted.png": {
-  "md5": "a8c62e0f75e4b8aa3b806c4633f96665",
+  "md5": "200893274d20c128de1c131896d8856d",
   "preset": "default",
   "style": []
  },
  "roof_tar.png": {
-  "md5": "7dd3e39ec8a4fb998d9bc8b040d160f5",
+  "md5": "3c1e070a146272a8ea8d56aeaa1566d7",
   "preset": "default",
   "style": []
  },
  "sidewalk_slab.png": {
-  "md5": "cbcbbfedf5658c0e574d36622236069a",
+  "md5": "2b4da726a8f48adbb739c0e47d4bbaca",
+  "preset": "sidewalk",
+  "style": []
+ },
+ "sidewalk_slab_1m.png": {
+  "md5": "3ef2e1a2b05a9f081bb497ec88912780",
+  "preset": "sidewalk",
+  "style": []
+ },
+ "sidewalk_slab_patched.png": {
+  "md5": "25ae4c753d54fc9d7739aea30dea29e5",
+  "preset": "sidewalk",
+  "style": []
+ },
+ "sidewalk_slab_pavers.png": {
+  "md5": "b3fc6aa04ca3d117b52efab1292a4e8d",
   "preset": "sidewalk",
   "style": []
  },
  "window_frame.png": {
-  "md5": "abdb5270eb4cc27aeb1f6608237d43b5",
+  "md5": "db707f1d0301f1abcf36deff992c6b7b",
   "preset": "default",
+  "style": []
+ },
+ "yard_concrete_pad.png": {
+  "md5": "503d816f975e1e0efb7239b5f9d50c20",
+  "preset": "sidewalk",
+  "style": []
+ },
+ "yard_dead_grass.png": {
+  "md5": "8c57fb51c86144f53872ada2cd9f645c",
+  "preset": "sidewalk",
+  "style": []
+ },
+ "yard_dirt.png": {
+  "md5": "b271134b148c44fd62a8566a18982541",
+  "preset": "sidewalk",
   "style": []
  }
 }

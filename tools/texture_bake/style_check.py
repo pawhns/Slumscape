@@ -65,13 +65,13 @@ def check(name, src, baked, p, edge_map):
 
 if __name__ == '__main__':
     import print_bake as pb
-    # Clean bricks pass; soft edges the bake can't ink, and an untiled gradient, fail.
+    # Clean bricks pass; an untiled gradient fails. (Clean PS2: the bake no longer inks, so soft edges pass.)
     a = np.full((128, 128, 3), 150.0); a[..., 1:] = 70
     a[4::16] = 200; a[:, 7::32] = 200
     good = Image.fromarray(a.astype(np.uint8))
     soft = Image.fromarray((150 + (a - 150) * 0.1).astype(np.uint8))
     ramp = Image.fromarray(np.tile(np.linspace(40, 220, 128)[None, :, None], (128, 1, 3)).astype(np.uint8))
-    for img, want in ((good, True), (soft, False), (ramp, False)):
+    for img, want in ((good, True), (soft, True), (ramp, False)):
         baked, e = pb.bake(img, pb.PRESETS['brick'], 2, with_edges=True)
         probs = check('brick_test.png', img, baked, pb.PRESETS['brick'], e)
         assert (not probs) == want, probs

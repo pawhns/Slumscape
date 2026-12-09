@@ -12,8 +12,9 @@ enum Entrance { SLIDE, STAMP, FOG, FLICKER }
 @export var title_fonts: PackedStringArray = ["Impact"] ## system font names, first found wins
 @export var body_fonts: PackedStringArray = ["Bahnschrift"]
 @export var title_size: int = 96 ## at 1080p
-@export var ink: Color = Color.WHITE ## the title
-@export var accent: Color = Color("c0392b") ## bar, kicker and outline or glow
+@export var ink: Color = Color.WHITE ## the title, top of its fill
+@export var ink_low: Color = Color(0, 0, 0, 0) ## bottom of the fill; clear means ink 30% darker
+@export var accent: Color = Color("c0392b") ## bar and kicker; the neon tube and its glow
 @export var backing: Color = Color(0, 0, 0, 0) ## a slab behind the type; clear for none
 @export var italic: bool = false
 @export var hold_s: float = 3.5

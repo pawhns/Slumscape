@@ -10,6 +10,9 @@ const TOP_PX: float = 70.0 ## from the top of the screen, at 1080p
 ## The card is drawn on the same pixel grid as the world (print_run_post's retro_lines) with
 ## unsmoothed type, then scaled up with hard pixels, so it sits in the PS2 frame.
 const LINES: float = 448.0
+const OUTLINE := Color(0.06, 0.05, 0.07) ## the dark outline and slab border on every card
+const TITLE_SHADER: Shader = preload("res://shaders/ui/card_title.gdshader")
+const SCREEN_SHADER: Shader = preload("res://shaders/ui/card_screen.gdshader")
 
 var _last_shown: Dictionary = {} # slug -> msec
 var _box: VBoxContainer
@@ -33,6 +36,8 @@ func _ready() -> void:
 	_screen.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_screen.stretch_mode = TextureRect.STRETCH_SCALE
 	_screen.texture = _sub.get_texture()
+	_screen.material = ShaderMaterial.new()
+	(_screen.material as ShaderMaterial).shader = SCREEN_SHADER
 	add_child(_screen)
 	Events.district_entered.connect(_on_district_entered)
 
@@ -65,6 +70,7 @@ func play(def: DistrictCardDef) -> void:
 	size = screen
 	_screen.size = screen
 	_sub.size = Vector2i(roundi(screen.x / screen.y * LINES), int(LINES))
+	(_screen.material as ShaderMaterial).set_shader_parameter("src_size", Vector2(_sub.size))
 	var s: float = LINES / 1080.0
 	_box = _build(def, s)
 	_sub.add_child(_box)
@@ -104,32 +110,45 @@ func play(def: DistrictCardDef) -> void:
 
 
 func _build(def: DistrictCardDef, s: float) -> VBoxContainer:
+	var px: int = maxi(1, roundi(1080.0 / LINES * s)) # one pixel of the card's own grid
 	var box := VBoxContainer.new()
 	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	box.add_theme_constant_override("separation", int(4 * s))
+	box.add_theme_constant_override("separation", 4 * px) # keeps the kicker off the slab and the bar off descenders
 	box.alignment = BoxContainer.ALIGNMENT_CENTER
-	var body := _font(def.body_fonts, false)
+	var neon: bool = def.entrance == DistrictCardDef.Entrance.FLICKER
 	if def.kicker != "":
-		box.add_child(_label(def.kicker.to_upper(), body, int(36 * s), def.accent, Color(0, 0, 0, 0), 0))
-	var title := _label(def.title, _font(def.title_fonts, def.italic), int(def.title_size * s), def.ink, def.accent, int(4 * s))
-	# A soft drop shadow keeps pale type readable on a bright sky; neon gets a glow instead.
-	title.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.55))
-	title.add_theme_constant_override("shadow_offset_x", int(3 * s))
-	title.add_theme_constant_override("shadow_offset_y", int(4 * s))
-	title.add_theme_constant_override("shadow_outline_size", int(10 * s))
-	if def.entrance == DistrictCardDef.Entrance.FLICKER:
-		title.add_theme_color_override("font_shadow_color", Color(def.accent, 0.8)) # the tube's glow
+		var k := _label(def.kicker.to_upper(), _font(def.body_fonts, false, 700), int(36 * s), def.accent, OUTLINE, 0)
+		_hard_shadow(k, px) # small type gets a shadow only: an outline clots it at this size
+		box.add_child(k)
+	# PS2 title treatment: a thick dark outline (the neon tube's own colour at night), a hard drop
+	# shadow under everything, and a two-tone fill.
+	var title := _label(def.title, _font(def.title_fonts, def.italic, 700), int(def.title_size * s), def.ink,
+			def.accent.darkened(0.6) if neon else OUTLINE, 3 * px) # the tube's dark housing; the glow is the shadow
+	_hard_shadow(title, 2 * px)
+	if neon:
+		title.add_theme_color_override("font_shadow_color", Color(def.accent, 0.7)) # the tube's glow, stippled by the screen dither
 		title.add_theme_constant_override("shadow_offset_x", 0)
 		title.add_theme_constant_override("shadow_offset_y", 0)
-		title.add_theme_constant_override("shadow_outline_size", int(22 * s))
+		title.add_theme_constant_override("shadow_outline_size", 14 * px)
+	var fill := ShaderMaterial.new()
+	fill.shader = TITLE_SHADER
+	fill.set_shader_parameter("ink_top", def.ink)
+	fill.set_shader_parameter("ink_bottom", def.ink_low if def.ink_low.a > 0.0 else def.ink.darkened(0.3))
+	fill.set_shader_parameter("fill_key", def.ink)
+	fill.set_shader_parameter("height_px", title.get_combined_minimum_size().y)
+	title.material = fill
 	if def.backing.a > 0.0:
 		var slab := PanelContainer.new()
 		var sb := StyleBoxFlat.new()
 		sb.bg_color = def.backing
-		sb.content_margin_left = 22 * s
-		sb.content_margin_right = 22 * s
-		sb.content_margin_top = 6 * s
-		sb.content_margin_bottom = 6 * s
+		sb.border_color = OUTLINE
+		sb.set_border_width_all(2 * px)
+		sb.shadow_color = Color(0, 0, 0, 0.85)
+		sb.shadow_offset = Vector2(2 * px, 2 * px)
+		sb.content_margin_left = 10 * px
+		sb.content_margin_right = 10 * px
+		sb.content_margin_top = 2 * px
+		sb.content_margin_bottom = 3 * px
 		slab.add_theme_stylebox_override("panel", sb)
 		slab.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 		slab.add_child(title)
@@ -138,12 +157,19 @@ func _build(def: DistrictCardDef, s: float) -> VBoxContainer:
 		box.add_child(title)
 	var bar := ColorRect.new()
 	bar.color = def.accent
-	bar.custom_minimum_size = Vector2(180 * s, 6 * s)
+	bar.custom_minimum_size = Vector2(70 * px, 2 * px)
 	bar.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	box.add_child(bar)
 	if def.tagline != "":
-		box.add_child(_label(def.tagline, body, int(26 * s), Color(0.92, 0.92, 0.9), Color(0, 0, 0, 0.85), int(5 * s)))
+		box.add_child(_label(def.tagline, _font(def.body_fonts, false, 400), int(26 * s), Color(0.92, 0.92, 0.9), OUTLINE, px))
 	return box
+
+
+func _hard_shadow(l: Label, offset: int) -> void:
+	l.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.85))
+	l.add_theme_constant_override("shadow_offset_x", offset)
+	l.add_theme_constant_override("shadow_offset_y", offset)
+	l.add_theme_constant_override("shadow_outline_size", l.get_theme_constant("outline_size"))
 
 
 func _label(text: String, font: Font, size: int, color: Color, outline: Color, outline_px: int) -> Label:
@@ -161,8 +187,9 @@ func _label(text: String, font: Font, size: int, color: Color, outline: Color, o
 
 ## ponytail: Windows system fonts (the game ships on Windows only); a licensed display face per
 ## district replaces these when the UI art pass comes (docs/IDEAS.md).
-func _font(names: PackedStringArray, italic: bool) -> SystemFont:
+func _font(names: PackedStringArray, italic: bool, weight: int) -> SystemFont:
 	var f := SystemFont.new()
+	f.font_weight = weight # bold holds up on a 448-line grid; thin script strokes break apart
 	f.font_names = names + PackedStringArray(["Arial"])
 	f.font_italic = italic
 	f.antialiasing = TextServer.FONT_ANTIALIASING_NONE # hard-edged type, like a PS2 bitmap font

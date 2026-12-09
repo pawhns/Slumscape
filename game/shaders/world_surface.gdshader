@@ -8,8 +8,18 @@ render_mode diffuse_lambert, specular_disabled;
 
 uniform sampler2D asphalt_tex : source_color, filter_nearest_mipmap, repeat_enable;
 uniform sampler2D sidewalk_tex : source_color, filter_nearest_mipmap, repeat_enable;
+uniform sampler2D sidewalk_tex_1 : source_color, filter_nearest_mipmap, repeat_enable; // 1m slabs
+uniform sampler2D sidewalk_tex_2 : source_color, filter_nearest_mipmap, repeat_enable; // older patched
+uniform sampler2D sidewalk_tex_3 : source_color, filter_nearest_mipmap, repeat_enable; // brick pavers
 uniform sampler2D curb_tex : source_color, filter_nearest_mipmap, repeat_enable;
+uniform sampler2D curb_tex_1 : source_color, filter_nearest_mipmap, repeat_enable; // granite
 uniform sampler2D curb_side_tex : source_color, filter_nearest_mipmap, repeat_enable;
+uniform sampler2D curb_side_tex_1 : source_color, filter_nearest_mipmap, repeat_enable; // painted no-parking run
+uniform sampler2D gutter_tex_1 : source_color, filter_nearest_mipmap, repeat_enable; // older dark pan
+uniform sampler2D gutter_tex_2 : source_color, filter_nearest_mipmap, repeat_enable; // cobble channel
+uniform sampler2D yard_dirt_tex : source_color, filter_nearest_mipmap, repeat_enable;
+uniform sampler2D yard_grass_tex : source_color, filter_nearest_mipmap, repeat_enable;
+uniform sampler2D yard_pad_tex : source_color, filter_nearest_mipmap, repeat_enable;
 uniform sampler2D concrete_tex : source_color, filter_nearest_mipmap, repeat_enable;
 uniform sampler2D roof_tex : source_color, filter_nearest_mipmap, repeat_enable;
 uniform sampler2D wall_brick_red : source_color, filter_nearest_mipmap, repeat_enable;
@@ -79,6 +89,13 @@ void vertex() {
 
 float hash(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
 
+// A stable 0..count-1 pick from a per-piece seed (a street's frame offset, or a lot's tag
+// colour): same seed always gives the same variant, so one street or lot keeps one look and
+// its neighbours, salted differently, can differ even from the same seed.
+int pick_variant(vec2 seed, float salt, int count) {
+	return int(floor(hash(seed + vec2(salt, salt * 1.7)) * float(count)));
+}
+
 float vnoise1(float x) {
 	float i = floor(x);
 	float f = fract(x);
@@ -123,6 +140,33 @@ vec2 project(float size) {
 	}
 	vec2 t = normalize(vec2(-world_n.z, world_n.x));
 	return vec2(dot(world_pos.xz, t), -world_pos.y) / size;
+}
+
+vec3 sidewalk_sample(int v, vec2 uv) {
+	if (v == 1) return texture(sidewalk_tex_1, uv).rgb;
+	if (v == 2) return texture(sidewalk_tex_2, uv).rgb;
+	if (v == 3) return texture(sidewalk_tex_3, uv).rgb;
+	return texture(sidewalk_tex, uv).rgb;
+}
+
+vec3 curb_top_sample(int v, vec2 uv) {
+	return v == 1 ? texture(curb_tex_1, uv).rgb : texture(curb_tex, uv).rgb;
+}
+
+vec3 curb_side_sample(int v, vec2 uv) {
+	return v == 1 ? texture(curb_side_tex_1, uv).rgb : texture(curb_side_tex, uv).rgb;
+}
+
+vec3 gutter_sample(int v, vec2 uv) {
+	if (v == 1) return texture(gutter_tex_1, uv).rgb;
+	if (v == 2) return texture(gutter_tex_2, uv).rgb;
+	return texture(curb_tex, uv).rgb;
+}
+
+vec3 yard_sample(int v, vec2 uv) {
+	if (v == 1) return texture(yard_grass_tex, uv).rgb;
+	if (v == 2) return texture(yard_pad_tex, uv).rgb;
+	return texture(yard_dirt_tex, uv).rgb;
 }
 
 vec3 wall_tex(int id, vec2 uv) {
@@ -202,12 +246,14 @@ void fragment() {
 			vec2 wn;
 			vec3 w = walk_uv(UV, UV2, sd, wn);
 			float out_m = w.y * sidewalk_tile_m.y; // metres in from the curb's road edge
-			c = texture(sidewalk_tex, w.xy).rgb;
+			int walk_v = pick_variant(UV2, 0.0, 4);
+			int curb_v = pick_variant(UV2, 5.3, 2);
+			c = sidewalk_sample(walk_v, w.xy);
 			// The curb is its own piece: a strip of smoother, sun-polished concrete along the road
 			// edge, a joint between it and the slabs, and a rounded arris falling to the road.
 			if (out_m < curb_top_w + 0.02) {
 				vec2 a = vec2(w.x * sidewalk_tile_m.x, out_m);
-				c = out_m < curb_top_w ? texture(curb_tex, a / gutter_tile_m).rgb * curb_top_light : c * 0.25;
+				c = out_m < curb_top_w ? curb_top_sample(curb_v, a / gutter_tile_m) * curb_top_light : c * 0.25;
 				if (out_m < curb_arris_m) {
 					float t = out_m / curb_arris_m;
 					vec3 n = normalize(vec3(-wn.x, 0.0, -wn.y) * curb_arris_tilt * (1.0 - t * t) + vec3(0.0, 1.0, 0.0));
@@ -226,7 +272,8 @@ void fragment() {
 			// The curb face: along the street as the slabs above it, its full height once (top row at the edge).
 			float along = dot(world_pos.xz, UV) - UV2.x;
 			float up = clamp((world_pos.y - curb_foot_m) / (floor_base_m - curb_foot_m), 0.001, 0.999);
-			c = texture(curb_side_tex, vec2(along / curb_side_tile_m, 1.0 - up)).rgb * curb_side_shade;
+			int side_v = pick_variant(UV2, 9.1, 2);
+			c = curb_side_sample(side_v, vec2(along / curb_side_tile_m, 1.0 - up)) * curb_side_shade;
 			// A storm drain: a long black throat in the face, a steel lip over it.
 			if (abs(drain_d(along)) < drain_open_m * 0.5) {
 				c = up < 0.55 ? vec3(0.02) : (up < 0.75 ? drain_iron * (0.8 + 0.4 * hash(vec2(floor(along * 8.0), 3.0))) : c);
@@ -236,7 +283,8 @@ void fragment() {
 	} else if (id == 6) {
 		// The gutter pan, laid along the street like the walk; out from the curb is negative here.
 		vec2 g = vec2(dot(world_pos.xz, UV) - UV2.x, dot(world_pos.xz, vec2(-UV.y, UV.x)) - UV2.y);
-		c = texture(curb_tex, g / gutter_tile_m).rgb;
+		int gutter_v = pick_variant(UV2, 13.7, 3);
+		c = gutter_sample(gutter_v, g / gutter_tile_m);
 		c *= mix(gutter_flow_dark, 1.0, smoothstep(0.0, gutter_flow_w, -g.y) * (0.8 + 0.2 * c.g * 2.0));
 		c *= paving_shade * (abs(world_n.y) > 0.5 ? 0.92 : 0.75); // the lip's face sits in its own shade
 		float dd = abs(drain_d(g.x));
@@ -261,9 +309,12 @@ void fragment() {
 		c = vec3(0.1);
 		EMISSION = lamp_glow * 3.0 * practical_glow * step(world_n.y, -0.5); // the bulb faces down
 	} else if (id == 4) {
-		// Yards and gravel keep their colour and take grain from the concrete.
-		vec3 d = texture(curb_tex, project(small_tile_m)).rgb;
-		c = COLOR.rgb * (0.7 + 0.6 * dot(d, vec3(0.333)));
+		// Yards and empty lots: a real ground texture per lot (packed dirt, dead grass, an old
+		// concrete pad), picked by a stable hash of the lot's own tag colour so one lot keeps one
+		// look. The tag colour still tints it, so lots stay distinct even on the same texture.
+		int yard_v = pick_variant(COLOR.rg, 3.0, 3);
+		vec3 d = yard_sample(yard_v, project(small_tile_m));
+		c = d * (0.55 + 0.6 * dot(COLOR.rgb, vec3(0.333)));
 	} else if (id >= 10 && id <= 14) {
 		if (world_n.y > 0.5) {
 			c = texture(roof_tex, project(small_tile_m)).rgb * shade;
