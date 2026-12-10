@@ -37,6 +37,7 @@ const SURFACE_TEXTURES: Dictionary = {"asphalt_tex": "asphalt_road", "sidewalk_t
 	"curb_side_tex_1": "curb_side_painted", "gutter_tex_1": "gutter_dark", "gutter_tex_2": "gutter_cobble",
 	"yard_dirt_tex": "yard_dirt", "yard_grass_tex": "yard_dead_grass", "yard_pad_tex": "yard_concrete_pad",
 	"rust_tex": "rusted_steel"}
+const WALL_NEIGHBOUR_PROBE_M: float = 0.4 ## how far past a wall to look for the building it meets
 const WALL_STRIP_PATH: String = "res://data/world/wall_layers_strip.png"
 const WALL_LAYER_PX: int = 256 ## every wall material is 256 px square (64 px/m, 4 m tile)
 const DECAL_MATERIAL_PATH: String = "res://data/world/grime_decals.tres"
@@ -555,18 +556,26 @@ func _build_chunk(ix: int, iz: int, chunk_ox: float, chunk_oz: float, cs: float,
 				var side_color: Color = _wall_color(tuning, recipe, shade, true)
 				var center := Vector3(wx, f_h / 2.0, wz) + basis * Vector3(-length_m / 2.0 + (k + 0.5) * front_l, 0.0, 0.0)
 				var size := Vector3(front_l, f_h, width_m)
-				# Street faces wear the recipe's base, body and top; ends, backs and roofs its side material.
-				# A building that fronts no street shows its dressed face on both long sides.
+				# The front's recipe wraps the whole building; a wall that meets another building (the
+				# next front of a row, or a neighbour's lot) gets the cheap side material instead.
+				# Plywood boards up the street side only; elsewhere a boarded front's body runs to the ground.
+				var wrap_color: Color = f_color
+				if recipe.get("boarded", false):
+					var unboarded: Dictionary = recipe.duplicate()
+					unboarded.erase("boarded")
+					unboarded["base"] = recipe.get("body")
+					wrap_color = _wall_color(tuning, unboarded, shade, false)
 				var faces: Dictionary = {}
-				for fi in 6:
-					faces[fi] = side_color
-				var fronts_street: Array[bool] = []
-				for side: float in [-1.0, 1.0]:
-					var fn: Vector3 = (basis.z * side).normalized()
-					fronts_street.append(_street_facing(center - Vector3.UP * f_h * 0.5 + fn * (width_m * 0.5 + 1.5)))
-				for j in 2:
-					if fronts_street[j] or not (fronts_street[0] or fronts_street[1]):
-						faces[WorldMeshBuilder.FACE_NEG_Z if j == 0 else WorldMeshBuilder.FACE_POS_Z] = f_color
+				for fi: int in [0, 1, WorldMeshBuilder.FACE_NEG_Z, WorldMeshBuilder.FACE_POS_Z]:
+					var ax: Vector3 = basis.x if fi < 2 else basis.z
+					var sgn: float = -1.0 if fi == 0 or fi == WorldMeshBuilder.FACE_NEG_Z else 1.0
+					var half: float = (front_l if fi < 2 else width_m) * 0.5
+					var inner_end: bool = fi < 2 and ((fi == 0 and k > 0) or (fi == 1 and k < fronts - 1))
+					var probe: Vector3 = center + ax.normalized() * sgn * (half + WALL_NEIGHBOUR_PROBE_M)
+					if inner_end or _in_other_footprint(String(lot.id), Vector2(probe.x, probe.z)):
+						faces[fi] = side_color
+					elif not _street_facing(probe - Vector3.UP * f_h * 0.5 + ax.normalized() * sgn * 1.1):
+						faces[fi] = wrap_color
 				WorldMeshBuilder.add_box(st, center, size, basis, f_color, faces)
 				# Footprint already claimed in the pre-pass above (so a neighbour built later in
 				# chunk order can't let its own clutter slip past an unclaimed footprint); not
@@ -925,6 +934,14 @@ func _paper_material(atlas: int) -> ShaderMaterial:
 
 
 ## True when p, just outside a wall, is on or near the sidewalk: the wall fronts a street.
+## True if p is inside some other lot's building (a wall there is hidden, a party wall).
+func _in_other_footprint(lot_id: String, p: Vector2) -> bool:
+	for f: Dictionary in _footprints:
+		if String(f.get("id", "")) != lot_id and (f.rect as Rect2).grow(0.1).has_point(p) and _rect_contains(p, f.pts, 0.1):
+			return true
+	return false
+
+
 func _street_facing(p: Vector3) -> bool:
 	return _curbs.distance_at(int((p.x - _curbs.origin.x) / _curbs.cell), int((p.z - _curbs.origin.y) / _curbs.cell)) < _building_line + 1.0
 
