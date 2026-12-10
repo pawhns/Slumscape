@@ -24,7 +24,10 @@ extends Resource
 ## physics cost shows up.
 @export var dumpster_scene: String = "res://scenes/props/prop_dumpster_a.tscn"
 @export var trash_can_scene: String = "res://scenes/props/prop_trashcan_a.tscn"
-@export var ac_unit_scene: String = "res://scenes/props/prop_ac_unit_a.tscn" ## front (+Z) faces out from the wall
+## Window unit (docs/research/prop_placement_rules.md section 3): mounted in an upper-floor window
+## sill, front/alley-facing, front (+Z) sticking out from the wall. Ground condensers are rare for
+## 2003 East Coast rowhouses; see docs/IDEAS.md if one is wanted later.
+@export var ac_unit_scene: String = "res://scenes/props/prop_ac_unit_a.tscn"
 @export var pallet_scene: String = "res://scenes/props/prop_pallet_stack_a.tscn"
 @export var fence_scene: String = "res://scenes/props/prop_fence_chainlink_a.tscn"
 @export var fence_panel_w: float = 2.5 ## the chain-link panel's width; runs tile it at native size
@@ -37,7 +40,7 @@ extends Resource
 @export var fence_gap_chance: float = 0.3 ## of fenced backs: a gap instead of a step aid
 @export var dumpster_share: float = 0.2
 @export var trash_can_share: float = 0.25
-@export var ac_unit_share: float = 0.15
+@export var ac_unit_share: float = 0.3 ## of eligible walls, one unit at a random upper window (research doc: 20-40% of rowhouse upper windows)
 @export var pallet_share: float = 0.12
 @export var fire_escape_share: float = 0.3 ## of backs with 2+ floors
 

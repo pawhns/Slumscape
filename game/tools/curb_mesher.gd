@@ -226,6 +226,7 @@ func _tri(st: SurfaceTool, faces: PackedVector3Array, a: Vector3, b: Vector3, c:
 		c = t
 	var frame := Vector4.ZERO
 	var other := Vector4.ZERO
+	var other_far: float = 0.0 ## other's far endpoint, along its own direction: clamps it to its segment
 	var id: int = roundi(color.a * 255.0)
 	if walk_frame.is_valid() and (id == WorldMeshBuilder.SURF_SIDEWALK or id == WorldMeshBuilder.SURF_GUTTER):
 		var mid: Vector3 = (a + b + c) / 3.0
@@ -233,13 +234,16 @@ func _tri(st: SurfaceTool, faces: PackedVector3Array, a: Vector3, b: Vector3, c:
 			mid -= n * 0.1 # the curb face takes the walk's frame, so its joints meet the slab joints
 		var both: Array = walk_frame.call(Vector2(mid.x, mid.z))
 		frame = both[0]
-		if n.y > 0.5 and id == WorldMeshBuilder.SURF_SIDEWALK:
-			other = both[1]
+		# Every walk, curb face and gutter piece carries both streets' frames: the shader takes the
+		# nearer per pixel, so a corner switches texture once, along its bisector, never per triangle.
+		other = both[1]
+		other_far = both[2]
 	for p: Vector3 in [a, b, c]:
 		st.set_color(color)
 		st.set_uv(Vector2(frame.x, frame.y))
 		st.set_uv2(Vector2(frame.z, frame.w))
 		st.set_custom(0, Color(other.x, other.y, other.z, other.w))
+		st.set_custom(1, Color(other_far, 0.0, 0.0, 0.0))
 		st.set_normal(n)
 		st.add_vertex(p)
 		faces.append(p)

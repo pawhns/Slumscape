@@ -13,13 +13,15 @@ var _lamps: Dictionary = {} ## Vector2i chunk -> Array of [post base Vector3, ar
 var _cs: float
 var _origin: Vector2
 var _post_h: float
+var _occ: Occupancy ## infrastructure claims its footprint first (research doc section 4, tier 1)
 
 
 ## surface_y as for GrimeDecals: the sidewalk top there, or NAN.
-func _init(lines: Array, tuning: WorldBuildTuning, origin: Vector2, lamp_height: float, surface_y: Callable) -> void:
+func _init(lines: Array, tuning: WorldBuildTuning, origin: Vector2, lamp_height: float, surface_y: Callable, occ: Occupancy) -> void:
 	_cs = tuning.chunk_size_m
 	_origin = origin
 	_post_h = lamp_height + 0.15
+	_occ = occ
 	for l: Array in lines:
 		var a := Vector2(l[0], l[1])
 		var b := Vector2(l[2], l[3])
@@ -34,7 +36,8 @@ func _init(lines: Array, tuning: WorldBuildTuning, origin: Vector2, lamp_height:
 		while s < s1:
 			var p: Vector2 = a + d * s + right * side * (half + CURB_IN_M)
 			var y: float = surface_y.call(p.x, p.y, "walk")
-			if not is_nan(y) and not _near_seam(p):
+			if not is_nan(y) and not _near_seam(p) and _occ.fits(p, Vector2(POST_W, POST_W) * 0.5, 0.0, 0.0, "lamp"):
+				_occ.claim(p, Vector2(POST_W, POST_W) * 0.5, 0.0, 0.0, "lamp")
 				var k := Vector2i(floori((p.x - _origin.x) / _cs), floori((p.y - _origin.y) / _cs))
 				_lamps.get_or_add(k, []).append([Vector3(p.x, y, p.y), Vector3(-right.x * side, 0.0, -right.y * side)])
 			side = -side

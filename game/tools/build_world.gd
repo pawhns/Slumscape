@@ -24,6 +24,7 @@ const WorldMeshBuilder = preload("res://scripts/util/world_mesh_builder.gd")
 const RouteKitTuning = preload("res://scripts/util/defs/route_kit_tuning.gd")
 const RoutePlacer = preload("res://tools/route_placer.gd")
 const BlockRoutesLoader = preload("res://tools/block_routes_loader.gd")
+const Occupancy = preload("res://scripts/util/occupancy.gd")
 
 const LAYER_WORLD: int = 1
 const LAYER_DRIVABLE_ROAD: int = 8
@@ -74,6 +75,7 @@ var _graffiti: Graffiti
 var _paper: WallPaper
 var _lamps: LampPosts
 var _route: RoutePlacer
+var _occ: Occupancy ## shared placement registry (docs/research/prop_placement_rules.md section 4)
 var _graffiti_materials: Dictionary = {} ## atlas index -> ShaderMaterial
 var _paper_materials: Dictionary = {} ## atlas index -> ShaderMaterial
 var _building_line: float
@@ -183,9 +185,39 @@ func _build() -> void:
 
 	_graffiti = Graffiti.new(tuning)
 	_paper = WallPaper.new(tuning)
+	_occ = Occupancy.new()
+	# Pre-claim every building's XZ footprint into Occupancy before ANY placer runs, lamps and
+	# street kit included: those place inside their own constructors, called a few lines below, so
+	# claiming this later (once the main per-chunk loop reaches each building) would leave every
+	# lamp and street-kit item checking against an empty registry (a real bug the lead's checker
+	# caught -- lamp posts landing inside buildings). Footprint (x, z, width, angle) needs no floor
+	# count or RNG, so this can run city-wide in one pass up front; must mirror the main loop's
+	# per-front split exactly (fronts, front_l, centre) or the claimed rect won't match the real
+	# collider built later.
+	for lot in launch_lots:
+		var fp_kind: String = lot.kind
+		var fp_has_place: bool = lot.has("place")
+		if not (fp_kind == "building" or (fp_kind == "block" and fp_has_place)) or tuning.hero_scenes.has(String(lot.get("place", ""))):
+			continue
+		var fp_d_idx: int = int(lot.district)
+		var fp_d_name: String = districts[fp_d_idx] if fp_d_idx >= 0 and fp_d_idx < districts.size() else ""
+		var fp_wx: float = float(lot.cx) * m_per_px
+		var fp_wz: float = float(lot.cy) * m_per_px
+		var fp_basis := Basis(Vector3.UP, -deg_to_rad(float(lot.angle_deg)))
+		var fp_length_m: float = float(lot.length_m)
+		var fp_width_m: float = float(lot.width_m)
+		var fp_fronts: int = 1
+		if fp_d_name in tuning.rowhouse_districts and not fp_has_place:
+			fp_fronts = maxi(1, roundi(fp_length_m / tuning.rowhouse_width_m))
+		var fp_front_l: float = fp_length_m / fp_fronts
+		var fp_yaw: float = atan2(fp_basis.x.z, fp_basis.x.x)
+		for k in fp_fronts:
+			var fp_center := Vector2(fp_wx, fp_wz) + Vector2(fp_basis.x.x, fp_basis.x.z) * (-fp_length_m / 2.0 + (k + 0.5) * fp_front_l)
+			_occ.claim(fp_center, Vector2(fp_front_l, fp_width_m) * 0.5, fp_yaw, 0.0, "building")
+
 	var lamp_h: float = (load("res://data/tuning/light_night.tres") as LightPreset).streetlight_height
 	_lamps = LampPosts.new(field_meta.lines, tuning, Vector2(offset_x, offset_z), lamp_h,
-		func(x: float, z: float, want: String) -> float: return _surface_y(img, m_per_px, x, z, want, tuning, float(field_meta.building_line_m)))
+		func(x: float, z: float, want: String) -> float: return _surface_y(img, m_per_px, x, z, want, tuning, float(field_meta.building_line_m)), _occ)
 	_building_line = float(field_meta.building_line_m)
 	_marks = RoadMarks.new(field_meta.lines, tuning, Vector2(offset_x, offset_z), ROAD_TOP_M)
 	_walk_frames = WalkFrames.new(field_meta.lines, cs, Vector2(offset_x, offset_z)) # held: a Callable doesn't keep it alive
@@ -198,13 +230,13 @@ func _build() -> void:
 		func(x: float, z: float, want: String) -> float: return _surface_y(img, m_per_px, x, z, want, tuning, float(field_meta.building_line_m)))
 	print("decals: ", _decals.counts())
 	_street_kit = StreetKit.new(field_meta.lines, load("res://data/tuning/street_kit.tres"), cs, Vector2(offset_x, offset_z),
-		func(x: float, z: float, want: String) -> float: return _surface_y(img, m_per_px, x, z, want, tuning, float(field_meta.building_line_m)), _lamps)
+		func(x: float, z: float, want: String) -> float: return _surface_y(img, m_per_px, x, z, want, tuning, float(field_meta.building_line_m)), _lamps, _occ)
 	print("street kit: ", _street_kit.counts)
 	var route_tuning: RouteKitTuning = load("res://data/tuning/route_kit.tres")
 	_route = RoutePlacer.new(route_tuning, cs, Vector2(offset_x, offset_z),
 		func(x: float, z: float) -> float: return _lane_edge(Vector2(x, z)), _street_facing,
 		func(lot_id: String, base: Vector3, normal: Vector3, along: Vector3, bay_w: float) -> bool:
-			return _fire_escape_clear(lot_id, base, normal, along, bay_w))
+			return _fire_escape_clear(lot_id, base, normal, along, bay_w), _occ)
 	# Pre-pass (phase 3B pass 2d): register every anonymous rowhouse back wall's REAL geometry
 	# before any chunk mesh is built, so the starter blocks' hand-placed fire escapes resolve to
 	# an actual wall (below), not a fictional point nobody built. Mirrors the main loop's per-front
@@ -408,7 +440,9 @@ func _build_chunk(ix: int, iz: int, chunk_ox: float, chunk_oz: float, cs: float,
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	st.set_custom_format(0, SurfaceTool.CUSTOM_RGBA_FLOAT) ## a sidewalk's second street frame (WalkFrames)
+	st.set_custom_format(1, SurfaceTool.CUSTOM_R_FLOAT) ## that frame's far endpoint, to clamp it to its own segment
 	st.set_custom(0, Color(0, 0, 0, 0)) # the first vertex fixes the format: every vertex carries it
+	st.set_custom(1, Color(0, 0, 0, 0))
 	var colliders: Array = []
 	var heroes: Array = [] ## {scene, xform}: hand-built hero scenes replace the builder's mass
 	var building_ids: Array = []
@@ -517,15 +551,25 @@ func _build_chunk(ix: int, iz: int, chunk_ox: float, chunk_oz: float, cs: float,
 				var center := Vector3(wx, f_h / 2.0, wz) + basis * Vector3(-length_m / 2.0 + (k + 0.5) * front_l, 0.0, 0.0)
 				var size := Vector3(front_l, f_h, width_m)
 				WorldMeshBuilder.add_box(st, center, size, basis, f_color)
+				# Footprint already claimed in the pre-pass above (so a neighbour built later in
+				# chunk order can't let its own clutter slip past an unclaimed footprint); not
+				# re-claimed here.
+				var residential: bool = district_name in tuning.rowhouse_districts and not has_place
 				for side: float in [-1.0, 1.0]:
 					var n: Vector3 = (basis.z * side).normalized()
 					var base: Vector3 = center - Vector3.UP * f_h * 0.5 + n * width_m * 0.5
 					if _street_facing(base + n * 1.5):
+						# AC window units (tier 4) before graffiti/wall paper (tier 5): they claim a
+						# window bay centre, graffiti/paper pick bay BOUNDARIES, so the two never
+						# compete for the same spot, but the call order still matches the research
+						# doc's "later yields to earlier" rule.
+						_route.offer_ac_window(Vector2i(ix, iz), base, n, basis.x.normalized(), front_l,
+							f_floors, tuning.ground_floor_h, tuning.upper_floor_h, tuning.bay_m, residential)
 						_graffiti.offer(Vector2i(ix, iz), base, n, front_l, f_h, district_name, roundi(f_color.a * 255.0))
 						_paper.offer(Vector2i(ix, iz), base, n, front_l, f_h, district_name, roundi(f_color.a * 255.0))
-					elif district_name in tuning.rowhouse_districts and not has_place:
+					elif residential:
 						_route.offer_back(String(lot.id), k, base, n, basis.x.normalized(), front_l, f_h, f_floors,
-							tuning.ground_floor_h, tuning.upper_floor_h)
+							tuning.ground_floor_h, tuning.upper_floor_h, tuning.bay_m)
 				colliders.append(WorldMeshBuilder.make_collider(center, size, basis, LAYER_WORLD, 0, &"building",
 					"building_id", String(lot.id)))
 			building_ids.append(String(lot.id))

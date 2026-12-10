@@ -32,7 +32,7 @@ func _init(lines: Array, tuning: WorldBuildTuning, origin: Vector2, road_top: fl
 ## Adds this chunk's markings to st.
 func build(st: SurfaceTool, ix: int, iz: int) -> void:
 	for p: Array in _pieces.get(Vector2i(ix, iz), []):
-		WorldMeshBuilder.add_box(st, p[0], p[1], p[2], WorldMeshBuilder.tagged(p[3], WorldMeshBuilder.SURF_DETAIL))
+		WorldMeshBuilder.add_box(st, p[0], p[1], p[2], WorldMeshBuilder.tagged(p[3], WorldMeshBuilder.SURF_PAINT))
 
 
 func _key(p: Vector2) -> Vector2i:

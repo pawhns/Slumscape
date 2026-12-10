@@ -16,3 +16,6 @@ docs/demo/
 
 # Generated city chunks: rebuild with godot --headless -s res://tools/build_world.gd
 game/scenes/world/chunks/
+
+# Build coordination lock (see CLAUDE.md agent coordination note)
+game/.build_lock

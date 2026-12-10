@@ -39,6 +39,7 @@ var _street_facing: Callable ## Vector3 -> true near a street/sidewalk: never pl
 ## (lot_id, base, normal, along, bay_w) -> true if the fire escape's whole volume (landing +
 ## ladders + the bin under the drop ladder) is clear of every OTHER building's mass/overhang.
 var _mass_clear: Callable
+var _occ: Occupancy ## shared registry (scripts/util/occupancy.gd): ground clutter claims its footprint
 var _by_chunk: Dictionary = {} ## Vector2i chunk -> Array[Dictionary] of placed items
 var _building: Vector2i ## the chunk build_chunk is filling
 var _chunk_props: Dictionary = {} ## Vector2i chunk -> Array of {scene, xform}: street kit models
@@ -52,20 +53,21 @@ var all_backs: Array[Dictionary] = []
 
 
 func _init(tuning: RouteKitTuning, cs: float, origin: Vector2, lane_edge: Callable, street_facing: Callable,
-		mass_clear: Callable) -> void:
+		mass_clear: Callable, occ: Occupancy) -> void:
 	_tuning = tuning
 	_cs = cs
 	_origin = origin
 	_lane_edge = lane_edge
 	_street_facing = street_facing
 	_mass_clear = mass_clear
+	_occ = occ
 
 
 ## One rowhouse front's back wall: base (ground point, wall centre, y=0), normal (unit, points
 ## away from the building into the yard), along (unit, the row direction), the wall's length,
 ## the building's total height and floor count, and its floor heights (for the fire escape).
 func offer_back(lot_id: String, front_idx: int, base: Vector3, normal: Vector3, along: Vector3,
-		length_m: float, height_m: float, floors: int, ground_floor_h: float, upper_floor_h: float) -> void:
+		length_m: float, height_m: float, floors: int, ground_floor_h: float, upper_floor_h: float, bay_m: float) -> void:
 	var yard_pt: Vector3 = base + normal * _tuning.yard_depth_m
 	# Never on a street or sidewalk (brief: don't block doors/fronts or streets/sidewalks). Also
 	# guards a corner lot where _street_facing misjudged which side is the back.
@@ -78,41 +80,74 @@ func offer_back(lot_id: String, front_idx: int, base: Vector3, normal: Vector3, 
 	var items: Array = _by_chunk.get_or_add(key, [])
 	var basis := Basis(along, Vector3.UP, normal) ## local +X along the row, +Z out into the yard
 
+	# The fire escape first: its bin is part of a climb route, clutter fits around it.
+	if floors >= 2 and _rng.randf() < _tuning.fire_escape_share:
+		var bay_w: float = minf(length_m, 3.0)
+		var bin_at: Vector3 = base + normal * (_tuning.dumpster_size.z * 0.5)
+		if not _mass_clear.call(lot_id, base, normal, along, bay_w) 				or not _occ.fits(Vector2(bin_at.x, bin_at.z), Vector2(_tuning.dumpster_size.x, _tuning.dumpster_size.z) * 0.5,
+					atan2(basis.x.z, basis.x.x), 0.1, "fire_escape"):
+			counts.fire_escape_rejected += 1
+		else:
+			var escape: Dictionary = {"kind": "fire_escape", "base": base, "normal": normal, "along": along, "basis": basis,
+				"bay_w": bay_w, "height_m": height_m, "floors": floors,
+				"ground_floor_h": ground_floor_h, "upper_floor_h": upper_floor_h}
+			items.append(escape)
+			_claim_item(escape) # its bin sits under the lowest landing: clutter below must not land on it
+			counts.fire_escape += 1
+			if first_fire_escape.is_empty():
+				first_fire_escape = escape.duplicate()
+				first_fire_escape.position = yard_pt
+
+
 	# A fence can run several metres along the row; a lane crossing near one end, not the centre,
 	# must not slip past a single clearance check, so check both ends too.
 	var fence_clear: bool = _lane_edge.call(yard_pt.x, yard_pt.z) > 1.5 \
 		and _lane_edge.call((yard_pt + along * length_m * 0.5).x, (yard_pt + along * length_m * 0.5).z) > 1.5 \
 		and _lane_edge.call((yard_pt - along * length_m * 0.5).x, (yard_pt - along * length_m * 0.5).z) > 1.5
-	if _rng.randf() < _tuning.fence_share and fence_clear:
+	# A conservative footprint for the WHOLE span (before any gap trims it): a run on the far side
+	# of a narrow alley can reach into the opposite row's building, which yard_depth_m alone
+	# doesn't guard against (it only measures from this lot's own wall). Only claimed (not just
+	# checked) once the roll actually wants a fence here, so a missed roll never pollutes the grid.
+	if _rng.randf() < _tuning.fence_share and fence_clear \
+			and _claim_ground(yard_pt, Vector3(length_m, _tuning.fence_h, _tuning.fence_thick), basis, "fence"):
 		var gap: bool = _rng.randf() < _tuning.fence_gap_chance
 		items.append({"kind": "fence", "base": yard_pt, "basis": basis, "along": along, "length": length_m, "gap": gap})
 		counts.fence += 1
 		if not gap:
 			var aid_kind: String = "pallet" if _rng.randi() % 2 == 0 else "trash_can"
-			items.append({"kind": aid_kind, "pos": yard_pt + along * (length_m * 0.5 - 0.6) - normal * 0.4, "basis": basis})
-			counts[aid_kind] += 1
+			var aid_pos: Vector3 = yard_pt + along * (length_m * 0.5 - 0.6) - normal * 0.4
+			var aid_size: Vector3 = _tuning.pallet_stack_size if aid_kind == "pallet" else _tuning.trash_can_size
+			if _claim_ground(aid_pos, aid_size, basis, aid_kind):
+				items.append({"kind": aid_kind, "pos": aid_pos, "basis": basis})
+				counts[aid_kind] += 1
 
 	# Ground clutter now carves the navmesh like a building (see build_world.gd's "nav_obstruct"
 	# handling), so each piece needs the same alley/driveway clearance as a fence or it can wall
-	# off the one through-route a service alley provides.
-	var clutter_before: int = counts.dumpster + counts.trash_can + counts.ac_unit + counts.pallet
+	# off the one through-route a service alley provides. Each also claims its footprint on the
+	# shared Occupancy registry (research doc section 4, priority tier 3) so two of these rolled
+	# onto the same back never land on top of each other. AC units are no longer ground clutter
+	# here: see offer_ac_window below (research doc section 3: window units are the realistic
+	# default for 2000s rowhouses; a ground condenser is rare and noted in docs/IDEAS.md instead).
+	var clutter_before: int = counts.dumpster + counts.trash_can + counts.pallet # ac_unit excluded: it's wall-mounted now, no ground footprint
 	var dumpster_pos: Vector3 = base + normal * (_tuning.dumpster_size.z * 0.5 + 0.3) + along * (length_m * 0.25)
-	if _rng.randf() < _tuning.dumpster_share and _lane_edge.call(dumpster_pos.x, dumpster_pos.z) > 1.5:
+	if _rng.randf() < _tuning.dumpster_share and _lane_edge.call(dumpster_pos.x, dumpster_pos.z) > 1.5 \
+			and _claim_ground(dumpster_pos, _tuning.dumpster_size, basis, "dumpster"):
 		items.append({"kind": "dumpster", "pos": dumpster_pos, "basis": basis})
 		counts.dumpster += 1
 	var can_pos: Vector3 = base + normal * (_tuning.trash_can_size.z * 0.5 + 0.3) - along * (length_m * 0.25)
-	if _rng.randf() < _tuning.trash_can_share and _lane_edge.call(can_pos.x, can_pos.z) > 1.5:
+	if _rng.randf() < _tuning.trash_can_share and _lane_edge.call(can_pos.x, can_pos.z) > 1.5 \
+			and _claim_ground(can_pos, _tuning.trash_can_size, basis, "trash_can"):
 		items.append({"kind": "trash_can", "pos": can_pos, "basis": basis})
 		counts.trash_can += 1
-	var ac_pos: Vector3 = base + normal * (_tuning.ac_unit_size.z * 0.5)
-	if _rng.randf() < _tuning.ac_unit_share and _lane_edge.call(ac_pos.x, ac_pos.z) > 1.5:
-		# Ground-mounted only (the kit skips the wall-bracket option): it carves the navmesh too.
-		items.append({"kind": "ac_unit", "pos": ac_pos, "basis": basis})
-		counts.ac_unit += 1
 	var pallet_pos: Vector3 = base + normal * (_tuning.pallet_stack_size.z * 0.5 + 0.3) + along * (length_m * 0.4)
-	if _rng.randf() < _tuning.pallet_share and _lane_edge.call(pallet_pos.x, pallet_pos.z) > 1.5:
+	if _rng.randf() < _tuning.pallet_share and _lane_edge.call(pallet_pos.x, pallet_pos.z) > 1.5 \
+			and _claim_ground(pallet_pos, _tuning.pallet_stack_size, basis, "pallet"):
 		items.append({"kind": "pallet", "pos": pallet_pos, "basis": basis})
 		counts.pallet += 1
+	var ac_item: Dictionary = _ac_window_item(base, normal, along, length_m, floors, ground_floor_h, upper_floor_h, bay_m)
+	if not ac_item.is_empty():
+		items.append(ac_item)
+		counts.ac_unit += 1
 
 	# The fence (one polygon per run already) keeps its own obstruction so a fence gap stays open.
 	# The small clutter pieces (dumpster/can/ac/pallet) get ONE merged obstruction for the whole
@@ -122,7 +157,7 @@ func offer_back(lot_id: String, front_idx: int, base: Vector3, normal: Vector3, 
 	# routing through it and costs one polygon, not up to four.
 	# Only this back's own clutter counts (items holds the whole chunk), and the box must clear
 	# every alley and driveway like the pieces themselves, or it walls off a through-route.
-	var has_clutter: bool = counts.dumpster + counts.trash_can + counts.ac_unit + counts.pallet > clutter_before
+	var has_clutter: bool = counts.dumpster + counts.trash_can + counts.pallet > clutter_before
 	var zone_far: Vector3 = base + normal * (_tuning.dumpster_size.z + 0.9)
 	for corner: Vector3 in [base - along * length_m * 0.35, base + along * length_m * 0.5,
 			zone_far - along * length_m * 0.35, zone_far + along * length_m * 0.5]:
@@ -133,21 +168,61 @@ func offer_back(lot_id: String, front_idx: int, base: Vector3, normal: Vector3, 
 			"along_min_m": -length_m * 0.35, "along_max_m": length_m * 0.5,
 			"depth_m": _tuning.dumpster_size.z + 0.9, "height_m": _tuning.dumpster_size.y})
 
-	if floors >= 2 and _rng.randf() < _tuning.fire_escape_share:
-		var bay_w: float = minf(length_m, 3.0)
-		if not _mass_clear.call(lot_id, base, normal, along, bay_w):
-			counts.fire_escape_rejected += 1
-		else:
-			var escape: Dictionary = {"kind": "fire_escape", "base": base, "normal": normal, "along": along, "basis": basis,
-				"bay_w": bay_w, "height_m": height_m, "floors": floors,
-				"ground_floor_h": ground_floor_h, "upper_floor_h": upper_floor_h}
-			items.append(escape)
-			counts.fire_escape += 1
-			if first_fire_escape.is_empty():
-				first_fire_escape = escape.duplicate()
-				first_fire_escape.position = yard_pt
-
 	_by_chunk[key] = items
+
+
+## True (and claims) when a ground footprint clears the shared Occupancy registry: building
+## footprints and every other piece of clutter already placed this build. basis.x is the item's
+## along-axis and basis.z its facing, matching how _box() draws it.
+func _claim_ground(pos: Vector3, size: Vector3, basis: Basis, kind: String) -> bool:
+	var center := Vector2(pos.x, pos.z) # callers already pass the item's own centre (as _box() expects)
+	var yaw: float = atan2(basis.x.z, basis.x.x) # local +X world direction -> yaw (see build_world.gd's angle-convention note)
+	var half := Vector2(size.x, size.z) * 0.5
+	if not _occ.fits(center, half, yaw, 0.1, kind):
+		return false
+	_occ.claim(center, half, yaw, 0.1, kind)
+	return true
+
+
+## One AC unit (research doc section 3: window units are the realistic default for 2000s East
+## Coast rowhouses) on this wall, at a random eligible upper-floor window bay, or {} if the roll
+## misses, the wall is too narrow for a bay, there's only a ground floor, or the chosen window
+## already has one (claimed on the Occupancy wall layer, so a poster/graffiti pass offered on the
+## SAME wall afterwards would also see it -- though in practice graffiti/wall_paper pick bay
+## BOUNDARIES, not bay centres, so the two never compete for the same window).
+func _ac_window_item(base: Vector3, normal: Vector3, along: Vector3, width_m: float, floors: int,
+		ground_floor_h: float, upper_floor_h: float, bay_m: float) -> Dictionary:
+	if floors < 2 or width_m < bay_m or _rng.randf() >= _tuning.ac_unit_share:
+		return {}
+	var bays: int = maxi(1, floori(width_m / bay_m))
+	var bay_i: int = _rng.randi_range(0, bays - 1)
+	var floor_i: int = _rng.randi_range(1, floors - 1) # 2nd floor (index 1) and up
+	var along_m: float = (float(bay_i) + 0.5) * width_m / float(bays) - width_m * 0.5
+	var sill_h: float = ground_floor_h + float(floor_i - 1) * upper_floor_h + upper_floor_h * 0.5
+	var half_w: float = bay_m * 0.4
+	var key: String = Occupancy.wall_key(base, normal)
+	if not _occ.fits_wall(key, along_m - half_w, along_m + half_w, sill_h - 0.3, sill_h + 0.3):
+		return {}
+	_occ.claim_wall(key, along_m - half_w, along_m + half_w, sill_h - 0.3, sill_h + 0.3)
+	var pos: Vector3 = base + along * along_m + Vector3.UP * (sill_h - _tuning.ac_unit_size.y * 0.5) \
+		+ normal * (_tuning.ac_unit_size.z * 0.5)
+	return {"kind": "ac_unit", "pos": pos, "basis": Basis(along, Vector3.UP, normal)}
+
+
+## Public entry for a street-facing wall (build_world.gd's main loop calls graffiti/wall_paper the
+## same way): eligible is true only for districts and building kinds that plausibly have window
+## units (rowhouse/residential upper floors; passed in, not decided here, since the district list
+## already lives in WorldBuildTuning and this script has no reason to duplicate it).
+func offer_ac_window(chunk: Vector2i, base: Vector3, normal: Vector3, along: Vector3, width_m: float,
+		floors: int, ground_floor_h: float, upper_floor_h: float, bay_m: float, eligible: bool) -> void:
+	if not eligible:
+		return
+	_rng.seed = hash(base) # deterministic per wall; offer_back reseeds per lot/front the same way
+	var item: Dictionary = _ac_window_item(base, normal, along, width_m, floors, ground_floor_h, upper_floor_h, bay_m)
+	if item.is_empty():
+		return
+	_by_chunk.get_or_add(chunk, []).append(item)
+	counts.ac_unit += 1
 
 
 ## Records one real rowhouse back wall, independent of whether the seeded kit ends up placing
@@ -183,6 +258,7 @@ func place_fixed(item: Dictionary) -> void:
 	var items: Array = _by_chunk.get_or_add(key, [])
 	items.append(item)
 	_by_chunk[key] = items
+	_claim_item(item) # hand-placed route pieces are gameplay: generated clutter yields to them
 	if counts.has(item.kind):
 		counts[item.kind] += 1
 
@@ -236,7 +312,7 @@ func build_chunk(ix: int, iz: int, st: SurfaceTool, colliders: Array, layer: int
 			"trash_can":
 				_prop_or_box(st, colliders, item.pos, _tuning.trash_can_size, Color(0.35, 0.33, 0.28), layer, item.basis, false, _tuning.trash_can_scene)
 			"ac_unit":
-				_prop_or_box(st, colliders, item.pos, _tuning.ac_unit_size, Color(0.55, 0.55, 0.58), layer, item.basis, false, _tuning.ac_unit_scene)
+				_prop_or_box(st, colliders, item.pos, _tuning.ac_unit_size, Color(0.55, 0.55, 0.58), layer, item.basis, false, _tuning.ac_unit_scene, true)
 			"pallet":
 				_prop_or_box(st, colliders, item.pos, _tuning.pallet_stack_size, Color(0.45, 0.36, 0.22), layer, item.basis, false, _tuning.pallet_scene)
 			"obstruct_zone":
@@ -263,11 +339,13 @@ func _build_obstruct_zone(colliders: Array, item: Dictionary, layer: int) -> voi
 
 
 ## The street kit model where there is one, else the whitebox box; the route collider either way.
-func _prop_or_box(st: SurfaceTool, colliders: Array, pos: Vector3, size: Vector3, color: Color, layer: int, basis: Basis, obstructs: bool, scene: String) -> void:
+## wall_mounted is a hint for tools/placement_check.gd: true for a piece built flush against a
+## wall on purpose (a window AC unit), which legitimately overlaps the building mass by design.
+func _prop_or_box(st: SurfaceTool, colliders: Array, pos: Vector3, size: Vector3, color: Color, layer: int, basis: Basis, obstructs: bool, scene: String, wall_mounted: bool = false) -> void:
 	if scene.is_empty() or not ResourceLoader.exists(scene):
-		_box(st, colliders, pos, size, color, layer, basis, obstructs)
+		_box(st, colliders, pos, size, color, layer, basis, obstructs, wall_mounted)
 		return
-	_box(null, colliders, pos, size, color, layer, basis, obstructs)
+	_box(null, colliders, pos, size, color, layer, basis, obstructs, wall_mounted)
 	# Filed under the chunk being built (its geometry and collider live there too), so a bin just
 	# over a chunk border still gets drawn.
 	_chunk_props.get_or_add(_building, []).append({"scene": scene, "xform": Transform3D(basis, pos)})
@@ -278,12 +356,13 @@ func chunk_props(ix: int, iz: int) -> Array:
 	return _chunk_props.get(Vector2i(ix, iz), [])
 
 
-func _box(st: SurfaceTool, colliders: Array, pos: Vector3, size: Vector3, color: Color, layer: int, basis: Basis, obstructs: bool) -> void:
+func _box(st: SurfaceTool, colliders: Array, pos: Vector3, size: Vector3, color: Color, layer: int, basis: Basis, obstructs: bool, wall_mounted: bool = false) -> void:
 	var center: Vector3 = pos + Vector3.UP * size.y * 0.5
 	if st:
 		WorldMeshBuilder.add_box(st, center, size, basis, WorldMeshBuilder.tagged(color, WorldMeshBuilder.SURF_DETAIL))
 	var body: StaticBody3D = WorldMeshBuilder.make_collider(center, size, basis, layer, 0, SURF_ROUTE_KIT)
 	body.set_meta(&"nav_obstruct", obstructs)
+	body.set_meta(&"wall_mounted", wall_mounted)
 	colliders.append(body)
 
 
@@ -338,7 +417,7 @@ func _build_fire_escape(st: SurfaceTool, colliders: Array, item: Dictionary, lay
 	# (fences/ground clutter get it in offer_back; this one bin is built here, not there).
 	var bin_pos: Vector3 = base + normal * (_tuning.dumpster_size.z * 0.5)
 	var bin_obstructs: bool = _lane_edge.call(bin_pos.x, bin_pos.z) > 1.5
-	_prop_or_box(st, colliders, bin_pos, _tuning.dumpster_size, Color(0.3, 0.35, 0.3), layer, basis, bin_obstructs, _tuning.dumpster_scene)
+	_prop_or_box(st, colliders, bin_pos, _tuning.dumpster_size, Color(0.3, 0.35, 0.3), layer, basis, bin_obstructs, _tuning.dumpster_scene, true) # flush against the wall, under the drop ladder, on purpose
 	# Ladders alternate ends of the bay; each comes up through a hatch in the landing it reaches,
 	# so a climber never meets the underside of a solid slab.
 	var along: Vector3 = basis.x
@@ -382,6 +461,7 @@ func _build_landing(st: SurfaceTool, colliders: Array, center: Vector3, bay_w: f
 		WorldMeshBuilder.add_box(st, c, size, basis, WorldMeshBuilder.tagged(LADDER_COLOR, WorldMeshBuilder.SURF_RUST))
 		var body: StaticBody3D = WorldMeshBuilder.make_collider(c, size, basis, layer, 0, SURF_ROUTE_KIT)
 		body.set_meta(&"nav_obstruct", false) # overhead: the ground below it stays walkable
+		body.set_meta(&"wall_mounted", true) # built flush against the wall on purpose, see _box()
 		colliders.append(body)
 
 
@@ -409,3 +489,33 @@ func _build_ladder(st: SurfaceTool, at: Vector3, bottom_h: float, top_h: float, 
 	col.shape = shape
 	ladder.add_child(col)
 	return ladder
+
+
+## Claims an already-decided item's ground footprint without a fit check (authored block-route
+## pieces and fire-escape bins win their spot; everything generated afterwards fits around them).
+func _claim_item(item: Dictionary) -> void:
+	var basis: Basis = item.get("basis", Basis.IDENTITY)
+	var yaw: float = atan2(basis.x.z, basis.x.x)
+	var size := Vector3.ZERO
+	var pos: Vector3
+	match String(item.kind):
+		"dumpster":
+			size = _tuning.dumpster_size
+			pos = item.get("pos", item.get("base", Vector3.ZERO))
+		"trash_can":
+			size = _tuning.trash_can_size
+			pos = item.pos
+		"pallet":
+			size = _tuning.pallet_stack_size
+			pos = item.pos
+		"fence":
+			size = Vector3(float(item.length), _tuning.fence_h, _tuning.fence_thick)
+			pos = item.base
+		"fire_escape":
+			if not item.has("normal"):
+				return
+			size = _tuning.dumpster_size
+			pos = (item.base as Vector3) + (item.normal as Vector3) * (_tuning.dumpster_size.z * 0.5)
+		_:
+			return
+	_occ.claim(Vector2(pos.x, pos.z), Vector2(size.x, size.z) * 0.5, yaw, 0.1, String(item.kind))

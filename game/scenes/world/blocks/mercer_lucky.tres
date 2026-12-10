@@ -16,10 +16,10 @@ routes = Array[Dictionary]([{
 "pos": Vector3(2059.1, 0.14999771, 1066.05)
 }, {
 "how": "walk",
-"pos": Vector3(2070.0828, 0.15000153, 1056.455)
+"pos": Vector3(2070.506, 0.15000153, 1055.549)
 }, {
 "how": "mantle",
-"pos": Vector3(2069.874, 1.0499977, 1056.9142)
+"pos": Vector3(2070.136, 1.0499977, 1056.352)
 }, {
 "how": "drop",
 "pos": Vector3(2070.774, 0.14999771, 1056.9142)
@@ -66,7 +66,7 @@ kit_pieces = Array[Dictionary]([{
 "pos": Vector3(2069.574, 0.14999771, 1056.6141)
 }, {
 "kind": "trash_can",
-"pos": Vector3(2069.874, 0.14999771, 1056.9142)
+"pos": Vector3(2070.136, 0.14999771, 1056.352)
 }, {
 "floors": 2,
 "kind": "fire_escape",

@@ -13,12 +13,14 @@ var _placed: Array[Vector2] = []
 var _t: StreetKitTuning
 var _cs: float
 var _origin: Vector2
+var _occ: Occupancy ## civic furniture (tier 2): claims its own footprint + clearance bubble
 
 
-func _init(lines: Array, tuning: StreetKitTuning, chunk_size: float, origin: Vector2, surface_y: Callable, lamps: LampPosts) -> void:
+func _init(lines: Array, tuning: StreetKitTuning, chunk_size: float, origin: Vector2, surface_y: Callable, lamps: LampPosts, occ: Occupancy) -> void:
 	_t = tuning
 	_cs = chunk_size
 	_origin = origin
+	_occ = occ
 	var rng := RandomNumberGenerator.new()
 	rng.seed = tuning.seed
 	for l: Array in lines:
@@ -74,6 +76,9 @@ func _try(kind: String, on_line: Vector2, d: Vector2, out: Vector2, surface_y: C
 	for q: Vector2 in _placed:
 		if q.distance_to(p) < _t.clear_m:
 			return
+	if not _occ.fits(p, Vector2(0.3, 0.3), 0.0, _t.clear_m, kind):
+		return
+	_occ.claim(p, Vector2(0.3, 0.3), 0.0, _t.clear_m, kind)
 	_placed.append(p)
 	# Hydrant nozzles and bench seats face the road; boxes face the walk, where people use them.
 	var face: Vector2 = out if kind in _t.faces_walk else -out

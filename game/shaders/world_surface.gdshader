@@ -80,11 +80,13 @@ uniform vec3 grime_tint = vec3(0.92, 0.96, 1.0); // darkens blue most, so grime 
 varying vec3 world_pos;
 varying vec3 world_n;
 varying vec4 walk_other; // the crossing street's frame on sidewalk tops (WalkFrames), else zero
+varying float walk_other_far; // walk_other's far endpoint, along its own direction (see other_in_reach)
 
 void vertex() {
 	world_pos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	world_n = normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz);
 	walk_other = CUSTOM0;
+	walk_other_far = CUSTOM1.x;
 }
 
 float hash(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
@@ -108,11 +110,37 @@ float drain_d(float along) {
 	return along - (floor((along - drain_first_m) / drain_spacing_m + 0.5) * drain_spacing_m + drain_first_m);
 }
 
+// walk_other's own curb line is infinite, but the street piece it came from is not: past its far
+// end (plus a little slack for the corner's own rounding) "nearer" would just be measuring to that
+// line's extension, not to a real curb, which read as long straight seams cutting across a sidewalk
+// far from any actual corner (near a T junction or a short piece, the crossing street's line can
+// swing back "nearer" long after its segment ended). margin_m keeps the real corner rounding intact.
+const float OTHER_REACH_MARGIN_M = 2.0;
+bool other_in_reach(vec2 p) {
+	float along = dot(p, walk_other.xy);
+	float lo = min(walk_other.z, walk_other_far) - OTHER_REACH_MARGIN_M;
+	float hi = max(walk_other.z, walk_other_far) + OTHER_REACH_MARGIN_M;
+	return along >= lo && along <= hi;
+}
+
 // World-space box projection: tops take x and z, sides run along their own face.
 // Sidewalk tops carry their street's frame (WalkFrames): slabs run along the street from the curb.
 // Near a corner or a bend they also carry the other street piece's; each pixel follows the nearer
 // curb, and where the two are equally near a joint runs along the bisector, as on a real corner.
 // seam_dir: the direction across the joint toward it, in world xz (zero away from corners).
+// Of a triangle's two street frames, the one whose curb line is nearer this pixel: gutter and
+// curb face pick it like the walk does, so variants switch along a corner's bisector only.
+void nearer_frame(vec2 dir, vec2 off, out vec2 d_out, out vec2 o_out) {
+	d_out = dir;
+	o_out = off;
+	vec2 p = world_pos.xz;
+	if (dot(walk_other.xy, walk_other.xy) > 0.5 && other_in_reach(p)) {
+		float a = abs(dot(p, vec2(-dir.y, dir.x)) - off.y);
+		float b = abs(dot(p, vec2(-walk_other.y, walk_other.x)) - walk_other.w);
+		if (b < a) { d_out = walk_other.xy; o_out = walk_other.zw; }
+	}
+}
+
 // key: the chosen street's offsets, so a pixel's texture variant follows the street it is laid
 // along, not whichever street was nearest its triangle's centre (that flipped per triangle at
 // corners, a sawtooth of two textures).
@@ -123,7 +151,7 @@ vec3 walk_uv(vec2 dir, vec2 off, out vec2 seam_dir, out vec2 walk_n, out vec2 ke
 	seam_dir = vec2(0.0);
 	walk_n = vec2(-dir.y, dir.x);
 	key = off;
-	if (dot(walk_other.xy, walk_other.xy) > 0.5) {
+	if (dot(walk_other.xy, walk_other.xy) > 0.5 && other_in_reach(p)) {
 		vec2 d2 = walk_other.xy;
 		vec2 n1 = vec2(-dir.y, dir.x);
 		vec2 n2 = vec2(-d2.y, d2.x);
@@ -274,9 +302,12 @@ void fragment() {
 			}
 		} else {
 			// The curb face: along the street as the slabs above it, its full height once (top row at the edge).
-			float along = dot(world_pos.xz, UV) - UV2.x;
+			vec2 fd;
+			vec2 fo;
+			nearer_frame(UV, UV2, fd, fo);
+			float along = dot(world_pos.xz, fd) - fo.x;
 			float up = clamp((world_pos.y - curb_foot_m) / (floor_base_m - curb_foot_m), 0.001, 0.999);
-			int side_v = pick_variant(UV2, 9.1, 2);
+			int side_v = pick_variant(fo, 9.1, 2);
 			c = curb_side_sample(side_v, vec2(along / curb_side_tile_m, 1.0 - up)) * curb_side_shade;
 			// A storm drain: a long black throat in the face, a steel lip over it.
 			if (abs(drain_d(along)) < drain_open_m * 0.5) {
@@ -286,8 +317,11 @@ void fragment() {
 		c *= paving_shade * shade;
 	} else if (id == 6) {
 		// The gutter pan, laid along the street like the walk; out from the curb is negative here.
-		vec2 g = vec2(dot(world_pos.xz, UV) - UV2.x, dot(world_pos.xz, vec2(-UV.y, UV.x)) - UV2.y);
-		int gutter_v = pick_variant(UV2, 13.7, 3);
+		vec2 fd;
+		vec2 fo;
+		nearer_frame(UV, UV2, fd, fo);
+		vec2 g = vec2(dot(world_pos.xz, fd) - fo.x, dot(world_pos.xz, vec2(-fd.y, fd.x)) - fo.y);
+		int gutter_v = pick_variant(fo, 13.7, 3);
 		c = gutter_sample(gutter_v, g / gutter_tile_m);
 		c *= mix(gutter_flow_dark, 1.0, smoothstep(0.0, gutter_flow_w, -g.y) * (0.8 + 0.2 * c.g * 2.0));
 		c *= paving_shade * (abs(world_n.y) > 0.5 ? 0.92 : 0.75); // the lip's face sits in its own shade
@@ -309,6 +343,8 @@ void fragment() {
 		c *= shade;
 	} else if (id == 3) {
 		c = paving_shade * (abs(world_n.y) > 0.5 ? texture(curb_tex, project(small_tile_m)).rgb : texture(concrete_tex, project(tile_m)).rgb) * shade;
+	} else if (id == 8) {
+		c = COLOR.rgb * (0.7 + 0.6 * dot(texture(curb_tex, project(small_tile_m)).rgb, vec3(0.333)));
 	} else if (id == 7) {
 		c = texture(rust_tex, project(small_tile_m)).rgb * shade;
 	} else if (id == 5) {

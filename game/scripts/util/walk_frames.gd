@@ -31,8 +31,12 @@ func _init(lines: Array, chunk_size: float, origin: Vector2) -> void:
 ## (dir.x, dir.z, along offset, curb offset): along = dot(p, dir) - z, out from the curb =
 ## dot(p, perp(dir)) - w, with dir picked so perp(dir) points from the street to p. The shader
 ## takes whichever curb is nearer per pixel, so a corner gets one clean diagonal joint.
+## A third element, the "other" frame's far-endpoint along its own direction: the shader's per-pixel
+## pick otherwise compares distance to an infinite line, so near a T junction or a short piece a far
+## street's line can read as "nearer" long after its real segment has ended. The shader uses this to
+## ignore the other frame once the pixel is well past the segment it actually came from.
 func at(p: Vector2) -> Array:
-	var found: Array = [] ## [distance, frame]
+	var found: Array = [] ## [distance, frame, far end's along offset]
 	for l: Array in _buckets.get(_chunk(p), []):
 		var a: Vector2 = l[0]
 		var b: Vector2 = l[1]
@@ -41,10 +45,10 @@ func at(p: Vector2) -> Array:
 			dir = -dir
 		var nrm := Vector2(-dir.y, dir.x)
 		var d: float = p.distance_to(Geometry2D.get_closest_point_to_segment(p, a, b))
-		found.append([d, Vector4(dir.x, dir.y, a.dot(dir), a.dot(nrm) + float(l[2]))])
+		found.append([d, Vector4(dir.x, dir.y, a.dot(dir), a.dot(nrm) + float(l[2])), b.dot(dir)])
 	found.sort_custom(func(x: Array, y: Array) -> bool: return x[0] < y[0])
 	if found.is_empty():
-		return [Vector4(1.0, 0.0, 0.0, 0.0), Vector4.ZERO]
+		return [Vector4(1.0, 0.0, 0.0, 0.0), Vector4.ZERO, 0.0]
 	var first: Vector4 = found[0][1]
 	for f: Array in found.slice(1):
 		var g: Vector4 = f[1]
@@ -53,8 +57,8 @@ func at(p: Vector2) -> Array:
 			# The shader picks the nearer of the two per pixel, so order doesn't matter to it, but the
 			# frames are interpolated across each triangle: vertices either side of the bisector must
 			# hand over the pair in the same order, or a corner smears into streaks.
-			return [first, g] if _key(first) < _key(g) else [g, first]
-	return [first, Vector4.ZERO]
+			return [first, g, f[2]] if _key(first) < _key(g) else [g, first, found[0][2]]
+	return [first, Vector4.ZERO, 0.0]
 
 
 ## A stable sort key for a frame, the same at every point that sees it.

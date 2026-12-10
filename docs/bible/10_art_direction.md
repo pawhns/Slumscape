@@ -458,6 +458,8 @@ Claude builds most 3D assets directly in Blender on the developer's PC, through 
 
 Port Carver is built the way open-world studios build cities: blockout for scale first, then passes that each add one layer. No street gets detail until the whole city stands in white boxes and feels right to move through. Each pass has an owner (a Claude agent with one goal), a brief, and a review before the next pass starts.
 
+**Shared placement registry (decided, 2026-12-09):** pass 2's route kit (`tools/route_placer.gd`) and pass 4's street kit (`scripts/util/street_kit.gd`), lamp posts (`scripts/util/lamp_posts.gd`), graffiti and wall paper (`scripts/util/graffiti.gd`, `wall_paper.gd`) all place through one `Occupancy` registry (`scripts/util/occupancy.gd`), built once per world build and threaded through every placer, instead of each guessing independently. Rules and the priority order (infrastructure, then civic furniture, then service clutter, then window AC units, then wall decoration) are `docs/research/prop_placement_rules.md`. AC units mount in upper-floor window sills on rowhouse/residential walls (front- and alley-facing), never as free-standing ground clutter; a ground condenser is noted in `docs/IDEAS.md` if a later pass wants one. `tools/placement_check.gd` proves no two prop colliders overlap, no prop lands inside a building, and no collider is missing its visible mesh (the "invisible prop" bug).
+
 ### The passes
 
 | # | Pass | What it adds | Proven when |

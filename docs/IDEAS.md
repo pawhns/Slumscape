@@ -31,3 +31,5 @@ Ideas that came up during development but belong to no current phase. Add, don't
 - Street kit pieces carve no navmesh holes (2026-12-09): the small holes along the curb gave the per-chunk bake edge-merge errors. Their own colliders still block walkers, who slide round them. If NPCs visibly grind on hydrants, carve one merged hole per corner cluster instead, as the route kit does for yard clutter.
 
 - Full-auto pistol as a later progression unlock: same Glock-style model plus a small "switch" block on the back of the slide.
+
+- Ground AC condensers on a small concrete/paver pad in rear yards (docs/research/prop_placement_rules.md section 3): realistic for a renovated minority of 2003 rowhouses, but window units cover the common case and are what the route kit places today (2026-12-09, prop-placement pass). Add as a rare rear-yard alternative to the window unit once a yard-pad anchor slot exists.
