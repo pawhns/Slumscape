@@ -130,11 +130,11 @@ h2{font:800 28px/1.1 Newsreader,serif;margin:0 0 4px}
 {
 /* BOARD DATA: the Lead edits only this block. busy: 0 to 5. */
 const UPDATED = "2026-12-10";
-const HEADLINE = "Crew stands up; reviewers wait for their first call";
-const DECK = "The team setup (working rules and three read-only reviewers) is written and waiting on your OK to commit. The street-types experiment is on hold, uncommitted.";
+const HEADLINE = "Texture plan on the desk, waiting for your go";
+const DECK = "Team setup is committed. The street-types experiment is shelved in a git stash. Next up: more wall materials and buildings made of pieces, planned in docs/plans/texture_variety.md.";
 const CREW = [
-  {id:"lead", name:"Lead", role:"Main session", busy:3, status:"Waiting on you",
-   now:"Team setup written: rules in CLAUDE.md, three reviewers, this page", next:"Commit the setup, then the next 3B task (parked cars or texture variety)"},
+  {id:"lead", name:"Lead", role:"Main session", busy:2, status:"Waiting on your go",
+   now:"Texture variety plan written (docs/plans/texture_variety.md)", next:"On go: new wall materials, then buildings made of pieces"},
   {id:"qa", name:"QA playtest", role:"Reviewer", busy:0, status:"Ready, not run yet",
    now:"Nothing", next:"First run after the next world build"},
   {id:"level", name:"Level critic", role:"Reviewer", busy:0, status:"Ready, not run yet",
@@ -143,13 +143,14 @@ const CREW = [
    now:"Nothing", next:"Review the next new prop, when asked"}
 ];
 const IDEAS = [
-  {by:"lead", title:"Texture variety", state:"Your idea", body:"Several brick and wood textures, and big buildings built from pieces with their own textures instead of one facade."},
+  {by:"lead", title:"Texture variety", state:"Planned", body:"About 12 new wall materials and fronts split into base, body, top band and sides, each its own material, by district recipe. Waiting on your go."},
   {by:"lead", title:"Parked car shells", state:"Proposed", body:"2003 sedans along the curbs. Still open in the production plan's street kit pass."},
-  {by:"lead", title:"Street types", state:"On hold", body:"One-way streets, four-lane avenues and four short blocks turned into plazas. Build and checks passed; not yet looked at in game."},
+  {by:"lead", title:"Street types", state:"Shelved", body:"One-way streets, four-lane avenues and four plazas. Kept in a git stash; build and checks had passed. Comes back only if you ask."},
   {by:"lead", title:"Traffic islands", state:"Proposed", body:"Raised islands at wide Y junctions, where big patches of plain asphalt are left."},
   {by:"lead", title:"Old Harbor paving", state:"Proposed", body:"Cobbles or brick on some Old Harbor streets, so the old district reads older."}
 ];
 const REPORTS = [
+  {date:"2026-12-10", by:"lead", text:"Team setup committed and pushed. Street-types experiment shelved in a git stash and the world rebuilt as committed. Texture variety plan written."},
   {date:"2026-12-10", by:"lead", text:"Team setup written: working rules, three read-only reviewers, this crew desk. Not committed yet."},
   {date:"2026-12-09", by:"lead", text:"Corner audit: all 284 junctions checked, rounded curbs, even street widths, crosswalks curb to curb, brick moire fixed. Placement check, route check and GUT 94/94 passed."}
 ];
