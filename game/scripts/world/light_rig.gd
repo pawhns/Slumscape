@@ -58,10 +58,16 @@ func apply(p: LightPreset) -> void:
 	_env.volumetric_fog_enabled = p.volumetric_density > 0.0
 	_env.volumetric_fog_density = p.volumetric_density
 	_env.volumetric_fog_albedo = p.fog_color.lightened(0.5)
+	_env.ssr_enabled = p.ssr_amount > 0.01 # wet streets: lamps and windows mirrored in the asphalt
+	_env.ssr_max_steps = 48
+	_env.ssr_fade_in = 0.15
+	_env.ssr_fade_out = lerpf(4.0, 1.0, p.ssr_amount)
 	_set_directional(_sun, p.sun_color, p.sun_energy, p.sun_from)
 	_sun.shadow_enabled = true
 	_sun.directional_shadow_max_distance = p.sun_shadow_distance
 	_set_directional(_fill, p.fill_color, p.fill_energy, p.fill_from)
+	_sun.light_specular = p.sun_specular
+	_fill.light_specular = 0.0 # the fill is a stand-in for bounce light: it never glints
 	for l in _streetlights:
 		tune_streetlight(l, p)
 	for l in _shop_lights:

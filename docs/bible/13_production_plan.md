@@ -170,6 +170,7 @@ The bar for buildings is high, decided by the developer: every building the play
 
 **Tasks**
 - [ ] Pass 2, layout and flow, across the whole launch area (Runner agent): routes, shortcuts, climbable fences, fire escapes to roofs, hiding spots, chase loops. Briefs in `design/blocks/`.
+- [x] Weather, look and sim (added 2026-12-10, developer's call; docs/plans/weather.md): rain spells with rare clear days, smog haze after rain burning off to golden, wet surfaces with reflections and puddles, rain streaks and splashes, F7 debug, weather study shots. Gameplay effects of weather come in later phases.
 - [ ] Pass 3, architecture (Architect agent, Blender MCP): rowhouse facade modules (brick variants, windows, doors, cornices, stoops, fire escapes), storefront module, roof caps, snapped to the lot grid. Hero exteriors: Lucky's Mart, the Carver Arms, the garage apartment and its service alley, and the Harborview Motor Inn from the developer's sketch.
 - [ ] Pass 4, set dressing (Dresser agent): street kit (cracked asphalt and sidewalk, grime decals, curbs, streetlights with wires, hydrants, dumpsters, trash cans, newspaper boxes, mailboxes, fences, parked car shells), every texture through `tools/texture_bake`.
 - [ ] Pass 5, lived in (Resident agent): per-unit details picked from who lives there in the sim.

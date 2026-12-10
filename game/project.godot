@@ -54,6 +54,14 @@ practical_glow={
 "type": "float",
 "value": 0.0
 }
+wetness={
+"type": "float",
+"value": 0.0
+}
+rain_amount={
+"type": "float",
+"value": 0.0
+}
 
 [editor_plugins]
 

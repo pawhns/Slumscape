@@ -40,6 +40,7 @@ var police: PoliceSystem
 var faction_sys: FactionSystem
 var economy: EconomySim
 var rumors: RumorSystem
+var weather: WeatherSystem
 
 var _id_counters: Dictionary = {}
 
@@ -59,6 +60,7 @@ func setup(p_district: DistrictDef, faction_defs: Array[FactionDef], p_tuning: S
 	faction_sys = FactionSystem.new(self, 6)
 	economy = EconomySim.new(self, 7)
 	rumors = RumorSystem.new(self, 8)
+	weather = WeatherSystem.new(self, 9)
 	_build_records(faction_defs)
 	generator.populate()
 	faction_sys.staff_corners()
@@ -79,7 +81,8 @@ func advance_minutes(count: int) -> void:
 			faction_sys.on_week()
 		if now % MINUTES_PER_DAY != 0:
 			continue
-		# Daily order: people's lives, then police, money, turf, gossip, so each sees the last.
+		# Daily order: the day's weather, people's lives, then police, money, turf, gossip, so each sees the last.
+		weather.on_day()
 		life.on_day()
 		crime.on_day()
 		police.on_day()

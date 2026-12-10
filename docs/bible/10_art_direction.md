@@ -340,6 +340,16 @@ In the main game, time of day is the day, dusk and night light presets (see Godo
 
 Night on black stock is the game's second signature image.
 
+### Weather (decided 2026-12-10)
+
+Port Carver is a rain city. About seven days in ten are wet (rain 45%, downpour 10%, drizzle 15%) and three in ten are clear. The weather comes in spells: wet spells run about five days and clear spells about two. Each rain day leaves haze in the air. The first clear day after rain is hot and smoggy: warm grey-yellow fog close in, a pale sun and washed-out distance. Each further clear day burns the haze off, and by the third clear day in a row the city is golden: low warm sun, long shadows, far views. Rain should look as good as the clear days.
+
+- **Light:** the weather dresses the time of day's light, it does not replace it (`WeatherLook`, `data/tuning/weather/<name>.tres`). Fog, sky and ambient are tinted rather than replaced, so a rainy night stays as dark as a dry one. Under rain clouds the sun gives no glint, the fog closes in grey-green and lamp halos grow. A downpour cuts sight lines to about a third.
+- **Wet surfaces:** global shader values `wetness` and `rain_amount`. Ground and roofs darken and go glossy, with screen-space reflections, so lamps, windows and neon smear across the asphalt. Puddles sit in hollows and gutters, and rain rings them. Bare dirt yards stay matte. Walls get run-off streaks. Streets dry over about two and a half game hours after rain stops.
+- **Rain:** thin slanted streaks in a box around the camera (`scripts/world/rain.gd`), lit by the lamps, fading out right at the lens, plus small splashes on the ground. Rain fades in and out over ten game minutes when it starts or stops mid-day.
+- **Debug:** F7 steps through rain, downpour, drizzle, smoggy clear and golden clear. `tools/weather_shots.gd` shoots one street in every weather at day, dusk and night.
+- HOOD's rain is the reference the developer named. Matching it more closely waits on a reference clip.
+
 ### Interiors
 
 Interiors use the district print with an override by room type: grow rooms flood in fluoro magenta, police stations go blue and gray, the casino prints in gold on black, homes keep the district print with warmer paper.

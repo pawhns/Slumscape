@@ -130,12 +130,12 @@ h2{font:800 28px/1.1 Newsreader,serif;margin:0 0 4px}
 {
 /* BOARD DATA: the Lead edits only this block. busy: 0 to 5. */
 const UPDATED = "2026-12-10";
-const UPDATED_AT = "22:44 UTC"; // time of this edition, so a fresh page is easy to tell from a cached one
-const HEADLINE = "Rain city on the drawing board, walk-ups and stoops planned";
-const DECK = "Two plans on the desk waiting for your go: a mostly rainy Port Carver whose rare clear spells go from smoggy haze to golden sun, and Bronx-style housing blocks with stoops and walk-downs. QA is walking the new walls.";
+const UPDATED_AT = "23:26 UTC"; // time of this edition, so a fresh page is easy to tell from a cached one
+const HEADLINE = "Rain comes to Port Carver";
+const DECK = "Weather is in: rain in spells, rare clear days that go from smoggy haze to golden sun, wet streets that mirror the lamps. F7 steps the weather in game. Still wanted: a clip of the HOOD rain you mean.";
 const CREW = [
-  {id:"lead", name:"Lead", role:"Main session", busy:2, status:"Waiting on your go",
-   now:"Weather plan and walk-up housing plan written", next:"On go: weather sim and wet look; send a HOOD rain clip"},
+  {id:"lead", name:"Lead", role:"Main session", busy:1, status:"Weather shipped",
+   now:"Weather built, checked and pushed", next:"Match HOOD rain from your clip; walk-ups wait on your go"},
   {id:"qa", name:"QA playtest", role:"Reviewer", busy:0, status:"Report filed",
    now:"Walked the new walls: checks green, 2 notes", next:"Next run after the weather work"},
   {id:"level", name:"Level critic", role:"Reviewer", busy:0, status:"Ready, not run yet",
@@ -144,7 +144,7 @@ const CREW = [
    now:"Nothing", next:"Review the next new prop, when asked"}
 ];
 const IDEAS = [
-  {by:"lead", title:"Rain city weather", state:"Planned", body:"Mostly rain in spells, rare clear days. Smoggy haze after rain lifts into golden sun. Wet reflective streets at night. docs/plans/weather.md."},
+  {by:"lead", title:"Rain city weather", state:"Built", body:"Rain in spells, rare clear days, smog haze lifting to golden, wet reflective streets. Built 2026-12-10. Sound and gameplay effects later."},
   {by:"lead", title:"Bronx walk-ups", state:"Planned", body:"Stoops, walk-down areaways, 4 to 6 storey brick walk-ups in the housing blocks. docs/plans/bronx_walkups.md."},
   {by:"lead", title:"Texture variety", state:"Built", body:"13 new materials, fronts split into base, body, top band and sides, district recipes as data. Built 2026-12-10."},
   {by:"lead", title:"Parked car shells", state:"Proposed", body:"2003 sedans along the curbs. Still open in the production plan's street kit pass."},
@@ -153,6 +153,7 @@ const IDEAS = [
   {by:"lead", title:"Old Harbor paving", state:"Proposed", body:"Cobbles or brick on some Old Harbor streets, so the old district reads older."}
 ];
 const REPORTS = [
+  {date:"2026-12-10", by:"lead", text:"Weather built: sim spells and haze (5 new tests), weather looks over day, dusk and night, wet surfaces with reflections and puddles, rain streaks and splashes, F7 debug, weather study sheet. GUT 99/99, placement and route checks pass, boots clean, 1.3 ms a frame with rain."},
   {date:"2026-12-10", by:"qa", text:"New walls: placement check, route check and GUT 94/94 pass, no shader errors. Bricked windows, boarding, roofs, graffiti and paper read right. Flagged a blurry grey wall up close (lead: it is the stucco base seen from 30 cm, not a bug, but stucco is too soft) and fire escape shots that miss the hatch (older camera aim, not the walls)."},
   {date:"2026-12-10", by:"lead", text:"Fronts now wrap around the whole building; only walls against another building get the plain side material. Boarding stays on the street side. All checks passed."},
   {date:"2026-12-10", by:"lead", text:"Texture variety built: 16 wall materials in one texture array, fronts in parts, bricked-up windows, boarded ground floors, 3 roofs. Caught a Godot randf() double draw that shifted roof heights. Placement check, route check and GUT 94/94 passed."},

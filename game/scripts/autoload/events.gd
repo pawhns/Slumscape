@@ -8,3 +8,5 @@ signal noise_emitted(noise: NoiseEvent)
 signal player_collapsed(cause: StringName)
 @warning_ignore("unused_signal")
 signal district_entered(slug: StringName) ## the camera crossed into a district (data/world/districts.json)
+@warning_ignore("unused_signal")
+signal weather_changed(state: StringName) ## rain, downpour, drizzle or clear; also when forced from the debug key

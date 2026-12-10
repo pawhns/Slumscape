@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="WeatherLook" format=3]
+
+[ext_resource type="Script" path="res://scripts/util/defs/weather_look.gd" id="1_wl"]
+
+[resource]
+script = ExtResource("1_wl")
+fog_tint = Color(1.06, 1.0, 0.92, 1)
+fog_begin_scale = 1.8
+fog_end_scale = 1.7
+ambient_tint = Color(1.05, 1.0, 0.93, 1)
+ambient_energy_scale = 1.05
+sun_energy_scale = 1.25
+sun_tint = Color(1.08, 0.96, 0.82, 1)

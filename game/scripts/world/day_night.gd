@@ -6,6 +6,7 @@ extends Node
 
 const DISTRICTS_JSON: String = "res://data/world/districts.json"
 const CYCLE_DIR: String = "res://data/tuning/districts/%s.tres"
+const WEATHER_LOOK: String = "res://data/tuning/weather/%s.tres"
 
 @export var cycle: DayNightCycle = preload("res://data/tuning/day_night.tres")
 @export var rig: LightRig
@@ -18,6 +19,7 @@ var _to: DayNightCycle
 var _fade: float = 1.0
 var _since_check: float = 0.0
 var _slug: StringName = &""
+var _looks: Dictionary = {} # weather look name -> WeatherLook
 
 
 func _ready() -> void:
@@ -25,6 +27,7 @@ func _ready() -> void:
 	_to = cycle
 	_load_districts()
 	GameClock.minute_passed.connect(func(_m: int) -> void: _apply())
+	Events.weather_changed.connect(func(_s: StringName) -> void: _apply())
 	_apply()
 
 
@@ -50,10 +53,29 @@ func _apply() -> void:
 	if rig == null:
 		return
 	var m: int = GameClock.total_minutes % (24 * 60)
-	if _fade >= 1.0 or _from == _to:
-		rig.apply(_to.preset_at(m))
-	else:
-		rig.apply(LightPreset.blended(_from.preset_at(m), _to.preset_at(m), smoothstep(0.0, 1.0, _fade)))
+	var p: LightPreset = _to.preset_at(m)
+	if _fade < 1.0 and _from != _to:
+		p = LightPreset.blended(_from.preset_at(m), p, smoothstep(0.0, 1.0, _fade))
+	rig.apply(_weathered(p, m))
+
+
+## The time of day's light dressed in the weather (10_art_direction.md, Weather): clear days go
+## from smoggy haze to golden as the haze burns off; rain fades its own look in over the clear one.
+func _weathered(p: LightPreset, m: int) -> LightPreset:
+	if World.sim == null:
+		return p
+	var s: Dictionary = World.sim.weather.sample(m)
+	var out: LightPreset = _look(&"clear_golden").applied(_look(&"clear_hazy").applied(p, s.haze), s.golden)
+	if float(s.rain) > 0.0:
+		out = LightPreset.blended(out, _look(s.wet_state).applied(p, 1.0), smoothstep(0.0, 0.2, s.rain))
+	out.ssr_amount = maxf(out.ssr_amount, s.wet) # streets stay mirrors until they dry
+	return out
+
+
+func _look(n: StringName) -> WeatherLook:
+	if not _looks.has(n):
+		_looks[n] = load(WEATHER_LOOK % n)
+	return _looks[n]
 
 
 ## Mid-fade, the cycle we're leaving is whichever we were heading to; a fade restarts from there.

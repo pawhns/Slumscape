@@ -4,7 +4,7 @@
 // door now and then, laid out per wall from UV (metres along and up the face) and UV2 (the face's
 // size), at the tuning's floor heights. Real facades replace this in Phase 3B.
 shader_type spatial;
-render_mode diffuse_lambert, specular_disabled;
+render_mode diffuse_lambert, specular_schlick_ggx; // specular only when wet (SPECULAR 0 when dry)
 
 uniform sampler2D asphalt_tex : source_color, filter_nearest_mipmap, repeat_enable;
 uniform sampler2D sidewalk_tex : source_color, filter_nearest_mipmap, repeat_enable;
@@ -73,6 +73,8 @@ uniform float base_grime_h = 1.4;
 uniform float eave_grime = 0.28;
 uniform float eave_grime_h = 0.9;
 global uniform float practical_glow; // 0 by day, 1 at night (LightRig.apply)
+global uniform float wetness;     // 0 dry to 1 soaked; streets dry for a couple of hours after rain (Rain)
+global uniform float rain_amount; // 0 to 1 while it rains: rings in the puddles
 uniform float lit_window_share = 0.35;
 uniform float window_glow = 2.2;      // over 1, so the grade's glow catches lit windows
 uniform vec3 lamp_glow = vec3(1.0, 0.54, 0.14) ; // sodium, as the streetlight colour
@@ -93,6 +95,13 @@ void vertex() {
 }
 
 float hash(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
+
+float vnoise2(vec2 p) {
+	vec2 i = floor(p);
+	vec2 f = p - i;
+	f = f * f * (3.0 - 2.0 * f);
+	return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), f.x), f.y);
+}
 
 // A stable 0..count-1 pick from a per-piece seed (a street's frame offset, or a lot's tag
 // colour): same seed always gives the same variant, so one street or lot keeps one look and
@@ -410,6 +419,45 @@ void fragment() {
 	} else {
 		c = COLOR.rgb; // water, rails and anything not tagged: plain colour
 	}
+	// Wet (10_art_direction.md, Weather): surfaces darken, the ground and roofs go glossy so lamps,
+	// windows and neon smear across them, puddles hold in low spots and gutters, rain rings them.
+	float rough = 1.0;
+	float spec = 0.0;
+	if (wetness > 0.0) {
+		bool ground = world_n.y > 0.5 && (id == 1 || id == 2 || id == 3 || id == 6 || id == 8 || (id == 4 && world_pos.y < 0.4));
+		bool roof = id >= 10 && id <= 14 && world_n.y > 0.5;
+		bool wall = id >= 10 && id <= 14 && world_n.y <= 0.5;
+		float soak = ground ? 1.0 : (roof ? 0.9 : 0.6);
+		c *= mix(1.0, 0.62, wetness * soak);
+		bool dirt = id == 4; // bare yards soak it up: dark, never a mirror
+		rough = mix(1.0, dirt ? 0.8 : ((ground || roof) ? 0.3 : 0.6), wetness);
+		spec = (dirt ? 0.15 : 0.5) * wetness;
+		if (ground) {
+			// Puddles a metre or two across, in hollows (more in the gutter, fewer on bare yards).
+			float n = vnoise2(world_pos.xz * 0.55) * 0.6 + vnoise2(world_pos.xz * 2.1) * 0.4;
+			float bias = id == 6 ? 0.2 : (id == 4 ? -0.12 : 0.0);
+			float pud = smoothstep(0.66, 0.7, n + bias) * smoothstep(0.35, 1.0, wetness);
+			c = mix(c, c * 0.6, pud);
+			rough = mix(rough, 0.03, pud);
+			if (rain_amount > 0.0) {
+				vec2 rp = world_pos.xz * 2.5;
+				vec2 cell = floor(rp);
+				vec2 f = rp - cell - 0.5 - (vec2(hash(cell + 1.3), hash(cell + 7.1)) - 0.5) * 0.5;
+				float h = hash(cell);
+				float tt = fract(TIME * 0.9 + h);
+				float d = length(f);
+				float ring = (1.0 - smoothstep(0.0, 0.035, abs(d - tt * 0.45))) * (1.0 - tt) * step(h, rain_amount) * pud;
+				vec2 dir = f / max(d, 0.0001);
+				NORMAL = normalize(NORMAL + (VIEW_MATRIX * vec4(dir.x * ring * 0.5, 0.0, dir.y * ring * 0.5, 0.0)).xyz);
+			}
+		}
+		if (wall) {
+			// Run-off: darker streaks where water sheets down from sills and the cornice.
+			float st = smoothstep(0.55, 0.85, vnoise2(vec2(UV.x * 2.5, UV.y * 0.15)));
+			c *= 1.0 - 0.18 * wetness * st;
+		}
+	}
 	ALBEDO = c;
-	ROUGHNESS = 1.0;
+	ROUGHNESS = rough;
+	SPECULAR = spec;
 }

@@ -1,6 +1,6 @@
 # Weather: a rain city with rare clear days (plan)
 
-Status: **waiting for the developer's "go"**. Nothing here is built yet. New scope: no bible chapter or phase covers weather today.
+Status: **built 2026-12-10** (go given). Steps 1 to 6 done. Still open: matching HOOD's rain once a reference clip arrives, and weather sound (chapter 09, with the audio work).
 
 ## What the developer asked for (2026-12-10)
 

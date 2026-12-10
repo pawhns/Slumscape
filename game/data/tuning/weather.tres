@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="WeatherTuning" format=3]
+
+[ext_resource type="Script" path="res://scripts/util/defs/weather_tuning.gd" id="1_wt"]
+
+[resource]
+script = ExtResource("1_wt")
+from_rain = PackedFloat32Array(0.55, 0.12, 0.15, 0.18)
+from_downpour = PackedFloat32Array(0.55, 0.15, 0.15, 0.15)
+from_drizzle = PackedFloat32Array(0.4, 0.05, 0.25, 0.3)
+from_clear = PackedFloat32Array(0.3, 0.06, 0.12, 0.52)
+intensity = PackedFloat32Array(0.6, 1.0, 0.25, 0.0)
+start_haze = 0.6
+haze_per_wet_day = 0.35
+haze_keep_per_clear_day = 0.4
+golden_below = 0.2
+change_hour_min = 5
+change_hour_max = 20
+fade_minutes = 10
+dry_minutes = 150

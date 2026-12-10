@@ -22,6 +22,7 @@ func _ready() -> void:
 	var dn := DayNight.new()
 	dn.rig = rig
 	add_child(dn)
+	add_child(Rain.new())
 
 	player = Player.new()
 	var b: Dictionary = {}

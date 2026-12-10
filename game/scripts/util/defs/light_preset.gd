@@ -20,12 +20,14 @@ extends Resource
 @export var glow_bloom: float = 0.08
 @export var practical_glow: float = 0.0  # lit windows and lamp heads: 0 by day, 1 at night
 @export var volumetric_density: float = 0.0  # 0 = off; halos around practicals at dusk and night
+@export var ssr_amount: float = 0.0  # screen-space reflections, for wet streets (WeatherLook); 0 = off
 
 @export_group("Sun")
 @export var sun_color: Color = Color("ffb870")
 @export var sun_energy: float = 1.9  # 0 = no sun (night)
 @export var sun_from: Vector3 = Vector3(30, 16, -8)  # where the sun sits, aimed at the origin
 @export var sun_shadow_distance: float = 90.0
+@export var sun_specular: float = 1.0  # the sun glinting on wet ground; 0 under rain clouds (WeatherLook)
 
 @export_group("Fill")
 @export var fill_color: Color = Color("98a0aa")

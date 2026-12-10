@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="WeatherLook" format=3]
+
+[ext_resource type="Script" path="res://scripts/util/defs/weather_look.gd" id="1_wl"]
+
+[resource]
+script = ExtResource("1_wl")
+fog_desaturate = 0.3
+fog_tint = Color(1.06, 1.0, 0.84, 1)
+fog_begin_scale = 0.45
+fog_end_scale = 0.6
+ambient_tint = Color(1.05, 1.0, 0.9, 1)
+sun_energy_scale = 0.75
+sun_desaturate = 0.55
+sun_tint = Color(1.05, 1.0, 0.86, 1)
+volumetric_add = 0.006
+streetlight_fog_scale = 1.6

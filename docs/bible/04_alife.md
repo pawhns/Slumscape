@@ -126,6 +126,10 @@ Every city block has a state record:
 - **Physical changes persist:** broken windows get boarded up within 2 days, then repaired after 7 if the owner can afford it. Graffiti marks turf changes. Burned buildings stay burned until bought and rebuilt.
 - **Rumors persist:** what citizens saw becomes gossip that spreads along relationship links (one hop per in-game day for Gossip trait holders, slower for others) and eventually reaches factions and police.
 
+## Weather (decided 2026-12-10)
+
+`WeatherSystem` (`scripts/sim/systems/weather_system.gd`) owns the day's weather, seeded like every system. At midnight it rolls tomorrow from today (a Markov chain in `data/tuning/weather.tres`) and builds up or burns off the haze. A change of weather lands at a set hour of the day. `sample(minute)` gives the look layer the state, rain intensity, wetness, haze and golden amount. It runs headless and is tested (`tests/unit/test_weather.gd`). What the weather does to people, stealth and police comes in later phases (`docs/IDEAS.md`). Chapter 10, Weather, has the look.
+
 ## World events
 
 Big changes come from the simulation crossing thresholds, never from a script.
