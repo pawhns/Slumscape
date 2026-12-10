@@ -12,10 +12,13 @@ var _pieces: Dictionary = {} ## Vector2i chunk -> Array of [centre Vector3, size
 var _road_top: float
 var _cs: float
 var _origin: Vector2
+var _on_walk: Callable ## Vector2 -> bool: raised sidewalk there (a crosswalk must land on one at both ends)
+var _walks := Occupancy.new() ## crosswalks already painted: at a Y junction two legs' crosswalks would cross
 
 
-func _init(lines: Array, tuning: WorldBuildTuning, origin: Vector2, road_top: float) -> void:
+func _init(lines: Array, tuning: WorldBuildTuning, origin: Vector2, road_top: float, on_walk: Callable) -> void:
 	_road_top = road_top
+	_on_walk = on_walk
 	_cs = tuning.chunk_size_m
 	_origin = origin
 	var nodes: Dictionary = {} ## snapped end -> Array of road half-widths meeting there
@@ -76,10 +79,29 @@ func _mark_segment(a: Vector2, b: Vector2, half: float, nodes: Dictionary, t: Wo
 		var bar_mid: float = at + inward * t.stop_bar_w_m * 0.5
 		_rect(a + d * bar_mid + arrive_right * half * 0.5, d, half, t.stop_bar_w_m, t.lane_white)
 		var walk_mid: float = at + inward * (t.stop_bar_w_m + 0.5 + t.crosswalk_len_m * 0.5)
+		# A crosswalk runs curb to curb: skip one whose ends would sit in open road (a wide merge)
+		# or across another leg's crosswalk (a Y junction's legs overlap near the node).
+		var c: Vector2 = a + d * walk_mid
+		if not (_walk_beyond(c, right, half) and _walk_beyond(c, -right, half)):
+			continue
+		var yaw: float = atan2(d.y, d.x)
+		var box := Vector2(t.crosswalk_len_m * 0.5, half)
+		if not _walks.fits(c, box, yaw, 0.3):
+			continue
+		_walks.claim(c, box, yaw, 0.3)
 		var n: int = int(half * 2.0 / t.crosswalk_pitch_m)
 		for k in n:
 			var off: float = -half + (k + 0.5) * half * 2.0 / n
 			_rect(a + d * walk_mid + right * off, d, t.crosswalk_stripe_m, t.crosswalk_len_m, t.lane_white)
+
+
+## True when sidewalk starts within a few metres past this end of a crosswalk: the end lands on
+## a corner's rounded curb return, which is road right at the crosswalk's own line.
+func _walk_beyond(c: Vector2, out: Vector2, half: float) -> bool:
+	for k in 7:
+		if _on_walk.call(c + out * (half + 0.5 + k * 0.5)):
+			return true
+	return false
 
 
 ## A line along d from a, offset sideways, from s0 to s1 metres; dashed when dash > 0.

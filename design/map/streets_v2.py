@@ -29,6 +29,8 @@ WORLD = HERE + "/../../game/data/world/"
 
 ROAD_M = 1.25  # curb distance from the nearest (sealed) street pixel centre: side streets come out about 6 m (two narrow lanes, thinned 2026-12-08)
 SIDEWALK_M = 3.5  # curb to building line: wide walks, the building line stays at 4.75 m
+CURB_SIMPLIFY_PX = 3.0  # curbs and markings: a junction cluster in the drawing leaves 2-3 px bumps a curb shouldn't follow
+CURB_RETURN_M = 2.0  # corner curb radius: NACTO suggests 10-15 ft, but a larger radius also eats the narrow sidewalk point between two streets meeting at a shallow angle; 2 m keeps those and still reads as a rounded corner
 MAX_ROAD_HALF_M = 5.0  # no road is wider than 10 m (two lanes and parking); the rest of a wide drawn street is sidewalk
 CELL_M = 0.5  # field resolution
 STEP_M = 0.05  # field value step (8-bit PNG, so it saturates at 12.75 m)
@@ -85,6 +87,27 @@ def distance_field(st: np.ndarray, x0: float, z0: float, w: int, h: int) -> np.n
             dist = np.sqrt(ddx * ddx + ddz * ddz)
             d = np.where(hit, np.minimum(d, dist), d)
     return d
+
+
+def round_corners(curb: np.ndarray, level: float, radius: float) -> np.ndarray:
+    """Rounds every convex sidewalk corner (the curb line at `level`) to `radius`: a morphological
+    opening of the walk. Shrink it by the radius, grow the rest back by the radius: straight curbs
+    come back where they were, corners come back as arcs, and slivers thinner than twice the
+    radius (the point between two streets meeting at a shallow angle) become a rounded nose.
+    Building lines sit further back than level + radius, so no building loses its sidewalk."""
+    core = curb > level + radius
+    k = int(np.ceil((level + radius) / CELL_M)) + 1
+    h, w = curb.shape
+    pad = np.pad(core, k)
+    d = np.full(curb.shape, np.inf)
+    for dz in range(-k, k + 1):
+        for dx in range(-k, k + 1):
+            r = np.hypot(dx, dz) * CELL_M
+            if r > k * CELL_M:
+                continue
+            hit = pad[k + dz:k + dz + h, k + dx:k + dx + w]
+            d = np.where(hit & (r < d), r, d)
+    return np.where(core, curb, np.clip(level + radius - d, 0.0, None))
 
 
 def smooth(d: np.ndarray, passes: int = 4, r: int = 4) -> np.ndarray:
@@ -230,9 +253,13 @@ def main() -> None:
     field = np.minimum(street_lines.field(segs, xs, zs, M_PER_PX, SEARCH_PX * M_PER_PX), plaza)
     # Curbs come from the capped field, with dead-end caps reaching real stub tips that trace()'s
     # noise pruning cut short; lots above keep the plain uncapped segs, so no building moves.
-    curb_segs = segs + street_lines.dead_end_caps(st, segs)
+    # Curbs and markings use one width per street (no wobble); lots keep the raw trace above, so no
+    # building moves.
+    segs_even = street_lines.even_widths(street_lines.trace(st, CURB_SIMPLIFY_PX))
+    curb_segs = segs_even + street_lines.dead_end_caps(st, segs_even)
     curb = np.minimum(street_lines.field(curb_segs, xs, zs, M_PER_PX, SEARCH_PX * M_PER_PX,
                                          ROAD_M, ROAD_M + SIDEWALK_M, MAX_ROAD_HALF_M), plaza)
+    curb = round_corners(curb, ROAD_M, CURB_RETURN_M)
     print(len(segs), "straight street segments")
     img = np.clip(np.round(curb / STEP_M), 0, 255).astype(np.uint8)
     Image.fromarray(img, "L").save(WORLD + "street_field.png")
@@ -244,7 +271,7 @@ def main() -> None:
                "alley_width_m": ALLEY_W_M,
                # Centre lines with each road's half-width to the curb, for the painted markings.
                "lines": [[round(a * M_PER_PX, 2), round(b * M_PER_PX, 2), round(c * M_PER_PX, 2), round(d * M_PER_PX, 2),
-                          round(min(half * M_PER_PX + ROAD_M, max(MAX_ROAD_HALF_M, ROAD_M)), 2)] for a, b, c, d, half in segs]},
+                          round(min(half * M_PER_PX + ROAD_M, max(MAX_ROAD_HALF_M, ROAD_M)), 2)] for a, b, c, d, half in segs_even]},
               open(WORLD + "street_field.json", "w"), indent=1)
 
     lots = json.load(open(HERE + "/lots_v2.json"))
@@ -266,5 +293,20 @@ def main() -> None:
     print(f"field {w}x{h} cells; {len(fits)} lots fitted to the streets")
 
 
+def _check_round_corners() -> None:
+    # An L of road (field 0) around a square block: the block's corner comes back as an arc, its
+    # straight edges stay put.
+    n = 60
+    yy, xx = np.mgrid[0:n, 0:n] * CELL_M
+    curb = np.minimum(xx, yy)  # roads along x = 0 and z = 0: distance to the nearer one
+    out = round_corners(curb, ROAD_M, CURB_RETURN_M)
+    edge = n // 2
+    assert abs(out[edge, int(ROAD_M / CELL_M)] - curb[edge, int(ROAD_M / CELL_M)]) < CELL_M  # straight curb kept
+    c = int((ROAD_M + 0.3) / CELL_M)
+    assert curb[c, c] > ROAD_M and out[c, c] < ROAD_M  # the sharp corner is now road
+    assert np.all(out[curb > ROAD_M + CURB_RETURN_M] == curb[curb > ROAD_M + CURB_RETURN_M])
+
+
 if __name__ == "__main__":
+    _check_round_corners()
     main()

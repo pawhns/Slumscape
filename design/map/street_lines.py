@@ -121,7 +121,7 @@ def _simplify(pts: list, tol: float) -> list:
     return _simplify(pts[:idx + 1], tol)[:-1] + _simplify(pts[idx:], tol)
 
 
-def trace(mask: np.ndarray) -> list:
+def trace(mask: np.ndarray, simplify_px: float = SIMPLIFY_PX) -> list:
     """Centre-line segments [(x0, y0, x1, y1, half_px)], in map px (pixel centres at +0.5)."""
     from lots_v2 import label
     lab, n = label(~mask)
@@ -208,7 +208,7 @@ def trace(mask: np.ndarray) -> list:
         if short and (min(degree.get(e, 0) for e in ends) <= 1 or ends[0] == ends[1]):
             continue  # a stub, or a little loop round a fleck: not a street
         pts = [(c[0] + 0.5, c[1] + 0.5) for c in (centre.get(p, (p[1], p[0])) for p in chain)]
-        pts = _simplify(pts, SIMPLIFY_PX)
+        pts = _simplify(pts, simplify_px)
         for a, b in zip(pts, pts[1:]):
             segs.append((a[0], a[1], b[0], b[1], max(half, 0.0)))
     return segs
@@ -274,6 +274,48 @@ def dead_end_caps(mask: np.ndarray, segs: list) -> list:
     return caps
 
 
+def even_widths(segs: list, min_dot: float = 0.7) -> list:
+    """One width per street: trace() measures each short piece's half-width from the drawing,
+    which steps a whole pixel (1.5 m) between neighbours and makes the curb wobble. Pieces that
+    continue each other (an endpoint shared by exactly two, turning less than acos(min_dot)) form
+    one street and all take its length-weighted median half-width."""
+    parent = list(range(len(segs)))
+
+    def find(i: int) -> int:
+        while parent[i] != i:
+            parent[i] = parent[parent[i]]
+            i = parent[i]
+        return i
+
+    ends: dict = {}
+    for i, (x0, y0, x1, y1, _h) in enumerate(segs):
+        ends.setdefault((round(x0, 1), round(y0, 1)), []).append(i)
+        ends.setdefault((round(x1, 1), round(y1, 1)), []).append(i)
+    for (px, py), ids in ends.items():
+        if len(ids) != 2:
+            continue
+        dirs = []
+        for i in ids:
+            x0, y0, x1, y1, _h = segs[i]
+            d = np.array([x1 - x0, y1 - y0]) if (round(x0, 1), round(y0, 1)) == (px, py) else np.array([x0 - x1, y0 - y1])
+            dirs.append(d / (np.hypot(*d) or 1.0))
+        if -float(dirs[0] @ dirs[1]) >= min_dot:  # pointing away from the node: straight on is -1
+            parent[find(ids[0])] = find(ids[1])
+    groups: dict = {}
+    for i in range(len(segs)):
+        groups.setdefault(find(i), []).append(i)
+    out = [list(sg) for sg in segs]
+    for ids in groups.values():
+        hs = np.array([segs[i][4] for i in ids])
+        ls = np.array([np.hypot(segs[i][2] - segs[i][0], segs[i][3] - segs[i][1]) for i in ids])
+        order = np.argsort(hs)
+        cum = np.cumsum(ls[order])
+        med = float(hs[order][np.searchsorted(cum, cum[-1] * 0.5)])
+        for i in ids:
+            out[i][4] = med
+    return [tuple(o) for o in out]
+
+
 def field(segs: list, xs: np.ndarray, zs: np.ndarray, m_per_px: float, reach_m: float,
           road_m: float = 0.0, line_m: float = 0.0, max_half_m: float = 0.0) -> np.ndarray:
     """Distance (m) from each field cell to the nearest street's drawn edge pixel centres.
@@ -324,4 +366,8 @@ if __name__ == "__main__":
         assert min(dx, dy) <= 2.0, s  # straight: horizontal or vertical within the wobble
         assert 2.0 <= s[4] <= 3.5, s  # half-width of a 7 px street
     assert len(long) >= 3, segs
+    # A street traced as pieces of different widths comes out one width.
+    ev = even_widths([(0, 0, 10, 0, 1.25), (10, 0, 20, 0, 2.25), (20, 0, 30, 0.5, 1.25), (30, 0.5, 30, 10, 4.0)])
+    assert ev[0][4] == ev[1][4] == ev[2][4] == 1.25, ev
+    assert ev[3][4] == 4.0, ev  # a 90 degree turn is another street
     print("ok", len(segs), "segments")

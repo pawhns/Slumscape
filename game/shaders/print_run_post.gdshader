@@ -41,6 +41,17 @@ float lin_depth(vec2 uv, mat4 inv_proj) {
 }
 vec4 nr(vec2 uv) { vec4 t = texture(nr_tex, uv); return vec4(normalize(t.xyz * 2.0 - 1.0), t.w); }
 
+// One grid pixel's colour: the average of its area, not the single point at its centre. Fine
+// detail (brick mortar, slab joints) finer than a grid pixel otherwise aliases into moire rings.
+// Four linear taps a quarter cell out are an exact box over a 2x2 block of the 3D buffer
+// (scaling_3d 0.5 at 1440p) and a close one at other sizes.
+vec3 cell(vec2 uv, vec2 px) {
+	if (retro_lines <= 0.0) return texture(screen_tex, uv).rgb;
+	vec2 q = px * 0.25;
+	return 0.25 * (texture(screen_tex, uv + vec2(-q.x, -q.y)).rgb + texture(screen_tex, uv + vec2(q.x, -q.y)).rgb
+		+ texture(screen_tex, uv + vec2(-q.x, q.y)).rgb + texture(screen_tex, uv + vec2(q.x, q.y)).rgb);
+}
+
 void fragment() {
 	vec2 uv = SCREEN_UV;
 	vec2 res = VIEWPORT_SIZE;
@@ -56,9 +67,9 @@ void fragment() {
 
 	// faint plate misregistration: red and blue drift a little
 	vec2 o = vec2(misreg_px * k, 0.0) * px;
-	vec3 c = texture(screen_tex, uv).rgb;
-	c.r = texture(screen_tex, uv + o).r;
-	c.b = texture(screen_tex, uv - o * 0.7 + vec2(0.0, o.x)).b;
+	vec3 c = cell(uv, px);
+	c.r = cell(uv + o, px).r;
+	c.b = cell(uv - o * 0.7 + vec2(0.0, o.x), px).b;
 
 	// ink lines from depth and normal discontinuities
 	float d0 = lin_depth(uv, INV_PROJECTION_MATRIX);

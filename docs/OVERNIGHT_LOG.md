@@ -21,3 +21,4 @@ Started 2026-12-08 23:06. Developer asleep; working without input.
 - 10:57 Developer play-test fixes landed (texel cap, alley invisible walls, fence wire, rusted fire escapes with ladders at hatch edges, 2 m/s ladders, solid district cards, 360-line grid, sidewalk corner variant sawtooth). 89/89, routes pass.
 - 11:29 Trash can rebuilt as a galvanized can (16-sided tapered body, raised ribs with dark bands on them, domed askew lid with handle, side handles); dumpster rebuilt without splayed legs or arms, solid black lids across the whole top, flat municipal green. 89/89, texel 0 over.
 - 16:27 Play-test batch 2: shared placement registry (no overlaps, AC units in windows), placement checker, mailbox/bench/hydrant facing and collider fits, corner sidewalk seams, yellow road lines. All checks pass.
+- 17:39 Corner audit done: rounded curb returns, even street widths, smoother curb trace, crosswalks only curb to curb, brick moire fix. All checks pass.

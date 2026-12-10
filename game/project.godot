@@ -39,6 +39,8 @@ window/size/viewport_height=900
 
 [rendering]
 
+textures/default_filters/texture_mipmap_bias=1.5
+
 renderer/rendering_method="forward_plus"
 textures/canvas_textures/default_texture_filter=0
 textures/default_filters/use_nearest_mipmap_filter=true

@@ -219,7 +219,8 @@ func _build() -> void:
 	_lamps = LampPosts.new(field_meta.lines, tuning, Vector2(offset_x, offset_z), lamp_h,
 		func(x: float, z: float, want: String) -> float: return _surface_y(img, m_per_px, x, z, want, tuning, float(field_meta.building_line_m)), _occ)
 	_building_line = float(field_meta.building_line_m)
-	_marks = RoadMarks.new(field_meta.lines, tuning, Vector2(offset_x, offset_z), ROAD_TOP_M)
+	_marks = RoadMarks.new(field_meta.lines, tuning, Vector2(offset_x, offset_z), ROAD_TOP_M,
+		func(p: Vector2) -> bool: return _curbs.distance_at(floori((p.x - _curbs.origin.x) / _curbs.cell), floori((p.y - _curbs.origin.y) / _curbs.cell)) > _curbs.road_m)
 	_walk_frames = WalkFrames.new(field_meta.lines, cs, Vector2(offset_x, offset_z)) # held: a Callable doesn't keep it alive
 	_curbs.walk_frame = _walk_frames.at
 	_curbs.gutter_w = tuning.gutter_w_m
