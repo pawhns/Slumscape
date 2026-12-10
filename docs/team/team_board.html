@@ -130,19 +130,21 @@ h2{font:800 28px/1.1 Newsreader,serif;margin:0 0 4px}
 {
 /* BOARD DATA: the Lead edits only this block. busy: 0 to 5. */
 const UPDATED = "2026-12-10";
-const HEADLINE = "Walls now built of parts, sixteen materials on the street";
-const DECK = "Every street front now has a base, a body and a top band, each in its own material, picked per district. Bricked-up windows, boarded ground floors and three kinds of roof. All checks pass.";
+const HEADLINE = "Rain city on the drawing board, walk-ups and stoops planned";
+const DECK = "Two plans on the desk waiting for your go: a mostly rainy Port Carver whose rare clear spells go from smoggy haze to golden sun, and Bronx-style housing blocks with stoops and walk-downs. QA is walking the new walls.";
 const CREW = [
-  {id:"lead", name:"Lead", role:"Main session", busy:1, status:"Texture variety shipped",
-   now:"Texture variety built, checked and pushed", next:"QA playtest pass on the new walls, then Phase 3B facade modules"},
-  {id:"qa", name:"QA playtest", role:"Reviewer", busy:0, status:"Ready, not run yet",
-   now:"Nothing", next:"First run after the next world build"},
+  {id:"lead", name:"Lead", role:"Main session", busy:2, status:"Waiting on your go",
+   now:"Weather plan and walk-up housing plan written", next:"On go: weather sim and wet look; send a HOOD rain clip"},
+  {id:"qa", name:"QA playtest", role:"Reviewer", busy:4, status:"On the street",
+   now:"Walking the new wall materials, day and night", next:"Report back to the lead"},
   {id:"level", name:"Level critic", role:"Reviewer", busy:0, status:"Ready, not run yet",
    now:"Nothing", next:"Review the Mercer Flats starter blocks, when asked"},
   {id:"asset", name:"Asset reviewer", role:"Reviewer", busy:0, status:"Ready, not run yet",
    now:"Nothing", next:"Review the next new prop, when asked"}
 ];
 const IDEAS = [
+  {by:"lead", title:"Rain city weather", state:"Planned", body:"Mostly rain in spells, rare clear days. Smoggy haze after rain lifts into golden sun. Wet reflective streets at night. docs/plans/weather.md."},
+  {by:"lead", title:"Bronx walk-ups", state:"Planned", body:"Stoops, walk-down areaways, 4 to 6 storey brick walk-ups in the housing blocks. docs/plans/bronx_walkups.md."},
   {by:"lead", title:"Texture variety", state:"Built", body:"13 new materials, fronts split into base, body, top band and sides, district recipes as data. Built 2026-12-10."},
   {by:"lead", title:"Parked car shells", state:"Proposed", body:"2003 sedans along the curbs. Still open in the production plan's street kit pass."},
   {by:"lead", title:"Street types", state:"Shelved", body:"One-way streets, four-lane avenues and four plazas. Kept in a git stash; build and checks had passed. Comes back only if you ask."},

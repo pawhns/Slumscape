@@ -33,3 +33,5 @@ Ideas that came up during development but belong to no current phase. Add, don't
 - Full-auto pistol as a later progression unlock: same Glock-style model plus a small "switch" block on the back of the slide.
 
 - Ground AC condensers on a small concrete/paver pad in rear yards (docs/research/prop_placement_rules.md section 3): realistic for a renovated minority of 2003 rowhouses, but window units cover the common case and are what the route kit places today (2026-12-09, prop-placement pass). Add as a rare rear-yard alternative to the window unit once a yard-pad anchor slot exists.
+
+- Weather gameplay hooks (from docs/plans/weather.md): umbrellas and people sheltering under awnings, rain masking footsteps and shortening witness sight lines, slippery wet roofs on rooftop routes, grows reacting to humidity, fewer foot cops in a downpour.
