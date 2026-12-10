@@ -47,6 +47,10 @@ uniform float drain_spacing_m = 45.0;
 uniform float drain_first_m = 9.0;
 uniform float drain_open_m = 1.5;    // the opening in the curb face
 uniform float drain_grate_m = 0.9;   // the grate in the gutter in front of it
+// Running water in the gutters (10_art_direction.md, Weather): flat tones, stepped to the texel grid.
+uniform float flow_speed_mps = 0.9;
+uniform vec3 water_dark : source_color = vec3(0.09, 0.11, 0.12);
+uniform vec3 water_light : source_color = vec3(0.42, 0.47, 0.5);
 uniform vec3 drain_iron = vec3(0.075, 0.06, 0.05); // rusted cast iron, dark even in sun
 uniform float curb_side_tile_m = 4.0;
 uniform float curb_top_w = 0.15;     // the curb's own top strip, before the joint to the slabs
@@ -293,6 +297,8 @@ void fragment() {
 	int id = int(round(COLOR.a * 255.0));
 	float shade = COLOR.r * 2.0; // textured surfaces carry a grey shade around 0.5 (walls pack parts in g and b)
 	vec3 c;
+	float flow = wetness * mix(0.3, 1.0, rain_amount); // how much runs in the gutters: rain now, then a trickle as it dries
+	float water = 0.0; // 1 where running water covers the surface (glossy, see the wet pass)
 	if (id == 1) {
 		c = texture(asphalt_tex, project(tile_m)).rgb * shade;
 	} else if (id == 2) {
@@ -336,6 +342,11 @@ void fragment() {
 			// A storm drain: a long black throat in the face, a steel lip over it.
 			if (abs(drain_d(along)) < drain_open_m * 0.5) {
 				c = up < 0.55 ? vec3(0.02) : (up < 0.75 ? drain_iron * (0.8 + 0.4 * hash(vec2(floor(along * 8.0), 3.0))) : c);
+				// Water spilling over the throat's sill: short bright streaks falling in, in steps.
+				if (up < 0.3 && flow > 0.0) {
+					float fall = fract(floor(up * 16.0) / 16.0 * 3.0 + TIME * 2.6 + hash(vec2(floor(along * 24.0), 5.0)));
+					c = mix(c, water_light * 0.7, step(0.72, fall) * flow);
+				}
 			}
 		}
 		c *= paving_shade * shade;
@@ -345,24 +356,46 @@ void fragment() {
 		vec2 fo;
 		nearer_frame(UV, UV2, fd, fo);
 		vec2 g = vec2(dot(world_pos.xz, fd) - fo.x, dot(world_pos.xz, vec2(-fd.y, fd.x)) - fo.y);
+		// Metres out from the curb, from the pan's vertex colour (CurbMesher): the street frame's
+		// offset is the centre line since the one-width curb trace, which had stopped drains drawing.
+		float out_m = COLOR.g * gutter_w_m;
 		int gutter_v = pick_variant(fo, 13.7, 3);
 		c = gutter_sample(gutter_v, g / gutter_tile_m);
-		c *= mix(gutter_flow_dark, 1.0, smoothstep(0.0, gutter_flow_w, -g.y) * (0.8 + 0.2 * c.g * 2.0));
+		c *= mix(gutter_flow_dark, 1.0, smoothstep(0.0, gutter_flow_w, out_m) * (0.8 + 0.2 * c.g * 2.0));
 		c *= paving_shade * (abs(world_n.y) > 0.5 ? 0.92 : 0.75); // the lip's face sits in its own shade
 		float dd = abs(drain_d(g.x));
 		// The road was laid after the gutter and laps onto it in a ragged edge.
 		float lap = asphalt_lap_m * (0.25 + 0.75 * vnoise1(g.x * 2.7) * vnoise1(g.x * 9.0 + 4.0));
-		if (-g.y > gutter_w_m - lap && dd > drain_open_m * 0.5 + 0.3) {
+		if (out_m > gutter_w_m - lap && dd > drain_open_m * 0.5 + 0.3) {
 			c = texture(asphalt_tex, project(tile_m)).rgb;
 		}
 		// The grate: iron bars across the flow over black, in a pan sunk toward the curb opening.
-		if (dd < drain_grate_m * 0.5 && -g.y > 0.04 && -g.y < gutter_w_m - 0.06) {
+		if (dd < drain_grate_m * 0.5 && out_m > 0.04 && out_m < gutter_w_m - 0.06) {
 			// a solid frame, then bars across the flow with black between
-			bool frame = dd > drain_grate_m * 0.5 - 0.05 || -g.y < 0.08 || -g.y > gutter_w_m - 0.1;
+			bool frame = dd > drain_grate_m * 0.5 - 0.05 || out_m < 0.08 || out_m > gutter_w_m - 0.1;
 			bool bar = fract(g.x / 0.065) < 0.45;
 			c = frame || bar ? drain_iron * (0.8 + 0.4 * hash(vec2(floor(g.x / 0.065), 1.0))) : vec3(0.008);
-		} else if (dd < drain_open_m * 0.5 + 0.3) {
-			c *= 0.8; // silt and leaves washed toward the inlet
+			if (!frame && !bar && flow > 0.0) {
+				// Water pouring between the bars toward the curb opening.
+				float pour = fract(floor(out_m * 32.0) / 32.0 * 4.0 + TIME * 2.2 + hash(vec2(floor(g.x / 0.065), 2.0)));
+				c = mix(c, water_light * 0.55, step(0.7, pour) * flow);
+			}
+		} else {
+			if (dd < drain_open_m * 0.5 + 0.3) {
+				c *= 0.8; // silt and leaves washed toward the inlet
+			}
+			// Running water: a stream hugging the curb, scrolling toward the nearest drain, wider the
+			// harder it rains. Flat tones on the texture grid, so it reads like a PS2 scrolling texture.
+			float width = gutter_w_m * mix(0.3, 0.85, flow);
+			if (flow > 0.0 && out_m < width) {
+				float u = floor((dd + TIME * flow_speed_mps) * 16.0) / 16.0;
+				float v = floor(out_m * 32.0) / 32.0;
+				float tone = floor(vnoise2(vec2(u * 2.5, v * 10.0 + u * 0.7)) * 3.0) / 2.0;
+				vec3 wc = mix(water_dark, water_light, tone * 0.7);
+				wc = mix(wc, water_light, step(width - 0.03, out_m) * 0.6); // a lighter lip where it meets the dry pan
+				c = mix(c, wc, 0.85);
+				water = 1.0;
+			}
 		}
 		c *= shade;
 	} else if (id == 3) {
@@ -432,14 +465,33 @@ void fragment() {
 		bool dirt = id == 4; // bare yards soak it up: dark, never a mirror
 		rough = mix(1.0, dirt ? 0.8 : ((ground || roof) ? 0.3 : 0.6), wetness);
 		spec = (dirt ? 0.15 : 0.5) * wetness;
+		if (id == 1) {
+			// Asphalt holds water: darker, and its sheen comes in patches (worn lanes, low spots),
+			// so reflections break up the way they do on a real wet road. Roughness keeps clear of
+			// 0.115 to 0.145, the post's skin tag.
+			c *= mix(1.0, 0.85, wetness);
+			float sheen = vnoise2(world_pos.xz * 0.22) * 0.6 + vnoise2(world_pos.xz * 1.1) * 0.4;
+			rough = mix(1.0, mix(0.16, 0.4, sheen), wetness);
+			spec = 0.6 * wetness;
+		}
+		if (water > 0.0) {
+			rough = 0.04;
+			spec = 0.6;
+		}
 		if (ground) {
 			// Puddles a metre or two across, in hollows (more in the gutter, fewer on bare yards).
 			float n = vnoise2(world_pos.xz * 0.55) * 0.6 + vnoise2(world_pos.xz * 2.1) * 0.4;
-			float bias = id == 6 ? 0.2 : (id == 4 ? -0.12 : 0.0);
+			float bias = id == 6 ? 0.2 : (id == 4 ? -0.12 : (id == 1 ? 0.06 : 0.0));
 			float pud = smoothstep(0.66, 0.7, n + bias) * smoothstep(0.35, 1.0, wetness);
 			c = mix(c, c * 0.6, pud);
 			rough = mix(rough, 0.03, pud);
 			if (rain_amount > 0.0) {
+				// Drops hitting the road: single texels that catch the light for a frame or two.
+				float hit = hash(floor(world_pos.xz * 16.0) + floor(TIME * 10.0) * 7.3);
+				if (hit > 1.0 - 0.03 * rain_amount) {
+					rough = 0.04;
+					spec = 0.8;
+				}
 				vec2 rp = world_pos.xz * 2.5;
 				vec2 cell = floor(rp);
 				vec2 f = rp - cell - 0.5 - (vec2(hash(cell + 1.3), hash(cell + 7.1)) - 0.5) * 0.5;

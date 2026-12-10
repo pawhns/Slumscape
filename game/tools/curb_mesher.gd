@@ -239,7 +239,12 @@ func _tri(st: SurfaceTool, faces: PackedVector3Array, a: Vector3, b: Vector3, c:
 		other = both[1]
 		other_far = both[2]
 	for p: Vector3 in [a, b, c]:
-		st.set_color(color)
+		var col: Color = color
+		if id == WorldMeshBuilder.SURF_GUTTER:
+			# How far out from the curb, 0 at the curb's foot to 1 at the lip, read off the pan's own
+			# slope: the shader's street frame measures from the centre line, not from this curb.
+			col.g = clampf((p.y - gutter_y_curb) / (gutter_y_lip - gutter_y_curb), 0.0, 1.0) if n.y > 0.5 else 1.0
+		st.set_color(col)
 		st.set_uv(Vector2(frame.x, frame.y))
 		st.set_uv2(Vector2(frame.z, frame.w))
 		st.set_custom(0, Color(other.x, other.y, other.z, other.w))

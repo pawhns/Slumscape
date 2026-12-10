@@ -130,12 +130,12 @@ h2{font:800 28px/1.1 Newsreader,serif;margin:0 0 4px}
 {
 /* BOARD DATA: the Lead edits only this block. busy: 0 to 5. */
 const UPDATED = "2026-12-10";
-const UPDATED_AT = "23:26 UTC"; // time of this edition, so a fresh page is easy to tell from a cached one
-const HEADLINE = "Rain comes to Port Carver";
-const DECK = "Weather is in: rain in spells, rare clear days that go from smoggy haze to golden sun, wet streets that mirror the lamps. F7 steps the weather in game. Still wanted: a clip of the HOOD rain you mean.";
+const UPDATED_AT = "23:49 UTC"; // time of this edition, so a fresh page is easy to tell from a cached one
+const HEADLINE = "Gutters run, drains swallow, roads shine";
+const DECK = "Wet roads and running water in every gutter, pouring into storm drains that were quietly missing since the curb rework. Same frame time as before.";
 const CREW = [
-  {id:"lead", name:"Lead", role:"Main session", busy:1, status:"Weather shipped",
-   now:"Weather built, checked and pushed", next:"Match HOOD rain from your clip; walk-ups wait on your go"},
+  {id:"lead", name:"Lead", role:"Main session", busy:1, status:"Gutter water shipped",
+   now:"Wet roads and gutter water built and pushed", next:"Match HOOD rain from your clip; walk-ups wait on your go"},
   {id:"qa", name:"QA playtest", role:"Reviewer", busy:0, status:"Report filed",
    now:"Walked the new walls: checks green, 2 notes", next:"Next run after the weather work"},
   {id:"level", name:"Level critic", role:"Reviewer", busy:0, status:"Ready, not run yet",
@@ -153,6 +153,7 @@ const IDEAS = [
   {by:"lead", title:"Old Harbor paving", state:"Proposed", body:"Cobbles or brick on some Old Harbor streets, so the old district reads older."}
 ];
 const REPORTS = [
+  {date:"2026-12-10", by:"lead", text:"Wet roads (patchy sheen, puddles, drop glints) and retro gutter streams running into storm drains. Found and fixed: drains had not drawn since the one-width curb change. GUT 99/99, checks pass, 1.3 ms a frame."},
   {date:"2026-12-10", by:"lead", text:"Weather built: sim spells and haze (5 new tests), weather looks over day, dusk and night, wet surfaces with reflections and puddles, rain streaks and splashes, F7 debug, weather study sheet. GUT 99/99, placement and route checks pass, boots clean, 1.3 ms a frame with rain."},
   {date:"2026-12-10", by:"qa", text:"New walls: placement check, route check and GUT 94/94 pass, no shader errors. Bricked windows, boarding, roofs, graffiti and paper read right. Flagged a blurry grey wall up close (lead: it is the stucco base seen from 30 cm, not a bug, but stucco is too soft) and fire escape shots that miss the hatch (older camera aim, not the walls)."},
   {date:"2026-12-10", by:"lead", text:"Fronts now wrap around the whole building; only walls against another building get the plain side material. Boarding stays on the street side. All checks passed."},

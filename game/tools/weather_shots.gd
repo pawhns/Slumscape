@@ -1,7 +1,8 @@
 extends SceneTree
 ## Weather study (10_art_direction.md, Weather): one Mercer street in every weather (rows) at
 ## day, dusk and night (columns), through the game's own DayNight and Rain. Writes
-## docs/screens/look/weather_study.png and one full frame per panel. Windowed only:
+## docs/screens/look/weather_study.png, a storm drain close-up sheet (weather_drain.png), and one
+## full frame per panel. Windowed only:
 ##   godot -s res://tools/weather_shots.gd
 ## Untyped on purpose: SceneTree scripts compile before the autoloads City uses exist.
 
@@ -11,6 +12,10 @@ const WEATHERS: Array = [["rain", 0, 1.0], ["downpour", 1, 1.0], ["drizzle", 2, 
 const TIMES: Array = [["day", 13 * 60], ["dusk", 19 * 60 + 30], ["night", 23 * 60]]
 const AT := Vector3(2101.0, 1.7, 1003.0)
 const LOOK := Vector3(2139.0, 1.5, 1031.0)
+## The storm drain about 9 m along look_compare's street, from the curb: running water and the grate.
+const STREET_A := Vector2(2092.0, 1008.0)
+const STREET_B := Vector2(2139.0, 1031.0)
+const DRAIN_SHOTS: Array = [["rain_day", 0, 13 * 60], ["rain_night", 0, 23 * 60], ["downpour_night", 1, 23 * 60]]
 
 
 func _initialize() -> void:
@@ -46,4 +51,21 @@ func _run() -> void:
 			frame.convert(Image.FORMAT_RGB8)
 			sheet.blit_rect(frame, Rect2i(Vector2i.ZERO, PANEL), Vector2i(j * PANEL.x, i * PANEL.y))
 	sheet.save_png(OUT + "weather_study.png")
+	var d: Vector2 = (STREET_B - STREET_A).normalized()
+	var at: Vector2 = STREET_A + Vector2(-d.y, d.x) * 6.6 + d * 5.5
+	cam.global_position = Vector3(at.x, 0.95, at.y)
+	cam.look_at(cam.global_position + Vector3(d.x, 0.0, d.y))
+	cam.rotate_object_local(Vector3.RIGHT, deg_to_rad(-32.0))
+	var drains := Image.create(PANEL.x * DRAIN_SHOTS.size(), PANEL.y, false, Image.FORMAT_RGB8)
+	for j in DRAIN_SHOTS.size():
+		world.get("sim").weather.call("force", DRAIN_SHOTS[j][1], 1.0)
+		clock.set("total_minutes", day0 + int(DRAIN_SHOTS[j][2]))
+		events.emit_signal("weather_changed", &"rain")
+		await create_timer(2.0).timeout
+		var frame: Image = root.get_texture().get_image()
+		frame.save_png(OUT + "weather_drain_%s.png" % DRAIN_SHOTS[j][0])
+		frame.resize(PANEL.x, PANEL.y, Image.INTERPOLATE_LANCZOS)
+		frame.convert(Image.FORMAT_RGB8)
+		drains.blit_rect(frame, Rect2i(Vector2i.ZERO, PANEL), Vector2i(j * PANEL.x, 0))
+	drains.save_png(OUT + "weather_drain.png")
 	quit()
