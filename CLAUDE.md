@@ -56,7 +56,18 @@ The full design lives in `docs/bible/`. It is the source of truth. When code and
 5. **Systems talk through the event bus.** Systems never call each other directly except through the `Events` autoload or the `World` simulation API. See `11_technical_architecture.md`.
 6. **The simulation must run headless.** Anything in `scripts/sim/` must run without scenes, rendering or the player present. It gets unit tests.
 7. **Keep `docs/PROGRESS.md` current.** After each task, add a dated line: what changed, what is next, anything blocked.
-8. **Never widen scope on your own.** If you notice a missing feature, add it to `docs/IDEAS.md` and keep going.
+8. **Never widen scope on your own.** If you notice a missing feature or have a new idea, add it to `docs/IDEAS.md` and keep going; it never goes into the current task.
+
+## Working rules
+
+- **Label claims.** Say whether something is *confirmed* (seen in files, check output or screenshots), an *assumption*, or a *proposal*.
+- **Never claim a run that didn't happen.** Don't say a build, check, test, model export or playtest ran unless it did, and give its output.
+- **Bible conflicts stop the work.** When a request or a fix conflicts with the bible, write `[BIBLE CONFLICT]`, the tradeoff and an option that fits the bible, then wait for the developer.
+- **Preserve existing work.** Make targeted edits only. Don't regenerate districts, the street field (`streets_v2.py` output) or lots unless the developer asks.
+- **One asset or archetype per request.** State its purpose, dimensions in metres, materials, collision, pivot and where it gets reused.
+- **Big refactors need a plan and a "go".** Moving lots, roads or many assets gets a written plan first, and nothing changes until the developer says "go". Everything else follows the normal commit flow.
+- **Review agents** in `.claude/agents/` (`qa-playtest`, `level-critic`, `asset-reviewer`) are read-only: they run existing checks and screenshot tools and report back. Act on their reports yourself, after checking anything load-bearing.
+- **Crew desk.** After each task and each reviewer report, the lead updates the `BOARD DATA` block in `docs/team/team_board.html` (each member's now, next, ideas, reports) and republishes it as the "Slumscape crew desk" artifact. The link is kept in Claude's memory, not in the repo.
 
 ## Code conventions
 
