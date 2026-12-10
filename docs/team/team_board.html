@@ -130,6 +130,7 @@ h2{font:800 28px/1.1 Newsreader,serif;margin:0 0 4px}
 {
 /* BOARD DATA: the Lead edits only this block. busy: 0 to 5. */
 const UPDATED = "2026-12-10";
+const UPDATED_AT = "22:38 UTC"; // time of this edition, so a fresh page is easy to tell from a cached one
 const HEADLINE = "Rain city on the drawing board, walk-ups and stoops planned";
 const DECK = "Two plans on the desk waiting for your go: a mostly rainy Port Carver whose rare clear spells go from smoggy haze to golden sun, and Bronx-style housing blocks with stoops and walk-downs. QA is walking the new walls.";
 const CREW = [
@@ -166,7 +167,7 @@ const fmt = d => { const [y,m,day] = d.split("-").map(Number); return new Date(y
 
 document.getElementById("headline").textContent = HEADLINE;
 document.getElementById("deck").textContent = DECK;
-document.getElementById("dateline").textContent = "Port Carver · Crew desk edition · " + fmt(UPDATED);
+document.getElementById("dateline").textContent = "Port Carver · Crew desk edition · " + fmt(UPDATED) + ", " + UPDATED_AT;
 
 let pick = "all";
 try { pick = localStorage.getItem("crew-pick") || "all"; } catch (e) {}
