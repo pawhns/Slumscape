@@ -14,7 +14,9 @@ const SURF_LAMP: int = 5 ## lamp heads: glow with practical_glow
 const SURF_GUTTER: int = 6 ## the concrete gutter pan along the curb (CurbMesher)
 const SURF_RUST: int = 7 ## painted steel gone to rust: fire escape landings and ladders
 const SURF_PAINT: int = 8 ## road paint (lines, crosswalks): its own colour with the concrete's grain, never a yard texture
-const WALLS: Dictionary = {"brick_red": 10, "brick_brown": 11, "clapboard": 12, "concrete_block": 13, "motel_block": 14}
+const SURF_WALL: int = 10 ## building walls and roofs; ids 11 to 14 are kept free (older per-texture wall ids)
+const FACE_NEG_Z: int = 4 ## _FACES index of the local -z face
+const FACE_POS_Z: int = 5
 
 const _FACES: Array = [
 	# [vertex indices into the 8-corner cube, outward normal]
@@ -32,6 +34,12 @@ static func surf(id: int, shade: float = 0.5) -> Color:
 	return Color(shade, shade, shade, id / 255.0)
 
 
+## A wall's vertex colour: grey shade in r, then its parts as wall_layers indices packed four bits
+## each: g = body * 16 + base, b = top * 16 + flags (1: ground floor boarded over). See world_surface.gdshader.
+static func wall_color(shade: float, body: int, base: int, top: int, boarded: bool) -> Color:
+	return Color(shade, (body * 16 + base) / 255.0, (top * 16 + (1 if boarded else 0)) / 255.0, SURF_WALL / 255.0)
+
+
 ## A plain colour tagged with a surface type that keeps it (SURF_DETAIL).
 static func tagged(color: Color, id: int) -> Color:
 	return Color(color.r, color.g, color.b, id / 255.0)
@@ -39,7 +47,8 @@ static func tagged(color: Color, id: int) -> Color:
 
 ## Adds one box, local size `size` (full extents), placed at `center` and rotated by `basis`,
 ## to `st` with flat per-face normals and a single flat `color`.
-static func add_box(st: SurfaceTool, center: Vector3, size: Vector3, basis: Basis, color: Color) -> void:
+## face_colors (optional): _FACES index -> colour for that face instead of `color`.
+static func add_box(st: SurfaceTool, center: Vector3, size: Vector3, basis: Basis, color: Color, face_colors: Dictionary = {}) -> void:
 	var h: Vector3 = size * 0.5
 	var corners: Array[Vector3] = [
 		Vector3(-h.x, -h.y, -h.z), Vector3(h.x, -h.y, -h.z), Vector3(h.x, h.y, -h.z), Vector3(-h.x, h.y, -h.z),
@@ -47,7 +56,9 @@ static func add_box(st: SurfaceTool, center: Vector3, size: Vector3, basis: Basi
 	]
 	for i in corners.size():
 		corners[i] = center + basis * corners[i]
-	for face in _FACES:
+	for fi in _FACES.size():
+		var face: Array = _FACES[fi]
+		var col: Color = face_colors.get(fi, color)
 		var idx: Array = face[0]
 		var n: Vector3 = (basis * face[1]).normalized()
 		var a: Vector3 = corners[idx[0]]
@@ -67,7 +78,7 @@ static func add_box(st: SurfaceTool, center: Vector3, size: Vector3, basis: Basi
 			y0 = minf(y0, v.y)
 			y1 = maxf(y1, v.y)
 		for v: Vector3 in [a, c, b, a, d, c]:
-			st.set_color(color)
+			st.set_color(col)
 			st.set_normal(n)
 			st.set_uv(Vector2(v.dot(t) - u0, v.y - y0))
 			st.set_uv2(Vector2(u1 - u0, y1 - y0))

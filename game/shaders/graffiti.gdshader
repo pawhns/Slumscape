@@ -1,16 +1,13 @@
 // Graffiti on whitebox walls (10_art_direction.md, Graffiti). Paint takes the wall's own texture
 // (mortar and board seams show through), its edges catch the light as a thin raised layer, and
 // each piece has an age: COLOR.r 0 is fresh, 1 is old (faded, sun-bleached, flaking).
-// COLOR.g carries the wall's surface id (WorldMeshBuilder.WALLS); UV2 is the spot on the wall in metres.
+// COLOR.g carries the wall's packed body and base layers (WorldMeshBuilder.wall_color); UV2 is the spot on the wall in metres.
 shader_type spatial;
 render_mode blend_mix, depth_draw_never, cull_disabled, diffuse_lambert, specular_disabled;
 
 uniform sampler2D atlas : source_color, filter_nearest_mipmap;
-uniform sampler2D wall_brick_red : source_color, filter_nearest_mipmap, repeat_enable;
-uniform sampler2D wall_brick_brown : source_color, filter_nearest_mipmap, repeat_enable;
-uniform sampler2D wall_clapboard : source_color, filter_nearest_mipmap, repeat_enable;
-uniform sampler2D wall_block : source_color, filter_nearest_mipmap, repeat_enable;
-uniform sampler2D wall_motel : source_color, filter_nearest_mipmap, repeat_enable;
+uniform sampler2DArray wall_layers : source_color, filter_nearest_mipmap, repeat_enable;
+uniform float ground_floor_top_m = 4.65; // below this the wall's base material shows, above it the body's
 uniform float tile_m = 4.0;
 uniform float wall_show = 0.55;    // how much the wall's light and dark shows through the paint
 uniform float relief = 0.6;        // how strongly paint edges bend the light
@@ -26,12 +23,10 @@ float vnoise(vec2 p) {
 	return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), f.x), f.y);
 }
 
-vec3 wall(int id, vec2 uv) {
-	if (id == 10) return texture(wall_brick_red, uv).rgb;
-	if (id == 11) return texture(wall_brick_brown, uv).rgb;
-	if (id == 12) return texture(wall_clapboard, uv).rgb;
-	if (id == 13) return texture(wall_block, uv).rgb;
-	return texture(wall_motel, uv).rgb;
+// COLOR.g packs the wall's body and base layers (body * 16 + base), as on the wall itself.
+vec3 wall(int packed, vec2 uv, float y) {
+	int layer = y < ground_floor_top_m ? packed % 16 : packed / 16;
+	return texture(wall_layers, vec3(uv, float(layer))).rgb;
 }
 
 void fragment() {
@@ -39,7 +34,7 @@ void fragment() {
 	int id = int(round(COLOR.g * 255.0));
 	vec4 g = texture(atlas, UV);
 	// Mortar and seams under the paint: the wall's value, around its mean, modulates the paint.
-	float w = dot(wall(id, vec2(UV2.x, -UV2.y) / tile_m), vec3(0.299, 0.587, 0.114));
+	float w = dot(wall(id, vec2(UV2.x, -UV2.y) / tile_m, UV2.y), vec3(0.299, 0.587, 0.114));
 	vec3 paint = g.rgb * mix(1.0, clamp(w / 0.45, 0.4, 1.4), wall_show);
 	// Age: sun bleaches toward a chalky grey, paint thins, and old pieces flake off in patches.
 	float grey = dot(paint, vec3(0.333));

@@ -32,12 +32,13 @@ const MATERIAL_PATH: String = "res://data/world/world_surface.tres"
 ## Shader parameter -> baked texture under assets/textures.
 const SURFACE_TEXTURES: Dictionary = {"asphalt_tex": "asphalt_road", "sidewalk_tex": "sidewalk_slab",
 	"curb_tex": "curb_concrete", "curb_side_tex": "curb_side_concrete", "concrete_tex": "concrete_block", "roof_tex": "roof_tar",
-	"wall_brick_red": "brick_red", "wall_brick_brown": "brick_brown", "wall_clapboard": "clapboard_painted",
-	"wall_block": "concrete_block", "wall_motel": "motel_block_painted", "window_tex": "window_frame", "door_tex": "door_wood",
+	"roof_tex_1": "roof_gravel", "roof_tex_2": "roof_patched", "window_tex": "window_frame", "door_tex": "door_wood",
 	"sidewalk_tex_1": "sidewalk_slab_1m", "sidewalk_tex_2": "sidewalk_slab_patched", "curb_tex_1": "curb_granite",
 	"curb_side_tex_1": "curb_side_painted", "gutter_tex_1": "gutter_dark", "gutter_tex_2": "gutter_cobble",
 	"yard_dirt_tex": "yard_dirt", "yard_grass_tex": "yard_dead_grass", "yard_pad_tex": "yard_concrete_pad",
 	"rust_tex": "rusted_steel"}
+const WALL_STRIP_PATH: String = "res://data/world/wall_layers_strip.png"
+const WALL_LAYER_PX: int = 256 ## every wall material is 256 px square (64 px/m, 4 m tile)
 const DECAL_MATERIAL_PATH: String = "res://data/world/grime_decals.tres"
 const GRAFFITI_MATERIAL_DIR: String = "res://data/world/graffiti/"
 const PAPER_MATERIAL_DIR: String = "res://data/world/paper/"
@@ -80,6 +81,7 @@ var _graffiti_materials: Dictionary = {} ## atlas index -> ShaderMaterial
 var _paper_materials: Dictionary = {} ## atlas index -> ShaderMaterial
 var _building_line: float
 var _material: ShaderMaterial
+var _walls: TextureLayered ## the wall materials, shared by the world, graffiti and paper materials
 var _nav_heroes: Array = [] ## heroes with nav_walls, all of them: one can spill into the chunks around its own
 var _place_centres: Dictionary = {} ## place name -> lot centre in map px, for heroes that face a place
 
@@ -546,12 +548,26 @@ func _build_chunk(ix: int, iz: int, chunk_ox: float, chunk_oz: float, cs: float,
 				var f_floors: int = floors if fronts == 1 else clampi(floors + rng.randi_range(-1, 1), range_v.x, range_v.y)
 				var f_h: float = height if fronts == 1 else tuning.ground_floor_h + maxi(0, f_floors - 1) * tuning.upper_floor_h 					+ rng.randf_range(0.0, tuning.rowhouse_parapet_jitter_m)
 				var f_jit: float = 0.0 if fronts == 1 else rng.randf_range(-tuning.rowhouse_color_jitter, tuning.rowhouse_color_jitter)
-				var walls: Array = tuning.district_walls.get(district_name, ["concrete_block"])
-				var f_color: Color = WorldMeshBuilder.surf(WorldMeshBuilder.WALLS[walls[rng.randi() % walls.size()]],
-					0.5 + (jitter + f_jit) * 0.5)
+				# One randi(), not randf() (which draws twice): the route pre-pass replays this draw.
+				var recipe: Dictionary = _pick_recipe(tuning, district_name, (rng.randi() % 65536) / 65536.0)
+				var shade: float = 0.5 + (jitter + f_jit) * 0.5
+				var f_color: Color = _wall_color(tuning, recipe, shade, false)
+				var side_color: Color = _wall_color(tuning, recipe, shade, true)
 				var center := Vector3(wx, f_h / 2.0, wz) + basis * Vector3(-length_m / 2.0 + (k + 0.5) * front_l, 0.0, 0.0)
 				var size := Vector3(front_l, f_h, width_m)
-				WorldMeshBuilder.add_box(st, center, size, basis, f_color)
+				# Street faces wear the recipe's base, body and top; ends, backs and roofs its side material.
+				# A building that fronts no street shows its dressed face on both long sides.
+				var faces: Dictionary = {}
+				for fi in 6:
+					faces[fi] = side_color
+				var fronts_street: Array[bool] = []
+				for side: float in [-1.0, 1.0]:
+					var fn: Vector3 = (basis.z * side).normalized()
+					fronts_street.append(_street_facing(center - Vector3.UP * f_h * 0.5 + fn * (width_m * 0.5 + 1.5)))
+				for j in 2:
+					if fronts_street[j] or not (fronts_street[0] or fronts_street[1]):
+						faces[WorldMeshBuilder.FACE_NEG_Z if j == 0 else WorldMeshBuilder.FACE_POS_Z] = f_color
+				WorldMeshBuilder.add_box(st, center, size, basis, f_color, faces)
 				# Footprint already claimed in the pre-pass above (so a neighbour built later in
 				# chunk order can't let its own clutter slip past an unclaimed footprint); not
 				# re-claimed here.
@@ -566,8 +582,8 @@ func _build_chunk(ix: int, iz: int, chunk_ox: float, chunk_oz: float, cs: float,
 						# doc's "later yields to earlier" rule.
 						_route.offer_ac_window(Vector2i(ix, iz), base, n, basis.x.normalized(), front_l,
 							f_floors, tuning.ground_floor_h, tuning.upper_floor_h, tuning.bay_m, residential)
-						_graffiti.offer(Vector2i(ix, iz), base, n, front_l, f_h, district_name, roundi(f_color.a * 255.0))
-						_paper.offer(Vector2i(ix, iz), base, n, front_l, f_h, district_name, roundi(f_color.a * 255.0))
+						_graffiti.offer(Vector2i(ix, iz), base, n, front_l, f_h, district_name, roundi(f_color.g * 255.0))
+						_paper.offer(Vector2i(ix, iz), base, n, front_l, f_h, district_name, roundi(f_color.g * 255.0))
 					elif residential:
 						_route.offer_back(String(lot.id), k, base, n, basis.x.normalized(), front_l, f_h, f_floors,
 							tuning.ground_floor_h, tuning.upper_floor_h, tuning.bay_m)
@@ -771,6 +787,8 @@ func _surface_material(tuning: WorldBuildTuning) -> ShaderMaterial:
 	_material.shader = load("res://shaders/world_surface.gdshader")
 	for k: String in SURFACE_TEXTURES:
 		_material.set_shader_parameter(k, load("res://assets/textures/%s.png" % SURFACE_TEXTURES[k]))
+	_walls = _wall_array(tuning)
+	_material.set_shader_parameter("wall_layers", _walls)
 	_material.set_shader_parameter("floor_base_m", tuning.curb_h)
 	_material.set_shader_parameter("curb_foot_m", ROAD_TOP_M + tuning.gutter_flow_m)
 	_material.set_shader_parameter("gutter_w_m", tuning.gutter_w_m)
@@ -801,6 +819,75 @@ func _grime_material() -> StandardMaterial3D:
 	return _decal_material
 
 
+## A district's front recipe for a roll in [0, 1), by weight (WorldBuildTuning.district_wall_recipes).
+func _pick_recipe(tuning: WorldBuildTuning, district: String, roll: float) -> Dictionary:
+	var list: Array = tuning.district_wall_recipes.get(district, [])
+	if list.is_empty():
+		return {"body": "concrete_block", "base": "concrete_block", "top": "concrete_block", "side": "concrete_block"}
+	var total: float = 0.0
+	for r: Dictionary in list:
+		total += float(r.get("w", 1))
+	var t: float = roll * total
+	for r: Dictionary in list:
+		t -= float(r.get("w", 1))
+		if t < 0.0:
+			return r
+	return list[-1]
+
+
+## A recipe as a wall vertex colour; side_only paints every part in the side material.
+func _wall_color(tuning: WorldBuildTuning, recipe: Dictionary, shade: float, side_only: bool) -> Color:
+	var layer := func(key: String) -> int:
+		var i: int = tuning.wall_layers.find(String(recipe.get("side" if side_only else key, "concrete_block")))
+		assert(i >= 0, "wall material not in wall_layers: %s" % recipe)
+		return maxi(i, 0)
+	return WorldMeshBuilder.wall_color(shade, layer.call("body"), layer.call("base"), layer.call("top"),
+		recipe.get("boarded", false) and not side_only)
+
+
+## The wall materials as one texture array (shader parameter wall_layers). A headless run can't save a
+## Texture2DArray it built (no pixels are kept without a renderer), so the layers are stacked into one
+## strip PNG that Godot's importer slices into the array; the import runs here when the strip changed.
+func _wall_array(tuning: WorldBuildTuning) -> TextureLayered:
+	var n: int = tuning.wall_layers.size()
+	var strip := Image.create(WALL_LAYER_PX, WALL_LAYER_PX * n, false, Image.FORMAT_RGB8)
+	for i in n:
+		var img := Image.load_from_file(ProjectSettings.globalize_path("res://assets/textures/%s.png" % tuning.wall_layers[i]))
+		assert(img != null and img.get_size() == Vector2i(WALL_LAYER_PX, WALL_LAYER_PX), "wall layer %s" % tuning.wall_layers[i])
+		img.convert(Image.FORMAT_RGB8)
+		strip.blit_rect(img, Rect2i(0, 0, WALL_LAYER_PX, WALL_LAYER_PX), Vector2i(0, WALL_LAYER_PX * i))
+	var png: String = ProjectSettings.globalize_path(WALL_STRIP_PATH)
+	var old := Image.load_from_file(png) if FileAccess.file_exists(png) else null
+	var changed: bool = old == null or old.get_data() != strip.get_data()
+	if changed:
+		strip.save_png(png)
+	var imp := FileAccess.open(png + ".import", FileAccess.READ)
+	var settings_ok: bool = imp != null and imp.get_as_text().contains("slices/vertical=%d" % n)
+	if not settings_ok:
+		var f := FileAccess.open(png + ".import", FileAccess.WRITE)
+		f.store_string("[remap]
+
+importer=\"2d_array_texture\"
+type=\"CompressedTexture2DArray\"
+
+[params]
+
+"
+			+ "compress/mode=0
+mipmaps/generate=true
+slices/horizontal=1
+slices/vertical=%d
+" % n)
+		f.close()
+	if changed or not settings_ok:
+		var out: Array = []
+		OS.execute(OS.get_executable_path(), ["--headless", "--path", ProjectSettings.globalize_path("res://"), "--import"], out, true)
+		print("wall layers: %d stacked and reimported" % n)
+	var arr: TextureLayered = ResourceLoader.load(WALL_STRIP_PATH, "", ResourceLoader.CACHE_MODE_IGNORE)
+	assert(arr != null and arr.get_layers() == n, "wall layer strip did not import as a %d-layer array" % n)
+	return arr
+
+
 ## One material per graffiti atlas, shared by every chunk; it samples the wall textures so paint takes the wall.
 func _graffiti_material(atlas: int) -> ShaderMaterial:
 	if _graffiti_materials.has(atlas):
@@ -808,9 +895,8 @@ func _graffiti_material(atlas: int) -> ShaderMaterial:
 	var m := ShaderMaterial.new()
 	m.shader = load("res://shaders/graffiti.gdshader")
 	m.set_shader_parameter("atlas", load(Graffiti.ATLAS_PATH % _graffiti.atlases[atlas]))
-	for k: String in SURFACE_TEXTURES:
-		if k.begins_with("wall_"):
-			m.set_shader_parameter(k, load("res://assets/textures/%s.png" % SURFACE_TEXTURES[k]))
+	m.set_shader_parameter("wall_layers", _walls)
+	m.set_shader_parameter("ground_floor_top_m", float(_material.get_shader_parameter("floor_base_m")) + float(_material.get_shader_parameter("ground_floor_h")))
 	var path: String = GRAFFITI_MATERIAL_DIR + _graffiti.atlases[atlas].get_basename() + ".tres"
 	DirAccess.make_dir_recursive_absolute(GRAFFITI_MATERIAL_DIR)
 	ResourceSaver.save(m, path)
@@ -829,9 +915,8 @@ func _paper_material(atlas: int) -> ShaderMaterial:
 	m.set_shader_parameter("wall_show", 0.08)
 	m.set_shader_parameter("relief", 0.25)
 	m.set_shader_parameter("edge_shadow", 0.3)
-	for k: String in SURFACE_TEXTURES:
-		if k.begins_with("wall_"):
-			m.set_shader_parameter(k, load("res://assets/textures/%s.png" % SURFACE_TEXTURES[k]))
+	m.set_shader_parameter("wall_layers", _walls)
+	m.set_shader_parameter("ground_floor_top_m", float(_material.get_shader_parameter("floor_base_m")) + float(_material.get_shader_parameter("ground_floor_h")))
 	var path: String = PAPER_MATERIAL_DIR + _paper.atlases[atlas].get_basename() + ".tres"
 	DirAccess.make_dir_recursive_absolute(PAPER_MATERIAL_DIR)
 	ResourceSaver.save(m, path)

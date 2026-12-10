@@ -9,14 +9,49 @@
   "preset": "asphalt",
   "style": []
  },
+ "block_painted.png": {
+  "md5": "93fb468112c1c581fe48b4d1f1e5daf3",
+  "preset": "default",
+  "style": []
+ },
  "brick_brown.png": {
   "md5": "843dffb484c0700d45ff5cdd00f8af00",
+  "preset": "brick",
+  "style": []
+ },
+ "brick_buff.png": {
+  "md5": "9fe21ac59a7d74b98155152fd0393655",
+  "preset": "brick",
+  "style": []
+ },
+ "brick_clinker.png": {
+  "md5": "1ee2468487d6fe418260e8b3b554c080",
+  "preset": "brick",
+  "style": []
+ },
+ "brick_painted.png": {
+  "md5": "df245101f1266d27aca56986a3eb2e2d",
+  "preset": "brick",
+  "style": []
+ },
+ "brick_patched.png": {
+  "md5": "eaf9df50da60cfdfbc1d5264970cc98f",
   "preset": "brick",
   "style": []
  },
  "brick_red.png": {
   "md5": "9905f0439fcf1e84e9920966676cabb8",
   "preset": "brick",
+  "style": []
+ },
+ "brick_sooty.png": {
+  "md5": "095988e9887fd1d616d6d2b1645811cb",
+  "preset": "brick",
+  "style": []
+ },
+ "cast_stone.png": {
+  "md5": "e6b2650fc327bcccdd8481eb9a2d4426",
+  "preset": "default",
   "style": []
  },
  "clapboard_painted.png": {
@@ -27,6 +62,11 @@
  "concrete_block.png": {
   "md5": "0b8b27b498f2b8b7a389441d2737dc53",
   "preset": "sidewalk",
+  "style": []
+ },
+ "corrugated_metal.png": {
+  "md5": "7cd678bff9dff5d028a140c27f51de93",
+  "preset": "default",
   "style": []
  },
  "curb_concrete.png": {
@@ -214,6 +254,21 @@
   "preset": "default",
   "style": []
  },
+ "plywood_boarded.png": {
+  "md5": "ccb72501a5dba6c271e0730aef8d4e30",
+  "preset": "default",
+  "style": []
+ },
+ "roof_gravel.png": {
+  "md5": "abb1da56da732583cb603517bb9ad839",
+  "preset": "default",
+  "style": []
+ },
+ "roof_patched.png": {
+  "md5": "4215291e2831ac94583587edf2c44223",
+  "preset": "default",
+  "style": []
+ },
  "roof_tar.png": {
   "md5": "3c1e070a146272a8ea8d56aeaa1566d7",
   "preset": "default",
@@ -237,6 +292,16 @@
  "sidewalk_slab_patched.png": {
   "md5": "b81e643095f30ca67790144cf0753a14",
   "preset": "sidewalk",
+  "style": []
+ },
+ "siding_weathered.png": {
+  "md5": "bbaf3323976188f50fd92ee30ac3715d",
+  "preset": "default",
+  "style": []
+ },
+ "stucco_rough.png": {
+  "md5": "b2b23a4a2f32a0c84b25c0f9c7962151",
+  "preset": "default",
   "style": []
  },
  "window_frame.png": {

@@ -99,12 +99,12 @@ def brick(rng: np.random.Generator, base_rgb, burnt_rgb, mortar_rgb):
 # ---------------------------------------------------------------------------
 # Clapboard: horizontal painted siding boards, ~0.15m boards at 64px/m -> ~9-10px.
 # ---------------------------------------------------------------------------
-def clapboard(rng: np.random.Generator):
+def clapboard(rng: np.random.Generator, base_rgb=(168, 178, 182)):
     size = 256
     board_h = 10
     yy, xx = grid(size)
     local_y = yy % board_h
-    base = np.array([168, 178, 182], float)  # pale blue-grey
+    base = np.array(base_rgb, float)  # pale blue-grey by default
     rgb = np.tile(base, (size, size, 1))
     # shadow line under each board: a flat, hard-edged dark band (2px) so the bake can ink it;
     # a gentle multiply gradient softens away under the box blur before the Sobel step runs
@@ -695,6 +695,146 @@ def rusted_steel(rng: np.random.Generator):
     return rgb
 
 
+
+# ---------------------------------------------------------------------------
+# Wall variety (2026-12-10): materials so one block reads as buildings put up at different times,
+# and so a front can be made of parts (base, body, top band, sides). All 256 px at 64 px/m, tileable.
+# ---------------------------------------------------------------------------
+def _wrap_noise(rng: np.random.Generator, size: int, cells: int) -> np.ndarray:
+    """Smooth 0..1 noise that tiles: bilinear upsample of a cells x cells random grid, wrapped."""
+    g = rng.random((cells, cells))
+    yy, xx = grid(size)
+    fy, fx = yy * cells / size, xx * cells / size
+    y0, x0 = fy.astype(int) % cells, fx.astype(int) % cells
+    y1, x1 = (y0 + 1) % cells, (x0 + 1) % cells
+    ty, tx = fy - np.floor(fy), fx - np.floor(fx)
+    ty, tx = ty * ty * (3 - 2 * ty), tx * tx * (3 - 2 * tx)
+    a = g[y0, x0] * (1 - tx) + g[y0, x1] * tx
+    b = g[y1, x0] * (1 - tx) + g[y1, x1] * tx
+    return a * (1 - ty) + b * ty
+
+
+def brick_sooty(rng: np.random.Generator):
+    """Common brick under decades of coal and traffic soot: darker in blotches and long vertical runs."""
+    rgb = brick(rng, (124, 66, 52), (70, 40, 34), (120, 112, 100))
+    soot = 0.55 * _wrap_noise(rng, 256, 4) + 0.45 * _wrap_noise(rng, 256, 16)
+    runs = 0.5 + 0.5 * np.sin(grid(256)[1] / 256 * 2 * np.pi * 9 + 3 * _wrap_noise(rng, 256, 3))
+    rgb *= (1.0 - 0.45 * np.clip(soot * 0.8 + runs * 0.3 - 0.25, 0, 1))[..., None]
+    return rgb
+
+
+def brick_painted(rng: np.random.Generator, paint_rgb=(206, 204, 194)):
+    """Brick painted over in one flat colour, the paint flaking where the red shows through."""
+    under = brick(rng, (150, 70, 58), (90, 48, 42), (170, 160, 144))
+    yy, xx = grid(256)
+    row = yy // 4
+    offset = (row % 2) * 6
+    mortar = (yy % 4 == 0) | ((xx + offset) % 13 == 0)
+    paint = np.tile(np.array(paint_rgb, float), (256, 256, 1))
+    paint[mortar] -= 38  # joints still read through the paint as shadow lines
+    paint += jitter(rng, (256, 256, 1), 4)
+    # Flaking in small chips, thicker low on the wall where it gets kicked and splashed.
+    chips = (_wrap_noise(rng, 256, 32) > 0.83) & (_wrap_noise(rng, 256, 5) > 0.45)
+    worn = paint * 0.9 + under * 0.1  # thin spots: paint gone chalky, red ghosting through
+    rgb = np.where((_wrap_noise(rng, 256, 9) > 0.7)[..., None], worn, paint)
+    return np.where(chips[..., None], under, rgb)
+
+
+def brick_patched(rng: np.random.Generator):
+    """Red brick with a run of later repair brick, a shade off, laid in a stepped patch."""
+    rgb = brick(rng, (150, 70, 58), (90, 48, 42), (196, 182, 160))
+    repair = brick(np.random.default_rng(99), (132, 78, 66), (84, 52, 44), (176, 170, 160))
+    yy, xx = grid(256)
+    patch = (_wrap_noise(rng, 256, 3) > 0.62) & ((yy // 4 + xx // 13) % 7 != 0)
+    return np.where(patch[..., None], repair, rgb)
+
+
+def siding_weathered(rng: np.random.Generator):
+    """Unpainted wood siding gone silver-grey, with darker rot along some board bottoms."""
+    rgb = clapboard(rng, (138, 134, 124))
+    grain = 8 * np.sin(grid(256)[1] / 256 * 2 * np.pi * 23 + 4 * _wrap_noise(rng, 256, 8))
+    rgb += grain[..., None]
+    rot = (_wrap_noise(rng, 256, 6) > 0.7) & ((grid(256)[0] % 10) >= 7)
+    rgb[rot] *= 0.7
+    return rgb
+
+
+def plywood(rng: np.random.Generator):
+    """Plywood sheets nailed over a vacant front: three sheets across, two up, weathered to grey-tan."""
+    yy, xx = grid(256)
+    sheet = (yy // 128) * 3 + (xx * 3) // 256
+    rgb = np.tile(np.array([164, 140, 104], float), (256, 256, 1))
+    tone = (np.sin(sheet * 12.9898) * 43758.5453) % 1.0
+    rgb += ((tone - 0.5) * 30)[..., None]
+    rgb += (10 * np.sin(xx / 256 * 2 * np.pi * 17 + 6 * _wrap_noise(rng, 256, 5)))[..., None]
+    rgb *= (1.0 - 0.3 * _wrap_noise(rng, 256, 6))[..., None]
+    seam = ((xx * 3) % 256 < 3) | (yy % 128 < 2)
+    rgb[seam] = (78, 66, 52)
+    nails = ((xx * 3) % 256 < 6) & ((xx * 3) % 256 >= 3) & (yy % 21 == 10)
+    rgb[nails] = (60, 52, 46)
+    return rgb + jitter(rng, (256, 256, 1), 4)
+
+
+def cast_stone(rng: np.random.Generator):
+    """Buff cast-stone blocks (0.8 x 0.4 m) for bases, lintels and cornice bands."""
+    yy, xx = grid(256)
+    bw, bh = 51, 26  # 256 = 5 blocks across, about 10 high
+    row = yy // bh
+    offset = (row % 2) * 25
+    joint = (yy % bh < 2) | ((xx + offset) % bw < 2)
+    rgb = np.tile(np.array([182, 172, 150], float), (256, 256, 1))
+    bid = row * 101 + (xx + offset) // bw
+    rgb += (((np.sin(bid * 12.9898) * 43758.5453) % 1.0 - 0.5) * 16)[..., None]
+    rgb *= (1.0 - 0.18 * _wrap_noise(rng, 256, 8))[..., None]
+    rgb += jitter(rng, (256, 256, 1), 5)
+    rgb[joint] = (118, 110, 96)
+    return rgb
+
+
+def stucco(rng: np.random.Generator):
+    """Rough cement stucco, troweled, with hairline cracks and patches a shade off."""
+    rgb = np.tile(np.array([176, 166, 146], float), (256, 256, 1))
+    rgb += ((_wrap_noise(rng, 256, 32) - 0.5) * 26)[..., None]
+    rgb += jitter(rng, (256, 256, 1), 9)
+    rgb *= (1.0 - 0.12 * (_wrap_noise(rng, 256, 4) > 0.65))[..., None]
+    for _ in range(5):
+        pts = jagged_crack(rng, int(rng.integers(0, 256)), int(rng.integers(0, 256)), int(rng.integers(20, 60)), 256)
+        ink_points(rgb, pts, (96, 90, 80))
+    return rgb
+
+
+def corrugated(rng: np.random.Generator):
+    """Corrugated steel cladding, ribs every 7.6 cm, galvanized grey with rust bleeding down."""
+    yy, xx = grid(256)
+    rib = np.cos(xx / 256 * 2 * np.pi * 52)  # 52 ribs across 4 m
+    rgb = np.tile(np.array([148, 152, 150], float), (256, 256, 1))
+    rgb += (rib * 28)[..., None]
+    rust = np.clip(_wrap_noise(rng, 256, 6) * 1.6 - 0.75, 0, 1) * (0.6 + 0.4 * _wrap_noise(rng, 256, 24))
+    rgb = rgb * (1 - rust[..., None]) + np.array([128, 74, 44], float) * rust[..., None]
+    rgb[(yy % 128) < 2] = (70, 72, 70)  # sheet lap every 2 m
+    return rgb + jitter(rng, (256, 256, 1), 4)
+
+
+def roof_gravel(rng: np.random.Generator):
+    """Tar-and-gravel roof: grey stones on dark tar."""
+    size = 128
+    rgb = np.tile(np.array([96, 94, 90], float), (size, size, 1))
+    rgb += jitter(rng, (size, size, 1), 26)
+    tar = rng.random((size, size)) < 0.18
+    rgb[tar] = (40, 39, 38)
+    return rgb
+
+
+def roof_patched(rng: np.random.Generator):
+    """Tar roof patched over the years: newer blacker squares on the old sun-greyed sheet."""
+    rgb = roof_tar(rng) + 26
+    yy, xx = grid(128)
+    patch = _wrap_noise(rng, 128, 4) > 0.6
+    rgb[patch] = rgb[patch] - 40
+    rgb[(xx % 64 < 2) & patch] = 20
+    return rgb
+
+
 def main():
     os.makedirs(OUT, exist_ok=True)
 
@@ -724,6 +864,20 @@ def main():
     save('yard_dead_grass.png', dead_grass(np.random.default_rng(22)))
     save('yard_concrete_pad.png', concrete_pad_cracked(np.random.default_rng(23)))
     save('rusted_steel.png', rusted_steel(np.random.default_rng(24))) # fire escapes, ladders
+    # wall variety (2026-12-10): one block, many builders
+    save('brick_clinker.png', brick(np.random.default_rng(30), (82, 50, 46), (50, 34, 34), (150, 142, 130)))
+    save('brick_buff.png', brick(np.random.default_rng(31), (186, 156, 106), (142, 112, 74), (208, 198, 176)))
+    save('brick_sooty.png', brick_sooty(np.random.default_rng(32)))
+    save('brick_painted.png', brick_painted(np.random.default_rng(33)))
+    save('brick_patched.png', brick_patched(np.random.default_rng(34)))
+    save('siding_weathered.png', siding_weathered(np.random.default_rng(35)))
+    save('plywood_boarded.png', plywood(np.random.default_rng(36)))
+    save('cast_stone.png', cast_stone(np.random.default_rng(37)))
+    save('stucco_rough.png', stucco(np.random.default_rng(38)))
+    save('block_painted.png', block(np.random.default_rng(39), (120, 138, 118), (70, 80, 68)))
+    save('corrugated_metal.png', corrugated(np.random.default_rng(40)))
+    save('roof_gravel.png', roof_gravel(np.random.default_rng(41)))
+    save('roof_patched.png', roof_patched(np.random.default_rng(42)))
 
     print(f'wrote {len(os.listdir(OUT))} textures to {OUT}')
 

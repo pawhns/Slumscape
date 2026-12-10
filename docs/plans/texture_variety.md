@@ -1,6 +1,6 @@
 # Plan: texture variety on buildings (phase 3B)
 
-Status: **waiting for the developer's "go"**. Nothing here is built yet.
+Status: **built 2026-12-10** (go given). Walls in parts, 16 wall materials in one texture array, district recipes as data, 3 roofs, bricked-up and boarded windows. Shots: `docs/screens/look/texture_variety_*.png`.
 
 ## Where things stand (confirmed in the code)
 

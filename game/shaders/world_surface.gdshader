@@ -22,11 +22,14 @@ uniform sampler2D yard_pad_tex : source_color, filter_nearest_mipmap, repeat_ena
 uniform sampler2D rust_tex : source_color, filter_nearest_mipmap, repeat_enable; // fire escapes and their ladders
 uniform sampler2D concrete_tex : source_color, filter_nearest_mipmap, repeat_enable;
 uniform sampler2D roof_tex : source_color, filter_nearest_mipmap, repeat_enable;
-uniform sampler2D wall_brick_red : source_color, filter_nearest_mipmap, repeat_enable;
-uniform sampler2D wall_brick_brown : source_color, filter_nearest_mipmap, repeat_enable;
-uniform sampler2D wall_clapboard : source_color, filter_nearest_mipmap, repeat_enable;
-uniform sampler2D wall_block : source_color, filter_nearest_mipmap, repeat_enable;
-uniform sampler2D wall_motel : source_color, filter_nearest_mipmap, repeat_enable;
+// Wall materials (WorldBuildTuning.wall_layers): a wall's vertex colour packs its parts' layers,
+// g = body * 16 + base, b = top * 16 + flags (1: ground floor boarded over).
+uniform sampler2DArray wall_layers : source_color, filter_nearest_mipmap, repeat_enable;
+uniform sampler2D roof_tex_1 : source_color, filter_nearest_mipmap, repeat_enable; // tar and gravel
+uniform sampler2D roof_tex_2 : source_color, filter_nearest_mipmap, repeat_enable; // patched tar
+uniform float top_band_m = 0.7;  // cornice or parapet band at the top of a dressed front
+uniform float belt_m = 0.18;     // belt course between the ground floor and the floors above
+uniform float bricked_window_share = 0.05; // windows bricked up years ago, in newer brick
 uniform sampler2D window_tex : source_color, filter_nearest_mipmap;
 uniform sampler2D door_tex : source_color, filter_nearest_mipmap;
 
@@ -200,17 +203,24 @@ vec3 yard_sample(int v, vec2 uv) {
 	return texture(yard_dirt_tex, uv).rgb;
 }
 
-vec3 wall_tex(int id, vec2 uv) {
-	if (id == 10) return texture(wall_brick_red, uv).rgb;
-	if (id == 11) return texture(wall_brick_brown, uv).rgb;
-	if (id == 12) return texture(wall_clapboard, uv).rgb;
-	if (id == 13) return texture(wall_block, uv).rgb;
-	return texture(wall_motel, uv).rgb;
+vec3 wall_layer(int layer, vec2 uv) {
+	return texture(wall_layers, vec3(uv, float(layer))).rgb;
+}
+
+// Which part of a front this point is: its base band, belt course, body or top band.
+int wall_part_layer(vec2 face, vec2 size, int body, int base, int top) {
+	float ground_top = floor_base_m + ground_floor_h;
+	bool tall = size.y > ground_top + top_band_m + 1.0;
+	if (tall && face.y > size.y - top_band_m) return top;
+	if (face.y < ground_top) return base;
+	if (base != body && face.y < ground_top + belt_m) return top;
+	return body;
 }
 
 // A window or door on this wall at (u, y) metres, or alpha 0 where there's plain wall.
-vec4 opening(vec2 face, vec2 size, out vec3 glow) {
+vec4 opening(vec2 face, vec2 size, bool boarded, out vec3 glow, out float bricked) {
 	glow = vec3(0.0);
+	bricked = 0.0;
 	if (size.x < 2.0) return vec4(0.0); // narrow ends stay blank
 	float bays = max(1.0, floor(size.x / bay_m));
 	float bw = size.x / bays;
@@ -223,6 +233,7 @@ vec4 opening(vec2 face, vec2 size, out vec3 glow) {
 	if (floor_y0 + floor_h > size.y - floor_base_m + 0.05) return vec4(0.0); // parapet, not a floor
 	float ly = y - floor_y0;
 	float seed = hash(vec2(bay, floor(size.x * 7.0) + floor(size.y * 3.0)));
+	if (floor_i == 0.0 && boarded) return vec4(0.0); // plywood over the whole ground floor
 	if (floor_i == 0.0 && seed < door_chance) {
 		if (abs(bx) < door_w * 0.5 && ly < door_h) {
 			return vec4(texture(door_tex, vec2(bx / door_w + 0.5, 1.0 - ly / door_h)).rgb, 1.0);
@@ -230,6 +241,10 @@ vec4 opening(vec2 face, vec2 size, out vec3 glow) {
 		return vec4(0.0);
 	}
 	if (abs(bx) < window_w * 0.5 && ly > sill_m && ly < sill_m + window_h) {
+		if (floor_i > 0.0 && hash(vec2(bay * 5.3 + floor_i * 1.7, seed * 37.0)) < bricked_window_share) {
+			bricked = 1.0;
+			return vec4(0.0);
+		}
 		vec3 w = texture(window_tex, vec2(bx / window_w + 0.5, 1.0 - (ly - sill_m) / window_h)).rgb;
 		// Some rooms are lit at night: mostly warm bulbs, some dim, now and then a TV's blue.
 		float lit = hash(vec2(bay * 3.7 + floor_i, seed * 91.0));
@@ -267,7 +282,7 @@ float drip(vec2 face, vec2 size) {
 
 void fragment() {
 	int id = int(round(COLOR.a * 255.0));
-	float shade = COLOR.r * 2.0; // textured surfaces carry a grey shade around 0.5
+	float shade = COLOR.r * 2.0; // textured surfaces carry a grey shade around 0.5 (walls pack parts in g and b)
 	vec3 c;
 	if (id == 1) {
 		c = texture(asphalt_tex, project(tile_m)).rgb * shade;
@@ -365,12 +380,24 @@ void fragment() {
 			c = COLOR.rgb * (0.7 + 0.6 * dot(d, vec3(0.333)));
 		}
 	} else if (id >= 10 && id <= 14) {
+		int gp = int(round(COLOR.g * 255.0));
+		int bp = int(round(COLOR.b * 255.0));
+		int body = gp / 16;
+		int base = gp % 16;
+		int top = bp / 16;
+		bool boarded = (bp % 2) == 1;
 		if (world_n.y > 0.5) {
-			c = texture(roof_tex, project(small_tile_m)).rgb * shade;
+			int rv = int(hash(vec2(float(gp), float(bp)) + floor(world_pos.xz / 40.0)) * 3.0);
+			vec2 ruv = project(small_tile_m);
+			c = (rv == 0 ? texture(roof_tex, ruv).rgb : (rv == 1 ? texture(roof_tex_1, ruv).rgb : texture(roof_tex_2, ruv).rgb)) * shade;
 		} else {
-			c = wall_tex(id, vec2(UV.x, -UV.y) / tile_m) * shade;
+			vec2 wuv = vec2(UV.x, -UV.y) / tile_m;
+			c = wall_layer(wall_part_layer(UV, UV2, body, base, top), wuv) * shade;
 			vec3 glow;
-			vec4 o = opening(UV, UV2, glow);
+			float bricked;
+			vec4 o = opening(UV, UV2, boarded, glow, bricked);
+			// A bricked-up window: newer infill, a shade off from the wall around it.
+			c *= 1.0 - bricked * 0.22;
 			EMISSION = glow;
 			c = mix(c, o.rgb, o.a);
 			// Ragged edges: the gradient's height wobbles along the wall so it never reads as a ruled band.

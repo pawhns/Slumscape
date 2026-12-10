@@ -66,12 +66,38 @@ extends Resource
 ## Drawn buildings in these districts are rows of houses: split into fronts this wide, each with
 ## its own floor count (one either side of the row's), parapet height and shade.
 @export var rowhouse_districts: Array[String] = ["MERCER FLATS", "THE DOCKS: OLD HARBOR"]
-## Wall textures a building mass can wear, per district (WorldMeshBuilder.WALLS names), picked per
-## front by the lot's seed; repeats weight the pick. Whitebox stand-ins until Phase 3B's facades.
-@export var district_walls: Dictionary = {
-	"MERCER FLATS": ["brick_red", "brick_red", "brick_red", "brick_brown", "clapboard"],
-	"THE DOCKS: OLD HARBOR": ["brick_brown", "brick_red", "concrete_block"],
-	"THE DOCKS: CONTAINER PORT": ["concrete_block"],
+## Wall materials, in texture-array layer order (baked textures under assets/textures). At most 16:
+## a front's parts are packed four bits each into its vertex colour.
+@export var wall_layers: Array[String] = ["brick_red", "brick_brown", "clapboard_painted", "concrete_block",
+	"motel_block_painted", "brick_clinker", "brick_buff", "brick_sooty", "brick_painted", "brick_patched",
+	"siding_weathered", "plywood_boarded", "cast_stone", "stucco_rough", "block_painted", "corrugated_metal"]
+## How a front is put together, per district: body (the floors above), base (the ground-floor band),
+## top (cornice or parapet band), side (ends and back, the cheap brick real rows hide from the street),
+## w (pick weight). boarded: the ground floor is boarded over, no windows or doors show on it.
+## Whitebox stand-ins until Phase 3B's facade modules, which reuse the same materials.
+@export var district_wall_recipes: Dictionary = {
+	"MERCER FLATS": [
+		{"body": "brick_red", "base": "cast_stone", "top": "cast_stone", "side": "brick_sooty", "w": 3},
+		{"body": "brick_patched", "base": "brick_painted", "top": "brick_clinker", "side": "brick_sooty", "w": 2},
+		{"body": "brick_brown", "base": "stucco_rough", "top": "cast_stone", "side": "concrete_block", "w": 2},
+		{"body": "brick_sooty", "base": "block_painted", "top": "brick_clinker", "side": "brick_sooty", "w": 2},
+		{"body": "clapboard_painted", "base": "clapboard_painted", "top": "siding_weathered", "side": "siding_weathered", "w": 1},
+		{"body": "brick_painted", "base": "brick_clinker", "top": "brick_clinker", "side": "brick_red", "w": 1},
+		{"body": "brick_sooty", "base": "plywood_boarded", "top": "brick_clinker", "side": "brick_sooty", "w": 1, "boarded": true},
+	],
+	"THE DOCKS: OLD HARBOR": [
+		{"body": "brick_buff", "base": "cast_stone", "top": "cast_stone", "side": "brick_brown", "w": 3},
+		{"body": "brick_brown", "base": "cast_stone", "top": "brick_clinker", "side": "brick_brown", "w": 2},
+		{"body": "brick_red", "base": "brick_clinker", "top": "brick_buff", "side": "brick_sooty", "w": 1},
+		{"body": "stucco_rough", "base": "stucco_rough", "top": "cast_stone", "side": "concrete_block", "w": 1},
+		{"body": "brick_sooty", "base": "plywood_boarded", "top": "cast_stone", "side": "brick_brown", "w": 1, "boarded": true},
+	],
+	"THE DOCKS: CONTAINER PORT": [
+		{"body": "corrugated_metal", "base": "concrete_block", "top": "corrugated_metal", "side": "corrugated_metal", "w": 3},
+		{"body": "concrete_block", "base": "concrete_block", "top": "concrete_block", "side": "concrete_block", "w": 2},
+		{"body": "block_painted", "base": "concrete_block", "top": "concrete_block", "side": "concrete_block", "w": 1},
+		{"body": "stucco_rough", "base": "concrete_block", "top": "cast_stone", "side": "concrete_block", "w": 1},
+	],
 }
 @export var rowhouse_width_m: float = 7.0
 @export var rowhouse_parapet_jitter_m: float = 0.6
