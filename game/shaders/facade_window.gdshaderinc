@@ -79,17 +79,28 @@ void fragment() {
 		float leak = 0.0;
 		vec3 inside = vec3(1.0);   // the room, where there is one to see
 		bool pane = UV2.x > -0.5;
+#ifdef SEE_THROUGH
+		bool from_room = false;
+#endif
 		if (pane) {
 			// the offsets are whole steps of 2; a pane edge can sit a hair below 0 or above 1
 			float cx = floor((UV2.x + 0.01) * 0.5);
 			float cy = floor((UV2.y + 0.01) * 0.5);
 			vec2 q = vec2(clamp(UV2.x - 2.0 * cx, 0.0, 1.0), 1.0 - clamp(UV2.y - 2.0 * cy, 0.0, 1.0));   // across, up
+#ifdef SEE_THROUGH
+			// seen from the room (the pane's back, or a pane facing in): the covering's other side,
+			// left and right swapped, no street glare on the glass, no glow meant for the street
+			vec3 n_world = (INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).xyz;
+			from_room = !FRONT_FACING || dot(n_world, normalize(MODEL_MATRIX[2].xyz)) < 0.0;
+			if (from_room) { q.x = 1.0 - q.x; glare = 0.0; }
+#endif
 			inside = room(q, VIEW, NORMAL, VIEW_MATRIX, hash(vec2(key, house * 13.0)));
 			ALBEDO = mix(inside * room_day, w * tint.rgb, glare * 0.4);
 #ifdef SEE_THROUGH
 			// the house's interior is loaded behind this glass: show it, keep a little tint and the glare
 			ALBEDO = w * tint.rgb;
 			ALPHA = mix(see_alpha, 0.75, glare);
+			if (from_room) { ALBEDO = vec3(0.85, 0.9, 0.92); ALPHA = see_alpha * 0.5; }
 			inside = vec3(1.0);
 			if (kind == 1) { kind = 15; }   // blinds hang behind the glass as real ones (blind.gd)
 #endif
@@ -168,6 +179,7 @@ void fragment() {
 				ALBEDO = mix(ALBEDO, mix(cov * 0.82, w * tint.rgb, glare * 0.6), k);
 #ifdef SEE_THROUGH
 				ALPHA = max(ALPHA, k);
+				if (from_room) { ALBEDO = mix(vec3(0.9), mix(cov, vec3(0.92, 0.9, 0.85), 0.3), k); }   // linings are pale
 #endif
 			}
 		}
@@ -182,6 +194,7 @@ void fragment() {
 			EMISSION = col * glass * seen * pass_light * window_glow * practical_glow;
 #ifdef SEE_THROUGH
 			if (pane) { EMISSION *= k; }   // clear glass: the interior's own lamps light the room, not the pane
+			if (pane && from_room) { EMISSION = vec3(0.0); }
 #endif
 		}
 		EMISSION += grow_light * leak * window_glow * 0.8 * practical_glow;
