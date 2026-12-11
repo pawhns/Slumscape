@@ -2,8 +2,8 @@ class_name HouseAssembler
 extends RefCounted
 ## Builds one rowhouse front from the Phase 3B facade kit (bld_mercer_rowhouse_*, rowhouse_kit.py):
 ## stacks its modules, applies the lot's wall recipe and paint, and merges everything into one mesh
-## with one surface per material slot (at most six draw calls a house, against 17 to 21 for loose
-## modules; 11_technical_architecture.md budgets the frame at 1,500), with LODs generated on the
+## with one surface per material slot (at most seven draw calls a house, glass its own, against 17
+## to 21 for loose modules; 11_technical_architecture.md budgets the frame at 1,500), with LODs generated on the
 ## merged mesh and all collision in one StaticBody3D.
 ##
 ## Mirroring is done in the geometry, never with a negative scale: the triangles are flipped and the
@@ -115,6 +115,7 @@ static func build(spec: Dictionary) -> Node3D:
 		piece.free()
 
 	var im := ImporterMesh.new()
+	_split_glass(slots, order)
 	for slot in order:
 		var s: Dictionary = slots[slot]
 		var arrays: Array = []
@@ -128,7 +129,12 @@ static func build(spec: Dictionary) -> Node3D:
 		var st := SurfaceTool.new()
 		st.create_from_arrays(arrays)
 		st.generate_tangents()
-		im.add_surface(Mesh.PRIMITIVE_TRIANGLES, st.commit_to_arrays(), [], {}, _restyled(s.mat, slot, spec), slot)
+		var surf_mat: Material = _restyled(s.mat, slot, spec)
+		if slot == "glass":
+			surf_mat = (s.get("twin") as Dictionary).get("restyled", surf_mat)
+		if slot == "window":
+			s["restyled"] = surf_mat   # the glass surface shares this exact material until it goes see-through
+		im.add_surface(Mesh.PRIMITIVE_TRIANGLES, st.commit_to_arrays(), [], {}, surf_mat, slot)
 	im.generate_lods(LOD_NORMAL_MERGE_DEG, 60.0, [])
 	var mi := MeshInstance3D.new()
 	mi.name = "facade"
@@ -140,6 +146,50 @@ static func build(spec: Dictionary) -> Node3D:
 	house.set_meta("top_y", top_y)   # where the cornice starts: the building mass behind is this tall
 	house.set_meta("ground_h", ground_h)
 	return house
+
+
+## Moves the window slot's glass triangles (vertex colour g) to their own "glass" slot, so a house
+## whose interior is loaded can swap just the glass to the see-through shader (HouseWindows). The
+## frames stay opaque. One more draw call a house, in exchange for never sorting frames as glass.
+static func _split_glass(slots: Dictionary, order: Array[String]) -> void:
+	if not slots.has("window"):
+		return
+	var w: Dictionary = slots["window"]
+	var keep := PackedInt32Array()
+	var glass := PackedInt32Array()
+	for k in range(0, w.index.size(), 3):
+		var tri: PackedInt32Array = w.index.slice(k, k + 3)
+		if (w.colors[tri[0]] as Color).g > 0.5:
+			glass.append_array(tri)
+		else:
+			keep.append_array(tri)
+	if glass.is_empty():
+		return
+	var g: Dictionary = _compact(w, glass)
+	g["mat"] = w.mat
+	g["twin"] = w
+	var f: Dictionary = _compact(w, keep)
+	for key: String in ["verts", "normals", "uvs", "uv2s", "colors", "index"]:
+		w[key] = f[key]
+	slots["glass"] = g
+	order.insert(order.find("window") + 1, "glass")
+
+
+## A slot holding only the vertices that `index` uses, renumbered.
+static func _compact(s: Dictionary, index: PackedInt32Array) -> Dictionary:
+	var out: Dictionary = {"verts": PackedVector3Array(), "normals": PackedVector3Array(), "uvs": PackedVector2Array(),
+		"uv2s": PackedVector2Array(), "colors": PackedColorArray(), "index": PackedInt32Array()}
+	var remap: Dictionary = {}
+	for v: int in index:
+		if not remap.has(v):
+			remap[v] = out.verts.size()
+			out.verts.append(s.verts[v])
+			out.normals.append(s.normals[v])
+			out.uvs.append(s.uvs[v])
+			out.uv2s.append(s.uv2s[v])
+			out.colors.append(s.colors[v])
+		out.index.append(remap[v])
+	return out
 
 
 ## The kit's exported openings (rowhouse_kit.py), by module name.

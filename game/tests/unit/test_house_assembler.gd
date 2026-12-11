@@ -19,7 +19,7 @@ func _mesh(h: Node3D) -> ArrayMesh:
 
 func test_one_surface_per_material_slot() -> void:
 	var m: ArrayMesh = _mesh(_build(false))
-	assert_between(m.get_surface_count(), 4, 6, "a house is at most six draw calls")
+	assert_between(m.get_surface_count(), 4, 7, "a house is at most seven draw calls (glass is its own)")
 
 
 func test_merged_mesh_has_lods() -> void:

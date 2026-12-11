@@ -107,6 +107,7 @@ Everything the player can use shows a small white dot that becomes a short label
 - **Tap** does the normal action at normal speed and noise.
 - **Hold** does the careful version: eases a door open over 1.5 s with no creak, sets an object down silently, slides a drawer slowly.
 - This single rule is the player's main stealth tool and must apply consistently to every door, drawer, window, object and container.
+- Blinds (2026-12-11): tap opens or shuts the slats with a rattle a neighbour can hear; hold tilts them slowly and silently. Households also pull blinds up; the player's controls for that can come later.
 
 ### Holding and carrying
 

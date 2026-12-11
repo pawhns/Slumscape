@@ -358,10 +358,48 @@ def sign(k):
     return p, 'in_window'
 
 
+# ---- the openable blind (game/scripts/interaction/blind.gd lays these out per window) --------------
+# A 2-inch aluminium venetian blind, the cheap kind in every rental: 50 mm slats on a 42 mm pitch
+# so they overlap when shut, a 25 mm head rail with a valance, a weighted bottom rail, a tilt wand
+# and a lift cord. Parts are drawn 1.0 m wide and stretched across the window by the script; the
+# slat stays a single crowned strip (4 tris) because a window holds about 40 of them.
+
+def blind_rail():
+    """Head rail: a shallow box with a valance strip on the room side, origin at its top centre."""
+    p = Piece('dress_blind_rail')
+    p.box(-0.5, 0.5, -0.03, 0.03, -0.035, 0.0, 'paint_flat', True)
+    p.box(-0.5, 0.5, 0.03, 0.036, -0.05, 0.0, 'paint_flat', True)
+    return p, 'blind_part'
+
+
+def blind_slat():
+    """One slat, 50 mm deep, crowned 4 mm, centred on its own tilt axis."""
+    p = Piece('dress_blind_slat')
+    w, d, c = 0.5, 0.025, 0.004
+    p.face([(-w, -d, 0.0), (w, -d, 0.0), (w, 0.0, c), (-w, 0.0, c)], 'paint_flat', (0, 0, 1), True)
+    p.face([(-w, 0.0, c), (w, 0.0, c), (w, d, 0.0), (-w, d, 0.0)], 'paint_flat', (0, 0, 1), True)
+    return p, 'blind_part'
+
+
+def blind_bottom():
+    """Bottom rail: heavier than a slat so it hangs straight, origin at its centre."""
+    p = Piece('dress_blind_bottom')
+    p.box(-0.5, 0.5, -0.028, 0.028, -0.009, 0.009, 'paint_flat', True)
+    return p, 'blind_part'
+
+
+def blind_wand():
+    """Tilt wand hanging from the rail's right end, 0.6 m, origin at its top."""
+    p = Piece('dress_blind_wand')
+    p.box(-0.005, 0.005, -0.005, 0.005, -0.6, 0.0, 'paint_flat', True)
+    return p, 'blind_part'
+
+
 PIECES = [awning_alu, awning_canvas, planter, grille, board_up, box_fan, sat_dish, flag,
           lambda: numbers(0), lambda: numbers(1), lambda: numbers(2), lambda: numbers(3),
           lambda: mailbox(1), lambda: mailbox(2), lambda: mailbox(3), buzzer,
-          lambda: sign(0), lambda: sign(1), lambda: sign(2), lambda: sign(3)]
+          lambda: sign(0), lambda: sign(1), lambda: sign(2), lambda: sign(3),
+          blind_rail, blind_slat, blind_bottom, blind_wand]
 
 
 def write_scene(name):

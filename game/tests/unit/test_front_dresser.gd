@@ -121,4 +121,4 @@ func test_coverings_reach_the_glass() -> void:
 func test_a_dressed_house_stays_a_few_draw_calls() -> void:
 	var h: Node3D = _house("a", 7.0, {"district": "MERCER FLATS", "dress_seed": 8})
 	var m: ArrayMesh = (h.get_node("facade") as MeshInstance3D).mesh
-	assert_lte(m.get_surface_count(), 9, "six kit slots, the dressing kit's one, an AC unit's two")
+	assert_lte(m.get_surface_count(), 10, "six kit slots and the glass, the dressing kit's one, an AC unit's two")
