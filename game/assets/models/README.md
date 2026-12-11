@@ -135,3 +135,15 @@ paint, merges them into one mesh with one surface per material slot (6 draw call
 17 to 21 loose), generates LODs and mirrors in the geometry (never a negative scale, which flips the
 brick relief and breaks physics). The `window` slot is `shaders/facade_window.gdshader`: lit windows
 by night on the same `lit_by_hour` curve as the whitebox walls.
+
+**Variety.** Don't hand-pick houses: `RowhousePicker.pick_row(recipes, floors, seed, floor_range)`
+(`game/scripts/util/rowhouse_picker.gd`) turns a row of district wall recipes into HouseAssembler
+specs. The recipe decides what a front is built of and so which types fit (clapboard is a frame
+house, stucco an altered front, any brick street can take a brownstone). A type never repeats
+within two houses unless the recipe forces it, neighbours never share a silhouette (ground type,
+upper type, cornice, floors, areaway) and rarely a ground floor, floors step one up or down, and
+door, trim and cornice paint each differ from next door. Some houses have a replaced cornice or an
+altered 2003 ground floor under their old upper floors, and each wall is a little lighter or darker.
+All the weights and paint lists are in `data/tuning/rowhouse_variety.tres` (`RowhouseVariety`).
+`godot -s res://tools/variety_study.gd -- --seed=N` builds a street of 2 x 16 fronts, prints its
+stats and saves shots to `docs/screens/buildings/variety/`.

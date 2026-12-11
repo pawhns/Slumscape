@@ -20,17 +20,19 @@ const TUNING_PATH: String = "res://data/tuning/world_build.tres"
 
 
 ## spec keys: kit (String), type (String, a to e), floors (int, 2+), areaway (bool), mirrored (bool),
-## ground_h, upper_h (float, m), and optional restyles: body, stone (texture names), door, window,
-## cornice (Colors).
+## ground_h, upper_h (float, m); optional ground_type and cornice_type (an altered ground floor or a
+## replaced cornice from another type); and restyles per material slot: a texture name (String) or a
+## paint (Color) under the slot's name, and a paint under "<slot>_tint". RowhousePicker writes these.
 static func build(spec: Dictionary) -> Node3D:
 	var kit: String = spec.get("kit", "bld_mercer_rowhouse")
 	var v: String = spec["type"]
 	var floors: int = spec["floors"]
 	var sx: float = -1.0 if spec.get("mirrored", false) else 1.0
-	var parts: Array = [["ground_areaway" if spec.get("areaway", false) else "ground", float(spec.get("ground_h", 3.5))]]
+	var gv: String = spec.get("ground_type", v)
+	var parts: Array = [[gv, "ground_areaway" if spec.get("areaway", false) else "ground", float(spec.get("ground_h", 3.5))]]
 	for i in floors - 1:
-		parts.append(["upper", float(spec.get("upper_h", 3.2))])
-	parts.append(["cornice", 0.0])
+		parts.append([v, "upper", float(spec.get("upper_h", 3.2))])
+	parts.append([spec.get("cornice_type", v), "cornice", 0.0])
 
 	var slots: Dictionary = {}   # slot name -> {mat, verts, normals, uvs, colors, index}
 	var order: Array[String] = []
@@ -40,12 +42,12 @@ static func build(spec: Dictionary) -> Node3D:
 	body.name = "StaticBody3D"
 	var y: float = 0.0
 	for f in parts.size():
-		var module: Node3D = (load("%s%s_%s_%s.tscn" % [KIT_DIR, kit, v, parts[f][0]]) as PackedScene).instantiate()
+		var module: Node3D = (load("%s%s_%s_%s.tscn" % [KIT_DIR, kit, parts[f][0], parts[f][1]]) as PackedScene).instantiate()
 		var at := Transform3D(Basis.from_scale(Vector3(sx, 1, 1)), Vector3(0, y, 0))
-		_gather(module, module, at, sx < 0.0, float(f), slots, order)
+		_gather(module, module, at, sx < 0.0, float(f), parts[f][1] == "cornice", slots, order)
 		_collide(module, at, sx < 0.0, body)
 		module.free()
-		y += parts[f][1]
+		y += parts[f][2]
 
 	var im := ImporterMesh.new()
 	for slot in order:
@@ -71,8 +73,8 @@ static func build(spec: Dictionary) -> Node3D:
 
 
 ## Walks a module's nodes, appending every mesh surface to its slot, transformed into house space.
-static func _gather(n: Node, root: Node3D, at: Transform3D, flip: bool, floor_i: float, slots: Dictionary,
-		order: Array[String]) -> void:
+static func _gather(n: Node, root: Node3D, at: Transform3D, flip: bool, floor_i: float, is_cornice: bool,
+		slots: Dictionary, order: Array[String]) -> void:
 	if n is MeshInstance3D:
 		var mi: MeshInstance3D = n
 		var xf: Transform3D = at * _to_root(mi, root)
@@ -86,6 +88,8 @@ static func _gather(n: Node, root: Node3D, at: Transform3D, flip: bool, floor_i:
 				slots[slot] = {"mat": mat, "verts": PackedVector3Array(), "normals": PackedVector3Array(),
 					"uvs": PackedVector2Array(), "colors": PackedColorArray(), "index": PackedInt32Array()}
 				order.append(slot)
+			if is_cornice and slot == "cornice":
+				slots[slot].mat = mat   # the cornice module's own finish (painted metal or wood trim) wins
 			var s: Dictionary = slots[slot]
 			var a: Array = mi.mesh.surface_get_arrays(i)
 			var vs: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
@@ -107,7 +111,7 @@ static func _gather(n: Node, root: Node3D, at: Transform3D, flip: bool, floor_i:
 				s.index.append(base + (idx[k + 2] if flip else idx[k + 1]))
 				s.index.append(base + (idx[k + 1] if flip else idx[k + 2]))
 	for c in n.get_children():
-		_gather(c, root, at, flip, floor_i, slots, order)
+		_gather(c, root, at, flip, floor_i, is_cornice, slots, order)
 
 
 static func _to_root(n: Node3D, root: Node3D) -> Transform3D:
@@ -153,18 +157,19 @@ static func _restyled(mat: Material, slot: String, spec: Dictionary) -> Material
 		mat = mat.duplicate()
 		(mat as ShaderMaterial).set_shader_parameter("lit_by_hour", t.get("lit_by_hour"))
 		(mat as ShaderMaterial).set_shader_parameter("lit_window_share", t.get("lit_window_share"))
-	if mat == null or not spec.has(slot):
+	if mat == null or not (spec.has(slot) or spec.has(slot + "_tint")):
 		return mat
 	var d: Material = mat.duplicate()
-	var want: Variant = spec[slot]
+	var want: Variant = spec.get(slot)
+	var tint: Variant = want if want is Color else spec.get(slot + "_tint")
 	if d is ShaderMaterial:
-		if want is Color:
-			(d as ShaderMaterial).set_shader_parameter("tint", want)
+		if tint is Color:
+			(d as ShaderMaterial).set_shader_parameter("tint", tint)
 	elif d is StandardMaterial3D:
 		var m: StandardMaterial3D = d
-		if want is Color:
-			m.albedo_color = want
-		elif want is String and want != "":
+		if tint is Color:
+			m.albedo_color = tint
+		if want is String and want != "":
 			m.albedo_texture = load(TEX_DIR + "%s.png" % want)
 			var nm: String = normal_for(want)
 			m.normal_enabled = nm != ""

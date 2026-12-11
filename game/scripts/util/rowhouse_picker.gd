@@ -1,0 +1,137 @@
+class_name RowhousePicker
+extends RefCounted
+## Picks a facade-kit house for every front along a row, for HouseAssembler.build(), so no street
+## looks like the next: the district's wall recipe decides what a front is built of, the type follows
+## from that, a type never repeats within RowhouseVariety.min_type_gap houses, neighbours never share
+## a silhouette (type, ground, cornice, floors, areaway), and door, trim and cornice paint are each
+## picked apart from the neighbour's. Same seed, same row.
+
+const TUNING_PATH: String = "res://data/tuning/rowhouse_variety.tres"
+
+
+## recipes: one district wall recipe per front (WorldBuildTuning.district_wall_recipes entries).
+## floors: one floor count per front from the lot, or empty to walk them one up or down inside
+## floor_range (the district's WorldBuildTuning.default_floor_ranges; zero uses the variety tuning).
+static func pick_row(recipes: Array, floors: Array, rng_seed: int, floor_range: Vector2i = Vector2i.ZERO,
+		tuning: RowhouseVariety = null) -> Array[Dictionary]:
+	var t: RowhouseVariety = tuning if tuning else load(TUNING_PATH) as RowhouseVariety
+	var lo: int = floor_range.x if floor_range != Vector2i.ZERO else t.min_floors
+	var hi: int = floor_range.y if floor_range != Vector2i.ZERO else t.max_floors
+	var rng := RandomNumberGenerator.new()
+	rng.seed = rng_seed
+	var out: Array[Dictionary] = []
+	var fl: int = rng.randi_range(lo, hi)
+	for i in recipes.size():
+		var recipe: Dictionary = recipes[i]
+		if i < floors.size():
+			fl = int(floors[i])
+		elif i > 0:
+			fl = _walk_floor(rng, fl, lo, hi)
+		var spec: Dictionary = {}
+		# never the same silhouette next door, and the street-level floor differs too where it can
+		var fallback: Dictionary = {}
+		for attempt in 12:
+			spec = _pick_one(rng, t, recipe, fl, out)
+			if out.is_empty():
+				break
+			var prev: Dictionary = out[-1]
+			if _silhouette(spec) == _silhouette(prev):
+				continue
+			if fallback.is_empty():
+				fallback = spec
+			if spec.get("ground_type", spec["type"]) != prev.get("ground_type", prev["type"]):
+				break
+			spec = {}
+		if spec.is_empty():
+			spec = fallback if not fallback.is_empty() else _pick_one(rng, t, recipe, fl, out)
+		_paint(rng, t, spec, out[-1] if not out.is_empty() else {})
+		out.append(spec)
+	return out
+
+
+static func _walk_floor(rng: RandomNumberGenerator, prev: int, lo: int, hi: int) -> int:
+	if hi <= lo:
+		return lo
+	if prev <= lo:
+		return prev + 1
+	if prev >= hi:
+		return prev - 1
+	return prev + (1 if rng.randf() < 0.5 else -1)
+
+
+static func _pick_one(rng: RandomNumberGenerator, t: RowhouseVariety, recipe: Dictionary, fl: int,
+		row: Array[Dictionary]) -> Dictionary:
+	var body: String = recipe.get("body", "brick_red")
+	var allowed: Array = _types_for(t, body)
+	var recent: Array = []
+	for k in range(maxi(0, row.size() - t.min_type_gap), row.size()):
+		recent.append(row[k]["type"])
+	var fresh: Array = allowed.filter(func(x: String) -> bool: return not recent.has(x))
+	var v: String = _weighted(rng, t.type_weights, fresh if not fresh.is_empty() else allowed)
+	var spec: Dictionary = {"kit": "bld_mercer_rowhouse", "type": v, "floors": fl,
+		"mirrored": rng.randf() < t.mirror_chance}
+	var own: Array = t.type_textures.get(v, ["brick_red", "cast_stone"])
+	spec["body"] = own[0] if v == "b" else body   # a brownstone keeps its own stone
+	var base: String = recipe.get("base", "")
+	spec["stone"] = base if v != "b" and t.stone_bases.has(base) else own[1]
+	if t.alterable_types.has(v) and rng.randf() < t.altered_ground_chance:
+		spec["ground_type"] = "d"
+	if t.flat_types.has(v) and rng.randf() < t.cornice_swap_chance:
+		var others: Array = t.flat_types.filter(func(x: String) -> bool: return x != v)
+		spec["cornice_type"] = others[rng.randi_range(0, others.size() - 1)]
+	var ground: String = spec.get("ground_type", v)
+	spec["areaway"] = t.areaway_types.has(ground) and rng.randf() < t.areaway_chance
+	return spec
+
+
+static func _types_for(t: RowhouseVariety, body: String) -> Array:
+	var out: Array = []
+	var matched: bool = false
+	for prefix: String in t.body_types:
+		if prefix != "other" and body.begins_with(prefix):
+			out.append_array(t.body_types[prefix])
+			matched = true
+	if not matched:
+		out.append_array(t.body_types.get("other", ["d"]))
+	for prefix: String in t.brownstone_on:
+		if body.begins_with(prefix) and not out.has("b"):
+			out.append("b")
+	return out
+
+
+static func _weighted(rng: RandomNumberGenerator, weights: Dictionary, among: Array) -> String:
+	var total: float = 0.0
+	for v: String in among:
+		total += float(weights.get(v, 1.0))
+	var r: float = rng.randf() * total
+	for v: String in among:
+		r -= float(weights.get(v, 1.0))
+		if r < 0.0:
+			return v
+	return among[-1]
+
+
+## Door, trim and cornice paint, each different from the neighbour's, and the wall's own shade.
+static func _paint(rng: RandomNumberGenerator, t: RowhouseVariety, spec: Dictionary, prev: Dictionary) -> void:
+	spec["door"] = _apart(rng, t.door_paints, prev.get("door"))
+	spec["window"] = _apart(rng, t.trim_paints, prev.get("window"))
+	spec["cornice"] = _apart(rng, t.cornice_paints, prev.get("cornice"))
+	var s: float = 1.0 + rng.randf_range(-t.body_value_jitter, t.body_value_jitter)
+	spec["body_tint"] = Color(s, s, s)
+
+
+static func _apart(rng: RandomNumberGenerator, list: Array[Color], avoid: Variant) -> Color:
+	var c: Color = list[rng.randi_range(0, list.size() - 1)]
+	if avoid != null and c == avoid and list.size() > 1:
+		c = list[(list.find(c) + 1 + rng.randi_range(0, list.size() - 2)) % list.size()]
+	return c
+
+
+## What a passer-by sees as "the same house": paint aside.
+static func silhouette_key(spec: Dictionary) -> String:
+	return _silhouette(spec)
+
+
+static func _silhouette(spec: Dictionary) -> String:
+	return "%s/%s/%s/%d/%s" % [spec.get("ground_type", spec["type"]), spec["type"],
+		spec.get("cornice_type", spec["type"]), spec["floors"], spec.get("areaway", false)]
