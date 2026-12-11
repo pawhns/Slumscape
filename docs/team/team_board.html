@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Slumscape crew desk</title>
-<meta name="claude:search" content="A team status board for a game project, styled as the front page of a small-town newspaper. Each team member appears as a green pager LCD screen showing what they are doing now and next, with proposed ideas printed as classified ads and recent reports as a wire column. A filter row narrows every section to one member.">
+<meta name="claude:search" content="A team status board for a game project, styled as the front page of a small-town newspaper. Each team member appears as a green pager LCD screen showing what they are doing now and next, with proposed ideas printed as classified ads and recent reports as a wire column. A filter row narrows every section to one member. A photo desk shows each 3D model as a print that opens a gallery of its review rounds.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,600;6..72,800&family=UnifrakturCook:wght@700&family=VT323&display=swap" rel="stylesheet">
 <style>
@@ -64,6 +64,36 @@ h2{font:800 28px/1.1 Newsreader,serif;margin:0 0 4px}
 .empty{color:var(--soft);font-style:italic}
 .foot{border-top:1px solid var(--rule);font-size:14px;color:var(--soft)}
 @media(max-width:760px){.head,.lower{grid-template-columns:minmax(0,1fr)}.docks{height:110px}}
+/* Photo desk: the modeller's models as contact prints; a print opens the light table with every round */
+.lcd .go{display:block;width:100%;font:inherit;text-transform:inherit;text-align:start;background:var(--lcdink);color:var(--lcd);border:0;padding:8px 10px;min-height:44px;cursor:pointer}
+.lcd .go:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.desk{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,210px),1fr));gap:20px}
+.print{display:block;width:100%;text-align:start;font:inherit;color:inherit;background:var(--ad);border:1px solid var(--rule);padding:8px 8px 10px;cursor:pointer;box-shadow:3px 3px 0 var(--rule)}
+.print:hover,.print:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.print img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;background:#888}
+.print b{display:block;font:800 18px/1.2 Newsreader,serif;margin:8px 0 2px}
+.print span{display:block;font-size:14px;color:var(--soft)}
+.print .n{font:19px/1 VT323,monospace;text-transform:uppercase;color:var(--ink);margin-top:6px}
+.light{position:fixed;inset:0;z-index:10;background:#0d0e0f;color:#e4e2da;display:none;flex-direction:column;padding:12px max(3vw,12px) 16px;gap:10px}
+.light.open{display:flex}
+.light .bar{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.light h3{font:800 clamp(20px,3vw,28px)/1.1 Newsreader,serif;margin:0}
+.light h3 small{display:block;font:400 15px/1.3 Newsreader,serif;color:#a9a69c}
+.light button{font:22px/1 VT323,monospace;text-transform:uppercase;min-height:44px;min-width:44px;padding:8px 14px;background:#a3ad8c;color:#1b2416;border:3px solid #000;cursor:pointer;flex:none}
+.light button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.light button:disabled{opacity:.35;cursor:default}
+.reel{flex:1;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;min-height:0}
+.frame{flex:0 0 100%;scroll-snap-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;min-height:0;margin:0}
+.frame img{max-width:100%;max-height:calc(100% - 90px);object-fit:contain;border:2px solid #000;background:#666}
+.frame p{margin:0;max-width:70ch;text-align:center;font-size:16px}
+.frame time{font:20px/1 VT323,monospace;color:#a3ad8c;display:block;margin-bottom:4px}
+.strip{display:flex;gap:8px;justify-content:center;overflow-x:auto;padding:2px}
+.light .strip button{padding:0;border:3px solid #000;background:none;min-width:0}
+.strip img{display:block;width:72px;height:40px;object-fit:cover;opacity:.5}
+.light .strip button[aria-current=true]{border-color:#a3ad8c}
+.strip button[aria-current=true] img{opacity:1}
+@media (prefers-reduced-motion:no-preference){.reel{scroll-behavior:smooth}}
+@media(max-width:600px){.strip img{width:48px;height:27px}.light .bar button{padding:8px 10px}}
 @media(max-width:600px){.docks{height:64px}.deck{font-size:16px}.filters{flex-wrap:nowrap;overflow-x:auto;padding:0 6px 8px 0;scroll-snap-type:x mandatory}.filters button{flex:none;scroll-snap-align:start}.idx{gap:4px 16px}.dateline{text-align:start}}
 </style>
 </head>
@@ -74,7 +104,7 @@ h2{font:800 28px/1.1 Newsreader,serif;margin:0 0 4px}
     <div class="dateline" id="dateline">Crew desk edition</div>
   </div>
   <nav class="idx" aria-label="Sections">
-    <a href="#crew">Crew</a><a href="#classifieds">Classifieds: proposed ideas</a><a href="#wire">Wire: latest reports</a>
+    <a href="#crew">Crew</a><a href="#models">Photo desk: models</a><a href="#classifieds">Classifieds: proposed ideas</a><a href="#wire">Wire: latest reports</a>
   </nav>
   <div class="head">
     <div>
@@ -108,6 +138,12 @@ h2{font:800 28px/1.1 Newsreader,serif;margin:0 0 4px}
     <div class="crew" id="pagers"></div>
   </section>
 
+  <section class="band" id="models" aria-labelledby="models-h">
+    <h2 id="models-h">Photo desk</h2>
+    <p class="sub">Every model and how it got there. Click a print to step through its rounds. The modeller agent adds a print each review round; the ones below were built before it existed and are its starting record.</p>
+    <div class="desk" id="desk"></div>
+  </section>
+
   <div class="band lower">
     <section id="classifieds" aria-labelledby="ads-h">
       <h2 id="ads-h">Classifieds</h2>
@@ -123,8 +159,21 @@ h2{font:800 28px/1.1 Newsreader,serif;margin:0 0 4px}
 </main>
 
 <footer class="band foot">
-  The Lead updates this page after each task and each reviewer report. The three reviewers are read-only: they run checks and report back, and never edit or commit. Comment on the page to reach Claude.
+  The Lead updates this page after each task and each reviewer report. The three reviewers are read-only: they run checks and report back, and never edit or commit. The modeller builds one model per job and logs every review round. Comment on the page to reach Claude.
 </footer>
+
+<div class="light" id="light" role="dialog" aria-modal="true" aria-labelledby="light-h" tabindex="-1">
+  <div class="bar">
+    <h3 id="light-h"></h3>
+    <button type="button" id="light-x">Close</button>
+  </div>
+  <div class="reel" id="reel" tabindex="0" aria-label="Rounds"></div>
+  <div class="bar">
+    <button type="button" id="prev" aria-label="Previous round">&lt; Prev</button>
+    <div class="strip" id="strip"></div>
+    <button type="button" id="next" aria-label="Next round">Next &gt;</button>
+  </div>
+</div>
 
 <script>
 {
@@ -141,7 +190,46 @@ const CREW = [
   {id:"level", name:"Level critic", role:"Reviewer", busy:0, status:"Ready, not run yet",
    now:"Nothing", next:"Review the Mercer Flats starter blocks, when asked"},
   {id:"asset", name:"Asset reviewer", role:"Reviewer", busy:0, status:"Report filed",
-   now:"Reviewed all 11 Blender models: 8 OK, 3 notes", next:"Re-check after the trash can and re-exports"}
+   now:"Reviewed all 11 Blender models: 8 OK, 3 notes", next:"Re-check after the trash can and re-exports"},
+  {id:"modeller", name:"Modeller", role:"Builder, learns", busy:0, status:"Ready, Blender MCP needed",
+   now:"Lessons file seeded: 5 rules, 17 lessons", next:"Next model, when you name one", models:true}
+];
+const MODELS = [ // one print per model, rounds oldest first; img paths are this page's own files (docs/team/models/)
+  {id:"prop_pistol_a", name:"Pistol", kind:"Item, Glock 17 style", tris:648, state:"Approved, stored", rounds:[
+    {img:"models/prop_pistol_a/1.jpg", date:"2026-12-09", note:"Round 1: untextured, and a generic pistol rather than a real one. Rebuilt at a real Glock 17's size after this (lesson L-010)."},
+    {img:"models/prop_pistol_a/2.jpg", date:"2026-12-09", note:"Round 2: 64 px point-sampled textures, finger grooves, rail. The trigger guard stopped short of the grip (L-011)."},
+    {img:"models/prop_pistol_a/3.jpg", date:"2026-12-09", note:"Round 3: guard meets the grip, 0 floating parts, six views. Approved for storage."}]},
+  {id:"prop_baggie_a", name:"Baggie of Green", kind:"Item", tris:284, state:"Approved, stored", rounds:[
+    {img:"models/prop_baggie_a/1.jpg", date:"2026-12-09", note:"Round 1: untextured buds in a zip bag."},
+    {img:"models/prop_baggie_a/2.jpg", date:"2026-12-09", note:"Round 2: textured. Buds poked through the plastic, the sheets crossed and the glare was too bright (L-012, L-013)."},
+    {img:"models/prop_baggie_a/3.jpg", date:"2026-12-09", note:"Round 3: buds piled inside with 0 intersections, softer glare. Approved for storage."}]},
+  {id:"prop_dumpster_a", name:"Dumpster", kind:"Street prop", tris:470, state:"In the city", rounds:[
+    {img:"models/prop_dumpster_a/1.jpg", date:"2026-12-09", note:"Placed with solid black lids flush at 1.3 m. Still had splayed legs, a fork arm and a plaid gradient green (L-005, L-008)."},
+    {img:"models/prop_dumpster_a/2.jpg", date:"2026-12-09", note:"Rebuilt from your review: flat-bottomed box on skids, one flat green, lids the full width of the body (L-004)."}]},
+  {id:"prop_trashcan_a", name:"Trash can", kind:"Street prop", tris:332, state:"In the city", rounds:[
+    {img:"models/prop_trashcan_a/1.jpg", date:"2026-12-09", note:"First version, placed at corners and mid-block."},
+    {img:"models/prop_trashcan_a/2.jpg", date:"2026-12-09", note:"Rebuilt from your review: galvanized can with ribbed bands and a domed lid set askew (L-009)."}]},
+  {id:"prop_mailbox_a", name:"Mailbox", kind:"Street prop", tris:186, state:"In the city", rounds:[
+    {img:"models/prop_mailbox_a/1.jpg", date:"2026-12-09", note:"Rebuilt with a domed top, chute and legs. In game it was invisible from the front: decal faces wound backward and a stray 180 degree turn (L-001, L-002)."},
+    {img:"models/prop_mailbox_a/2.jpg", date:"2026-12-09", note:"Facing audit: decals flipped and the turn removed, so it reads from the street."}]},
+  {id:"prop_bench_a", name:"Bus bench", kind:"Street prop", tris:168, state:"In the city", rounds:[
+    {img:"models/prop_bench_a/1.jpg", date:"2026-12-09", note:"First saved shot, seat toward the camera."},
+    {img:"models/prop_bench_a/2.jpg", date:"2026-12-09", note:"Re-shot with the ad back (CASH HUSTLE) toward the camera."},
+    {img:"models/prop_bench_a/3.jpg", date:"2026-12-09", note:"Ad painted down to the 128 px/m texel cap."},
+    {img:"models/prop_bench_a/4.jpg", date:"2026-12-09", note:"Facing audit: a stray 180 degree turn removed, collider widened 2 cm (L-002, L-003)."}]},
+  {id:"prop_fence_chainlink_a", name:"Chain-link fence", kind:"Street prop", state:"In the city", rounds:[
+    {img:"models/prop_fence_chainlink_a/1.jpg", date:"2026-12-09", note:"Alpha-cut weave on posts and a rail."},
+    {img:"models/prop_fence_chainlink_a/2.jpg", date:"2026-12-09", note:"Weave painted down to the texel cap; wire no longer vanishes at distance."},
+    {img:"models/prop_fence_chainlink_a/3.jpg", date:"2026-12-09", note:"Re-shot with the other rebuilds."}]},
+  {id:"prop_pallet_stack_a", name:"Pallet stack", kind:"Route kit step", state:"In the city", rounds:[
+    {img:"models/prop_pallet_stack_a/1.jpg", date:"2026-12-09", note:"First model, replacing the whitebox: five pallet layers, flat deck at 0.8 m."},
+    {img:"models/prop_pallet_stack_a/2.jpg", date:"2026-12-09", note:"Mesh recentred: it sat 0.47 m off its own collider (L-003)."}]},
+  {id:"prop_hydrant_a", name:"Hydrant", kind:"Street prop", tris:640, state:"In the city", rounds:[
+    {img:"models/prop_hydrant_a/1.jpg", date:"2026-12-09", note:"Only this shot was kept in the repo. Its collider was later widened to cover the side nozzles (L-003)."}]},
+  {id:"prop_newsbox_a", name:"Newsbox", kind:"Street prop", tris:56, state:"In the city", rounds:[
+    {img:"models/prop_newsbox_a/1.jpg", date:"2026-12-09", note:"Carver Ledger cabinet on a pedestal. Only this shot was kept."}]},
+  {id:"prop_ac_unit_a", name:"Window AC unit", kind:"Route kit step", state:"In the city", rounds:[
+    {img:"models/prop_ac_unit_a/1.jpg", date:"2026-12-09", note:"First model, replacing the whitebox: grille facing out, flat top to climb on."}]}
 ];
 const IDEAS = [
   {by:"lead", title:"Rain city weather", state:"Built", body:"Rain in spells, rare clear days, smog haze lifting to golden, wet reflective streets. Built 2026-12-10. Sound and gameplay effects later."},
@@ -153,6 +241,7 @@ const IDEAS = [
   {by:"lead", title:"Old Harbor paving", state:"Proposed", body:"Cobbles or brick on some Old Harbor streets, so the old district reads older."}
 ];
 const REPORTS = [
+  {date:"2026-12-11", by:"modeller", text:"Joined the crew. Reads docs/modelling/lessons.md before every model and logs each review round to the scorecard. Seeded with 17 lessons from the street kit, pistol and baggie reviews. Photo desk added with every saved round."},
   {date:"2026-12-10", by:"asset", text:"All 11 Blender models checked. Trash can is 966 tris, over the 800 budget. Five props carry unused embedded textures. README has stale tris and collider numbers. Colliders, pivots and nearest filtering all fine."},
   {date:"2026-12-10", by:"lead", text:"Curbs: whole streets had gone red no-parking paint since the curb trace change; now short rare runs on a lighter concrete face. Glossy gutter water, low-res splashes, and a first calm sound pass: 77 synthesised placeholders. GUT 101/101."},
   {date:"2026-12-10", by:"lead", text:"Wet roads (patchy sheen, puddles, drop glints) and retro gutter streams running into storm drains. Found and fixed: drains had not drawn since the one-width curb change. GUT 99/99, checks pass, 1.3 ms a frame."},
@@ -200,6 +289,7 @@ function render() {
       <div class="row"><span class="k">Busy</span>${bars(c.busy)}</div>
       <div class="row"><span class="k">Now</span><span>${esc(c.now)}</span></div>
       <div class="row"><span class="k">Next</span><span class="cur">${esc(c.next)}</span></div>
+      ${c.models ? `<button type="button" class="go" data-desk>See its ${MODELS.length} models &gt;</button>` : ""}
     </article>`).join("");
   const ideas = IDEAS.filter(i => show(i.by));
   document.getElementById("ads").innerHTML = ideas.length ? ideas.map(i => `
@@ -212,6 +302,58 @@ function render() {
     : `<li class="empty">No reports from ${esc(nameOf(pick))} yet.</li>`;
 }
 render();
+const desk = document.getElementById("desk");
+const blurb = m => `${esc(m.kind)}${m.tris ? ", " + esc(m.tris) + " tris" : ""}. ${esc(m.state)}`;
+desk.innerHTML = MODELS.map((m, i) => { const last = m.rounds[m.rounds.length - 1]; return `
+  <button type="button" class="print" data-i="${i}">
+    <img src="${esc(last.img)}" alt="${esc(m.name)}, latest round" loading="lazy">
+    <b>${esc(m.name)}</b><span>${blurb(m)}</span>
+    <span class="n">${m.rounds.length} ${m.rounds.length === 1 ? "round" : "rounds"} &gt;</span>
+  </button>`; }).join("");
+document.getElementById("pagers").addEventListener("click", e => {
+  if (e.target.closest("[data-desk]")) document.getElementById("models").scrollIntoView({behavior:"smooth"});
+});
+
+const light = document.getElementById("light"), reel = document.getElementById("reel"), strip = document.getElementById("strip");
+const prev = document.getElementById("prev"), next = document.getElementById("next");
+let cur = null, at = 0, opener = null, settle = 0;
+function mark() {
+  prev.disabled = at === 0; next.disabled = at === cur.rounds.length - 1;
+  strip.querySelectorAll("button").forEach((b, i) => b.setAttribute("aria-current", String(i === at)));
+}
+function go(n, smooth) {
+  at = Math.max(0, Math.min(cur.rounds.length - 1, n));
+  reel.scrollTo({left: at * reel.clientWidth, behavior: smooth ? "smooth" : "auto"});
+  mark();
+}
+function openLight(i, from) {
+  cur = MODELS[i]; opener = from;
+  document.getElementById("light-h").innerHTML = `${esc(cur.name)}<small>${blurb(cur)}</small>`;
+  reel.innerHTML = cur.rounds.map((r, k) => `
+    <figure class="frame"><img src="${esc(r.img)}" alt="${esc(cur.name)}, round ${k + 1}">
+      <p><time>Round ${k + 1} of ${cur.rounds.length} · ${esc(r.date)}</time>${esc(r.note)}</p></figure>`).join("");
+  strip.innerHTML = cur.rounds.map((r, k) => `<button type="button" data-k="${k}" aria-label="Round ${k + 1}"><img src="${esc(r.img)}" alt=""></button>`).join("");
+  light.classList.add("open"); document.body.style.overflow = "hidden";
+  light.focus();
+  requestAnimationFrame(() => go(0, false)); // start at the first round so the progress reads forward
+}
+function closeLight() {
+  light.classList.remove("open"); document.body.style.overflow = "";
+  if (opener) opener.focus();
+}
+desk.addEventListener("click", e => { const b = e.target.closest(".print"); if (b) openLight(+b.dataset.i, b); });
+strip.addEventListener("click", e => { const b = e.target.closest("button"); if (b) go(+b.dataset.k, true); });
+prev.addEventListener("click", () => go(at - 1, true));
+next.addEventListener("click", () => go(at + 1, true));
+document.getElementById("light-x").addEventListener("click", closeLight);
+reel.addEventListener("scroll", () => { clearTimeout(settle); settle = setTimeout(() => {
+  const n = Math.round(reel.scrollLeft / Math.max(1, reel.clientWidth)); if (cur && n !== at) { at = n; mark(); } }, 80); });
+document.addEventListener("keydown", e => {
+  if (!light.classList.contains("open")) return;
+  if (e.key === "Escape") closeLight();
+  else if (e.key === "ArrowLeft") { e.preventDefault(); go(at - 1, true); }
+  else if (e.key === "ArrowRight") { e.preventDefault(); go(at + 1, true); }
+});
 }
 </script>
 </body>

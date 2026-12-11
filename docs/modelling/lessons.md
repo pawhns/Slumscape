@@ -1,0 +1,60 @@
+# Modelling lessons
+
+What the developer's reviews have taught us about building models for Slumscape. The `modeller` agent (`.claude/agents/modeller.md`) reads this whole file before every job and adds to it after every review round. Progress is tracked in `scorecard.csv` next to this file (`python tools/modelling/scorecard.py report`).
+
+How it works:
+- **Rules** are binding. A lesson moves up here once it has been seen on three assets, or when the developer says so.
+- **Log** holds every lesson, numbered, never deleted. Add the asset to "Seen on" instead of writing a duplicate. Mark a lesson `Retired` (with date and reason) when the developer overrides it.
+- Each lesson says what went wrong, why, and the check that catches it.
+
+The log was seeded on 2026-12-10 from the street kit reviews in `docs/PROGRESS.md` and from the pistol and baggie build (`assets/blender/items/`: the build script and the three review sheets), all from 2026-12-08 and 2026-12-09.
+
+## Rules
+
+R1. **Judge in Godot, not Blender.** Blender's viewport draws both sides of every face and hides gaps that the game shows. Every review shot and every "fixed" claim comes from the Godot render (`game/tools/prop_study.gd`). From L-001.
+
+R2. **Front is +Z in the mesh itself.** Never fix orientation with a rotation on the model node in the `.tscn`. Pivot at the lowest point, y = 0, centred on x and z. From L-002.
+
+R3. **Collider matches the mesh within 2 cm, y up.** Compare the mesh AABB with the collider AABB before export; no visible part sticks out and no collider is bigger than what you can see. Check the collider's axes (y is up in Godot). From L-003.
+
+R4. **Flat paint, not gradients.** One flat base colour, wear as clustered 2 to 4 px blotches at edges, rims and the bottom, grime as flat streaks. No sine or noise gradients, no scattered single white pixels. From L-005.
+
+R5. **Paint decals at the density cap from the start.** Text and labels are bold shapes at 128 px/m or coarser; fine print gets pixelated by `texel.py` and reads as mush. Re-measure `texel.json` whenever geometry or UVs change. From L-006, L-007.
+
+## Log
+
+**L-001** (2026-12-09, mailbox, dumpster) Blender's double-sided viewport hid two backward decal faces on the mailbox (invisible from the front in game) and a 4 cm green border around the dumpster lid. Check: review in Godot from six angles; run Recalculate Outside on solid meshes. Seen on: prop_mailbox_a, prop_dumpster_a. Promoted to R1.
+
+**L-002** (2026-12-09, mailbox, bench, hydrant) A stray 180 degree yaw on the model node in three `.tscn` files turned the fronts away from the road. Check: model node transform is identity; front faces +Z in Blender. Seen on: prop_mailbox_a, prop_bench_a, prop_hydrant_a. Promoted to R2.
+
+**L-003** (2026-12-09, hydrant, bench, fence, pallet stack) Colliders did not match meshes: hydrant nozzles stuck 10.5 cm out, bench and fence 3 cm, pallet mesh sat 0.47 m off its collider. Four props also had Z-up colliders. Players bumped into invisible boxes. Check: AABB compare, 2 cm tolerance, y up. Seen on: prop_hydrant_a, prop_bench_a, prop_fence_chainlink_a, prop_pallet_stack_a. Promoted to R3.
+
+**L-004** (2026-12-09, dumpster) A lid sized 1.72 x 1.26 inside a 1.8 x 1.3 rim left a visible strip of body colour, so the lid read as green. Check: parts that should sit flush share the outer footprint exactly. Seen on: prop_dumpster_a.
+
+**L-005** (2026-12-09, dumpster, hydrant, newsbox, bench) Textures read wrong: a multi-hue sine gradient read as plaid, and paint wear as scattered white single pixels read as noise. Check: look at the texture at 1:1 before baking; one base hue per part. Seen on: prop_dumpster_a, prop_hydrant_a, prop_newsbox_a, prop_bench_a. Promoted to R4.
+
+**L-006** (2026-12-09, dumpster) After a rebuild, `texel.json` still held the old density (122 px/m, real 177), so the cap never applied. Check: re-measure px/m from UVs after any geometry or UV change. Seen on: prop_dumpster_a. Part of R5.
+
+**L-007** (2026-12-09, newsbox, mailbox, dumpster, bench) Decals were painted far over the cap (newsbox masthead 581 px/m, mailbox label 323) and had to be pixelated after the fact. Check: work out the decal's px/m from its size in metres before painting. Seen on: prop_newsbox_a, prop_mailbox_a, prop_dumpster_a, prop_bench_a. Part of R5.
+
+**L-008** (2026-12-09, dumpster, newsbox, mailbox) Shapes that the real object does not have got flagged: splayed corner legs and a projecting fork arm on the dumpster, a slanted block newsbox, a mailbox without its domed top. Check: block out from a real reference photo and list its main parts before modelling; add nothing that the reference lacks. Seen on: prop_dumpster_a, prop_newsbox_a, prop_mailbox_a.
+
+**L-009** (2026-12-09, trashcan) Wear bands had to line up with geometry ribs, and which texture row maps to the top was not obvious. Check: paint a test stripe and render it before placing bands on a UV. Seen on: prop_trashcan_a.
+
+**L-010** (2026-12-09, pistol) Round 1 was a generic boxy pistol: straight grip, no finger grooves, rounded slide, a reference to no gun in particular. Round 2 rebuilt it to one real gun, a Glock 17 at its published size (202 x 139 x 30 mm): slab slide with a flat top and square nose, raked grip with finger grooves, squared guard front, accessory rail, mag floor plate, no branding. That version was kept. Check: before round 1, name the one real object you are copying and write its measured size in the plan. Seen on: prop_pistol_a. (The developer's round 1 notes are not in the repo; this is read from `assets/blender/items/items_review_1.png` and `_2.png` and the comments in `items_test.py`.)
+
+**L-011** (2026-12-09, pistol) In round 2 the trigger guard stopped short of the grip, a gap you could see from the side. Fixed in round 3. Check: `floating()` in `assets/blender/items/items_test.py` counts parts that touch nothing (BVH overlap with a 0.6 mm gap); run it, or a copy, on every multi-part model and report the count with the shots. Seen on: prop_pistol_a.
+
+**L-012** (2026-12-09, baggie) In round 2 the buds poked through the bag and were cut flat by its sheets, and the two bag sheets crossed each other. Round 3 squashed each bud vertex to sit inside the bag's depth with a little air, piled the buds, and joined the sheets only at the sealed seam. Check: count bud faces that cross the plastic with a BVH test (`items_test.py`, "no bud face may cross the plastic"); it must be 0 before review. Seen on: prop_baggie_a.
+
+**L-013** (2026-12-09, baggie) Glare streaks painted on clear plastic were too bright and wide and read as a high-res effect. Softened in round 3. Check: on transparent materials keep painted highlights faint and few; judge them over a mid-grey background. Seen on: prop_baggie_a.
+
+**L-014** (2026-12-09, pistol, baggie) Rounds 1 and 2 showed only three views. Round 3 added back, end-on and top views, which is where the bag's thickness and the muzzle get judged. Check: for small items the player holds or brings close, render six views (side, both three-quarters, back, end-on, top). Seen on: prop_pistol_a, prop_baggie_a.
+
+**L-015** (2026-12-09, pistol, baggie) What worked: the whole build is one script (`items_test.py`) that runs in its own temporary scene, leaves the open `.blend` alone, renders the review sheet and prints tris and QC counts as JSON. Each revision was a re-run, and three rounds fit in one day. Keep doing this. What to fix next time: the script hard-codes Windows paths, including a temp scratchpad for renders; take paths relative to the script and write sheets next to the source. Seen on: prop_pistol_a, prop_baggie_a.
+
+**L-016** (2026-12-09, pistol, baggie) Open gap: the items were approved from Blender renders only, with 64 px textures embedded in the glb (per-pixel grain plus blotches, closest filtering). They never went through `style_check.py` (its floor is 128 px), `texel.py` or a Godot render. When an item gets a mechanic and is placed, check it in Godot under R1 before calling it done. Seen on: prop_pistol_a, prop_baggie_a.
+
+**L-017** (2026-12-08, all street props) Known conflict, not a mistake: the bible's small prop texture is 64 px but `style_check.py` needs at least 128 px. Small props use 128 px painted at the density cap. Waiting on the developer to settle it in the bible.
+
+**L-018** (2026-12-11, newsbox, mailbox, AC unit) Round 1 of the pass 5 newsbox (108 tris) and mailbox (106 tris) and the pass 4 AC unit (12 tris) all used well under half their triangle budget, and the developer sent all three back for more detail; the mailbox also sat under the 200 tri floor of its class. The AC unit's grille, knobs and louvres were only painted on a flat face. Check: before blocking out, list every part the reference object has (seams, rims, hinges, handles, vents, feet, fixings) and aim the count at 60 to 90% of the class budget; a feature the player can climb on or walk past at 1 m is geometry, not paint. Seen on: prop_newsbox_a, prop_mailbox_a, prop_ac_unit_a. Confirmed 2026-12-11: round 2 at 202, 268 and 224 tris (67-90% of budget, geometry for every climbable part) was approved on the first look.

@@ -28,12 +28,12 @@ ground contact point.
 | `prop_hydrant_a` | 0.52 x 0.47 x 0.78 | 640 | `prop_hydrant_a.png` + `_decal.png` (caps), 128 px | `CylinderShape3D`, r 0.27 h 0.78 | Street furniture pass (set dressing); curb line, clear of the sidewalk path |
 | `prop_dumpster_a` | 1.8 x 1.27 x 1.3 | 96 | `prop_dumpster_a.png` + `_decal.png` (placard) + `_decal2.png` (lids), 256/128 px | `BoxShape3D`, 1.8 x 1.3 x 1.3 | Alleys and back lots; two flush, solid black lids at 1.3 m are a flat mantle (route kit: 0.5-1.6 m), not a propped-open hinge |
 | `prop_trashcan_a` | 0.6 x 0.6 x 0.9 | 774 | `prop_trashcan_a.png`, 128 px | `CylinderShape3D`, r 0.3 h 0.9 | Curb line and stoops, street furniture pass |
-| `prop_newsbox_a` | 0.45 x 0.44 x 1.0 | 52 | `prop_newsbox_a.png` + `_decal.png` (masthead, flat on top) + `_decal2.png` (window) | `BoxShape3D`, 0.45 x 0.44 x 1.0 | Sidewalk, The Carver Ledger box on a short pedestal with a coin mechanism and pull handle |
-| `prop_mailbox_a` | 0.47 x 0.54 x 1.25 | 186 | `prop_mailbox_a.png` + `_decal.png` (MAIL) + `_decal2.png` (collection-times placard) | `BoxShape3D`, 0.47 x 0.54 x 1.25 | Sidewalk, USPS-style collection box: domed top, pull-down chute, short legs |
+| `prop_newsbox_a` | 0.47 x 0.44 x 1.0 | 202 (LOD 60 / 32) | `prop_newsbox_a.png` + `_decal.png` (masthead, side name plates, coin plate) + `_decal2.png` (front page behind the window), 128 px at 128 px/m | `BoxShape3D`, 0.47 x 1.0 x 0.44, z +0.018 | Sidewalk. Pass 5 remake of a K-Jack style rack: sloped lid, framed pull-down door with hinge and U handle, recessed window, coin box and return, The Carver Ledger above the door and on both sides, square post, base plate with four anchor bolts |
+| `prop_mailbox_a` | 0.47 x 0.61 x 1.25 | 268 (LOD 170 / 30) | `prop_mailbox_a.png` + `_decal.png` (U.S. MAIL sides, MAIL chute) + `_decal2.png` (pickup plate), 128 px at 128 px/m | `BoxShape3D`, 0.47 x 1.25 x 0.61, z +0.018 | Sidewalk. Pass 5 remake of the 2003 USPS standard box: arched body between flanged front and back panels (the lip shows down both sides and over the arch), angle-iron legs with foot plates, pull-down chute and handle lip, access door with lock |
 | `prop_bench_a` | 1.42 x 0.58 x 0.98 | 168 | `prop_bench_a.png` + `_decal.png` (ad back) | `BoxShape3D`, 1.42 x 0.58 x 0.98 | Bus stops and street furniture pass; ad reads "CASH HUSTLE / PAYDAY ADVANCE" |
 | `prop_fence_chainlink_a` | 2.57 x 0.08 x 1.92 | 86 | `prop_fence_chainlink_a.png`, RGBA alpha-cut weave | `BoxShape3D`, 2.5 x 0.08 x 1.9 | Lot edges and cut-throughs, alpha-scissor mesh + opaque posts/rail |
 | `prop_pallet_stack_a` | 1.04 x 1.2 x 0.8 | 540 | `prop_pallet_stack_a.png`, 128 px, weathered grey-brown wood | `BoxShape3D`, 1.0 x 0.8 x 1.2 (matches `route_kit_tuning.pallet_stack_size`) | Back yards, climbing step aid: 5 stacked pallet layers (stringers + deck boards), top layer offset for visual interest, flat standable deck at 0.8 m |
-| `prop_ac_unit_a` | 0.7 x 0.5 x 0.6 | 12 | `prop_ac_unit_a.png` + `_decal.png` (front grille/knob plate), 128 px, beige sheet metal with rust streaks | `BoxShape3D`, 0.7 x 0.6 x 0.5 (matches `route_kit_tuning.ac_unit_size`) | Back yards against a wall, climbing step aid: through-wall AC box, front grille at +Z, flat top |
+| `prop_ac_unit_a` | 0.7 x 0.5 x 0.6 | 224 (LOD 34 / 14) | `prop_ac_unit_a.png` (beige steel) + `_decal.png` (condenser coil, rating sticker), 128 px at 128 px/m | `BoxShape3D`, 0.7 x 0.6 x 0.5 (matches `route_kit_tuning.ac_unit_size`) | Upper-floor window sills. Pass 5 remake as the outdoor half of a window unit, which is what the street sees: condenser coil recessed behind six guard bars, two columns of stamped louvres on each side, support rails and a drip spout underneath; top stays flat to stand on |
 
 **Texture size note:** `10_art_direction.md`'s small-prop budget calls for a 64 px texture, but
 `tools/texture_bake/style_check.py`'s `SIZE_PX` floor is 128 px (shared with every other baked
@@ -57,6 +57,25 @@ strip under the day and night `LightPreset`s (same rig pattern as `style_corner.
 `docs/screens/props/props_day.png` / `props_night.png`, then a per-prop close study at a 1.6 m
 eye height, ~2.5 m away, slight three-quarter angle, with every other prop hidden so the shot
 isolates the one being photographed: `docs/screens/props/<name>_day.png` / `_night.png`.
+
+## Pass 5: grime and LODs (2026-12-11)
+
+`assets/blender/props/props_pass5.py` rebuilds the newsbox, mailbox and AC unit, bakes grime and
+LODs onto the whole kit and exports it (run headless: `blender -b street_kit_pass4.blend --python
+props_pass5.py`, or `python props_pass5.py` with the `bpy` 5.1 wheel).
+
+- **Grime** is a per-corner colour attribute (`grime`, exported as COLOR_0): darker toward the
+  ground and into corners, from ray-cast occlusion against the prop itself and the ground plane.
+  Every prop material sets `vertex_color_use_as_albedo`. Strengths are constants at the top of the
+  script, written perceptually and converted to the linear multiplier Godot applies.
+- **LODs** are sibling meshes `<name>_lod1` / `_lod2` in the same glb, switched by
+  `visibility_range` in each scene: small props at 12 m and 30 m, the bench, dumpster and fence at
+  20 m. The remade three have hand-built LODs; the rest are decimated and were checked by eye in
+  `docs/screens/props/lods/` (`game/tools/prop_lod_sheet.gd`). The pallet stack has none (collapse
+  broke its boards apart), and the bench and dumpster stop at LOD1.
+- **Decals** for the remade three are laid out in `tools/texture_bake/prop_decal_layout.py` at
+  exactly 128 px/m and drawn texel by texel with `tools/texture_bake/pixel_font.py`, so their text
+  is never resampled.
 
 ## items/ — stored for later
 
