@@ -149,6 +149,9 @@ static func build(spec: Dictionary) -> Node3D:
 	house.set_meta("dressing", plan)
 	house.set_meta("top_y", top_y)   # where the cornice starts: the building mass behind is this tall
 	house.set_meta("ground_h", ground_h)
+	if spec.has("building_id"):   # HouseInteriorStreamer picks it up when it enters the tree
+		house.set_meta("building_id", String(spec["building_id"]))
+		house.add_to_group(HouseInteriorStreamer.GROUP, true)
 	house.set_meta("width", w * stretch)   # party wall to party wall: InteriorAssembler.build_house fills it
 	HouseDoor.hang(house, spec)   # the front door is a real Door, not part of the merged mesh
 	if spec.get("mass", true):    # the body behind: sides, roof, back (HouseMass)

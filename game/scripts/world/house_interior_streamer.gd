@@ -6,7 +6,10 @@ extends Node
 ## turns see-through with real blinds (HouseWindows.set_see_through); on unload the furniture and
 ## blind state go into the building record first. Beyond load range the glass draws its stand-in
 ## room, so nothing pops except the lamps.
-## Houses are registered by whoever places them (the world builder's chunks, or a study scene).
+## A house joins by itself when it enters the tree in group "rowhouse" with meta "building_id"
+## (HouseAssembler sets both when the spec has "building_id"; chunk scenes carry them), and leaves
+## when it exits, so chunk streaming needs no other hook. Its record is the sim's building record
+## (World.sim.buildings) when the sim knows it, else one kept here. register() is for study scenes.
 
 signal interior_loaded(house: Node3D)
 signal interior_unloaded(house: Node3D)
@@ -18,13 +21,20 @@ const WORLD_TUNING: String = "res://data/tuning/world_build.tres"
 @export var camera: Camera3D ## when set, an opening must be in its view to bring a house in
 @export var lamps_follow_clock: bool = true ## off: every floor lamp stays on (review shots)
 
+const GROUP: StringName = &"rowhouse"
+
 var _houses: Array[Dictionary] = [] ## {house, id, record, d}
+var _local_records: Dictionary = {} ## building id -> BuildingRecord, for houses the sim doesn't know
 var _timer: float = 0.0
 var _lit_share: float = 0.35
 var _lit_by_hour: PackedFloat32Array = []
 
 
 func _ready() -> void:
+	get_tree().node_added.connect(_on_node_added)
+	get_tree().node_removed.connect(_on_node_removed)
+	for n: Node in get_tree().get_nodes_in_group(GROUP):
+		_on_node_added(n)
 	var wt: Resource = load(WORLD_TUNING)
 	if wt:
 		_lit_share = float(wt.get("lit_window_share"))
@@ -32,7 +42,45 @@ func _ready() -> void:
 
 
 func register(house: Node3D, house_id: StringName, record: BuildingRecord) -> void:
+	if is_registered(house):
+		return
 	_houses.append({"house": house, "id": house_id, "record": record, "d": INF})
+
+
+func is_registered(house: Node3D) -> bool:
+	return _houses.any(func(e: Dictionary) -> bool: return e.house == house)
+
+
+## The building record for an id: the sim's when it has one, else kept here for the session.
+func record_for(building_id: StringName) -> BuildingRecord:
+	var world: Node = get_tree().root.get_node_or_null("World")
+	if world and world.get("sim") and (world.sim.buildings as Dictionary).has(building_id):
+		return world.sim.buildings[building_id]
+	if not _local_records.has(building_id):
+		var r := BuildingRecord.new()
+		r.id = building_id
+		_local_records[building_id] = r
+	return _local_records[building_id]
+
+
+func _on_node_added(n: Node) -> void:
+	if n is Node3D and n.is_in_group(GROUP) and n.has_meta("building_id"):
+		var id := StringName(n.get_meta("building_id"))
+		register(n, id, record_for(id))
+
+
+## Leaving the tree (its chunk streamed out): keep its state in the record and forget it. Nodes are
+## not freed here, the tree is busy removing them.
+func _on_node_removed(n: Node) -> void:
+	if not (n is Node3D and n.is_in_group(GROUP)):
+		return
+	for i: int in _houses.size():
+		if _houses[i].house == n:
+			if is_loaded(n):
+				InteriorAssembler.save_house(_houses[i].id, n, _houses[i].record)
+				HouseWindows.keep_blinds(n, _houses[i].record)
+			_houses.remove_at(i)
+			return
 
 
 ## Takes the house's interior out (state kept) and stops watching it. Call before freeing a house.

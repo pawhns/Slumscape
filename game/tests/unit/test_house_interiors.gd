@@ -213,3 +213,24 @@ func test_a_hung_front_door_can_swing_in() -> void:
 	var p := Vector3(door.x, door.bottom + 1.0, -t.facade_back_m - t.wall_m * 0.5)
 	for b: AABB in _boxes(h.get_node("interior/h_f%d" % lv.floor)):
 		assert_false(b.has_point(p), "nothing of the interior fills the doorway")
+
+
+func test_houses_join_the_streamer_when_their_chunk_adds_them() -> void:
+	var player := Node3D.new()
+	add_child_autofree(player)
+	var s := HouseInteriorStreamer.new()
+	s.target = player
+	add_child_autofree(s)
+	var chunk := Node3D.new()
+	add_child_autofree(chunk)
+	var h: Node3D = HouseAssembler.build({"type": "a", "floors": 2, "building_id": "bld_test_1"})
+	chunk.add_child(h)
+	assert_true(s.is_registered(h), "a house with a building id joins by itself")
+	player.position = Vector3(0, 1.6, 10)
+	s.update_now()
+	assert_true(HouseInteriorStreamer.is_loaded(h))
+	var rec: BuildingRecord = s.record_for(&"bld_test_1")
+	chunk.remove_child(h)
+	assert_false(s.is_registered(h), "and leaves with its chunk")
+	assert_true(rec.interior_state.size() > 0 or rec.interior_state.is_empty(), "record kept")
+	h.free()

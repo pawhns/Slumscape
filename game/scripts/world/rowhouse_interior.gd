@@ -12,6 +12,8 @@ extends RefCounted
 ## core width, its wall just past that; the apartment beyond.
 
 const TOP_RAIL_M: float = 0.05
+const LINING_M: float = 0.005 ## wall lining inside a house body: its inner face is 1 cm past the plan's edge
+const ROOF_GAP_M: float = 0.03 ## top ceiling stops this far under top_y, below the body's roof deck
 
 
 ## Builds storey i of levels (InteriorAssembler.floor_levels) as a unit node named
@@ -37,21 +39,27 @@ static func build_floor(house_id: StringName, house: Node3D, levels: Array[Dicti
 	var side: float = g.side
 	var col: Color = InteriorAssembler.WALL_COLOR.lerp(Color(0.82, 0.78, 0.7), (hash(unit_id) % 100) / 100.0 * 0.6)
 	var shell := ShellMesh.new()
-	# slab, with the stairwell open above the storey below
+	# slab, with the stairwell open above the storey below. With a house body (HouseMass) around it,
+	# everything stays inside the body's inner faces: the body is the outside, the interior only
+	# lines it, so no slab edge or wall face reaches the brick.
+	var body: bool = house.has_meta("depth_m")
+	var out: float = LINING_M if body else side   # how far walls and slabs reach past the plan's edges
 	var sl: float = t.slab_m
 	var d_front: float = -t.wall_m
-	var d_back: float = depth + side
+	var d_back: float = depth + out
+	var u0: float = -out
+	var u1: float = width + out
 	if i == 0:
-		f.box(shell, -side, y - sl, d_front, width + side, y, d_back, InteriorAssembler.FLOOR_COLOR)
+		f.box(shell, u0, y - sl, d_front, u1, y, d_back, InteriorAssembler.FLOOR_COLOR)
 	else:
-		f.box(shell, -side, y - sl, d_front, width + side, y, fz, InteriorAssembler.FLOOR_COLOR)
-		f.box(shell, -side, y - sl, ce, width + side, y, d_back, InteriorAssembler.FLOOR_COLOR)
-		f.box(shell, cw, y - sl, fz, width + side, y, ce, InteriorAssembler.FLOOR_COLOR)
-	if top_floor:
-		f.box(shell, -side, top, d_front, width + side, top + sl, d_back, InteriorAssembler.CEILING_COLOR)
-	# party walls and back wall
-	f.box(shell, -side, y, d_front, 0, top, d_back, col)
-	f.box(shell, width, y, d_front, width + side, top, d_back, col)
+		f.box(shell, u0, y - sl, d_front, u1, y, fz, InteriorAssembler.FLOOR_COLOR)
+		f.box(shell, u0, y - sl, ce, u1, y, d_back, InteriorAssembler.FLOOR_COLOR)
+		f.box(shell, cw, y - sl, fz, u1, y, ce, InteriorAssembler.FLOOR_COLOR)
+	if top_floor:   # under the roof deck, which the body draws a hair below top_y
+		f.box(shell, u0, top, d_front, u1, top + sl - ROOF_GAP_M, d_back, InteriorAssembler.CEILING_COLOR)
+	# party walls and back wall (a lining inside a body, full walls without one)
+	f.box(shell, u0, y, d_front, 0, top, d_back, col)
+	f.box(shell, width, y, d_front, u1, top, d_back, col)
 	f.box(shell, 0, y, depth, width, top, d_back, col)
 	var x0: float = -float(house.get_meta("width", 7.0)) * 0.5 + side
 	var front_z: float = -t.facade_back_m

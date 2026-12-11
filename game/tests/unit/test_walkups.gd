@@ -136,3 +136,24 @@ func test_carver_arms_has_a_lobby_stairs_and_flats_off_the_landings() -> void:
 	assert_eq(locked.size(), 8, "eight flats, each with its own door off a landing")
 	for id: String in ["carver_1a", "carver_2a", "carver_4b"]:
 		assert_not_null(c.get_node_or_null(id), "%s has its rooms" % id)
+
+
+func test_interior_stays_inside_the_house_body() -> void:
+	var t: HouseInteriorTuning = _t()
+	var mt: Resource = load(HouseMass.TUNING_PATH)
+	for spec: Dictionary in SPECS:
+		var s2: Dictionary = spec.duplicate()
+		s2["side_left"] = "exposed"
+		s2["side_right"] = "exposed"
+		var h: Node3D = HouseAssembler.build(s2)
+		add_child_autofree(h)
+		var root: Node3D = InteriorAssembler.build_house(&"h", h, BuildingRecord.new(), t)
+		var hx: float = float(h.get_meta("width")) * 0.5 - float(mt.get("wall_m"))
+		var back: float = -float(h.get_meta("depth_m")) + float(mt.get("wall_m"))
+		var roof: float = float(h.get_meta("top_y"))
+		var inside := AABB(Vector3(-hx, -5.0, back), Vector3(hx * 2.0, roof + 5.0, -back))
+		for b: AABB in _solids(root).boxes:
+			if not inside.grow(0.001).encloses(b):
+				fail_test("%s: interior box %s pokes out of the body %s" % [spec, b, inside])
+				return
+	pass_test("every interior box inside the body")
