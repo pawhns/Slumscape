@@ -467,6 +467,7 @@ Claude builds most 3D assets directly in Blender on the developer's PC, through 
 3. Claude models it in Blender through the MCP, takes screenshots from the front, three-quarter and player-eye height, and shows them.
 4. The developer gives notes. Claude revises until approved, three rounds at most before the piece is flagged as a hero piece.
 5. Claude unwraps the UVs, bakes the texture, makes the LODs, and exports glTF 2.0 to `assets/models/<category>/`.
+   Before export the mesh goes through `assets/blender/topology.py` (`clean`: weld, drop hidden duplicate faces, split T-junctions, triangulate), and after it `tools/modelling/mesh_audit.py` must report no slivers, cracks (`tjunc`), slits (`gap`) or flickering faces (`zfight`) a player could see (developer, 2026-12-11: no strange gaps or topology). Procedural meshes are checked the same way through `game/tools/mesh_dump.gd`.
 6. Claude places it in the Godot test scene under day and night presets and screenshots it in the final look before calling it done.
 
 **Setup (once, on the desktop):** install Blender 4.x, install the `blender-mcp` add-on and its MCP server, add the server to Claude Code, open Blender and start the add-on's connection, then check that Claude Code can list the scene. MPFB2 goes into the same Blender install.

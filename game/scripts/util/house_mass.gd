@@ -36,6 +36,12 @@ static func build(house: Node3D, body: StaticBody3D, spec: Dictionary, w: float,
 	var par: float = top_y + t.parapet_m
 	var win_id: float = 0.0
 	var anchors: Array = []
+	# the rear wall's window and door heights, so the side walls split on them too and the corners
+	# share vertices (the sides' lot-line heights are added before the rear is built)
+	for f in floor_y.size():
+		var fy: float = float(floor_y[f])
+		m.shared_vs.append_array([fy + t.rear_sill_m, fy + t.rear_sill_m + t.rear_window_m.y])
+	m.shared_vs.append(t.back_door_m.y)
 	for side: int in [-1, 1]:
 		var kind: String = spec.get("side_left" if side < 0 else "side_right", "exposed")
 		win_id = _side(m, t, rng, side, kind, hx, depth, top_y, par, cornice_top, floor_y, brick, win_id, anchors)
@@ -50,6 +56,7 @@ static func build(house: Node3D, body: StaticBody3D, spec: Dictionary, w: float,
 	var runs: Array = MassDetail.rear(m, t, rng, hx, depth, par, top_y, rear, brick, avoid)
 	if want_fe and not fe_bay.is_empty():
 		FireEscape.build(m, house, body, float(fe_bay.x), hx, depth, par, t.coping_h_m, t.rear_sill_m, anchors)
+	_rear_windows(m, t, rear, (house.get_meta("fire_escape") as Dictionary).window_keys if house.has_meta("fire_escape") else [])
 	for side: int in [-1, 1]:
 		runs += MassDetail.side(m, t, rng, side, spec.get("side_left" if side < 0 else "side_right", "exposed"), hx, depth, par, top_y, brick)
 	RoofHatch.build(m, house, body, spec, hx, depth, top_y, t.wall_m)   # the deck, with a hatch if asked
@@ -59,7 +66,8 @@ static func build(house: Node3D, body: StaticBody3D, spec: Dictionary, w: float,
 		var x0: float = side * hx - side * t.wall_m
 		m.box(Vector3(minf(x0, side * hx) - c, par, -depth - c), Vector3(maxf(x0, side * hx) + c, par + t.coping_h_m, 0.0),
 			CELL.coping)
-	m.box(Vector3(-hx, par, -depth - c), Vector3(hx, par + t.coping_h_m, -depth + t.wall_m + c), CELL.coping)
+	# the rear run stops where the side runs begin, so the corners are one stone, not two overlapping
+	m.box(Vector3(-hx + t.wall_m + c, par, -depth - c), Vector3(hx - t.wall_m - c, par + t.coping_h_m, -depth + t.wall_m + c), CELL.coping)
 	var mi := MeshInstance3D.new()
 	mi.name = "mass"
 	mi.mesh = m.commit(_material(), [CELL.glass])
@@ -91,6 +99,7 @@ static func _side(m: MassMesh, t: HouseMassTuning, rng: RandomNumberGenerator, s
 			var r := Rect2(z - t.lot_window_m.x * 0.5, fy + t.rear_sill_m, t.lot_window_m.x, t.lot_window_m.y)
 			holes.append(r)
 			lots.append([r, f])
+			m.shared_vs.append_array([r.position.y, r.end.y])
 	m.wall(Vector3(x, 0, 0), u, Vector3.UP, n, 0.0, depth, 0.0, par, brick, holes, 1.0, par)
 	# the return: brick up to the cornice's top for the first 0.45 m, behind its end console, so the
 	# side's silhouette steps up to meet the front instead of stopping under it
@@ -104,12 +113,12 @@ static func _side(m: MassMesh, t: HouseMassTuning, rng: RandomNumberGenerator, s
 		_window(m, t, Vector3(x, 0, 0), u, n, lf[0], wid)
 		anchors.append(_anchor(Vector3(x, 0, 0), u, n, lf[0], t.reveal_m, int(lf[1]), "side%+d:%d" % [side, anchors.size()], "window", wid))
 	# parging on every side: patches of cement where the brick was repointed or a flue was closed
-	for k in rng.randi_range(t.parging_patches.x, t.parging_patches.y):
+	for k in rng.randi_range(t.parging_patches.x, t.parging_patches.y):   # each a skim thicker, never coplanar
 		var pw: float = rng.randf_range(0.8, 3.2)
 		var ph: float = rng.randf_range(0.6, 2.6)
 		var pz: float = rng.randf_range(0.3, maxf(depth - pw - 0.3, 0.4))
 		var py: float = rng.randf_range(0.0, maxf(top_y - ph, 0.1))
-		m.rect(Vector3(x, 0, 0), u, Vector3.UP, n, pz, pz + pw, py, py + ph, CELL.parging, 1.0, 0.0, 0.004)
+		m.rect(Vector3(x, 0, 0), u, Vector3.UP, n, pz, pz + pw, py, py + ph, CELL.parging, 1.0, 0.0, 0.004 + k * 0.0015)
 	if kind == "exposed" and rng.randf() < t.ghost_chance:
 		_ghost(m, rng, x, n, u, depth, top_y)
 	return wid
@@ -128,7 +137,7 @@ static func _ghost(m: MassMesh, rng: RandomNumberGenerator, x: float, n: Vector3
 			var pw: float = rng.randf_range(1.5, (z1 - z0) * 0.5)
 			var pz: float = rng.randf_range(z0, z1 - pw)
 			var top: float = minf(fy + rng.randf_range(1.6, 2.9), gh)
-			m.rect(o, u, Vector3.UP, n, pz, pz + pw, fy + 0.1, top, CELL.parging, 0.95, 0.0, 0.006)
+			m.rect(o, u, Vector3.UP, n, pz, pz + pw, fy + 0.1, top, CELL.parging, 0.95, 0.0, 0.011 + (fy / 3.1 * 2.0 + k) * 0.0015)
 		fy += 3.1
 	# No tar lines for its floors, roof or stair: drawn on the brick they read as the house's own
 	# floors and stair poking through the wall (developer, 2026-12-11), so only the plaster stays.
@@ -157,24 +166,38 @@ static func _rear(m: MassMesh, t: HouseMassTuning, rng: RandomNumberGenerator, h
 				holes.append(d)
 				door = d
 				anchors.append(_anchor(o, u, n, d, 0.08, 0, "rear:door", "door", 0.0))
-				_door(m, t, o, u, n, d)
 				continue
 			var r := Rect2(cu - t.rear_window_m.x * 0.5, fy + t.rear_sill_m, t.rear_window_m.x, t.rear_window_m.y)
 			holes.append(r)
 			wins.append(r)
 			floors.append(f)
 	m.wall(o, u, Vector3.UP, n, -hx, hx, 0.0, par, brick, holes, 1.0, par)
+	if door.size.x > 0.0:
+		_door(m, t, o, u, n, door)
 	# rear parapet's inner face
 	m.rect(Vector3(0, 0, -depth + t.wall_m), Vector3.RIGHT, Vector3.UP, Vector3.BACK, -hx + t.wall_m, hx - t.wall_m, top_y, par, brick, 0.85, par)
+	var wids: Array = []
 	for i in wins.size():
 		wid += 1.0
-		_window(m, t, o, u, n, wins[i], wid)
+		wids.append(wid)
 		anchors.append(_anchor(o, u, n, wins[i], t.reveal_m, int(floors[i]), "rear:%d" % i, "window", wid))
-	return {"wins": wins, "door": door, "count": count}
+	# the windows themselves are drawn by _rear_windows once it is known which open onto a fire escape
+	return {"wins": wins, "door": door, "count": count, "wids": wids, "o": o, "u": u, "n": n,
+		"grid_u": m.last_us.duplicate(), "grid_v": m.last_vs.duplicate()}
+
+
+## Draws the rear windows. Those in open_keys (a fire escape's) get no lower pane or meeting rail:
+## the interior hangs a working SashWindow there, whose sash and rail move.
+static func _rear_windows(m: MassMesh, t: HouseMassTuning, rear: Dictionary, open_keys: Array) -> void:
+	m.last_us = rear.grid_u
+	m.last_vs = rear.grid_v
+	for i in (rear.wins as Array).size():
+		_window(m, t, rear.o, rear.u, rear.n, rear.wins[i], float(rear.wids[i]), open_keys.has("rear:%d" % i))
 
 
 ## A window in a wall: reveals, glass set back, a frame and meeting rail, a stone sill.
-static func _window(m: MassMesh, t: HouseMassTuning, o: Vector3, u: Vector3, n: Vector3, r: Rect2, wid: float) -> void:
+static func _window(m: MassMesh, t: HouseMassTuning, o: Vector3, u: Vector3, n: Vector3, r: Rect2, wid: float,
+		working_sash: bool = false) -> void:
 	var v := Vector3.UP
 	var d: float = t.reveal_m
 	var a: float = r.position.x
@@ -182,25 +205,29 @@ static func _window(m: MassMesh, t: HouseMassTuning, o: Vector3, u: Vector3, n: 
 	var y0: float = r.position.y
 	var y1: float = r.end.y
 	var back: Vector3 = o - n * d
-	m.rect(back, u, v, n, a, b, y0, y1, CELL.glass, 1.0, wid)
+	# the frame: four bars and a meeting rail with real depth, standing off the glass; the glass is
+	# two panes filling exactly the space between them, so every edge meets an edge
 	var f: float = 0.06
-	m.rect(back, u, v, n, a, a + f, y0, y1, CELL.trim, 1.0, 0.0, 0.01)
-	m.rect(back, u, v, n, b - f, b, y0, y1, CELL.trim, 1.0, 0.0, 0.01)
-	m.rect(back, u, v, n, a, b, y1 - f, y1, CELL.trim, 1.0, 0.0, 0.01)
-	m.rect(back, u, v, n, a, b, y0, y0 + f, CELL.trim, 1.0, 0.0, 0.01)
 	var mid: float = (y0 + y1) * 0.5
-	m.rect(back, u, v, n, a, b, mid - 0.025, mid + 0.025, CELL.trim, 1.0, 0.0, 0.015)
-	_reveals(m, o, u, n, a, b, y0, y1, d)
-	# sill: a coping-stone slab standing proud under the opening
-	m.rect(o, u, v, n, a - 0.05, b + 0.05, y0 - 0.06, y0, CELL.lintel, 0.9, 0.0, 0.05)
-	m.rect(o + v * y0 + n * 0.05, u, -n, v, a - 0.05, b + 0.05, 0.0, 0.05 + d, CELL.lintel)
+	if not working_sash:
+		m.rect(back, u, v, n, a + f, b - f, y0 + f, mid - 0.025, CELL.glass, 1.0, wid)
+	m.rect(back, u, v, n, a + f, b - f, mid + 0.025, y1 - f, CELL.glass, 1.0, wid)
+	m.slab(back, u, v, n, a, a + f, y0, y1, 0.0, 0.04, CELL.trim)
+	m.slab(back, u, v, n, b - f, b, y0, y1, 0.0, 0.04, CELL.trim)
+	m.slab(back, u, v, n, a + f, b - f, y1 - f, y1, 0.0, 0.04, CELL.trim)
+	m.slab(back, u, v, n, a + f, b - f, y0, y0 + f, 0.0, 0.04, CELL.trim)
+	if not working_sash:   # the meeting rail belongs to the lower sash
+		m.slab(back, u, v, n, a + f, b - f, mid - 0.025, mid + 0.025, 0.0, 0.03, CELL.trim)
+	_reveals(m, o, u, n, a, b, y0, y1, d, false)   # the sill's top is the opening's floor
+	# sill: a stone block from the frame out past the face, its top the opening's floor
+	m.slab(o, u, v, n, a - 0.05, b + 0.05, y0 - 0.06, y0, -d, 0.05, CELL.lintel, 0.9)
 
 
 static func _door(m: MassMesh, t: HouseMassTuning, o: Vector3, u: Vector3, n: Vector3, r: Rect2) -> void:
 	var back: Vector3 = o - n * 0.08
-	m.rect(back, u, Vector3.UP, n, r.position.x, r.end.x, 0.0, r.end.y, CELL.back_door)
+	m.rect_cut(back, u, Vector3.UP, n, r.position.x, r.end.x, 0.0, r.end.y, CELL.back_door, 1.0, m.last_us, m.last_vs)
 	_reveals(m, o, u, n, r.position.x, r.end.x, 0.0, r.end.y, 0.08)
-	m.rect(o, u, Vector3.UP, n, r.position.x - 0.1, r.end.x + 0.1, r.end.y, r.end.y + 0.12, CELL.flashing, 0.9, 0.0, 0.03)
+	m.slab(o, u, Vector3.UP, n, r.position.x - 0.1, r.end.x + 0.1, r.end.y, r.end.y + 0.12, 0.0, 0.03, CELL.flashing, 0.9)
 
 
 ## An opening in the body, in the shape of the front's anchors (HouseAssembler._house_anchor): o the
@@ -213,12 +240,18 @@ static func _anchor(o: Vector3, u: Vector3, n: Vector3, r: Rect2, depth: float, 
 
 
 ## The four faces inside an opening, darker than the wall.
-static func _reveals(m: MassMesh, o: Vector3, u: Vector3, n: Vector3, a: float, b: float, y0: float, y1: float, d: float) -> void:
+## Their edges on the wall face are split on the wall's own grid lines (MassMesh.last_us / last_vs:
+## call after the wall), so they share the brick's corners and no hairline crack opens at a distance.
+static func _reveals(m: MassMesh, o: Vector3, u: Vector3, n: Vector3, a: float, b: float, y0: float, y1: float, d: float,
+		bottom: bool = true) -> void:
 	var v := Vector3.UP
-	m.rect(o + u * a, -n, v, u, 0.0, d, y0, y1, CELL.parging, 0.7)
-	m.rect(o + u * b, n, v, -u, -d, 0.0, y0, y1, CELL.parging, 0.7)
-	m.rect(o + v * y1, u, -n, -v, a, b, 0.0, d, CELL.parging, 0.55)
-	m.rect(o + v * y0, u, n, v, a, b, -d, 0.0, CELL.parging, 0.8)
+	var cu: Array = m.last_us
+	var cv: Array = m.last_vs
+	m.rect_cut(o + u * a, -n, v, u, 0.0, d, y0, y1, CELL.parging, 0.7, [], cv)
+	m.rect_cut(o + u * b, n, v, -u, -d, 0.0, y0, y1, CELL.parging, 0.7, [], cv)
+	m.rect_cut(o + v * y1, u, -n, -v, a, b, 0.0, d, CELL.parging, 0.55, cu, [])
+	if bottom:
+		m.rect_cut(o + v * y0, u, n, v, a, b, -d, 0.0, CELL.parging, 0.8, cu, [])
 
 
 ## Side and rear wall colliders. The rear wall is solid except at the windows that open onto a fire

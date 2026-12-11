@@ -31,10 +31,21 @@ static func rear(m: MassMesh, t: HouseMassTuning, rng: RandomNumberGenerator, hx
 		var x0: float = -d.end.x - 0.25
 		var x1: float = -d.position.x + 0.25
 		var y: float = d.end.y + 0.25
-		m.rect(Vector3(0, y, z), Vector3.RIGHT, Vector3(0, -0.35, -0.9).normalized(), Vector3(0, 0.9, -0.35).normalized(),
-			x0, x1, 0.0, 0.96, CELL.sheet_metal)
-		m.rect(Vector3(0, y - 0.01, z), Vector3.LEFT, Vector3(0, -0.35, -0.9).normalized(), Vector3(0, -0.9, 0.35).normalized(),
-			-x1, -x0, 0.0, 0.96, CELL.sheet_metal, 0.6)
+		# a closed sheet: top, underside, the turned-down front edge and both ends
+		var run: Vector3 = Vector3(0, -0.35, -0.9).normalized() * 0.96
+		var up_n: Vector3 = Vector3(0, 0.9, -0.35).normalized()
+		var th: float = 0.025
+		var b0 := Vector3(x0, y, z)
+		var b1 := Vector3(x1, y, z)
+		var f0: Vector3 = b0 + run
+		var f1: Vector3 = b1 + run
+		var dn := Vector3(0, -th, 0)
+		m.quad(b0, b1, f1, f0, up_n, CELL.sheet_metal)
+		m.quad(b0 + dn, f0 + dn, f1 + dn, b1 + dn, -up_n, CELL.sheet_metal, 0.6)
+		m.quad(f0, f1, f1 + dn * 2.0, f0 + dn * 2.0, Vector3(0, -0.2, -1).normalized(), CELL.sheet_metal, 0.8)
+		m.quad(f0 + dn * 2.0, f1 + dn * 2.0, f1 + dn, f0 + dn, Vector3(0, 0.3, 1).normalized(), CELL.sheet_metal, 0.5)
+		m.quad(b0, f0, f0 + dn, b0 + dn, Vector3.LEFT, CELL.sheet_metal, 0.8)
+		m.quad(b1, b1 + dn, f1 + dn, f1, Vector3.RIGHT, CELL.sheet_metal, 0.8)
 		for bx: float in [x0 + 0.1, x1 - 0.1]:
 			m.pipe(Vector3(bx, y - 0.55, z), Vector3(bx, y - 0.32, z - 0.85), 0.018, CELL.iron, false)
 	# drainage, soil stack and gas: see PipeKit; pipes hang tight to the brick

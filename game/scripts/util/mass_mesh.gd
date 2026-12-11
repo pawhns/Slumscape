@@ -9,6 +9,13 @@ var normals := PackedVector3Array()
 var uvs := PackedVector2Array()
 var uv2s := PackedVector2Array()
 var colors := PackedColorArray()
+## The last wall()'s grid lines (its own and its holes' edges), so what fills a hole can split its
+## edges on the same lines and share the wall's corners (no T-junction cracks round a window).
+var last_us: Array[float] = []
+var last_vs: Array[float] = []
+## Heights every wall() splits at as well as its own: the walls that meet at a building's corners
+## then share their corner vertices.
+var shared_vs: Array[float] = []
 
 
 ## A rectangle on a plane: origin o, axes u (along) and v (up the face), outward normal n, from
@@ -40,11 +47,16 @@ func wall(o: Vector3, u: Vector3, v: Vector3, n: Vector3, u0: float, u1: float, 
 		cell: int, holes: Array = [], shade: float = 1.0, top: float = 0.0) -> void:
 	var us: Array[float] = [u0, u1]
 	var vs: Array[float] = [v0, v1]
+	for c: float in shared_vs:
+		if c > v0 + 0.001 and c < v1 - 0.001:
+			vs.append(c)
 	for h: Rect2 in holes:
 		us.append_array([h.position.x, h.end.x])
 		vs.append_array([h.position.y, h.end.y])
-	us.sort()
-	vs.sort()
+	us = _unique(us)
+	vs = _unique(vs)
+	last_us = us
+	last_vs = vs
 	for i in us.size() - 1:
 		for j in vs.size() - 1:
 			if us[i + 1] - us[i] < 0.001 or vs[j + 1] - vs[j] < 0.001:
@@ -86,7 +98,8 @@ func pipe(a: Vector3, b: Vector3, r: float, cell: int, cap: bool = true, shade: 
 ## (a mitred elbow, like a sheet-metal gooseneck) and the ring frame is carried along the path so
 ## it never twists. radii gives each point its own radius (hubs, collars, increasers). UV runs
 ## round the tube and along it in metres. cap closes the last end.
-func tube(points: Array, radii: Array, cell: int, cap: bool = false, shade: float = 1.0, sides: int = 8) -> void:
+func tube(points: Array, radii: Array, cell: int, cap: bool = false, shade: float = 1.0, sides: int = 8,
+		inward: bool = false) -> void:
 	var n_pts: int = points.size()
 	var dirs: Array[Vector3] = []
 	for i in n_pts - 1:
@@ -108,7 +121,7 @@ func tube(points: Array, radii: Array, cell: int, cap: bool = false, shade: floa
 		for k in sides + 1:
 			var ang: float = TAU * k / sides
 			var d: Vector3 = e1 * cos(ang) + e2 * sin(ang)
-			ring.append([points[i] + _mitre(d, t_in, t_out) * float(radii[i]), d, ang * float(radii[i])])
+			ring.append([points[i] + _mitre(d, t_in, t_out) * float(radii[i]), -d if inward else d, ang * float(radii[i])])
 		rings.append([ring, along])
 	for i in n_pts - 1:
 		var r0: Array = rings[i][0]
@@ -128,6 +141,69 @@ func tube(points: Array, radii: Array, cell: int, cap: bool = false, shade: floa
 		var ax: Vector3 = dirs[n_pts - 2]
 		for k in sides:
 			_tri(c, last[k][0], last[k + 1][0], ax, cell, shade)
+
+
+## A flat ring (or a disc, r0 = 0) at c facing along n: closes a collar, strap or hub so it never
+## shows hollow, and seals an open pipe end with a dark disc.
+func ring_cap(c: Vector3, n: Vector3, r0: float, r1: float, cell: int, shade: float = 1.0, sides: int = 8) -> void:
+	var e1: Vector3 = n.cross(Vector3.FORWARD if absf(n.dot(Vector3.FORWARD)) < 0.9 else Vector3.RIGHT).normalized()
+	var e2: Vector3 = n.cross(e1).normalized()
+	for k in sides:
+		var a0: float = TAU * k / sides
+		var a1: float = TAU * (k + 1) / sides
+		var d0: Vector3 = e1 * cos(a0) + e2 * sin(a0)
+		var d1: Vector3 = e1 * cos(a1) + e2 * sin(a1)
+		if r0 <= 0.0:
+			_tri(c, c + d0 * r1, c + d1 * r1, n, cell, shade)
+		else:
+			_tri4(c + d0 * r0, c + d1 * r0, c + d1 * r1, c + d0 * r1, n, Vector2.ZERO, Vector2(0.05, 0.05), cell, shade)
+
+
+static func _unique(a: Array[float]) -> Array[float]:
+	a.sort()
+	var out: Array[float] = []
+	for x: float in a:
+		if out.is_empty() or x - out.back() > 0.001:
+			out.append(x)
+	return out
+
+
+## rect() split along u at every cut in cuts_u and along v at every cut in cuts_v that falls inside.
+func rect_cut(o: Vector3, u: Vector3, v: Vector3, n: Vector3, u0: float, u1: float, v0: float, v1: float,
+		cell: int, shade: float, cuts_u: Array, cuts_v: Array) -> void:
+	var us: Array[float] = [u0]
+	for c: float in cuts_u:
+		if c > minf(u0, u1) + 0.001 and c < maxf(u0, u1) - 0.001:
+			us.append(c)
+	us.append(u1)
+	us = _unique(us)
+	var vs: Array[float] = [v0]
+	for c: float in cuts_v:
+		if c > minf(v0, v1) + 0.001 and c < maxf(v0, v1) - 0.001:
+			vs.append(c)
+	vs.append(v1)
+	vs = _unique(vs)
+	for i in us.size() - 1:
+		for j in vs.size() - 1:
+			rect(o, u, v, n, us[i], us[i + 1], vs[j], vs[j + 1], cell, shade)
+
+
+## A slab standing off a wall: the rectangle (u0..u1, v0..v1) on the plane o, u, v (normal n) as a
+## closed block from lift0 to lift1 off the face: front and four edges, so a frame or flashing has
+## thickness instead of being a card floating in front of the wall.
+func slab(o: Vector3, u: Vector3, v: Vector3, n: Vector3, u0: float, u1: float, v0: float, v1: float,
+		lift0: float, lift1: float, cell: int, shade: float = 1.0) -> void:
+	rect(o, u, v, n, u0, u1, v0, v1, cell, shade, 0.0, lift1)
+	var b: Vector3 = o + n * lift0
+	rect(b + v * v1, u, n, v, u0, u1, 0.0, lift1 - lift0, cell, shade)
+	rect(b + v * v0, u, n, -v, u0, u1, 0.0, lift1 - lift0, cell, shade * 0.6)
+	rect(b + u * u0, n, v, -u, 0.0, lift1 - lift0, v0, v1, cell, shade * 0.85)
+	rect(b + u * u1, n, v, u, 0.0, lift1 - lift0, v0, v1, cell, shade * 0.85)
+
+
+## A quad from four corners facing n (any orientation).
+func quad(p0: Vector3, p1: Vector3, p2: Vector3, p3: Vector3, n: Vector3, cell: int, shade: float = 1.0) -> void:
+	_tri4(p0, p1, p2, p3, n, Vector2.ZERO, Vector2(p0.distance_to(p1), p1.distance_to(p2)), cell, shade)
 
 
 ## Where a ring direction d lands on the mitre plane of a corner from t_in to t_out, as an offset

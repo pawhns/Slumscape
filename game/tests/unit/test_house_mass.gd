@@ -150,7 +150,8 @@ func test_rear_and_side_openings_are_exported_with_their_own_glass() -> void:
 				assert_almost_eq(o.y, 0.0, 0.001)
 		assert_eq(keys.size(), anchors.size(), "keys are unique")
 		assert_eq(doors, 1, "one back door")
-		assert_eq(glass.size(), (anchors.size() - 1) * 6, "one glass quad per window anchor")
+		var sashes: int = (h.get_meta("fire_escape") as Dictionary).window_keys.size() if h.has_meta("fire_escape") else 0
+		assert_eq(glass.size(), (anchors.size() - 1) * 12 - sashes * 6, "two panes per window, one where a working sash goes")
 
 
 func test_roof_hatch_cuts_the_deck_and_hangs_a_lid() -> void:
@@ -230,3 +231,27 @@ func test_rear_collider_is_open_only_at_fire_escape_windows() -> void:
 		else:
 			assert_true(blocked.call(p), "%s stays solid" % a.key)
 	assert_eq(opened, keys.size())
+
+
+## The interior's SashWindow brings the lower sash and meeting rail at fire escape windows.
+func test_fire_escape_windows_leave_the_lower_sash_to_the_interior() -> void:
+	var h: Node3D = _house({"type": "a", "floors": 4, "width": 8.5, "dress_seed": 3, "fire_escape": true})
+	var keys: Array = (h.get_meta("fire_escape") as Dictionary).window_keys
+	var glass: PackedVector3Array = (h.get_node("mass") as MeshInstance3D).mesh.surface_get_arrays(1)[Mesh.ARRAY_VERTEX]
+	for a: Dictionary in h.get_meta("mass_anchors"):
+		if a.level != "rear" or a.kind != "window":
+			continue
+		var o: Vector3 = a.o
+		var low: int = 0
+		var high: int = 0
+		for p: Vector3 in glass:
+			if absf(p.x - o.x) < float(a.w) * 0.5 + 0.01 and p.y >= o.y - 0.01 and p.y <= o.y + float(a.h) + 0.01:
+				if p.y < o.y + float(a.h) * 0.5 - 0.01:
+					low += 1
+				elif p.y > o.y + float(a.h) * 0.5 + 0.01:
+					high += 1
+		assert_gt(high, 0, "%s keeps its upper pane" % a.key)
+		if keys.has(a.key):
+			assert_eq(low, 0, "%s has no lower pane of its own" % a.key)
+		else:
+			assert_gt(low, 0, "%s keeps its lower pane" % a.key)

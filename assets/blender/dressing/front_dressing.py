@@ -32,6 +32,8 @@ from mathutils import Vector
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.normpath(os.path.join(HERE, '..', '..', '..'))
 sys.path.insert(0, os.path.join(ROOT, 'tools', 'texture_bake'))
+sys.path.insert(0, os.path.join(ROOT, 'assets', 'blender'))
+import topology  # noqa: E402
 from author_dressing import REGIONS  # noqa: E402  (atlas regions, px)
 
 EXPORT_DIR = os.path.join(ROOT, 'game', 'assets', 'models', 'dressing')
@@ -132,6 +134,7 @@ class Piece:
 
     def mesh(self):
         me = bpy.data.meshes.new(self.name + '_mesh')
+        self.topology = topology.clean(self.bm, weld=0.0001)   # fine weld: cards are thin   # no T-junction cracks, hidden duplicates or slivers
         self.bm.to_mesh(me)
         self.bm.free()
         me.materials.append(bpy.data.materials.get(self.material) or bpy.data.materials.new(self.material))
