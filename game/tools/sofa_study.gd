@@ -1,14 +1,17 @@
 extends SceneTree
-## Review shots for a furniture glb loaded straight from disk (no import): furn_sofa_a round 1.
+## Review shots for a furniture glb loaded straight from disk (no import): furn_sofa_a rounds 1 and 2.
 ## Floor, the wall it stands against, the orange 1.8 m stand-in (lessons L-023), print post on.
 ## Shoots front, three-quarter, player eye (1.6 m, 2.5 m off), side, back (wall hidden), top,
 ## 10 m and 20 m at the game's 75 degree FOV, and a household tint lineup, by day and night.
+## Round 2 adds a close-up at 1 m (75 degree FOV) where the weave has to show.
 ##   godot -s res://tools/sofa_study.gd -- --glb=/abs/furn_sofa_a.glb --out=/abs/dir/
 ## Tint: the 'fabric' surface gets a material copy whose albedo_color is the household colour
-## (multiplies the neutral fabric); the 'wood' surface is left alone.
+## (multiplies the neutral fabric); the 'wood' surface is left alone. The fabric copy is set the way the
+## game's materials are: nearest filtering with mipmaps (Rendering rules) and vertex colour on (the piping).
 
 const TINTS: Array[Color] = [Color(1, 1, 1), Color(0.3, 0.4, 0.45), Color(0.55, 0.3, 0.22), Color(0.62, 0.55, 0.38)]
 var _glb: String = ""
+var _logged: bool = false
 var _out: String = "res://../docs/screens/furniture/"
 
 
@@ -66,8 +69,15 @@ func _tint(sofa: Node3D, c: Color) -> void:
 		for s in mi.mesh.get_surface_count():
 			var m: Material = mi.mesh.surface_get_material(s)
 			if m != null and m.resource_name == "fabric":
-				var t: BaseMaterial3D = (m as BaseMaterial3D).duplicate()
+				var b: BaseMaterial3D = m as BaseMaterial3D
+				if not _logged:
+					_logged = true
+					print("glb fabric: texture ", b.albedo_texture != null, ", filter ", b.texture_filter,
+						", vertex colour ", b.vertex_color_use_as_albedo)
+				var t: BaseMaterial3D = b.duplicate()
 				t.albedo_color = t.albedo_color * c
+				t.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST_WITH_MIPMAPS
+				t.vertex_color_use_as_albedo = true
 				mi.set_surface_override_material(s, t)
 
 
@@ -123,6 +133,8 @@ func _run() -> void:
 	await _shot(rig, cam, "front", Vector3(0, 0.9, 3.2), c, 45.0, both)
 	var a: float = deg_to_rad(35.0)
 	await _shot(rig, cam, "three_quarter", Vector3(3.0 * sin(a), 1.1, 3.0 * cos(a)), c, 45.0, both)
+	var close_at := Vector3(0.0, 0.45, -0.12)
+	await _shot(rig, cam, "closeup_1m", close_at + Vector3(0.35, 0.75, 0.6).normalized() * 1.0, close_at, 75.0, both)
 	await _shot(rig, cam, "player_eye", Vector3(2.5 * sin(deg_to_rad(20.0)), 1.6, 2.5 * cos(deg_to_rad(20.0))), c, 75.0, both)
 	wall.visible = false
 	await _shot(rig, cam, "side", Vector3(-3.4, 0.6, 0.0), c, 40.0, ["day"])
