@@ -5,6 +5,7 @@ cells; each cell tiles on its own across 1 m (64 px/m, as the fronts) through ho
     0 common brick, red      1 common brick, sooty     2 parging (cement render)  3 tar
     4 coping stone           5 roof tar paper          6 rear window glass        7 window trim paint
     8 back door steel        9 galvanised flashing    10 common brick, buff      11 painted-out brick
+   12 cast-iron pipe paint  13 painted sheet metal   14 lintel stone            15 grey conduit
 
 Common brick on party and rear walls is laid in common bond: stretchers 0.25 m long in 62 mm
 courses, a header course (half-length bricks) every eighth course, so it reads as a cheaper wall
@@ -22,7 +23,7 @@ from author_base import jitter, _wrap_noise
 
 C = 64
 NAMES = ['brick_red', 'brick_sooty', 'parging', 'tar', 'coping', 'roof_paper', 'glass', 'trim',
-         'back_door', 'flashing', 'brick_buff', 'brick_painted']
+         'back_door', 'flashing', 'brick_buff', 'brick_painted', 'iron', 'sheet_metal', 'lintel', 'conduit']
 CELL = {n: i for i, n in enumerate(NAMES)}   # house_mass.gd reads the indices
 
 
@@ -127,11 +128,50 @@ def painted_brick(rng):
     return rgb
 
 
+def iron(rng):
+    """Black-painted cast iron (soil stacks, leaders): flat paint, rust blooming through in runs."""
+    yy, xx = _grid()
+    rgb = np.tile(np.array([48, 48, 50], float), (C, C, 1)) + jitter(rng, (C, C, 1), 3)
+    rust = (_wrap_noise(rng, C, 8) > 0.66) & (xx % 5 < 3)
+    rgb[rust] = (112, 72, 48)
+    rgb[yy % 32 == 0] = (34, 34, 36)                                               # hub joints
+    return rgb
+
+
+def sheet_metal(rng):
+    """Painted sheet metal for canopies: drab green, standing seams, paint gone at the edges."""
+    yy, xx = _grid()
+    rgb = np.tile(np.array([92, 112, 96], float), (C, C, 1)) + jitter(rng, (C, C, 1), 3)
+    rgb[xx % 16 == 0] = (120, 140, 124)
+    rgb[xx % 16 == 1] = (70, 86, 74)
+    bare = (_wrap_noise(rng, C, 10) > 0.75)
+    rgb[bare] = (150, 150, 146)
+    return rgb
+
+
+def lintel(rng):
+    """Brownstone lintel and sill stone, a little darker than the coping."""
+    yy, xx = _grid()
+    rgb = np.tile(np.array([122, 92, 74], float), (C, C, 1)) + jitter(rng, (C, C, 1), 4)
+    spall = _wrap_noise(rng, C, 10) > 0.74
+    rgb[spall] = (146, 112, 90)
+    rgb[xx % 32 == 0] = (98, 74, 60)
+    return rgb
+
+
+def conduit(rng):
+    yy, xx = _grid()
+    rgb = np.tile(np.array([140, 142, 140], float), (C, C, 1)) + jitter(rng, (C, C, 1), 3)
+    rgb[xx % 8 == 0] = (160, 162, 160)
+    return rgb
+
+
 def atlas(rng):
     img = np.full((256, 256, 3), 128.0)
     cells = [common_brick(rng, (150, 74, 56), (120, 112, 100)), common_brick(rng, (92, 58, 48), (82, 76, 70), 8),
              parging(rng), tar(rng), coping(rng), roof_paper(rng), glass(rng), trim(rng), back_door(rng),
-             flashing(rng), common_brick(rng, (196, 168, 112), (150, 140, 120)), painted_brick(rng)]
+             flashing(rng), common_brick(rng, (196, 168, 112), (150, 140, 120)), painted_brick(rng),
+             iron(rng), sheet_metal(rng), lintel(rng), conduit(rng)]
     for i, c in enumerate(cells):
         x, y = (i % 4) * C, (i // 4) * C
         img[y:y + C, x:x + C] = c
