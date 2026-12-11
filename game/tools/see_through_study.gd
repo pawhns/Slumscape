@@ -99,12 +99,33 @@ func _run() -> void:
 	await _shot(rig, "angle", ["day", "night"])
 	# from inside the parlor, looking out through the blinds
 	var a0: float = floors.values()[0]
-	cam.position = Vector3(-1.5, a0 + 1.65, -4.5)
-	cam.look_at(Vector3(0.5, a0 + 1.6, 0))
+	cam.position = Vector3(1.0, a0 + 1.65, -3.6)
+	cam.look_at(Vector3(1.6, a0 + 1.6, 0))
 	await _shot(rig, "inside", ["day", "night"])
 	# top floor, looking back at the front wall: no sky through the bricks
 	var a2: float = floors.values()[-1]
 	cam.position = Vector3(1.8, a2 + 1.65, -6.5)
 	cam.look_at(Vector3(-0.5, a2 + 1.4, 0))
 	await _shot(rig, "inside_top", ["day"])
+	# the stair hall and the flats (this house's door is on the left: plan u runs +x from the
+	# party wall, d runs back from the front wall)
+	var g: Dictionary = RowhouseInterior.geometry(h, InteriorAssembler.floor_levels(h, load(InteriorAssembler.TUNING_PATH)), load(InteriorAssembler.TUNING_PATH))
+	var f = g.frame
+	var fl: Array = floors.values()
+	cam.fov = 70.0
+	cam.position = f.p(1.0, fl[0] + 1.65, 0.6)
+	cam.look_at(f.p(1.2, fl[0] + 1.9, g.ce))
+	await _shot(rig, "hall_entry", ["day"])
+	cam.position = f.p(1.6, fl[1] + 1.65, g.fz - 1.0)
+	cam.look_at(f.p(0.8, fl[1] + 0.6, g.ce - 0.5))
+	await _shot(rig, "stair_landing", ["day"])
+	cam.position = f.p(0.5, fl[0] + 1.65 + 0.8, g.fz + 1.2)
+	cam.look_at(f.p(1.6, fl[1] + 1.0, g.fz - 0.5))
+	await _shot(rig, "stair_up", ["day"])
+	cam.position = f.p(g.width - 0.5, fl[1] + 1.65, 0.6)
+	cam.look_at(f.p(2.8, fl[1] + 1.3, g.depth - 0.5))
+	await _shot(rig, "flat_through", ["day"])
+	cam.position = f.p(g.width - 0.6, fl[1] + 1.65, g.depth - 0.4)
+	cam.look_at(f.p(1.0, fl[1] + 1.2, g.fz))
+	await _shot(rig, "flat_back", ["day"])
 	quit()

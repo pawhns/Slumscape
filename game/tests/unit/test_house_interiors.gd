@@ -95,19 +95,19 @@ func test_front_wall_is_open_exactly_at_the_windows() -> void:
 	pass_test("front walls match the openings")
 
 
-func test_rooms_stay_inside_the_house_and_off_the_windows() -> void:
+func test_rooms_stay_inside_the_house() -> void:
 	var t: HouseInteriorTuning = _tuning()
 	for spec: Dictionary in SPECS:
 		var h: Node3D = _house(spec)
 		var root: Node3D = InteriorAssembler.build_house(&"h", h, BuildingRecord.new(), t)
 		var half: float = float(h.get_meta("width")) * 0.5 - InteriorAssembler.side_wall(h, t)
-		var front: float = -t.facade_back_m - t.wall_m - t.front_clear_m
+		var front: float = -t.facade_back_m - t.wall_m
 		var back: float = -float(h.get_meta("depth_m", t.facade_back_m + t.wall_m + t.depth_m))
 		for unit: Node in root.get_children():
 			for body: Node3D in (unit.get_node("rooms") as Node3D).get_children():
 				var p: Vector3 = h.to_local(body.global_position)
 				assert_between(p.x, -half, half, "%s inside the party walls" % body.name)
-				assert_between(p.z, back, front + 0.001, "%s between the back wall and the window clearance" % body.name)
+				assert_between(p.z, back, front, "%s between the front and back walls" % body.name)
 
 
 func test_furniture_comes_back_after_streaming_out() -> void:

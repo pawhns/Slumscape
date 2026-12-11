@@ -1,0 +1,137 @@
+class_name RowhouseInterior
+extends RefCounted
+## One storey of a row house converted to walk-up flats, the way New York brownstones were cut up:
+## a stair hall along the party wall on the front door's side, a switchback stair up through every
+## floor (WalkupKit), and one floor-through apartment per storey (ApartmentPlanner) entered from the
+## stair landing. Over the ground floor's entry hall each upper storey gets a small "hall bedroom"
+## at the street windows, entered from the living room, as in the real conversions. The bedroom
+## runs the full width behind the stair.
+##
+## Plan space (WalkupKit.Frame): u from the inner face of the door-side party wall across the
+## house, d from the back face of the interior's front wall toward the back. Stair hall u 0 to
+## core width, its wall just past that; the apartment beyond.
+
+const TOP_RAIL_M: float = 0.05
+
+
+## Builds storey i of levels (InteriorAssembler.floor_levels) as a unit node named
+## "<house_id>_f<floor>": "shell" (walls, slabs, stairs, fixed furniture: one mesh), "rooms"
+## (movable furniture), door hinges and a lamp. Everything in house space.
+static func build_floor(house_id: StringName, house: Node3D, levels: Array[Dictionary], i: int, t: HouseInteriorTuning) -> Node3D:
+	var lv: Dictionary = levels[i]
+	var top_floor: bool = i == levels.size() - 1
+	var unit_id := StringName("%s_f%d" % [house_id, lv.floor])
+	var unit := Node3D.new()
+	unit.name = String(unit_id)
+	var g: Dictionary = geometry(house, levels, t)
+	var f: WalkupKit.Frame = g.frame
+	var y: float = lv.y
+	var top: float = lv.ceil
+	var cw: float = WalkupKit.core_width(t)
+	var pw: float = t.partition_m
+	var fz: float = g.fz
+	var ls: float = fz - t.floor_landing_m
+	var ce: float = g.ce
+	var width: float = g.width
+	var depth: float = g.depth
+	var side: float = g.side
+	var col: Color = InteriorAssembler.WALL_COLOR.lerp(Color(0.82, 0.78, 0.7), (hash(unit_id) % 100) / 100.0 * 0.6)
+	var shell := ShellMesh.new()
+	# slab, with the stairwell open above the storey below
+	var sl: float = t.slab_m
+	var d_front: float = -t.wall_m
+	var d_back: float = depth + side
+	if i == 0:
+		f.box(shell, -side, y - sl, d_front, width + side, y, d_back, InteriorAssembler.FLOOR_COLOR)
+	else:
+		f.box(shell, -side, y - sl, d_front, width + side, y, fz, InteriorAssembler.FLOOR_COLOR)
+		f.box(shell, -side, y - sl, ce, width + side, y, d_back, InteriorAssembler.FLOOR_COLOR)
+		f.box(shell, cw, y - sl, fz, width + side, y, ce, InteriorAssembler.FLOOR_COLOR)
+	if top_floor:
+		f.box(shell, -side, top, d_front, width + side, top + sl, d_back, InteriorAssembler.CEILING_COLOR)
+	# party walls and back wall
+	f.box(shell, -side, y, d_front, 0, top, d_back, col)
+	f.box(shell, width, y, d_front, width + side, top, d_back, col)
+	f.box(shell, 0, y, depth, width, top, d_back, col)
+	var x0: float = -float(house.get_meta("width", 7.0)) * 0.5 + side
+	var front_z: float = -t.facade_back_m
+	InteriorAssembler.front_wall(shell, lv.holes, x0, x0 + width, y, top, front_z - t.wall_m * 0.5, t.wall_m, col)
+	if not house.has_node("front_door"):
+		for hole: Dictionary in lv.holes:
+			if hole.door:   # the facade's leaf is one-sided: a house with no hung leaf gets a shut one's back
+				var dh: float = minf(hole.top, top) - hole.bottom
+				shell.add(Vector3(hole.w, dh, InteriorAssembler.DOOR_BACK_M), Vector3(hole.x, hole.bottom + dh * 0.5, front_z - t.wall_m * 0.5), InteriorAssembler.DOOR_COLOR)
+	# the stair hall: divider between the flights, back wall, flights, the hall's wall with the
+	# apartment's front door on the landing
+	f.box(shell, t.lane_m, y, fz, t.lane_m + t.divider_m, top, fz + (g.m - 1) * t.tread_m, t.hall_color)
+	WalkupKit.wall(shell, unit, f, Vector2(0, ce + pw * 0.5), Vector2(cw, ce + pw * 0.5), y, top, [], t.hall_color, t)
+	if not top_floor:
+		var storey: float = levels[i + 1].y - y
+		WalkupKit.flights(shell, f, y, storey, g.m, fz, t, i == 0)
+	else:   # nothing climbs from the top floor: a rail across the open outer lane
+		f.box(shell, 0, y, fz, t.lane_m, y + t.rail_h_m, fz + TOP_RAIL_M, t.stair_color)
+	var entry_d: float = (ls + fz) * 0.5
+	var hall_doors: Array = [{"at": entry_d, "w": t.entry_door_w_m, "leaf": true}]
+	var rooms: Array = []
+	if i > 0:   # the hall bedroom over the entry, its door into the living room
+		hall_doors.append({"at": ls * 0.5, "w": t.door_w_m, "leaf": true})
+		WalkupKit.wall(shell, unit, f, Vector2(0, ls), Vector2(cw, ls), y, top, [], t.hall_color, t)
+		rooms.append({"key": "hall_room", "template": &"bedroom", "rect": Rect2(0, 0, cw, ls - pw * 0.5)})
+	var hall_wall: Dictionary = {"a": Vector2(cw + pw * 0.5, 0), "b": Vector2(cw + pw * 0.5, ce), "doors": hall_doors}
+	WalkupKit.wall(shell, unit, f, hall_wall.a, hall_wall.b, y, top, hall_doors, t.hall_color, t, entry_d)
+	# the apartment
+	var off: float = cw + pw
+	var plan: Dictionary = WalkupKit.shift_plan(ApartmentPlanner.railroad(width - off, depth, entry_d, t, {"fz": fz, "bz": ce + pw * 0.5}), off)
+	for wl: Dictionary in plan.walls:
+		WalkupKit.wall(shell, unit, f, wl.a, wl.b, y, top, wl.doors, col, t)
+	for room: Dictionary in plan.rooms:
+		if room.key == "bedroom":   # runs on behind the stair hall to the party wall
+			var r: Rect2 = room.rect
+			room.rect = Rect2(0, r.position.y + pw * 0.5, r.end.x, r.size.y - pw * 0.5)
+		rooms.append(room)
+	var walls: Array = plan.walls.duplicate()
+	walls.append(hall_wall)
+	var clear: Array[Rect2] = ApartmentPlanner.clearances(walls, t)
+	var rooms_node := Node3D.new()
+	rooms_node.name = "rooms"
+	unit.add_child(rooms_node)
+	WalkupKit.furnish(shell, rooms_node, f, unit_id, rooms, clear, y, t)
+	unit.add_child(shell.commit("shell"))
+	var lamp := OmniLight3D.new()
+	lamp.name = "lamp"
+	lamp.position = f.p(off + (width - off) * 0.5, top - t.lamp_drop_m, fz * 0.5)
+	lamp.light_color = t.lamp_color
+	lamp.light_energy = t.lamp_energy
+	lamp.omni_range = t.lamp_range_m
+	lamp.distance_fade_enabled = true
+	lamp.distance_fade_begin = t.lamp_fade_begin_m
+	lamp.distance_fade_length = 5.0
+	unit.add_child(lamp)
+	unit.set_meta("plan", {"rooms": rooms, "walls": walls, "fz": fz, "ce": ce})
+	return unit
+
+
+## Where everything goes in this house: the plan frame (stair side = the front door's side), the
+## inside width and depth, how many steps a flight has (sized by the tallest storey) and where the
+## flights start (fz) and the stair hall ends (ce), leaving the bedroom its minimum depth.
+static func geometry(house: Node3D, levels: Array[Dictionary], t: HouseInteriorTuning) -> Dictionary:
+	var side: float = InteriorAssembler.side_wall(house, t)
+	var w: float = float(house.get_meta("width", 7.0))
+	var door_x: float = -1.0
+	for a: Dictionary in house.get_meta("anchors", []):
+		if a.kind == "door" and a.level == "ground":
+			door_x = (a.o as Vector3).x
+	var d0: float = -t.facade_back_m - t.wall_m   # house z of plan d = 0
+	var frame: WalkupKit.Frame
+	if door_x <= 0.0:
+		frame = WalkupKit.Frame.new(Vector3(-w * 0.5 + side, 0, d0), Vector3.RIGHT, Vector3.FORWARD)
+	else:
+		frame = WalkupKit.Frame.new(Vector3(w * 0.5 - side, 0, d0), Vector3.LEFT, Vector3.FORWARD)
+	var depth: float = InteriorAssembler.inner_depth(house, t) - side
+	var tallest: float = 0.0
+	for i: int in levels.size() - 1:
+		tallest = maxf(tallest, levels[i + 1].y - levels[i].y)
+	var m: int = WalkupKit.flight_steps(maxf(tallest, 2.8), t)
+	var length: float = WalkupKit.core_length(m, t)
+	var fz: float = clampf(depth - length - t.back_room_min_m, t.floor_landing_m + 2.0, t.front_room_m.y)
+	return {"frame": frame, "side": side, "width": w - side * 2.0, "depth": depth, "m": m, "fz": fz, "ce": fz + length}

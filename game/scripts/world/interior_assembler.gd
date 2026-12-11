@@ -33,8 +33,9 @@ static func build_unit(unit_id: StringName, parent: Node, record: BuildingRecord
 	return root
 
 
-## Builds a row house's interior behind its facade (HouseAssembler.build), one unit per floor that has
-## windows, so the street sees real rooms through the glass. 11_technical_architecture.md, World
+## Builds a row house's interior behind its facade (HouseAssembler.build), one apartment per floor
+## that has windows, with the stair hall that serves them (RowhouseInterior), so the street sees
+## real rooms through the glass. 11_technical_architecture.md, World
 ## streaming, "Seeing in through windows": the front wall has openings exactly where the facade's
 ## windows and door are (the house's "anchors" meta, from rowhouse_anchors.json), and every floor sits
 ## where the facade puts it: the parlor at the door's sill, upper floors on their module line, each
@@ -48,59 +49,11 @@ static func build_house(house_id: StringName, house: Node3D, record: BuildingRec
 	var root := Node3D.new()
 	root.name = "interior"
 	house.add_child(root)
-	var w: float = float(house.get_meta("width", 7.0))
-	var side: float = side_wall(house, tuning)
-	var x0: float = -w * 0.5 + side
-	var x1: float = w * 0.5 - side
-	var front_z: float = -tuning.facade_back_m
-	var depth: float = inner_depth(house, tuning)
-	var back_z: float = front_z - tuning.wall_m - depth
-	var has_leaf: bool = house.get_node_or_null("front_door") != null
 	var levels: Array[Dictionary] = floor_levels(house, tuning)
 	for i: int in levels.size():
-		var lv: Dictionary = levels[i]
-		var unit_id := StringName("%s_f%d" % [house_id, lv.floor])
-		var unit := Node3D.new()
-		unit.name = String(unit_id)
+		var unit: Node3D = RowhouseInterior.build_floor(house_id, house, levels, i, tuning)
 		root.add_child(unit)
-		var shell := _Shell.new()
-		var y: float = lv.y
-		var top: float = lv.ceil
-		var col: Color = WALL_COLOR.lerp(Color(0.82, 0.78, 0.7), (hash(unit_id) % 100) / 100.0 * 0.6)
-		var mid_z: float = (front_z + back_z) * 0.5
-		var span_z: float = front_z - back_z
-		shell.add(Vector3(w, tuning.slab_m, span_z), Vector3(0, y - tuning.slab_m * 0.5, mid_z), FLOOR_COLOR)
-		if i == levels.size() - 1:
-			shell.add(Vector3(w, tuning.slab_m, span_z), Vector3(0, top + tuning.slab_m * 0.5, mid_z), CEILING_COLOR)
-		var wall_h: float = top - y
-		shell.add(Vector3(side, wall_h, span_z), Vector3(x0 - side * 0.5, y + wall_h * 0.5, mid_z), col)
-		shell.add(Vector3(side, wall_h, span_z), Vector3(x1 + side * 0.5, y + wall_h * 0.5, mid_z), col)
-		shell.add(Vector3(x1 - x0, wall_h, side), Vector3(0, y + wall_h * 0.5, back_z + side * 0.5), col)
-		_front_wall(shell, lv.holes, x0, x1, y, top, front_z - tuning.wall_m * 0.5, tuning.wall_m, col)
-		for hole: Dictionary in lv.holes:
-			# The facade's door leaf is one-sided, so from the hall you would see the street through it.
-			# A house without a hung leaf (HouseDoor) gets the back of a shut one in the opening.
-			if hole.door and not has_leaf:
-				var dh: float = minf(hole.top, top) - hole.bottom
-				shell.add(Vector3(hole.w, dh, DOOR_BACK_M), Vector3(hole.x, hole.bottom + dh * 0.5, front_z - tuning.wall_m * 0.5), DOOR_COLOR)
-		unit.add_child(shell.commit("shell"))
-		var rooms := Node3D.new()
-		rooms.name = "rooms"
-		unit.add_child(rooms)
-		var fit := Vector2(x1 - x0, depth - side - tuning.front_clear_m)
-		var size: Vector2 = _furnish(rooms, unit_id, fit)
-		rooms.position = Vector3(x0 + (fit.x - size.x) * 0.5, y, back_z + side)
-		restore_state(rooms, unit_id, record)
-		var lamp := OmniLight3D.new()
-		lamp.name = "lamp"
-		lamp.position = Vector3(0, top - tuning.lamp_drop_m, front_z - depth * 0.35)
-		lamp.light_color = tuning.lamp_color
-		lamp.light_energy = tuning.lamp_energy
-		lamp.omni_range = tuning.lamp_range_m
-		lamp.distance_fade_enabled = true
-		lamp.distance_fade_begin = tuning.lamp_fade_begin_m
-		lamp.distance_fade_length = 5.0
-		unit.add_child(lamp)
+		restore_state(unit.get_node("rooms"), StringName(unit.name), record)
 	return root
 
 
@@ -176,7 +129,7 @@ static func floor_levels(house: Node3D, tuning: HouseInteriorTuning) -> Array[Di
 
 ## The front wall in columns: wherever an opening spans, wall below and above it; elsewhere full height.
 ## holes: {x, w, bottom, top, door}.
-static func _front_wall(shell: _Shell, holes: Array, x0: float, x1: float, y: float, top: float, z: float, t: float, col: Color) -> void:
+static func front_wall(shell: ShellMesh, holes: Array, x0: float, x1: float, y: float, top: float, z: float, t: float, col: Color) -> void:
 	var cuts: Array[float] = [x0, x1]
 	for hole: Dictionary in holes:
 		cuts.append(clampf(hole.x - hole.w * 0.5, x0, x1))
@@ -321,43 +274,3 @@ static func _attach_box(body: Node3D, size: Vector3, color: Color) -> void:
 	col.shape = shape
 	body.add_child(col)
 
-
-## A house floor's shell boxes merged into one mesh (one draw call) and one body with a shape per box.
-class _Shell:
-	var st := SurfaceTool.new()
-	var body := StaticBody3D.new()
-	var _any: bool = false
-
-	func _init() -> void:
-		st.begin(Mesh.PRIMITIVE_TRIANGLES)
-
-	func add(size: Vector3, pos: Vector3, color: Color) -> void:
-		var bm := BoxMesh.new()
-		bm.size = size
-		var arrays: Array = bm.get_mesh_arrays()
-		var verts: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
-		var normals: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL]
-		var index: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
-		for k: int in index:
-			st.set_color(color)
-			st.set_normal(normals[k])
-			st.add_vertex(verts[k] + pos)
-		var col := CollisionShape3D.new()
-		var shape := BoxShape3D.new()
-		shape.size = size
-		col.shape = shape
-		col.position = pos
-		body.add_child(col)
-		_any = true
-
-	func commit(node_name: String) -> StaticBody3D:
-		body.name = node_name
-		if _any:
-			var mat := StandardMaterial3D.new()
-			mat.vertex_color_use_as_albedo = true
-			mat.roughness = 1.0
-			var mi := MeshInstance3D.new()
-			mi.mesh = st.commit()
-			mi.material_override = mat
-			body.add_child(mi)
-		return body
