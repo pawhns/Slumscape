@@ -48,6 +48,8 @@ python tools/modelling/scorecard.py add --asset prop_hydrant_a --class "Medium p
 
 `--verdict` is the developer's word: `approved`, `revise` or `rejected`. Never record `approved` unless the developer said so. The script fills in the budget, whether the count is inside it, the worst texel density and whether `style_check` passed.
 
+**Also save that round's review sheet** as `docs/team/models/<asset>/<round>.jpg` (960 px wide JPEG, quality about 80) and end your report with the line to add to `MODELS` in the crew desk's BOARD DATA (`docs/team/team_board.html`): `{img:"models/<asset>/<round>.jpg", date:"YYYY-MM-DD", note:"Round N: what changed and the lesson numbers"}`. The lead adds it and republishes, so every round shows on the crew desk's photo desk.
+
 **After every note that names a mistake,** add a lesson to the Log in `docs/modelling/lessons.md`:
 - Write what went wrong, why, and the check that would have caught it. One to three lines.
 - Give it the next number (L-001, L-002 ...), the date and the asset.
