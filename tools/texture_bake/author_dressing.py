@@ -120,14 +120,15 @@ def lace(rng):
 
 
 def sheet(rng):
-    """A bedsheet or a beach towel hung over a rod: big flat flowers on a neutral ground (tinted by
-    the shader), sagging between two clips at the top."""
+    """A bedsheet or a beach towel hung over a rod: plain neutral fabric (the shader prints a stripe,
+    plaid or plain pattern on it in the household's colour), hanging in folds from two clips that
+    sag it in the middle and fade out toward the hem."""
     yy, xx = _cell(rng)
-    rgb = np.tile(np.array([212, 210, 204], float), (CELL_H, CELL_W, 1)) + jitter(rng, (CELL_H, CELL_W, 1), 3)
-    for cy, cx in ((24, 16), (60, 44), (96, 14), (110, 50), (40, 52), (78, 26)):
-        d = (xx - cx) ** 2 + (yy - cy) ** 2
-        rgb[d < 40] = (150, 146, 140)
-        rgb[d < 8] = (236, 232, 222)
+    rgb = np.tile(np.array([214, 212, 206], float), (CELL_H, CELL_W, 1)) + jitter(rng, (CELL_H, CELL_W, 1), 3)
+    # folds fall from the clips and open out: flat value bands, strongest near the top
+    fold = np.cos((xx - 32) * np.pi / (10 + yy * 0.12)) * np.clip(1.0 - yy / 110.0, 0.15, 1.0)
+    rgb -= (np.floor((fold[..., None] + 1.0) * 1.5) * 9)
+    rgb[yy > CELL_H - 4] -= 22                                     # the hem
     sag = yy < (3 + 4 * np.sin(np.pi * xx / CELL_W))
     a = np.full((CELL_H, CELL_W, 1), 255.0)
     a[sag] = 0.0
@@ -230,15 +231,26 @@ def kit_atlas(rng):
     n = _wrap_noise(rng, 64, 8)[:32]
     r[n > 0.6] = (84, 118, 56)
     r[n < 0.3] = (44, 66, 36)
-    blossom = (_wrap_noise(rng, 64, 12)[:32] > 0.72)
+    blossom = (_wrap_noise(rng, 64, 12)[:32] > 0.8)
     r[blossom] = (186, 52, 48)
     r[blossom & (_wrap_noise(rng, 64, 20)[:32] > 0.6)] = (214, 92, 84)
     _put(img, 'planter_plants', r)
-    # plywood: CDX sheet, grain streaks, a spray-painted address stripe
-    r = _fill('plywood', (176, 146, 102), rng, 5)
-    r[(_wrap_noise(rng, 64, 4) > 0.55) & ((xx * 3 + yy) % 9 < 2)] = (150, 120, 80)
-    r[(yy > 26) & (yy < 31) & (xx > 8) & (xx < 56)] = (190, 60, 50)
-    r[(yy % 32 == 0)] = (130, 102, 70)
+    # plywood: a CDX sheet left out a few winters, bleached grey at the top, darker and stained
+    # where rain runs off the sill; a stencilled warning and two rows of screws on the battens
+    r = _fill('plywood', (168, 150, 120), rng, 5)
+    r[(_wrap_noise(rng, 64, 4) > 0.55) & ((xx * 3 + yy) % 9 < 2)] = (146, 126, 94)
+    r *= (1.0 - np.clip((yy - 30) / 34.0, 0, 1) * 0.22)[..., None]          # weathered toward the bottom
+    drip = (_wrap_noise(rng, 64, 6) > 0.62) & (yy > 40)
+    r[drip] = r[drip] * 0.82
+    r[(yy % 32 == 0)] = (120, 102, 76)                                      # the sheet's ply edge
+    for ry in (12, 50):                                                     # screw heads along the battens
+        r[(abs(yy - ry) < 1) & (xx % 10 == 4)] = (78, 74, 70)
+    small = np.zeros((32, 32, 3))                                           # drawn small, doubled: 20 cm letters
+    pixel_font.draw_centered(small, 'NO', (0, 0, 32, 32), 8, (1, 1, 1), size=5)
+    pixel_font.draw_centered(small, 'ENTRY', (0, 0, 32, 32), 17, (1, 1, 1), size=3)
+    stencil = small.repeat(2, 0).repeat(2, 1)
+    ink = (stencil[..., 0] > 0.5) & ((xx + yy * 3) % 11 != 0)               # sprayed, a few gaps
+    r[ink] = (56, 54, 52)
     _put(img, 'plywood', r)
     # steel and flat paint (tinted)
     _put(img, 'steel', _fill('steel', (186, 186, 186), rng, 4))

@@ -48,7 +48,9 @@ class Piece:
         self.uv = self.bm.loops.layers.uv.new('UVMap')
         self.col = self.bm.loops.layers.float_color.new('Col')
 
-    def face(self, pts, region, want, paint=False):
+    def face(self, pts, region, want, paint=False, sub=None):
+        """sub = (u0, u1): the share of the region across this face takes, so a strip of faces (the
+        flag's folds) reads one picture instead of repeating it on every face."""
         vs = [self.bm.verts.new(Vector(p)) for p in pts]
         f = self.bm.faces.new(vs)
         f.normal_update()
@@ -66,6 +68,8 @@ class Piece:
         for l in f.loops:
             fu = (l.vert.co[a] - min(ua)) / max(max(ua) - min(ua), 1e-6)
             fv = (l.vert.co[b] - min(vb)) / max(max(vb) - min(vb), 1e-6)
+            if sub is not None:
+                fu = sub[0] + fu * (sub[1] - sub[0])
             if flip_u:
                 fu = 1 - fu
             px = x0 + 0.5 + fu * (x1 - x0 - 1)
@@ -171,17 +175,31 @@ def awning_alu():
 
 
 def awning_canvas():
-    """Canvas awning on a pipe frame: a straight slope and a flat valance, stripes in the canvas."""
+    """Canvas awning on a pipe frame, the corner-store kind shrunk to a window: the slope bellies
+    a little between the wall bar and the front bar, a scalloped valance hangs off the front, the
+    cheeks are canvas too, and the pipe frame shows under it."""
     p = Piece('dress_awning_canvas')
     hw, pr, top, bot = 0.62, 0.7, 0.5, 0.0
-    p.prism_x(-hw, hw, [(0.0, top), (0.0, top - 0.02), (-pr, bot - 0.02), (-pr, bot)], 'awning_canvas', True,
+    mid = (-pr * 0.5, (top + bot) * 0.5 - 0.04)           # the belly
+    p.prism_x(-hw, hw, [(0.0, top), (0.0, top - 0.02), (mid[0], mid[1] - 0.02), mid], 'awning_canvas', True,
+              skip_edges=(0, 2))
+    p.prism_x(-hw, hw, [mid, (mid[0], mid[1] - 0.02), (-pr, bot - 0.02), (-pr, bot)], 'awning_canvas', True,
               skip_edges=(0,))
-    p.box(-hw, hw, -pr - 0.01, -pr, bot - 0.22, bot, 'awning_canvas', True, skip=('+y',))
+    # valance: scallops along the front, both sides drawn
+    n = 7
+    for i in range(n):
+        x0 = -hw + 2 * hw * i / n
+        x1 = x0 + 2 * hw / n
+        pts = [(x0, -pr - 0.005, bot), (x1, -pr - 0.005, bot), (x1, -pr - 0.005, bot - 0.14),
+               ((x0 + x1) / 2, -pr - 0.005, bot - 0.2), (x0, -pr - 0.005, bot - 0.14)]
+        p.face(pts, 'awning_canvas', (0, -1, 0), True, sub=(i / n, (i + 1) / n))
+        p.face(list(reversed(pts)), 'awning_canvas', (0, 1, 0), True, sub=(i / n, (i + 1) / n))
     for sx in (-hw, hw):
-        tri = [(sx, 0.0, top), (sx, -pr, bot), (sx, -pr, bot - 0.22), (sx, 0.0, top - 0.25)]
+        tri = [(sx, 0.0, top), (sx, mid[0], mid[1]), (sx, -pr, bot), (sx, 0.0, top - 0.3)]
         p.face(tri, 'awning_canvas', (1 if sx > 0 else -1, 0, 0), True)
         p.face(list(reversed(tri)), 'awning_canvas', (-1 if sx > 0 else 1, 0, 0), True)
-        p.beam((sx, 0.0, top - 0.6), (sx, -pr + 0.02, bot - 0.2), 0.022, 'paint_flat')
+        p.beam((sx, 0.0, top - 0.55), (sx, -pr + 0.02, bot - 0.02), 0.022, 'paint_flat')   # side struts
+    p.beam((-hw, -pr + 0.01, bot - 0.02), (hw, -pr + 0.01, bot - 0.02), 0.025, 'paint_flat')  # front bar
     return p, 'window_head'
 
 
@@ -191,14 +209,20 @@ def planter():
     p = Piece('dress_planter')
     hw, y0, y1, z0, z1 = 0.5, -0.09, -0.3, -0.3, -0.1
     p.box(-hw, hw, y1, y0, z0, z1, 'planter_box', True, skip=('+y',))
-    # soil top and the plants: a few lumps of leaves above, ivy hanging over the front edge
-    for k, (x, w, h) in enumerate([(-0.33, 0.3, 0.22), (0.0, 0.36, 0.3), (0.32, 0.3, 0.2)]):
-        p.box(x - w / 2, x + w / 2, y1 + 0.02, y0 - 0.02, z1, z1 + h, 'planter_plants', skip=('-z',))
-        p.box(x - w / 2 + 0.06, x + w / 2 - 0.06, y1 + 0.06, y0 - 0.06, z1 + h, z1 + h + 0.07, 'planter_plants',
-              skip=('-z',))
-    for x in (-0.25, 0.1, 0.38):
-        p.face([(x - 0.05, y1 - 0.01, z1), (x + 0.05, y1 - 0.01, z1), (x + 0.04, y1 - 0.01, z0 - 0.18),
-                (x - 0.03, y1 - 0.01, z0 - 0.12)], 'planter_plants', (0, -1, 0))
+    # the plants: leaf clumps of different heights and depths so the top line breaks up, a few
+    # taller stems poking above, and ivy trailing over the front at different lengths
+    clumps = [(-0.4, 0.18, 0.16, 0.0), (-0.22, 0.24, 0.26, 0.03), (-0.04, 0.2, 0.18, -0.02),
+              (0.13, 0.26, 0.3, 0.02), (0.33, 0.22, 0.2, -0.01), (0.44, 0.12, 0.12, 0.02)]
+    for x, w, h, dy in clumps:
+        p.box(x - w / 2, x + w / 2, y1 + 0.02 + dy, y0 - 0.03 + dy, z1, z1 + h, 'planter_plants', skip=('-z',))
+        p.box(x - w / 2 + 0.05, x + w / 2 - 0.05, y1 + 0.06 + dy, y0 - 0.07 + dy, z1 + h, z1 + h + 0.06,
+              'planter_plants', skip=('-z',))
+    for x, h in ((-0.3, 0.42), (0.05, 0.38), (0.24, 0.46)):
+        p.box(x - 0.04, x + 0.04, (y0 + y1) / 2 - 0.03, (y0 + y1) / 2 + 0.03, z1 + h - 0.1, z1 + h,
+              'planter_plants', skip=('-z',))
+    for x, ln in ((-0.36, 0.08), (-0.18, 0.18), (0.02, 0.12), (0.2, 0.18), (0.4, 0.1)):   # no deeper than the old ivy (room_below 0.45)
+        p.face([(x - 0.05, y1 - 0.01, z1), (x + 0.05, y1 - 0.01, z1), (x + 0.03, y1 - 0.01, z0 - ln),
+                (x - 0.03, y1 - 0.01, z0 - ln + 0.05)], 'planter_plants', (0, -1, 0))
     for x in (-hw + 0.1, hw - 0.1):
         p.beam((x, 0.0, z0 - 0.12), (x, y1 + 0.04, z0), 0.02, 'steel', True)
     return p, 'window_sill'
@@ -280,18 +304,20 @@ def flag():
     L = 1.5
     tip = (0.0, -L * math.cos(a), L * math.sin(a))
     p.beam((0.0, -0.02, 0.0), tip, 0.025, 'flag_pole')
-    # the fly hangs from the pole between 0.4 and 1.4 m along it, 0.9 m deep, three folds across
-    s0, s1, drop = 0.35, 1.4, 0.9
+    # the fly hangs from the pole between 0.35 and 1.4 m along it, 0.9 m deep, in six folds that
+    # swing out and back so each catches the light differently; the hem droops toward the fly end
+    s0, s1, drop, n = 0.35, 1.4, 0.9, 6
     pts = []
-    for k in range(4):
-        t = s0 + (s1 - s0) * k / 3
-        x = 0.05 * (1 if k % 2 else -1)
-        pts.append((x, -t * math.cos(a), t * math.sin(a)))
-    for k in range(3):
-        (x0, y0, z0), (x1, y1, z1) = pts[k], pts[k + 1]
-        quad = [(x0, y0, z0 - drop), (x1, y1, z1 - drop), (x1, y1, z1), (x0, y0, z0)]
-        p.face(quad, 'flag', (1, 0, 0))
-        p.face(list(reversed(quad)), 'flag', (-1, 0, 0))
+    for k in range(n + 1):
+        t = s0 + (s1 - s0) * k / n
+        x = 0.07 * (1 if k % 2 else -1) * (0.6 + 0.4 * k / n)
+        pts.append((x, -t * math.cos(a), t * math.sin(a), drop + 0.06 * k / n))
+    for k in range(n):
+        (x0, y0, z0, d0), (x1, y1, z1, d1) = pts[k], pts[k + 1]
+        quad = [(x0, y0, z0 - d0), (x1, y1, z1 - d1), (x1, y1, z1), (x0, y0, z0)]
+        sub = (1 - (k + 1) / n, 1 - k / n)    # hoist (the canton) at the pole end
+        p.face(quad, 'flag', (1, 0, 0), sub=sub)
+        p.face(list(reversed(quad)), 'flag', (-1, 0, 0), sub=sub)
     return p, 'wall'
 
 

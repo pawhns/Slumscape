@@ -82,8 +82,8 @@ static func build(spec: Dictionary) -> Node3D:
 		for a: Dictionary in db.get(mod_name, {}).get("anchors", []):
 			anchors.append(_house_anchor(a, at, f, parts[f][1]))
 		y += parts[f][2]
-	var plan: Dictionary = {}
-	if spec.has("district"):
+	var plan: Dictionary = spec.get("plan", {})   # a plan made beforehand (review tools) wins
+	if plan.is_empty() and spec.has("district"):
 		plan = FrontDresser.plan(anchors, {"width": w * stretch, "top_y": top_y, "floor_y": floor_y},
 			spec["district"], int(spec.get("dress_seed", hash(spec))))
 	var covers: Dictionary = plan.get("covers", {})
