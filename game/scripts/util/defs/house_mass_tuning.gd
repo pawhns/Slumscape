@@ -26,3 +26,9 @@ extends Resource
 @export var rear_sill_m: float = 0.85
 @export var reveal_m: float = 0.12
 @export var back_door_m: Vector2 = Vector2(0.95, 2.1)
+## Climbable pipes (downspout, soil stack, flue): each gets a climb volume this far out from the
+## wall (x) and reaching this far below the pipe's foot (y), so a player standing under it is inside.
+@export var pipe_volume_m: Vector2 = Vector2(0.8, 2.4)
+## Walk-ups of 3+ floors get a rear fire escape this often when the spec doesn't say (spec
+## "fire_escape": true or false). Its numbers are the route kit's (FireEscape).
+@export var fire_escape_chance: float = 0.5

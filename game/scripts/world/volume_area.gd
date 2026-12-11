@@ -1,6 +1,6 @@
 class_name VolumeArea
 extends Area3D
-## Tells the player when they enter a ladder or water volume. Water also records its surface height.
+## Tells the player when they enter a ladder, pipe or water volume. Water also records its surface height.
 
 @export var kind: StringName = &"water"
 

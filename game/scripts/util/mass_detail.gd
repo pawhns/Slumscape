@@ -5,14 +5,15 @@ extends RefCounted
 ## parapet into a leader head and a downspout to the yard. The kitchens and baths are at the back, so
 ## the cast-iron soil stack climbs the rear wall and vents above the parapet, and the gas comes in at
 ## grade through a meter. Rear windows have stone lintels, the rear wall a corbelled brick cornice,
-## the back door a sheet-metal canopy. Exposed sides carry a corbel course under the coping, a
+## the back door a sheet-metal canopy. The pipes themselves are PipeKit's; rear() and side() return
+## the climbable runs among them. Exposed sides carry a corbel course under the coping, a
 ## conduit run and now and then an old stove flue. Party sides stay plain: a neighbour hides them.
 
 const CELL: Dictionary = HouseMass.CELL
 
 
 static func rear(m: MassMesh, t: HouseMassTuning, rng: RandomNumberGenerator, hx: float, depth: float, par: float,
-		top_y: float, rear_info: Dictionary, brick: int) -> void:
+		top_y: float, rear_info: Dictionary, brick: int, avoid: Vector2 = Vector2(INF, -INF)) -> Array:
 	var z: float = -depth          # rear face; outward is -z
 	var wins: Array = rear_info.wins
 	# lintels: a stone slab over every window, standing 6 cm proud
@@ -36,38 +37,41 @@ static func rear(m: MassMesh, t: HouseMassTuning, rng: RandomNumberGenerator, hx
 			-x1, -x0, 0.0, 0.96, CELL.sheet_metal, 0.6)
 		for bx: float in [x0 + 0.1, x1 - 0.1]:
 			m.pipe(Vector3(bx, y - 0.55, z), Vector3(bx, y - 0.32, z - 0.85), 0.018, CELL.iron, false)
-	# drainage: scupper, leader head, downspout with straps and a kick-out shoe
+	# drainage, soil stack and gas: see PipeKit; pipes hang tight to the brick
+	var runs: Array = []
+	var out := Vector3.FORWARD
+	# (avoid: a fire escape's bay, in house x, that no pipe may run up)
+	var clear := func(x: float) -> bool: return x < avoid.x - 0.15 or x > avoid.y + 0.15
 	var side: float = -1.0 if rng.randf() < 0.5 else 1.0
+	if not clear.call(side * (hx - 0.35)):
+		side = -side
 	var dx: float = side * (hx - 0.35)
-	m.box(Vector3(dx - 0.12, top_y + 0.05, z - 0.04), Vector3(dx + 0.12, top_y + 0.17, z), CELL.flashing, ["+z"])
-	m.box(Vector3(dx - 0.14, top_y - 0.45, z - 0.26), Vector3(dx + 0.14, top_y - 0.05, z - 0.02), CELL.flashing)
-	m.pipe(Vector3(dx, top_y - 0.45, z - 0.14), Vector3(dx, 0.45, z - 0.14), 0.05, CELL.flashing, false)
-	m.pipe(Vector3(dx, 0.45, z - 0.14), Vector3(dx, 0.08, z - 0.45), 0.05, CELL.flashing, false)
-	var sy: float = 1.2
-	while sy < top_y - 0.8:
-		m.box(Vector3(dx - 0.07, sy, z - 0.2), Vector3(dx + 0.07, sy + 0.04, z), CELL.iron, ["+z"])
-		sy += 1.6
-	# soil stack: between the first two rear windows, through the corbels, venting above the coping
+	if clear.call(dx):
+		runs.append(PipeKit.downspout(m, Vector3(dx, 0, z), out, Vector3.RIGHT, top_y))
+	# soil stack: on a pier between rear windows (the first two, else the first clear one), venting
+	# above the coping
 	var count: int = int(rear_info.count)
-	var sx: float = -side * (hx - 0.8)
-	if count >= 2:
-		sx = -(-hx + hx * 2.0 / count)   # the pier between windows 0 and 1 (u runs along -x)
-	m.pipe(Vector3(sx, 0.0, z - 0.32), Vector3(sx, par + 0.7, z - 0.32), 0.06, CELL.iron, true)
-	for k in range(1, int((par) / 1.5) + 1):
-		m.box(Vector3(sx - 0.08, k * 1.5, z - 0.4), Vector3(sx + 0.08, k * 1.5 + 0.05, z), CELL.iron, ["+z"])
-	m.box(Vector3(sx - 0.09, par + 0.7, z - 0.41), Vector3(sx + 0.09, par + 0.76, z - 0.23), CELL.iron)   # vent cap
+	var piers: Array = []
+	for k in range(1, count):
+		piers.append(-(-hx + hx * 2.0 * k / count))   # u runs along -x
+	piers.append(-side * (hx - 0.8))
+	for sx: float in piers:
+		if clear.call(sx) and absf(sx - dx) > 0.5:
+			runs.append(PipeKit.soil_stack(m, Vector3(sx, 0, z), out, Vector3.RIGHT, top_y, par, 0.12, par + t.coping_h_m))
+			break
 	# gas service: a pipe out of the ground, up to a meter, into the wall
 	var gx: float = side * (hx - 1.1)
-	m.pipe(Vector3(gx, -0.05, z - 0.2), Vector3(gx, 0.55, z - 0.2), 0.022, CELL.iron, false)
-	m.box(Vector3(gx - 0.17, 0.55, z - 0.3), Vector3(gx + 0.17, 0.9, z - 0.08), CELL.conduit)
-	m.pipe(Vector3(gx, 0.9, z - 0.2), Vector3(gx, 1.05, z - 0.2), 0.022, CELL.iron, false)
-	m.pipe(Vector3(gx, 1.05, z - 0.2), Vector3(gx, 1.05, z), 0.022, CELL.iron, false)
+	var go: float = 0.045
+	m.pipe(Vector3(gx, -0.05, z - go), Vector3(gx, 0.55, z - go), 0.022, CELL.iron, false)
+	m.box(Vector3(gx - 0.17, 0.55, z - 0.24), Vector3(gx + 0.17, 0.9, z - 0.02), CELL.conduit)
+	m.tube([Vector3(gx, 0.9, z - go), Vector3(gx, 1.05, z - go), Vector3(gx, 1.05, z)], [0.022, 0.022, 0.022], CELL.iron)
+	return runs
 
 
 static func side(m: MassMesh, t: HouseMassTuning, rng: RandomNumberGenerator, sd: int, kind: String, hx: float,
-		depth: float, par: float, top_y: float, brick: int) -> void:
+		depth: float, par: float, top_y: float, brick: int) -> Array:
 	if kind != "exposed":
-		return
+		return []
 	var x: float = sd * hx
 	var out: float = sd   # outward along x
 	# a corbel course under the coping, as the rear has
@@ -75,19 +79,13 @@ static func side(m: MassMesh, t: HouseMassTuning, rng: RandomNumberGenerator, sd
 	var hi: float = maxf(x, x + out * 0.05)
 	m.box(Vector3(lo, par - 0.25, -depth), Vector3(hi, par - 0.15, 0.0), brick, ["-x" if sd > 0 else "+x"], 0.95)
 	# conduit: up from a meter box near the back, along under the corbel to the front third
+	var o := Vector3(out, 0, 0)
 	var cz: float = -depth + rng.randf_range(1.0, 2.5)
-	var cx: float = x + out * 0.03
-	m.box(Vector3(minf(cx, cx + out * 0.12), 1.0, cz - 0.15), Vector3(maxf(cx, cx + out * 0.12), 1.4, cz + 0.15), CELL.conduit)
-	m.pipe(Vector3(cx + out * 0.03, 1.4, cz), Vector3(cx + out * 0.03, par - 0.4, cz), 0.025, CELL.conduit, false)
-	m.pipe(Vector3(cx + out * 0.03, par - 0.4, cz), Vector3(cx + out * 0.03, par - 0.4, -rng.randf_range(2.0, depth * 0.5)), 0.025, CELL.conduit, false)
+	m.box(Vector3(minf(x, x + out * 0.12), 1.0, cz - 0.15), Vector3(maxf(x, x + out * 0.12), 1.4, cz + 0.15), CELL.conduit)
+	var cz1: float = -rng.randf_range(2.0, depth * 0.5)
+	PipeKit.conduit(m, Vector3(x, 0, cz), o, Vector3.BACK, 1.4, par - 0.4, cz1 - cz)
 	# an old stove flue, bracketed to the wall, from the second floor up past the coping
 	if rng.randf() < 0.5:
 		var fz: float = -rng.randf_range(depth * 0.35, depth * 0.75)
-		var fx: float = x + out * 0.14
-		m.pipe(Vector3(fx, 3.4, fz), Vector3(fx, par + 1.1, fz), 0.08, CELL.iron, true)
-		m.pipe(Vector3(x, 3.4, fz), Vector3(fx, 3.4, fz), 0.08, CELL.iron, false)
-		var by: float = 4.4
-		while by < par:
-			m.box(Vector3(minf(x, fx + out * 0.1), by, fz - 0.03), Vector3(maxf(x, fx + out * 0.1), by + 0.04, fz + 0.03), CELL.iron)
-			by += 2.0
-		m.box(Vector3(fx - 0.14, par + 1.1, fz - 0.14), Vector3(fx + 0.14, par + 1.16, fz + 0.14), CELL.iron)   # rain cap
+		return [PipeKit.flue(m, Vector3(x, 0, fz), o, Vector3.BACK, 3.4, par)]
+	return []

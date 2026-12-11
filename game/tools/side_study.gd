@@ -71,12 +71,14 @@ func _run() -> void:
 	# a row: [type, floors, width, areaway]; the left end is exposed, the middle house is taller
 	var row: Array = [["b", 3, 7.0, false], ["e", 4, 8.5, true], ["a", 3, 7.0, false], ["c", 2, 7.0, false]]
 	var x: float = 0.0
+	var houses: Array = []
 	for r: Array in row:
 		var spec: Dictionary = {"type": r[0], "floors": r[1], "width": r[2], "areaway": r[3],
 			"district": "MERCER FLATS", "dress_seed": 3 + int(x)}
 		var h: Node3D = HouseAssembler.build(spec)
 		h.position = Vector3(x + float(r[2]) * 0.5, 0, 0)
 		world.add_child(h)
+		houses.append(h)
 		if _old_mass:
 			var y: float = float(h.get_meta("top_y"))
 			_box(h, Vector3(r[2], y, MASS_DEPTH_M), Vector3(0, y * 0.5, -0.32 - MASS_DEPTH_M * 0.5), _tex("brick_sooty", 4.0))
@@ -106,4 +108,25 @@ func _run() -> void:
 	cam.position = Vector3(-2.4, 4.5, -6.0)
 	cam.look_at(Vector3(0.0, 6.5, -8.0))
 	await _shot(rig, "side_close", ["day"])
+	# pipes: each climbable run on the end houses, close, then one with a 1.8 m stand-in hanging on it
+	var n: int = 0
+	for h: Node3D in [houses[0], houses[1]]:
+		for run: Dictionary in h.get_meta("pipe_runs", []):
+			var base: Vector3 = h.to_global(run.base)
+			var out: Vector3 = run.out
+			var al: Vector3 = run.al
+			var mid: float = clampf((float(run.y0) + float(run.y1)) * 0.5, 2.0, 5.0)
+			cam.position = base + out * 2.2 + al * 1.3 + Vector3.UP * (mid - 1.0)
+			cam.look_at(base + Vector3.UP * mid)
+			await _shot(rig, "pipe_%d" % n, ["day"])
+			cam.position = base + out * 1.6 + al * 0.9 + Vector3.UP * (float(run.y1) + 0.4)
+			cam.look_at(base + Vector3.UP * (float(run.y1) - 0.6))
+			await _shot(rig, "pipe_%d_top" % n, ["day"])
+			n += 1
+	var dr: Dictionary = houses[0].get_meta("pipe_runs")[0]
+	var hold: Vector3 = houses[0].to_global(PipeClimb.hold_point(dr, 2.6, 0.3, load("res://data/tuning/player_movement.tres")))
+	_box(world, Vector3(0.42, 1.8, 0.24), hold + Vector3.UP * 0.9, _mat(Color(0.95, 0.45, 0.1)))
+	cam.position = hold + (dr.out as Vector3) * 3.2 + (dr.al as Vector3) * 2.0 + Vector3.UP * 0.2
+	cam.look_at(hold + Vector3.UP * 1.6)
+	await _shot(rig, "pipe_climber", ["day"])
 	quit()
