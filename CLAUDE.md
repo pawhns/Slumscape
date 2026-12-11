@@ -97,6 +97,8 @@ The full design lives in `docs/bible/`. It is the source of truth. When code and
 
 You build models in Blender through the Blender MCP when the developer has it running. Follow "Modeling workflow with Claude" in `10_art_direction.md`: check the budget first, show screenshots before exporting, three review rounds at most, then bake, LOD and export glTF to `assets/models/`. If the Blender MCP isn't connected, say so and ask the developer to start it; don't fake models in code.
 
+Model jobs go to the `modeller` agent (`.claude/agents/modeller.md`). It reads `docs/modelling/lessons.md` before every job, and after every review round it adds a row to `docs/modelling/scorecard.csv` (`python tools/modelling/scorecard.py add`) and writes down what the notes taught it. `python tools/modelling/scorecard.py report` shows whether rounds to approval are going down.
+
 ## When unsure
 
 Ask the developer one specific question, offer your best guess, and say what you will do if they don't answer. Do not stall on small decisions: pick the option the bible's pillars favor and note it in `docs/PROGRESS.md`.
