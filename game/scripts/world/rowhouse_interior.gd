@@ -114,6 +114,11 @@ static func build_floor(house_id: StringName, house: Node3D, levels: Array[Dicti
 	rooms_node.name = "rooms"
 	unit.add_child(rooms_node)
 	WalkupKit.furnish(shell, rooms_node, f, unit_id, rooms, clear, y, t)
+	# hall life: the entry's mailboxes and buzzer, a mat and number at the flat door, a landing bulb
+	if i == 0:
+		HallDressing.entry(shell, f, y, levels.size(), ls, t)
+	HallDressing.flat_door(shell, f, cw + pw * 0.5, y, entry_d, t.entry_door_w_m, i + 1, t)
+	HallDressing.bulb(shell, unit, f, cw * 0.5, (ls + fz) * 0.5 if i > 0 else fz * 0.5, top, t)
 	unit.add_child(shell.commit("shell"))
 	var lamp := OmniLight3D.new()
 	lamp.name = "lamp"

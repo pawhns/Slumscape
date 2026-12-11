@@ -31,6 +31,16 @@ extends Resource
 @export var basement_storey_m: float = 2.6 ## cellar floor to the parlor floor: 2.4 m clear under the slab
 @export var basement_min_parlor_m: float = 0.85 ## only a parlor this high over the street has a cellar under it
 
+@export_group("Hall life")
+## What makes a stair hall lived in: a bank of mailboxes and the buzzer by the street door, a bare
+## bulb on every landing (on all night, on a timer like the real ones), a mat at each flat door.
+@export var hall_bulb_energy: float = 0.9
+@export var hall_bulb_range_m: float = 4.5
+@export var hall_bulb_color: Color = Color(1.0, 0.86, 0.62)
+@export var mailbox_color: Color = Color(0.55, 0.45, 0.25) ## old brass gone brown
+@export var mat_colors: PackedColorArray = PackedColorArray([Color(0.35, 0.22, 0.16), Color(0.24, 0.27, 0.22), Color(0.4, 0.33, 0.24), Color(0.22, 0.22, 0.26)])
+@export var radiator_color: Color = Color(0.7, 0.68, 0.62) ## painted over so often the fins blur
+
 @export_group("Apartment")
 ## One floor-through apartment per storey, rooms in a line from the street back (the railroad
 ## flat): living room at the windows, kitchen and bathroom in the middle, bedroom at the back.

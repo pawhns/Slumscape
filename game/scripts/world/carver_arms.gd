@@ -105,6 +105,14 @@ func _floor(floor_i: int) -> void:
 	else:
 		_flat(shell, t, a_id, WalkupKit.Frame.new(Vector3(UNIT_W, 0, 0), Vector3.LEFT, Vector3.BACK), y, top, DEPTH, entry_d, a_over)
 	_flat(shell, t, b_id, WalkupKit.Frame.new(Vector3(UNIT_W + CORE_W, 0, 0), Vector3.RIGHT, Vector3.BACK), y, top, DEPTH, entry_d, b_over)
+	# hall life: mailboxes and the buzzer on the lobby's B wall, a mat and plate at each flat door,
+	# a bulb over every landing. mirror runs u from the B wall's face back across the core.
+	var mirror := WalkupKit.Frame.new(Vector3(UNIT_W + CORE_W - CORE_WALL, 0, 0), Vector3.LEFT, Vector3.BACK)
+	if floor_i == 0:
+		HallDressing.entry(shell, mirror, y, 8, STAIR_FZ - t.floor_landing_m, t)
+	HallDressing.flat_door(shell, mirror, cw + CORE_WALL * 0.5, y, entry_d, t.entry_door_w_m, floor_i * 2 + 1, t)
+	HallDressing.flat_door(shell, core, cw + CORE_WALL * 0.5, y, entry_d, t.entry_door_w_m, floor_i * 2 + 2, t)
+	HallDressing.bulb(shell, self, core, cw * 0.5, (lobby_d + STAIR_FZ) * 0.5 if floor_i > 0 else STAIR_FZ * 0.5, top, t)
 	add_child(shell.commit("floor_%d" % floor_i))
 	_shell(floor_i, y)
 

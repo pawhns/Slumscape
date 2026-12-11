@@ -114,6 +114,7 @@ func test_row_house_has_a_stair_hall_and_a_flat_on_every_floor() -> void:
 		var doors: Array = units[i].find_children("*", "Door", true, false)
 		var locked: Array = doors.filter(func(d: Door) -> bool: return d.state == &"locked")
 		assert_eq(locked.size(), 1, "one locked flat door off the landing, floor %d" % i)
+		assert_not_null(units[i].get_node_or_null("hall_lamp"), "a bulb over the landing, floor %d" % i)
 	# the stair hall is on the front door's side
 	var door: Node3D = h.get_node("front_door")
 	var g: Dictionary = RowhouseInterior.geometry(h, InteriorAssembler.floor_levels(h, t), t)
