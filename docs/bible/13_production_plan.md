@@ -169,14 +169,14 @@ The bar for buildings is high, decided by the developer: every building the play
 **Read:** `10_art_direction.md` (Building the city, Modeling workflow with Claude, budgets), `01_world.md` (Mercer Flats, brands, signage), `04_alife.md` (what the sim knows about each lot), `design/motel/notes.md`.
 
 **Tasks**
-- [ ] Pass 2, layout and flow, across the whole launch area (Runner agent): routes, shortcuts, climbable fences, fire escapes to roofs, hiding spots, chase loops. Briefs in `design/blocks/`.
+- [x] Pass 2, layout and flow, across the whole launch area (Runner agent): routes, shortcuts, climbable fences, fire escapes to roofs, hiding spots, chase loops. Briefs in `design/blocks/`. Closed 2026-12-11: every home loop under two minutes at a jog on streets alone (`docs/screens/flow/jog_times.md`; the motel to Lucky's Mart is 120 s, before the motel cut), starter block routes pass `block_routes_check`.
 - [x] Weather, look and sim (added 2026-12-10, developer's call; docs/plans/weather.md): rain spells with rare clear days, smog haze after rain burning off to golden, wet surfaces with reflections and puddles, rain streaks and splashes, F7 debug, weather study shots. Gameplay effects of weather come in later phases.
 - [ ] Pass 3, architecture (Architect agent, Blender MCP): rowhouse facade modules (brick variants, windows, doors, cornices, stoops, fire escapes), storefront module, roof caps, snapped to the lot grid. Hero exteriors: Lucky's Mart, the Carver Arms, the garage apartment and its service alley, and the Harborview Motor Inn from the developer's sketch.
 - [ ] Pass 4, set dressing (Dresser agent): street kit (cracked asphalt and sidewalk, grime decals, curbs, streetlights with wires, hydrants, dumpsters, trash cans, newspaper boxes, mailboxes, fences, parked car shells), every texture through `tools/texture_bake`.
 - [ ] Pass 5, lived in (Resident agent): per-unit details picked from who lives there in the sim.
 - [ ] Pass 6, stories (Storyteller agent): at least three scenes per block; the sim-driven ones (closure, arrest, turf change) swap when the world changes.
 - [ ] Pass 7, signs and brands (Sign painter agent): store signs, posters, graffiti by faction turf, street names, house numbers.
-- [ ] Pass 8, light and mood (Gaffer agent): lit windows follow who is home through the `World` API, shop hours, neon on Lucky's Mart, safe dark spots.
+- [ ] Pass 8, light and mood (Gaffer agent): lit windows follow who is home through the `World` API, shop hours, neon on Lucky's Mart, safe dark spots. Started 2026-12-11: windows follow the hour (stand-in until the sim knows the real buildings); `tools/dark_spots_check.gd` proves every hiding spot is dark under the lamps and lists each block's darkest ground. Left: who is home (needs the Phase 4 sim bridge), shop hours and neon (need storefront and sign models), lamp flicker (with the lamp model).
 - [ ] Pass 9, exploration (Runner agent): rewards off the main street tied to systems (stash spots, ways into yards, rooftop views).
 - [ ] The Critic agent reviews every pass at player height, day and night, and sends work back; the developer reviews each block at the end.
 

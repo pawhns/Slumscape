@@ -1,7 +1,8 @@
 # Models
 
 Kits of modeled assets, by category, exported as glTF 2.0 `.glb` (geometry + UVs, textures
-applied in Godot via a material override, not embedded). Blender sources live at
+applied in Godot via a material override, not embedded: export with `export_image_format='NONE'`,
+each object at the origin, so the glb carries no images and no offset). Blender sources live at
 `assets/blender/<category>/` at the repo root.
 
 ## props/ — Phase 3B pass 4 street kit
@@ -24,14 +25,14 @@ ground contact point.
 
 | Prop | Dimensions (W x D x H, m) | Tris | Texture | Collision | Placement |
 | --- | --- | --- | --- | --- | --- |
-| `prop_hydrant_a` | 0.52 x 0.47 x 0.78 | 640 | `prop_hydrant_a.png` + `_decal.png` (caps), 128 px | `CylinderShape3D`, r 0.17 h 0.78 | Street furniture pass (set dressing); curb line, clear of the sidewalk path |
-| `prop_dumpster_a` | 1.8 x 1.27 x 1.3 | 470 | `prop_dumpster_a.png` + `_decal.png` (placard) + `_decal2.png` (lids), 256/128 px | `BoxShape3D`, 1.8 x 1.3 x 1.3 | Alleys and back lots; two flush, solid black lids at 1.3 m are a flat mantle (route kit: 0.5-1.6 m), not a propped-open hinge |
-| `prop_trashcan_a` | 0.6 x 0.6 x 0.9 | 332 | `prop_trashcan_a.png`, 128 px | `CylinderShape3D`, r 0.3 h 0.9 | Curb line and stoops, street furniture pass |
+| `prop_hydrant_a` | 0.52 x 0.47 x 0.78 | 640 | `prop_hydrant_a.png` + `_decal.png` (caps), 128 px | `CylinderShape3D`, r 0.27 h 0.78 | Street furniture pass (set dressing); curb line, clear of the sidewalk path |
+| `prop_dumpster_a` | 1.8 x 1.27 x 1.3 | 96 | `prop_dumpster_a.png` + `_decal.png` (placard) + `_decal2.png` (lids), 256/128 px | `BoxShape3D`, 1.8 x 1.3 x 1.3 | Alleys and back lots; two flush, solid black lids at 1.3 m are a flat mantle (route kit: 0.5-1.6 m), not a propped-open hinge |
+| `prop_trashcan_a` | 0.6 x 0.6 x 0.9 | 774 | `prop_trashcan_a.png`, 128 px | `CylinderShape3D`, r 0.3 h 0.9 | Curb line and stoops, street furniture pass |
 | `prop_newsbox_a` | 0.47 x 0.44 x 1.0 | 202 (LOD 60 / 32) | `prop_newsbox_a.png` + `_decal.png` (masthead, side name plates, coin plate) + `_decal2.png` (front page behind the window), 128 px at 128 px/m | `BoxShape3D`, 0.47 x 1.0 x 0.44, z +0.018 | Sidewalk. Pass 5 remake of a K-Jack style rack: sloped lid, framed pull-down door with hinge and U handle, recessed window, coin box and return, The Carver Ledger above the door and on both sides, square post, base plate with four anchor bolts |
 | `prop_mailbox_a` | 0.47 x 0.61 x 1.25 | 268 (LOD 170 / 30) | `prop_mailbox_a.png` + `_decal.png` (U.S. MAIL sides, MAIL chute) + `_decal2.png` (pickup plate), 128 px at 128 px/m | `BoxShape3D`, 0.47 x 1.25 x 0.61, z +0.018 | Sidewalk. Pass 5 remake of the 2003 USPS standard box: arched body between flanged front and back panels (the lip shows down both sides and over the arch), angle-iron legs with foot plates, pull-down chute and handle lip, access door with lock |
 | `prop_bench_a` | 1.42 x 0.58 x 0.98 | 168 | `prop_bench_a.png` + `_decal.png` (ad back) | `BoxShape3D`, 1.42 x 0.58 x 0.98 | Bus stops and street furniture pass; ad reads "CASH HUSTLE / PAYDAY ADVANCE" |
-| `prop_fence_chainlink_a` | 2.57 x 0.08 x 1.92 | - | `prop_fence_chainlink_a.png`, RGBA alpha-cut weave | `BoxShape3D`, 2.5 x 0.08 x 1.9 | Lot edges and cut-throughs, alpha-scissor mesh + opaque posts/rail |
-| `prop_pallet_stack_a` | 1.04 x 1.2 x 0.8 | 270 faces | `prop_pallet_stack_a.png`, 128 px, weathered grey-brown wood | `BoxShape3D`, 1.0 x 0.8 x 1.2 (matches `route_kit_tuning.pallet_stack_size`) | Back yards, climbing step aid: 5 stacked pallet layers (stringers + deck boards), top layer offset for visual interest, flat standable deck at 0.8 m |
+| `prop_fence_chainlink_a` | 2.57 x 0.08 x 1.92 | 86 | `prop_fence_chainlink_a.png`, RGBA alpha-cut weave | `BoxShape3D`, 2.5 x 0.08 x 1.9 | Lot edges and cut-throughs, alpha-scissor mesh + opaque posts/rail |
+| `prop_pallet_stack_a` | 1.04 x 1.2 x 0.8 | 540 | `prop_pallet_stack_a.png`, 128 px, weathered grey-brown wood | `BoxShape3D`, 1.0 x 0.8 x 1.2 (matches `route_kit_tuning.pallet_stack_size`) | Back yards, climbing step aid: 5 stacked pallet layers (stringers + deck boards), top layer offset for visual interest, flat standable deck at 0.8 m |
 | `prop_ac_unit_a` | 0.7 x 0.5 x 0.6 | 224 (LOD 34 / 14) | `prop_ac_unit_a.png` (beige steel) + `_decal.png` (condenser coil, rating sticker), 128 px at 128 px/m | `BoxShape3D`, 0.7 x 0.6 x 0.5 (matches `route_kit_tuning.ac_unit_size`) | Upper-floor window sills. Pass 5 remake as the outdoor half of a window unit, which is what the street sees: condenser coil recessed behind six guard bars, two columns of stamped louvres on each side, support rails and a drip spout underneath; top stays flat to stand on |
 
 **Texture size note:** `10_art_direction.md`'s small-prop budget calls for a 64 px texture, but

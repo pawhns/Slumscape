@@ -50,6 +50,10 @@ scaling_3d/scale=0.5
 
 [shader_globals]
 
+clock_hour={
+"type": "float",
+"value": 21.0
+}
 practical_glow={
 "type": "float",
 "value": 0.0

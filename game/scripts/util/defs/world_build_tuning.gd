@@ -163,4 +163,8 @@ extends Resource
 
 @export_group("Lamps and lit windows")
 @export var lamp_spacing_m: float = 13.0 ## along a street, alternating sides, so each side gets one every 26 m
-@export var lit_window_share: float = 0.35 ## windows lit at night
+@export var lit_window_share: float = 0.35 ## windows lit at night, at the evening peak
+## Share of lit_window_share lit at each hour (0 to 23), until the sim knows who is home (Phase 4):
+## lights come on after work, peak in the evening, go out one by one after midnight, a few at dawn.
+@export var lit_by_hour: PackedFloat32Array = [0.45, 0.3, 0.2, 0.14, 0.12, 0.22, 0.4, 0.45, 0.3, 0.25, 0.25, 0.25,
+	0.25, 0.25, 0.25, 0.25, 0.3, 0.55, 0.75, 0.9, 1.0, 1.0, 0.9, 0.7]

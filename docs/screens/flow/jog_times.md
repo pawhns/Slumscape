@@ -4,39 +4,34 @@ Best route on the street navmesh at jog speed 3.6 m/s, seconds (`tools/jog_times
 
 | From \ to | Harborview Motor Inn | Marisol's Pawn & Loan | Wendell's | Suds 'n' Duds Laundromat | Carver Arms | Garage apartment | Big Nero's Pizza | GreenGenie Hydro | Lucky's Mart | Carver Cab Co. | Mercer Park |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Harborview Motor Inn |  | 83 | 47 | 73 | 78 | 94 | 118 | 141! | 125! | 174! | 104 |
-| Marisol's Pawn & Loan | 82 |  | 72 | 131! | 85 | 59 | 87 | 98 | 143! | no route | 132! |
-| Wendell's | 44 | 68 |  | 60 | 32 | 58 | 74 | 103 | 89 | 138! | 70 |
-| Suds 'n' Duds Laundromat | 76 | 124! | 63 |  | 64 | 101 | 98 | 128! | 66 | 115 | 41 |
-| Carver Arms | 77 | 78 | 32 | 67 |  | 37 | 44 | 73 | 70 | 111 | 57 |
-| Garage apartment | 97 | 59 | 57 | 102 | 36 |  | 30 | 48 | 91 | 136! | 85 |
-| Big Nero's Pizza | 123! | 89 | 77 | 97 | 44 | 30 |  | 40 | 69 | 106 | 69 |
-| GreenGenie Hydro | 145! | 107 | 104 | 130! | 70 | 48 | 40 |  | 98 | 119 | 101 |
-| Lucky's Mart | 127! | 154! | 92 | 66 | 73 | 100 | 71 | 105 |  | 53 | 22 |
-| Carver Cab Co. | 177! | 193! | 141! | 113 | 111 | 139! | 107 | 126! | 54 |  | 71 |
-| Mercer Park | 108 | 133! | 72 | 41 | 61 | 89 | 72 | 102 | 22 | 70 |  |
+| Harborview Motor Inn |  | 78 | 37 | 69 | 66 | 90 | 117 | 136! | 120 | 172! | 98 |
+| Marisol's Pawn & Loan | 76 |  | 65 | 116 | 83 | 56 | 86 | 104 | 147! | 191! | 139! |
+| Wendell's | 37 | 67 |  | 50 | 31 | 58 | 71 | 105 | 90 | 139! | 72 |
+| Suds 'n' Duds Laundromat | 66 | 122! | 52 |  | 50 | 93 | 89 | 120! | 72 | 116 | 47 |
+| Carver Arms | 69 | 79 | 29 | 50 |  | 43 | 47 | 78 | 68 | 112 | 53 |
+| Garage apartment | 90 | 57 | 56 | 91 | 44 |  | 29 | 48 | 90 | 139! | 84 |
+| Big Nero's Pizza | 113 | 86 | 72 | 89 | 48 | 30 |  | 40 | 79 | 111 | 74 |
+| GreenGenie Hydro | 141! | 103 | 107 | 119 | 78 | 48 | 41 |  | 98 | 118 | 102 |
+| Lucky's Mart | 121! | 147! | 91 | 72 | 67 | 94 | 69 | 97 |  | 53 | 22 |
+| Carver Cab Co. | 170! | 189! | 141! | 119 | 113 | 137! | 106 | 121! | 54 |  | 70 |
+| Mercer Park | 101 | 130! | 72 | 45 | 52 | 92 | 76 | 107 | 22 | 69 |  |
 
 Corner to corner over two minutes (fine: the rule is per home): 
-- Harborview Motor Inn to Lucky's Mart: 125 s
-- Marisol's Pawn & Loan to Suds 'n' Duds Laundromat: 131 s
-- Marisol's Pawn & Loan to Mercer Park: 132 s
-- Big Nero's Pizza to Harborview Motor Inn: 123 s
-- GreenGenie Hydro to Harborview Motor Inn: 145 s
-- GreenGenie Hydro to Suds 'n' Duds Laundromat: 130 s
-- Lucky's Mart to Marisol's Pawn & Loan: 154 s
-- Carver Cab Co. to Harborview Motor Inn: 177 s
-- Carver Cab Co. to Marisol's Pawn & Loan: 193 s
+- Marisol's Pawn & Loan to Mercer Park: 139 s
+- GreenGenie Hydro to Harborview Motor Inn: 141 s
+- Lucky's Mart to Marisol's Pawn & Loan: 147 s
+- Carver Cab Co. to Harborview Motor Inn: 170 s
+- Carver Cab Co. to Marisol's Pawn & Loan: 189 s
 - Carver Cab Co. to Wendell's (over vacuum repair): 141 s
-- Carver Cab Co. to Garage apartment, 1418 Dorsey: 139 s
-- Carver Cab Co. to GreenGenie Hydro: 126 s
+- Carver Cab Co. to Garage apartment, 1418 Dorsey: 137 s
+- Carver Cab Co. to GreenGenie Hydro: 121 s
 
 ## Each home's loop
 
 | Home | corner | store | supplier | job | front | fence |
 | --- | --- | --- | --- | --- | --- | --- |
-| Harborview Motor Inn | Mercer Park 104 | Lucky's Mart 125! | Wendell's 47 | Big Nero's Pizza 118 | Suds 'n' Duds Laundromat 73 | Marisol's Pawn & Loan 83 |
-| Garage apartment | Mercer Park 85 | Lucky's Mart 91 | GreenGenie Hydro 48 | Big Nero's Pizza 30 | Suds 'n' Duds Laundromat 102 | Marisol's Pawn & Loan 59 |
-| Carver Arms | Mercer Park 57 | Lucky's Mart 70 | Wendell's 32 | Big Nero's Pizza 44 | Suds 'n' Duds Laundromat 67 | Marisol's Pawn & Loan 78 |
+| Harborview Motor Inn | Mercer Park 98 | Lucky's Mart 120 | Wendell's 37 | Big Nero's Pizza 117 | Suds 'n' Duds Laundromat 69 | Marisol's Pawn & Loan 78 |
+| Garage apartment | Mercer Park 84 | Lucky's Mart 90 | GreenGenie Hydro 48 | Big Nero's Pizza 29 | Suds 'n' Duds Laundromat 91 | Marisol's Pawn & Loan 57 |
+| Carver Arms | Mercer Park 53 | Lucky's Mart 68 | Wendell's 29 | Big Nero's Pizza 47 | Suds 'n' Duds Laundromat 50 | Marisol's Pawn & Loan 79 |
 
-Over two minutes in a home's loop: 
-- Harborview Motor Inn to Lucky's Mart (store): 125 s
+Over two minutes in a home's loop: none

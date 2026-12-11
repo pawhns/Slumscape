@@ -35,6 +35,7 @@ func _process(delta: float) -> void:
 	_since_check += delta
 	if _since_check >= check_s:
 		_since_check = 0.0
+		RenderingServer.global_shader_parameter_set(&"clock_hour", float(GameClock.total_minutes % 1440) / 60.0)
 		var d: Dictionary = _district_at_camera()
 		if not d.is_empty() and d.slug != _slug:
 			_slug = d.slug
