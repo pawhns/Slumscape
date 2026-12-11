@@ -1,0 +1,7 @@
+date,asset,class,round,verdict,tris,budget,tris_ok,texel_max,texel_ok,style_ok,notes
+2026-12-09,prop_pistol_a,Medium prop,1,revise,524,200-800,yes,,,,untextured generic pistol; rebuilt as a Glock 17 at real size (L-010)
+2026-12-09,prop_pistol_a,Medium prop,2,revise,648,200-800,yes,,,,64 px textures; trigger guard did not meet the grip (L-011)
+2026-12-09,prop_pistol_a,Medium prop,3,approved,648,200-800,yes,,,,"0 floating parts; approved for storage, not placed"
+2026-12-09,prop_baggie_a,Small prop,1,revise,284,50-300,yes,,,,untextured
+2026-12-09,prop_baggie_a,Small prop,2,revise,284,50-300,yes,,,,"buds cut by the bag, sheets crossed, glare too strong (L-012, L-013)"
+2026-12-09,prop_baggie_a,Small prop,3,approved,284,50-300,yes,,,,"0 bud/bag intersections; approved for storage, not placed"
