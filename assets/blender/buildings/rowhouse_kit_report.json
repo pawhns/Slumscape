@@ -79,7 +79,7 @@
   "max": [
    3.5,
    0.3,
-   3.5
+   4.0
   ],
   "min": [
    -3.5,
@@ -90,7 +90,7 @@
   "size_m": [
    7.0,
    2.6,
-   3.5
+   4.0
   ],
   "surfaces": [
    "body",
@@ -99,14 +99,14 @@
    "door",
    "window"
   ],
-  "tris": 1098
+  "tris": 1084
  },
  "bld_mercer_rowhouse_a_ground_areaway": {
   "floating": 0,
   "max": [
    3.5,
    0.3,
-   3.5
+   4.0
   ],
   "min": [
    -3.5,
@@ -117,7 +117,7 @@
   "size_m": [
    7.0,
    2.6,
-   5.5
+   6.0
   ],
   "surfaces": [
    "body",
@@ -126,14 +126,14 @@
    "door",
    "window"
   ],
-  "tris": 2082
+  "tris": 2068
  },
  "bld_mercer_rowhouse_a_ground_areaway_w100": {
   "floating": 0,
   "max": [
    5.0,
    0.3,
-   3.5
+   4.0
   ],
   "min": [
    -5.0,
@@ -144,7 +144,7 @@
   "size_m": [
    10.0,
    2.6,
-   5.5
+   6.0
   ],
   "surfaces": [
    "body",
@@ -153,14 +153,14 @@
    "door",
    "window"
   ],
-  "tris": 2482
+  "tris": 2462
  },
  "bld_mercer_rowhouse_a_ground_areaway_w85": {
   "floating": 0,
   "max": [
    4.25,
    0.3,
-   3.5
+   4.0
   ],
   "min": [
    -4.25,
@@ -171,7 +171,7 @@
   "size_m": [
    8.5,
    2.6,
-   5.5
+   6.0
   ],
   "surfaces": [
    "body",
@@ -180,14 +180,14 @@
    "door",
    "window"
   ],
-  "tris": 2214
+  "tris": 2200
  },
  "bld_mercer_rowhouse_a_ground_w100": {
   "floating": 0,
   "max": [
    5.0,
    0.3,
-   3.5
+   4.0
   ],
   "min": [
    -5.0,
@@ -198,7 +198,7 @@
   "size_m": [
    10.0,
    2.6,
-   3.5
+   4.0
   ],
   "surfaces": [
    "body",
@@ -207,14 +207,14 @@
    "door",
    "window"
   ],
-  "tris": 1288
+  "tris": 1268
  },
  "bld_mercer_rowhouse_a_ground_w85": {
   "floating": 0,
   "max": [
    4.25,
    0.3,
-   3.5
+   4.0
   ],
   "min": [
    -4.25,
@@ -225,7 +225,7 @@
   "size_m": [
    8.5,
    2.6,
-   3.5
+   4.0
   ],
   "surfaces": [
    "body",
@@ -234,7 +234,7 @@
    "door",
    "window"
   ],
-  "tris": 1098
+  "tris": 1084
  },
  "bld_mercer_rowhouse_a_upper": {
   "floating": 0,
@@ -260,7 +260,7 @@
    "metal",
    "window"
   ],
-  "tris": 536
+  "tris": 532
  },
  "bld_mercer_rowhouse_a_upper_w100": {
   "floating": 0,
@@ -286,7 +286,7 @@
    "metal",
    "window"
   ],
-  "tris": 702
+  "tris": 696
  },
  "bld_mercer_rowhouse_a_upper_w85": {
   "floating": 0,
@@ -312,7 +312,7 @@
    "metal",
    "window"
   ],
-  "tris": 536
+  "tris": 532
  },
  "bld_mercer_rowhouse_b_cornice": {
   "floating": 0,
@@ -394,18 +394,18 @@
   "max": [
    3.5,
    0.3,
-   3.5
+   4.0
   ],
   "min": [
    -3.5,
    -2.3,
    0.0
   ],
-  "parts": 147,
+  "parts": 149,
   "size_m": [
    7.0,
    2.6,
-   3.5
+   4.0
   ],
   "surfaces": [
    "body",
@@ -414,25 +414,25 @@
    "door",
    "window"
   ],
-  "tris": 1352
+  "tris": 1354
  },
  "bld_mercer_rowhouse_b_ground_w100": {
   "floating": 0,
   "max": [
    5.0,
    0.3,
-   3.5
+   4.0
   ],
   "min": [
    -5.0,
    -2.3,
    0.0
   ],
-  "parts": 178,
+  "parts": 180,
   "size_m": [
    10.0,
    2.6,
-   3.5
+   4.0
   ],
   "surfaces": [
    "body",
@@ -441,25 +441,25 @@
    "door",
    "window"
   ],
-  "tris": 1608
+  "tris": 1604
  },
  "bld_mercer_rowhouse_b_ground_w85": {
   "floating": 0,
   "max": [
    4.25,
    0.3,
-   3.5
+   4.0
   ],
   "min": [
    -4.25,
    -2.3,
    0.0
   ],
-  "parts": 147,
+  "parts": 149,
   "size_m": [
    8.5,
    2.6,
-   3.5
+   4.0
   ],
   "surfaces": [
    "body",
@@ -468,7 +468,7 @@
    "door",
    "window"
   ],
-  "tris": 1352
+  "tris": 1354
  },
  "bld_mercer_rowhouse_b_upper": {
   "floating": 0,
@@ -494,7 +494,7 @@
    "metal",
    "window"
   ],
-  "tris": 730
+  "tris": 728
  },
  "bld_mercer_rowhouse_b_upper_w100": {
   "floating": 0,
@@ -520,7 +520,7 @@
    "metal",
    "window"
   ],
-  "tris": 916
+  "tris": 912
  },
  "bld_mercer_rowhouse_b_upper_w85": {
   "floating": 0,
@@ -546,7 +546,7 @@
    "metal",
    "window"
   ],
-  "tris": 730
+  "tris": 728
  },
  "bld_mercer_rowhouse_c_cornice": {
   "floating": 0,
@@ -628,7 +628,7 @@
   "max": [
    3.5,
    0.3,
-   3.5
+   3.7
   ],
   "min": [
    -3.5,
@@ -639,7 +639,7 @@
   "size_m": [
    7.0,
    1.84,
-   3.5
+   3.7
   ],
   "surfaces": [
    "body",
@@ -648,14 +648,14 @@
    "door",
    "window"
   ],
-  "tris": 1164
+  "tris": 1160
  },
  "bld_mercer_rowhouse_c_ground_w100": {
   "floating": 0,
   "max": [
    5.0,
    0.3,
-   3.5
+   3.7
   ],
   "min": [
    -5.0,
@@ -666,7 +666,7 @@
   "size_m": [
    10.0,
    1.84,
-   3.5
+   3.7
   ],
   "surfaces": [
    "body",
@@ -675,14 +675,14 @@
    "door",
    "window"
   ],
-  "tris": 1388
+  "tris": 1376
  },
  "bld_mercer_rowhouse_c_ground_w85": {
   "floating": 0,
   "max": [
    4.25,
    0.3,
-   3.5
+   3.7
   ],
   "min": [
    -4.25,
@@ -693,7 +693,7 @@
   "size_m": [
    8.5,
    1.84,
-   3.5
+   3.7
   ],
   "surfaces": [
    "body",
@@ -702,7 +702,7 @@
    "door",
    "window"
   ],
-  "tris": 1164
+  "tris": 1160
  },
  "bld_mercer_rowhouse_c_upper": {
   "floating": 0,
@@ -728,7 +728,7 @@
    "metal",
    "window"
   ],
-  "tris": 726
+  "tris": 722
  },
  "bld_mercer_rowhouse_c_upper_w100": {
   "floating": 0,
@@ -754,7 +754,7 @@
    "metal",
    "window"
   ],
-  "tris": 866
+  "tris": 860
  },
  "bld_mercer_rowhouse_c_upper_w85": {
   "floating": 0,
@@ -780,7 +780,7 @@
    "metal",
    "window"
   ],
-  "tris": 726
+  "tris": 722
  },
  "bld_mercer_rowhouse_d_cornice": {
   "floating": 0,
@@ -862,7 +862,7 @@
   "max": [
    3.5,
    0.16,
-   3.607
+   3.5
   ],
   "min": [
    -3.5,
@@ -873,7 +873,7 @@
   "size_m": [
    7.0,
    1.13,
-   3.607
+   3.5
   ],
   "surfaces": [
    "body",
@@ -881,14 +881,14 @@
    "metal",
    "window"
   ],
-  "tris": 752
+  "tris": 748
  },
  "bld_mercer_rowhouse_d_ground_areaway": {
   "floating": 0,
   "max": [
    3.5,
    0.16,
-   3.607
+   3.5
   ],
   "min": [
    -3.5,
@@ -899,7 +899,7 @@
   "size_m": [
    7.0,
    1.45,
-   5.607
+   5.5
   ],
   "surfaces": [
    "body",
@@ -908,14 +908,14 @@
    "door",
    "window"
   ],
-  "tris": 1740
+  "tris": 1736
  },
  "bld_mercer_rowhouse_d_ground_areaway_w100": {
   "floating": 0,
   "max": [
    5.0,
    0.16,
-   3.607
+   3.5
   ],
   "min": [
    -5.0,
@@ -926,7 +926,7 @@
   "size_m": [
    10.0,
    1.45,
-   5.607
+   5.5
   ],
   "surfaces": [
    "body",
@@ -935,14 +935,14 @@
    "door",
    "window"
   ],
-  "tris": 2200
+  "tris": 2194
  },
  "bld_mercer_rowhouse_d_ground_areaway_w85": {
   "floating": 0,
   "max": [
    4.25,
    0.16,
-   3.607
+   3.5
   ],
   "min": [
    -4.25,
@@ -953,7 +953,7 @@
   "size_m": [
    8.5,
    1.45,
-   5.607
+   5.5
   ],
   "surfaces": [
    "body",
@@ -962,14 +962,14 @@
    "door",
    "window"
   ],
-  "tris": 1872
+  "tris": 1868
  },
  "bld_mercer_rowhouse_d_ground_w100": {
   "floating": 0,
   "max": [
    5.0,
    0.16,
-   3.607
+   3.5
   ],
   "min": [
    -5.0,
@@ -980,7 +980,7 @@
   "size_m": [
    10.0,
    1.13,
-   3.607
+   3.5
   ],
   "surfaces": [
    "body",
@@ -988,14 +988,14 @@
    "metal",
    "window"
   ],
-  "tris": 1002
+  "tris": 996
  },
  "bld_mercer_rowhouse_d_ground_w85": {
   "floating": 0,
   "max": [
    4.25,
    0.16,
-   3.607
+   3.5
   ],
   "min": [
    -4.25,
@@ -1006,7 +1006,7 @@
   "size_m": [
    8.5,
    1.13,
-   3.607
+   3.5
   ],
   "surfaces": [
    "body",
@@ -1014,7 +1014,7 @@
    "metal",
    "window"
   ],
-  "tris": 752
+  "tris": 748
  },
  "bld_mercer_rowhouse_d_upper": {
   "floating": 0,
@@ -1040,7 +1040,7 @@
    "metal",
    "window"
   ],
-  "tris": 504
+  "tris": 500
  },
  "bld_mercer_rowhouse_d_upper_w100": {
   "floating": 0,
@@ -1066,7 +1066,7 @@
    "metal",
    "window"
   ],
-  "tris": 618
+  "tris": 612
  },
  "bld_mercer_rowhouse_d_upper_w85": {
   "floating": 0,
@@ -1092,7 +1092,7 @@
    "metal",
    "window"
   ],
-  "tris": 504
+  "tris": 500
  },
  "bld_mercer_rowhouse_e_cornice": {
   "floating": 0,
@@ -1174,7 +1174,7 @@
   "max": [
    3.5,
    0.3,
-   3.64
+   3.89
   ],
   "min": [
    -3.5,
@@ -1185,7 +1185,7 @@
   "size_m": [
    7.0,
    1.84,
-   3.64
+   3.89
   ],
   "surfaces": [
    "body",
@@ -1195,14 +1195,14 @@
    "window",
    "cornice"
   ],
-  "tris": 904
+  "tris": 892
  },
  "bld_mercer_rowhouse_e_ground_areaway": {
   "floating": 0,
   "max": [
    3.5,
    0.3,
-   3.64
+   3.89
   ],
   "min": [
    -3.5,
@@ -1213,7 +1213,7 @@
   "size_m": [
    7.0,
    1.84,
-   5.64
+   5.89
   ],
   "surfaces": [
    "body",
@@ -1223,14 +1223,14 @@
    "window",
    "cornice"
   ],
-  "tris": 1894
+  "tris": 1882
  },
  "bld_mercer_rowhouse_e_ground_areaway_w100": {
   "floating": 0,
   "max": [
    5.0,
    0.3,
-   3.64
+   3.89
   ],
   "min": [
    -5.0,
@@ -1241,7 +1241,7 @@
   "size_m": [
    10.0,
    1.84,
-   5.64
+   5.89
   ],
   "surfaces": [
    "body",
@@ -1251,14 +1251,14 @@
    "window",
    "cornice"
   ],
-  "tris": 2316
+  "tris": 2300
  },
  "bld_mercer_rowhouse_e_ground_areaway_w85": {
   "floating": 0,
   "max": [
    4.25,
    0.3,
-   3.64
+   3.89
   ],
   "min": [
    -4.25,
@@ -1269,7 +1269,7 @@
   "size_m": [
    8.5,
    1.84,
-   5.64
+   5.89
   ],
   "surfaces": [
    "body",
@@ -1279,14 +1279,14 @@
    "window",
    "cornice"
   ],
-  "tris": 2026
+  "tris": 2014
  },
  "bld_mercer_rowhouse_e_ground_w100": {
   "floating": 0,
   "max": [
    5.0,
    0.3,
-   3.64
+   3.89
   ],
   "min": [
    -5.0,
@@ -1297,7 +1297,7 @@
   "size_m": [
    10.0,
    1.84,
-   3.64
+   3.89
   ],
   "surfaces": [
    "body",
@@ -1307,14 +1307,14 @@
    "window",
    "cornice"
   ],
-  "tris": 1114
+  "tris": 1098
  },
  "bld_mercer_rowhouse_e_ground_w85": {
   "floating": 0,
   "max": [
    4.25,
    0.3,
-   3.64
+   3.89
   ],
   "min": [
    -4.25,
@@ -1325,7 +1325,7 @@
   "size_m": [
    8.5,
    1.84,
-   3.64
+   3.89
   ],
   "surfaces": [
    "body",
@@ -1335,7 +1335,7 @@
    "window",
    "cornice"
   ],
-  "tris": 904
+  "tris": 892
  },
  "bld_mercer_rowhouse_e_upper": {
   "floating": 0,
@@ -1361,7 +1361,7 @@
    "door",
    "window"
   ],
-  "tris": 796
+  "tris": 792
  },
  "bld_mercer_rowhouse_e_upper_w100": {
   "floating": 0,
@@ -1387,7 +1387,7 @@
    "door",
    "window"
   ],
-  "tris": 1042
+  "tris": 1038
  },
  "bld_mercer_rowhouse_e_upper_w85": {
   "floating": 0,
@@ -1413,7 +1413,7 @@
    "door",
    "window"
   ],
-  "tris": 796
+  "tris": 792
  },
  "bld_mercer_rowhouse_m_cornice": {
   "floating": 0,

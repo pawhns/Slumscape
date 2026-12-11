@@ -10,7 +10,6 @@ const SIDEWALK_M: float = 4.75
 const ROAD_M: float = 8.0
 const MASS_DEPTH_M: float = 12.0
 const W: float = 7.0
-const GROUND_H: float = 3.5
 const RUN_M: float = 112.0 ## each row's lot run: about 16 fronts of 7 m, split into mixed widths
 
 var _out: String = "res://../docs/screens/buildings/variety/"
@@ -76,7 +75,8 @@ func _row(world: Node3D, specs: Array[Dictionary], xf: Transform3D, walk: Materi
 	var pits: Array = []
 	for i in specs.size():
 		var spec: Dictionary = specs[i].duplicate()
-		spec["ground_h"] = GROUND_H
+		spec["district"] = _district
+		spec["dress_seed"] = _seed * 1009 + i * 7 + int(xf.origin.z)
 		var mw: float = float(spec["width"])
 		var fw: float = mw * float(spec["stretch"])
 		var cx: float = cur_x + fw * 0.5
@@ -85,7 +85,7 @@ func _row(world: Node3D, specs: Array[Dictionary], xf: Transform3D, walk: Materi
 		var h: Node3D = HouseAssembler.build(spec)
 		h.position = Vector3(cx, 0, 0)
 		row.add_child(h)
-		var y: float = GROUND_H + float(spec["upper_h"]) * (int(spec["floors"]) - 1) + float(spec.get("attic_h", 0.0))
+		var y: float = float(h.get_meta("top_y"))
 		_box(h, Vector3(fw, y, MASS_DEPTH_M), Vector3(0, y * 0.5, -0.32 - MASS_DEPTH_M * 0.5), _tex("brick_sooty", 4.0))
 		if spec["areaway"]:
 			# rowhouse_kit.py set_width: AREA x from the door bay + 1.1 to 0.3 short of the party wall

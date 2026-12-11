@@ -78,7 +78,7 @@ func _box(parent: Node3D, size: Vector3, pos: Vector3, mat: Material) -> void:
 
 func _house(parent: Node3D, x: float, spec: Array) -> Node3D:
 	var want: Dictionary = {"kit": KIT, "type": spec[0], "floors": spec[1], "areaway": spec[4], "mirrored": spec[5],
-		"ground_h": GROUND_H, "upper_h": UPPER_H, "door": DOORS[spec[6]], "window": TRIMS[spec[7]],
+		"upper_h": UPPER_H, "door": DOORS[spec[6]], "window": TRIMS[spec[7]],
 		"cornice": CORNICES[(spec[6] + spec[7]) % CORNICES.size()]}
 	if spec[2] != "":
 		want["body"] = spec[2]
@@ -87,7 +87,7 @@ func _house(parent: Node3D, x: float, spec: Array) -> Node3D:
 	var house: Node3D = HouseAssembler.build(want)
 	house.position = Vector3(x, 0, 0)
 	parent.add_child(house)
-	var y: float = GROUND_H + UPPER_H * (spec[1] - 1)
+	var y: float = float(house.get_meta("top_y"))   # the ground floor is 3.5 to 4.0 m by stoop
 	# the building mass behind the front (the whitebox stand-in), set back behind the facade's 0.3 m
 	# wall so the window and door recesses stay open
 	_box(house, Vector3(W, y, MASS_DEPTH_M), Vector3(0, y * 0.5, -0.32 - MASS_DEPTH_M * 0.5), _tex("brick_sooty", 4.0))

@@ -117,6 +117,18 @@ NORMALS = {'brick_': 'brick_normal', 'cast_stone': 'stone_normal', 'sandstone_da
 LIT_BY_HOUR = [0.45, 0.3, 0.2, 0.14, 0.12, 0.22, 0.4, 0.45, 0.3, 0.25, 0.25, 0.25,
                0.25, 0.25, 0.25, 0.25, 0.3, 0.55, 0.75, 0.9, 1.0, 1.0, 0.9, 0.7]
 ZF = {'high': 0.9, 'low': 0.54, 'none': 0.15}  # door sill height for each stoop
+# Ground module height for each stoop: the parlor floor sits at the door sill, so a raised floor needs
+# a taller module to keep at least 3.1 m from that floor to the next (interiors are built at 3.0 m
+# floor to floor with 2.9 m walls; InteriorAssembler.WALL_H). Real brownstone parlors are the
+# tallest rooms in the house.
+GROUND_H_BY = {'high': 4.0, 'low': 3.7, 'none': 3.5}
+DOOR_H = 2.55     # door opening: a 2.12 m leaf (US doors are 2.03 m; old rowhouse doors run taller) under a transom
+HEAD_TOP = {'key': 0.31, 'hood': 0.36, 'incised': 0.2, 'soldier': 0.22, 'casing': 0.2}
+ANCHORS = os.path.join(ROOT, 'game', 'data', 'buildings', 'rowhouse_anchors.json')
+
+
+def ground_h(st):
+    return GROUND_H_BY[st['stoop']]
 
 
 def set_width(sfx, w, win_w):
@@ -150,6 +162,12 @@ class Builder:
         # vertex colour for the window shader (facade_window.gdshader): r is the window's own random
         # place in the lighting-up order, g marks glass (1) against frames and everything else (0)
         self.col = self.bm.loops.layers.float_color.new('Col')
+        # second UV: where a glass face sits inside its whole window (0..1 across, 0..1 up), so the
+        # window shader can draw a covering that fits any window; (-1, -1) on everything else
+        self.uv2 = self.bm.loops.layers.uv.new('UV2')
+        self.cover = None
+        self.anchors = []
+        self.ground = '_ground' in name
         self.win_n = 0
         self.win_r = 0.0
         self.parts = []
@@ -163,9 +181,25 @@ class Builder:
     def reset(self):
         self.xf = Matrix.Identity(4)
 
+    def anchor(self, kind, cx, z0, w, h, depth, **extra):
+        """Records an opening for the front dresser (FrontDresser): bottom centre on the wall face,
+        the wall's right and outward directions, in Godot module space."""
+        m = self.xf.to_3x3()
+        o = self.xf @ Vector((cx, 0.0, z0))
+        r = (m @ Vector((1, 0, 0))).normalized()
+        out = (m @ Vector((0, -1, 0))).normalized()
+        a = {'kind': kind, 'o': [round(x, 4) for x in g(*o)], 'right': [round(x, 4) for x in g(*r)],
+             'out': [round(x, 4) for x in g(*out)], 'w': round(w, 4), 'h': round(h, 4), 'depth': round(depth, 4),
+             'r': round(self.win_r, 5)}
+        a.update(extra)
+        self.anchors.append(a)
+
     def next_window(self):
         self.win_n += 1
         self.win_r = (math.sin(self.win_n * 78.233 + len(self.name) * 3.1) * 43758.5453) % 1.0
+        # on a 1/255 step: glTF stores vertex colour in 8 bits, and FrontDresser finds a window's
+        # glass by this value (HouseAssembler: floor and round(r * 255))
+        self.win_r = round(self.win_r * 255) / 255
 
     def _face(self, pts, mat, mode, want=None):
         vs = [self.bm.verts.new(self.xf @ Vector(p)) for p in pts]
@@ -175,9 +209,14 @@ class Builder:
             f.normal_flip()
         f.material_index = MATS.index(mat)
         self._uv(f, mat, mode)
-        g = 1.0 if mode in ('glass0', 'glass1') else 0.0
-        for l in f.loops:
-            l[self.col] = (self.win_r, g, 0.0, 1.0)
+        glass = mode in ('glass0', 'glass1')
+        for l, p in zip(f.loops, pts):
+            l[self.col] = (self.win_r, 1.0 if glass else 0.0, 0.0, 1.0)
+            if glass and self.cover:
+                x0, x1, z0, z1 = self.cover
+                l[self.uv2].uv = ((p[0] - x0) / (x1 - x0), (p[2] - z0) / (z1 - z0))
+            else:
+                l[self.uv2].uv = (-1.0, -1.0)
         return f
 
     def _part(self, lo, hi):
@@ -416,6 +455,12 @@ def window(b, st, cx, z0, w, h, pane=0, sill=True, head=True, shade=0.0):
     b.box(x0 + fw, x1 - fw, yb - fd, yb, z1 - fw, z1, 'window', paint, skip=('+y', '+z', '-x', '+x'))
     b.box(x0 + fw, x1 - fw, yb - fd, yb, z0, z0 + 0.05, 'window', paint, skip=('+y', '-z', '-x', '+x'))
     ix0, ix1, iz0, iz1 = x0 + fw, x1 - fw, z0 + 0.05, z1 - fw
+    b.cover = (ix0, ix1, iz0, iz1)
+    # head_top: how far the window's head moulding stands above the opening (window_head), so a
+    # dresser piece hung above it clears the stone
+    b.anchor('window', cx, z0, w, h, depth, sill=bool(sill and st['head'] != 'casing'), frame=kind,
+             glass_y=round(yb - fd + 0.005, 4), shutters=st['head'] == 'casing',
+             head_top=HEAD_TOP[st['head']] if head else 0.0, grille=bool(st['grille'] and b.ground))
     mid = (iz0 + iz1) / 2
     sw, rw = (0.03, 0.025) if kind == 'alu' else (0.045, 0.04)
     muntin = kind == 'sash22'
@@ -442,6 +487,7 @@ def window(b, st, cx, z0, w, h, pane=0, sill=True, head=True, shade=0.0):
             sz = gz1 - (gz1 - gz0) * shade
             b.quad([(ix0 + sw, ya - 0.002, sz), (ix1 - sw, ya - 0.002, sz), (ix1 - sw, ya - 0.002, gz1),
                     (ix0 + sw, ya - 0.002, gz1)], 'window', (0, -1, 0), 'cream')
+    b.cover = None
     if head:
         window_head(b, st['head'], cx, w, z0, z1)
     if sill and st['head'] != 'casing':
@@ -499,7 +545,10 @@ def basement_window(b, cx, z0, w, h):
     b.next_window()
     x0, x1, z1 = cx - w / 2, cx + w / 2, z0 + h
     b.reveal(x0, x1, z0, z1, 0.0, 0.14, 'stone')
+    b.anchor('basement', cx, z0, w, h, 0.14, glass_y=0.14)
+    b.cover = (x0, x1, z0, z1)
     b.quad([(x0, 0.14, z0), (x1, 0.14, z0), (x1, 0.14, z1), (x0, 0.14, z1)], 'window', (0, -1, 0), 'glass1')
+    b.cover = None
     yb0, yb1 = 0.03, 0.055
     b.box(x0, x1, yb0, yb1, z0 + 0.02, z0 + 0.05, 'metal', skip=('+y', '-x', '+x'))
     b.box(x0, x1, yb0, yb1, z1 - 0.05, z1 - 0.02, 'metal', skip=('+y', '-x', '+x'))
@@ -574,9 +623,11 @@ def front_door(b, st, cx, zf):
     b.next_window()   # the transom and door lights: the hall light
     """Recessed entry with a frame and transom, a panelled wood door (or, on an altered front, an
     aluminium door with a glass light), knob, mail slot, and a lamp beside it."""
-    w, h = 1.1, 2.3
+    w, h = 1.1, DOOR_H
     x0, x1, z1 = cx - w / 2, cx + w / 2, zf + h
     d = 0.30 if st['door'] == 'panel' else 0.12
+    lx = x1 + (0.28 if not st['door_cols'] else 0.5)
+    b.anchor('door', cx, zf, w, h, d, lamp_x=round(lx - cx, 3), cols=bool(st['door_cols']))
     b.reveal(x0, x1, zf, z1, 0.0, d, 'stone', bottom=True)
     paint = 'cream' if st['door'] == 'panel' else 'alu'
     fw = 0.07 if st['door'] == 'panel' else 0.05
@@ -600,7 +651,6 @@ def front_door(b, st, cx, zf):
                 (x1 - fw - 0.12, d - 0.035, dz), (x0 + fw + 0.12, d - 0.035, dz)], 'window', (0, -1, 0), 'glass1')
         b.box(x0 + fw + 0.1, x1 - fw - 0.1, d - 0.09, d - 0.05, zf + 1.0, zf + 1.04, 'metal', skip=('+y',))
     b.box(x1 - fw - 0.16, x1 - fw - 0.11, d - 0.08, d - 0.02, zf + 1.0, zf + 1.05, 'metal', skip=('+y',))
-    lx = x1 + (0.28 if not st['door_cols'] else 0.5)
     b.box(lx - 0.06, lx + 0.06, -0.03, 0.0, zf + 1.95, zf + 2.15, 'metal', skip=('+y',))
     b.box(lx - 0.05, lx + 0.05, -0.17, -0.03, zf + 1.95, zf + 2.12, 'window', 'cream', skip=('+y',))
     if st['door_cols']:
@@ -613,32 +663,33 @@ def front_door(b, st, cx, zf):
 
 def door_hood(b, st, cx, zf):
     kind = st['hood']
+    H = zf + DOOR_H   # the door head: every hood is drawn from it
     if kind == 'consoles':
-        b.box(cx - 0.82, cx + 0.82, -0.32, -0.08, 3.30, 3.46, 'stone', skip=('+y',))
+        b.box(cx - 0.82, cx + 0.82, -0.32, -0.08, H + 0.10, H + 0.26, 'stone', skip=('+y',))
         for sx in (-0.72, 0.72):
             x = cx + sx
-            b.prism_x(x - 0.07, x + 0.07, [(0.0, 2.85), (0.0, 3.30), (-0.30, 3.30), (-0.30, 3.2), (-0.1, 2.95)],
-                      'stone', skip_edges=(0,))
+            b.prism_x(x - 0.07, x + 0.07, [(0.0, H - 0.35), (0.0, H + 0.10), (-0.30, H + 0.10), (-0.30, H),
+                                          (-0.1, H - 0.25)], 'stone', skip_edges=(0,))
     elif kind == 'pediment':
         # brownstone entrance: tall consoles carry a deep hood and its cap
-        b.box(cx - 0.95, cx + 0.95, -0.45, 0.0, 3.26, 3.44, 'stone', skip=('+y',))
-        b.box(cx - 0.88, cx + 0.88, -0.38, 0.0, 3.44, 3.5, 'stone', skip=('+y',))
+        b.box(cx - 0.95, cx + 0.95, -0.45, 0.0, H + 0.06, H + 0.24, 'stone', skip=('+y',))
+        b.box(cx - 0.88, cx + 0.88, -0.38, 0.0, H + 0.24, H + 0.30, 'stone', skip=('+y',))
         for sx in (-0.78, 0.78):
             x = cx + sx
-            b.prism_x(x - 0.09, x + 0.09, [(0.0, 2.6), (0.0, 3.26), (-0.42, 3.26), (-0.42, 3.12), (-0.2, 2.9), (-0.12, 2.6)],
-                      'stone', skip_edges=(0,))
+            b.prism_x(x - 0.09, x + 0.09, [(0.0, H - 0.6), (0.0, H + 0.06), (-0.42, H + 0.06), (-0.42, H - 0.08),
+                                          (-0.2, H - 0.3), (-0.12, H - 0.6)], 'stone', skip_edges=(0,))
     elif kind == 'awning':
         # aluminium awning over the sidewalk door: sloped sheet, a valance and two tie rods
-        z = zf + 2.55
+        z = H + 0.15
         b.prism_x(cx - 0.8, cx + 0.8, [(0.0, z + 0.35), (0.0, z + 0.25), (-0.95, z - 0.05), (-0.95, z + 0.05)], 'metal',
                   skip_edges=(0,))
         b.box(cx - 0.8, cx + 0.8, -0.97, -0.93, z - 0.2, z + 0.05, 'metal')
         for sx in (-0.7, 0.7):
-            b.beam((cx + sx, -0.02, z + 0.9), (cx + sx, -0.9, z + 0.05), 0.02, 'metal')
+            b.beam((cx + sx, -0.02, z + 0.6), (cx + sx, -0.9, z + 0.05), 0.02, 'metal')
     elif kind == 'portico':
         # frame house entry: two turned wood columns on the stoop cheeks carry a flat roof
         zc = zf + 0.12
-        top = zf + 2.6
+        top = H + 0.3
         for sx in (-0.85, 0.85):
             x = cx + sx
             b.box(x - 0.1, x + 0.1, -0.88, -0.68, zc, zc + 0.12, 'window', 'cream', skip=('-z',))
@@ -734,9 +785,11 @@ def build_ground(v, with_area=False):
     poly = outline(st)
     zf = ZF[st['stoop']]
     slots = window_slots(st, ground=True)
-    sill_z, win_h = 1.45, 1.6
+    gh = ground_h(st)
+    # parlor windows sit 0.75 m above the floor inside (the door sill), never below the water table
+    sill_z, win_h = max(zf + 0.75, 1.0), 1.8
     door_local = DOOR_X + HX
-    door_hole = (door_local - 0.55, door_local + 0.55, zf, zf + 2.3)
+    door_hole = (door_local - 0.55, door_local + 0.55, zf, zf + DOOR_H)
     base_top = 0.94
     area_holes = areaway(b) if with_area else []
     # walls: the base (stone, stucco or block) to base_top, the body above to the belt line
@@ -756,7 +809,7 @@ def build_ground(v, with_area=False):
     if with_area:
         # inside the pit's outline the base wall rises from the sidewalk to the water table
         b.wall(AREA[0], AREA[1], 0.0, base_top, 0.0, [], base_mat)
-    top = 3.32 if st['belt'] else GROUND_H
+    top = gh - 0.18 if st['belt'] else gh
     upper_mat = 'stone' if st['base'] == 'stucco' else 'body'   # an altered front is stuccoed to the belt line
     for i, (x, y, ang, L) in enumerate(segs):
         b.frame(x, y, ang)
@@ -766,8 +819,8 @@ def build_ground(v, with_area=False):
         b.wall(0.0, L, base_top, top, 0.0, holes, upper_mat)
         for k, (s, c, w) in enumerate(slots):
             if s == i:
-                window(b, st, c, sill_z, w, win_h, pane=k, head=st['head'] in ('casing', 'incised', 'hood'),
-                       shade=(0.0, 0.5, 0.25)[k % 3] if st['window'] != 'alu' else 0.7)
+                # no baked shades: coverings are per window now (facade_window.gdshader, FrontDresser)
+                window(b, st, c, sill_z, w, win_h, pane=k, head=st['head'] in ('casing', 'incised', 'hood'))
                 if st['grille']:
                     grille(b, c, sill_z, w, win_h)
     b.reset()
@@ -792,15 +845,16 @@ def build_ground(v, with_area=False):
     else:
         b.box(DOOR_X - 0.65, DOOR_X + 0.65, -0.3, 0.0, 0.0, zf, 'stone', skip=('+y', '-z'))   # one step up
     if st['belt']:
-        b.band(poly, 0.0, 0.08, 3.32, 3.5, 'stone')
-        b.band(poly, 0.0, 0.12, 3.44, 3.5, 'stone')
+        b.band(poly, 0.0, 0.08, gh - 0.18, gh, 'stone')
+        b.band(poly, 0.0, 0.12, gh - 0.06, gh, 'stone')
     else:
-        b.band(poly, 0.0, 0.04, 3.4, 3.5, 'stone' if st['base'] != 'block' else 'window')
+        b.band(poly, 0.0, 0.04, gh - 0.1, gh, 'stone' if st['base'] != 'block' else 'window')
     door_hood(b, st, DOOR_X, zf)
-    piers(b, st, 0.96, GROUND_H if not st['belt'] else 3.32)
+    piers(b, st, 0.96, gh if not st['belt'] else gh - 0.18)
     if st['bay']:
-        colonnettes(b, st, 0.96, 3.32)
-    downspout(b, 0.0, GROUND_H, kick=True)
+        colonnettes(b, st, 0.96, gh - 0.18)
+    downspout(b, 0.0, gh, kick=True)
+    b.height = gh
     return b
 
 
@@ -849,7 +903,7 @@ def build_upper(v):
     for k, (s, c, w) in enumerate(slots):
         x, y, ang, L = segs[s]
         b.frame(x, y, ang)
-        window(b, st, c, z0, w, h, pane=k, shade=shades[k % len(shades)])
+        window(b, st, c, z0, w, h, pane=k)
         if st['head'] == 'key':
             b.box(c - w / 2 - 0.14, c + w / 2 + 0.14, -0.06, 0.0, z0 + h + 0.26, z0 + h + 0.31, 'stone', skip=('+y',))
             for sx in (-1, 1):
@@ -1133,10 +1187,10 @@ def colliders(v, module):
         if st['bay']:
             o = outline(st)[1:-1]
             hulls.append([g(p[0], p[1], z) for p in o for z in (z0, z1)])
-    h = {'ground': GROUND_H, 'ground_areaway': GROUND_H, 'upper': UPPER_H, 'cornice': CORNICE_H}[module]
+    h = {'ground': ground_h(st), 'ground_areaway': ground_h(st), 'upper': UPPER_H, 'cornice': CORNICE_H}[module]
     box(-HX, HX, 0.0, 0.3, 0.0, h)
     if module.startswith('ground'):
-        bay_hull(0.0, GROUND_H)
+        bay_hull(0.0, h)
         zf = ZF[st['stoop']]
         risers = {'high': 5, 'low': 3, 'none': 0}[st['stoop']]
         if risers:
@@ -1249,6 +1303,7 @@ def main():
     argv = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []
     bpy.ops.wm.read_factory_settings(use_empty=True)
     report = {}
+    anchors = {}   # module -> width, height and its openings, for HouseAssembler and FrontDresser
     objs = []
     global AREAWAY_OK
     jobs = []   # (sfx, width, window width, areaway ok, builder)
@@ -1267,6 +1322,8 @@ def main():
             set_width(sfx, w, ww)
             AREAWAY_OK = area_ok
             b = build()
+            if b.anchors or getattr(b, 'height', None):
+                anchors[b.name] = {'width': W, 'height': getattr(b, 'height', None) or UPPER_H, 'anchors': b.anchors}
             parts = list(b.parts)
             o = b.mesh()
             me = o.data
@@ -1289,6 +1346,9 @@ def main():
         print(f"{k:40s} {r['tris']:5d} tris  floating {r['floating']}  size {r['size_m']}")
     with open(REPORT, 'w') as f:
         json.dump(report, f, indent=1, sort_keys=True)
+    os.makedirs(os.path.dirname(ANCHORS), exist_ok=True)
+    with open(ANCHORS, 'w') as f:
+        json.dump(anchors, f, indent=1, sort_keys=True)
     if '--no-export' not in argv:
         os.makedirs(EXPORT_DIR, exist_ok=True)
         for o in objs:

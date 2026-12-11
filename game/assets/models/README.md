@@ -157,3 +157,23 @@ own upper-floor height (3.1 to 3.5 m; interiors use 3.0 m floor-to-floor), somet
 wall under the cornice (attic), a cornice scale, a Second Empire mansard top (`m_cornice`, 6 m deep,
 dormer per window, usable as an attic floor) and roof clutter (`roof_1` chimneys, `roof_2` stair
 bulkhead, `roof_3` vents and antenna; these are small-prop budget, 94 to 180 tris).
+
+**Scale (2026-12-11).** Sized against the player (1.8 m, eye 1.65 m) and the interiors (3.0 m floor
+to floor): front door leaf 2.12 m, ground module 3.5 / 3.7 / 4.0 m for no stoop / low / high stoop
+so the parlor floor always has 3.1 m or more to the floor above, parlor sills 0.75 m above that
+floor, upper sills 0.85 m. `tests/unit/test_rowhouse_scale.gd` pins these; `tools/dressing_study.gd`
+prints them and shoots the row with 1.8 m stand-ins.
+
+## Front dressing (`dressing/`)
+
+Small pieces that hang on any front, from `assets/blender/dressing/front_dressing.py` (one material,
+`window_dress_kit.png`, paintable parts take a vertex colour): `dress_awning_alu` (140 tris),
+`dress_awning_canvas` (52), `dress_planter` (100), `dress_grille` (220), `dress_board_up` (30),
+`dress_box_fan` (28), `dress_sat_dish` (82), `dress_flag` (34), `dress_numbers_0-3` (10),
+`dress_mailbox_1-3` (20 to 60, stacked), `dress_buzzer` (18), `dress_sign_0-3` (30). Window AC units are
+the street kit's `prop_ac_unit_a`. Don't place them by hand: give `HouseAssembler.build()` a
+`district` (and `dress_seed`) and `FrontDresser` picks households, coverings and pieces from
+`data/tuning/front_dressing.tres` (sizes each piece fits, mount, households, chance per district),
+using the openings every module exports to `data/buildings/rowhouse_anchors.json`. Coverings are not
+models: they are drawn on the glass by `shaders/facade_window.gdshader` from
+`textures/window_coverings.png`.

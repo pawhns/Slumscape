@@ -61,7 +61,7 @@ shader_parameter/albedo_tex = ExtResource("t_window")
 shader_parameter/lit_by_hour = PackedFloat32Array(0.45, 0.3, 0.2, 0.14, 0.12, 0.22, 0.4, 0.45, 0.3, 0.25, 0.25, 0.25, 0.25, 0.25, 0.25, 0.25, 0.3, 0.55, 0.75, 0.9, 1.0, 1.0, 0.9, 0.7)
 
 [sub_resource type="BoxShape3D" id="b0"]
-size = Vector3(10.000, 3.500, 0.300)
+size = Vector3(10.000, 4.000, 0.300)
 
 [sub_resource type="BoxShape3D" id="b1"]
 size = Vector3(1.500, 0.900, 1.100)
@@ -152,7 +152,7 @@ surface_material_override/4 = SubResource("m_window")
 [node name="StaticBody3D" type="StaticBody3D" parent="."]
 
 [node name="box0" type="CollisionShape3D" parent="StaticBody3D"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.000, 1.750, -0.150)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.000, 2.000, -0.150)
 shape = SubResource("b0")
 
 [node name="box1" type="CollisionShape3D" parent="StaticBody3D"]

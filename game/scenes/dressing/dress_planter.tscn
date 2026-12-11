@@ -1,0 +1,21 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/dressing/dress_planter.glb" id="glb"]
+[ext_resource type="Texture2D" path="res://assets/textures/window_dress_kit.png" id="t"]
+
+[sub_resource type="StandardMaterial3D" id="m"]
+resource_name = "dress"
+vertex_color_use_as_albedo = true
+albedo_texture = ExtResource("t")
+texture_filter = 2
+roughness = 1.0
+metallic_specular = 0.0
+diffuse_mode = 1
+cull_mode = 0
+
+[node name="dress_planter" type="Node3D"]
+
+[node name="model" parent="." instance=ExtResource("glb")]
+
+[node name="dress_planter" parent="model" index="0"]
+surface_material_override/0 = SubResource("m")
