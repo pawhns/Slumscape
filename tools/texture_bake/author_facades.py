@@ -48,6 +48,34 @@ def brownstone(rng: np.random.Generator):
     return rgb
 
 
+def slate(rng: np.random.Generator):
+    """Slate on a mansard: rectangular slates 0.25 m wide in 0.25 m courses, half-bond, blue-grey
+    with a few greener and paler slates, and every fifth course of fish-scale slates (rounded tails)
+    in a warmer grey, the polychrome band Second Empire roofs had. 128 px = 2 m at 64 px/m."""
+    yy, xx = grid(128)
+    sw, sh = 16, 16
+    row = yy // sh
+    off = (row % 2) * (sw // 2)
+    lx, ly = (xx + off) % sw, yy % sh
+    sid = row * 37 + (xx + off) // sw
+    h = (np.sin(sid * 12.9898) * 43758.5453) % 1.0
+    rgb = np.tile(np.array([66, 72, 82], float), (128, 128, 1))
+    rgb += ((h - 0.5) * 16)[..., None]
+    rgb[h < 0.12] = (70, 80, 74)
+    rgb[h > 0.92] = (92, 96, 102)
+    band = (row % 5) == 2
+    rgb[band] = rgb[band] * 0.6 + np.array([104, 96, 88]) * 0.4
+    # fish-scale tails: knock out the lower corners of each slate in the band
+    r = np.hypot(lx - sw / 2 + 0.5, np.maximum(ly - sh / 2, 0))
+    tail = band & (r > sw / 2 - 0.5)
+    rgb[tail] = (40, 43, 50)
+    rgb += jitter(rng, (128, 128, 1), 4)
+    # the shadow line under each course and the gap between slates
+    rgb[(ly == 0)] = (34, 37, 44)
+    rgb[(lx == 0) & ~band] = (44, 48, 56)
+    return rgb
+
+
 def main():
     save('metal_cornice.png', metal_cornice(np.random.default_rng(60)))
     save('trim_white.png', metal_cornice(np.random.default_rng(62), (196, 192, 180)))  # painted wood trim

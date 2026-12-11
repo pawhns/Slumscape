@@ -16,6 +16,9 @@ const TEX_DIR: String = "res://assets/textures/"
 const NORMALS: Dictionary = {"brick_": "brick", "cast_stone": "stone", "sandstone_dark": "ashlar",
 	"concrete_block": "block", "block_painted": "block"}
 const LOD_NORMAL_MERGE_DEG: float = 25.0
+const KIT_UPPER_H: float = 3.2   ## the height rowhouse_kit.py draws an upper floor at
+const WIDTH_SUFFIX: Dictionary = {7.0: "", 8.5: "_w85", 10.0: "_w100"}
+const BODY_TILE_M: float = 4.0   ## the kit's box projection for walls: 256 px per 4 m
 const TUNING_PATH: String = "res://data/tuning/world_build.tres"
 
 
@@ -23,16 +26,27 @@ const TUNING_PATH: String = "res://data/tuning/world_build.tres"
 ## ground_h, upper_h (float, m); optional ground_type and cornice_type (an altered ground floor or a
 ## replaced cornice from another type); and restyles per material slot: a texture name (String) or a
 ## paint (Color) under the slot's name, and a paint under "<slot>_tint". RowhousePicker writes these.
+## Geometry and size: width (5.5, 7.0 or 8.5: which module set), stretch (x scale, so a run of fronts
+## fills its lot exactly), upper_h (each upper floor's height; the kit is drawn at 3.2 m and scaled),
+## attic_h (a plain band of wall between the top floor and the cornice), cornice_scale (taller or
+## squatter cornice), roof (1 to 3: chimneys, bulkhead or vents behind the front; 0 for none).
 static func build(spec: Dictionary) -> Node3D:
 	var kit: String = spec.get("kit", "bld_mercer_rowhouse")
 	var v: String = spec["type"]
 	var floors: int = spec["floors"]
-	var sx: float = -1.0 if spec.get("mirrored", false) else 1.0
+	var stretch: float = float(spec.get("stretch", 1.0))
+	var sx: float = (-1.0 if spec.get("mirrored", false) else 1.0) * stretch
+	var sfx: String = WIDTH_SUFFIX.get(snappedf(float(spec.get("width", 7.0)), 0.5), "")
+	var upper_h: float = float(spec.get("upper_h", KIT_UPPER_H))
+	var attic_h: float = float(spec.get("attic_h", 0.0))
 	var gv: String = spec.get("ground_type", v)
-	var parts: Array = [[gv, "ground_areaway" if spec.get("areaway", false) else "ground", float(spec.get("ground_h", 3.5))]]
+	# [type, module, height it takes, vertical scale]
+	var parts: Array = [[gv, "ground_areaway" if spec.get("areaway", false) else "ground", float(spec.get("ground_h", 3.5)), 1.0]]
 	for i in floors - 1:
-		parts.append([v, "upper", float(spec.get("upper_h", 3.2))])
-	parts.append([spec.get("cornice_type", v), "cornice", 0.0])
+		parts.append([v, "upper", upper_h, upper_h / KIT_UPPER_H])
+	if attic_h > 0.01:
+		parts.append(["", "attic", attic_h, 1.0])
+	parts.append([spec.get("cornice_type", v), "cornice", 0.0, float(spec.get("cornice_scale", 1.0))])
 
 	var slots: Dictionary = {}   # slot name -> {mat, verts, normals, uvs, colors, index}
 	var order: Array[String] = []
@@ -41,13 +55,26 @@ static func build(spec: Dictionary) -> Node3D:
 	var body := StaticBody3D.new()
 	body.name = "StaticBody3D"
 	var y: float = 0.0
+	var w: float = float(spec.get("width", 7.0))
 	for f in parts.size():
-		var module: Node3D = (load("%s%s_%s_%s.tscn" % [KIT_DIR, kit, parts[f][0], parts[f][1]]) as PackedScene).instantiate()
-		var at := Transform3D(Basis.from_scale(Vector3(sx, 1, 1)), Vector3(0, y, 0))
+		var at := Transform3D(Basis.from_scale(Vector3(sx, parts[f][3], 1)), Vector3(0, y, 0))
+		if parts[f][1] == "attic":
+			_attic(w, parts[f][2], at, slots, order, body)
+			y += parts[f][2]
+			continue
+		var module: Node3D = (load("%s%s_%s_%s%s.tscn" % [KIT_DIR, kit, parts[f][0], parts[f][1], sfx]) as PackedScene).instantiate()
 		_gather(module, module, at, sx < 0.0, float(f), parts[f][1] == "cornice", slots, order)
-		_collide(module, at, sx < 0.0, body)
+		_collide(module, at, body)
 		module.free()
 		y += parts[f][2]
+	var roof: int = int(spec.get("roof", 0))
+	if roof > 0 and spec.get("cornice_type", v) != "m":   # a mansard has its own attic and roof
+		var top_y: float = y - parts[-1][2]
+		var r: Node3D = (load("%s%s_roof_%d%s.tscn" % [KIT_DIR, kit, roof, sfx]) as PackedScene).instantiate()
+		var at := Transform3D(Basis.from_scale(Vector3(sx, 1, 1)), Vector3(0, top_y, 0))
+		_gather(r, r, at, sx < 0.0, float(parts.size()), false, slots, order)
+		_collide(r, at, body)
+		r.free()
 
 	var im := ImporterMesh.new()
 	for slot in order:
@@ -123,8 +150,10 @@ static func _to_root(n: Node3D, root: Node3D) -> Transform3D:
 	return xf
 
 
-## Copies a module's colliders into the house body, mirrored by moving points, not by scaling.
-static func _collide(module: Node3D, at: Transform3D, flip: bool, body: StaticBody3D) -> void:
+## Copies a module's colliders into the house body. Mirroring and scaling go into the shapes
+## themselves (hull points moved, box sizes changed), never into a node scale, which physics rejects.
+static func _collide(module: Node3D, at: Transform3D, body: StaticBody3D) -> void:
+	var k: Vector3 = at.basis.get_scale().abs()
 	for sb in module.find_children("*", "StaticBody3D", true, false):
 		for c in (sb as Node).get_children():
 			if not c is CollisionShape3D:
@@ -132,21 +161,48 @@ static func _collide(module: Node3D, at: Transform3D, flip: bool, body: StaticBo
 			var cs: CollisionShape3D = c
 			var xf: Transform3D = _to_root(cs, module)
 			var out := CollisionShape3D.new()
-			var origin: Vector3 = at.origin + Vector3(xf.origin.x * (-1.0 if flip else 1.0), xf.origin.y, xf.origin.z)
-			if cs.shape is ConvexPolygonShape3D and flip:
+			if cs.shape is ConvexPolygonShape3D:
 				var hull := ConvexPolygonShape3D.new()
 				var pts := PackedVector3Array()
 				for p in (cs.shape as ConvexPolygonShape3D).points:
-					var q: Vector3 = xf.basis * p
-					pts.append(Vector3(-q.x, q.y, q.z))
+					pts.append(at.basis * (xf.basis * p))
 				hull.points = pts
 				out.shape = hull
-				out.position = origin
+				out.position = at * xf.origin
+			elif cs.shape is BoxShape3D:
+				# boxes are axis-aligned in the kit: a mirror only moves them, a scale resizes them
+				var box := BoxShape3D.new()
+				box.size = (cs.shape as BoxShape3D).size * k
+				out.shape = box
+				out.position = at * xf.origin
 			else:
-				# boxes are axis-aligned in the kit, so a mirror only moves them
 				out.shape = cs.shape
-				out.transform = Transform3D(xf.basis, origin)
+				out.position = at * xf.origin
 			body.add_child(out)
+
+
+## A plain band of the front's wall between the top floor and the cornice (a taller parapet line).
+static func _attic(w: float, h: float, at: Transform3D, slots: Dictionary, order: Array[String], body: StaticBody3D) -> void:
+	if not slots.has("body"):
+		return
+	var s: Dictionary = slots["body"]
+	var base: int = s.verts.size()
+	var hx: float = w * 0.5
+	var flip: bool = at.basis.determinant() < 0.0
+	for p in [Vector3(-hx, 0, 0), Vector3(hx, 0, 0), Vector3(hx, h, 0), Vector3(-hx, h, 0)]:
+		s.verts.append(at * p)
+		s.normals.append(Vector3(0, 0, 1))
+		s.uvs.append(Vector2(p.x / BODY_TILE_M, 1.0 - p.y / BODY_TILE_M))
+		s.colors.append(Color(0, 0, 0, 1))
+	var tri: Array = [0, 2, 1, 0, 3, 2] if not flip else [0, 1, 2, 0, 2, 3]
+	for i in tri:
+		s.index.append(base + i)
+	var out := CollisionShape3D.new()
+	var box := BoxShape3D.new()
+	box.size = Vector3(w * at.basis.get_scale().abs().x, h, 0.3)
+	out.shape = box
+	out.position = at.origin + Vector3(0, h * 0.5, -0.15)
+	body.add_child(out)
 
 
 ## The slot's material with the lot's texture and paint.

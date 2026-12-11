@@ -59,14 +59,24 @@ UPPER_H = 3.2     # upper_floor_h
 CORNICE_H = 1.2
 HX = W / 2
 DOOR_X = -2.2     # door and stoop on the left; the world builder mirrors every other house
+WIN_W = 1.0       # window width on the facade
+SFX = ''          # module-name suffix of the current width ('' for the 7 m kit)
+# Front widths (variety pass, 2026-12-11): the 7 m three-bay front, a wide 8.5 m three-bay front with
+# broader windows and a 10 m four-bay double house. Nothing narrower than 7 m: the interior
+# templates need about 6.7 m inside the party walls for their two-by-two rooms (developer,
+# 2026-12-11: "these buildings need to be big enough to have interiors"). Suffix, width, window
+# width, the types built at it, and whether it gets a walk-down areaway.
+WIDTHS = [('', 7.0, 1.0, 'abcde', True), ('_w85', 8.5, 1.15, 'abcde', True), ('_w100', 10.0, 1.05, 'abcde', True)]
 
 # Areaway pit: x0, x1, depth out from the building line, floor below the sidewalk
-AREA = (-1.1, 3.2, 1.25, 2.0)  # deep enough for a full-height basement door with its head at grade
+AREA = (-1.1, 3.2, 1.25, 2.0)  # deep enough for a full-height basement door with its head at grade (set_width)
 AREA_LANDING = 0.9  # at grade, inside the gate, before the first riser
 AREA_RISERS = 10
 
-MATS = ['body', 'stone', 'metal', 'door', 'window', 'cornice']
-TILE_M = {'body': 4.0, 'stone': 4.0, 'metal': 2.0, 'cornice': 2.0}  # metres per texture tile (64 px/m)
+MATS = ['body', 'stone', 'metal', 'door', 'window', 'cornice', 'roof']
+TILE_M = {'body': 4.0, 'stone': 4.0, 'metal': 2.0, 'cornice': 2.0, 'roof': 2.0}  # metres per texture tile (64 px/m)
+MANSARD_H = 2.82   # the mansard top: a half storey of slate with dormers
+MANSARD_DEPTH = 6.0
 
 # Rects in the 128 px window_frame.png (x0, y0, x1, y1 in px, y down): two glass panes with their
 # glare stroke, a flat run of the cream frame paint, and the grey-white mullion (aluminium).
@@ -96,7 +106,10 @@ TEX = {
     'd': dict(body='brick_painted', stone='stucco_rough'),
     'e': dict(body='siding_weathered', stone='concrete_block', cornice='trim_white'),
 }
-TEX_COMMON = {'metal': 'rusted_steel', 'door': 'door_wood', 'window': 'window_frame', 'cornice': 'metal_cornice'}
+TEX['m'] = dict(body='brick_red', stone='cast_stone')     # mansard top: any flat front can wear one
+TEX['roof'] = dict(body='brick_red', stone='cast_stone')  # roof pieces: chimneys take the house's wall
+TEX_COMMON = {'metal': 'rusted_steel', 'door': 'door_wood', 'window': 'window_frame', 'cornice': 'metal_cornice',
+              'roof': 'slate_roof'}
 # Normal maps (tools/texture_bake/author_normals.py) that go with each wall texture.
 NORMALS = {'brick_': 'brick_normal', 'cast_stone': 'stone_normal', 'sandstone_dark': 'ashlar_normal',
            'concrete_block': 'block_normal', 'block_painted': 'block_normal'}
@@ -104,6 +117,19 @@ NORMALS = {'brick_': 'brick_normal', 'cast_stone': 'stone_normal', 'sandstone_da
 LIT_BY_HOUR = [0.45, 0.3, 0.2, 0.14, 0.12, 0.22, 0.4, 0.45, 0.3, 0.25, 0.25, 0.25,
                0.25, 0.25, 0.25, 0.25, 0.3, 0.55, 0.75, 0.9, 1.0, 1.0, 0.9, 0.7]
 ZF = {'high': 0.9, 'low': 0.54, 'none': 0.15}  # door sill height for each stoop
+
+
+def set_width(sfx, w, win_w):
+    """Point every width-dependent constant at one front width: the door bay stays 1.3 m in from the
+    party wall, the right-hand window bay 1.3 m in from the other, the areaway between them, and the
+    bay window 0.8 m in from the right party wall."""
+    global W, HX, DOOR_X, WIN_W, SFX, AREA
+    W, HX, SFX, WIN_W = w, w / 2, sfx, win_w
+    DOOR_X = -HX + 1.3
+    AREA = (DOOR_X + 1.1, HX - 0.3, 1.25, 2.0)
+    bx1 = HX - 0.8
+    bx0 = bx1 - 3.3
+    STYLES['c']['bay'] = (bx0, bx1, 0.7, bx0 + 0.8, bx1 - 0.8)
 
 
 def normal_for(tex):
@@ -118,7 +144,7 @@ class Builder:
     frame so the same pieces can be laid on the bay's angled faces."""
 
     def __init__(self, name):
-        self.name = name
+        self.name = name + SFX
         self.bm = bmesh.new()
         self.uv = self.bm.loops.layers.uv.new('UVMap')
         # vertex colour for the window shader (facade_window.gdshader): r is the window's own random
@@ -359,12 +385,16 @@ def window_slots(st, ground):
     """(segment index, local centre x, width) for every window on a floor. The ground floor leaves
     the door bay (x = DOOR_X) to the door."""
     if not st['bay']:
-        xs = [DOOR_X, 0.0, 2.2]
-        return [(0, x + HX, 1.0) for x in xs if not (ground and x == DOOR_X)]
+        x1 = HX - 1.3
+        bays = 4 if W > 9.5 else 3   # a double house is four bays
+        xs = [DOOR_X + (x1 - DOOR_X) * i / (bays - 1) for i in range(bays)]
+        return [(0, x + HX, WIN_W) for x in xs if not (ground and x == DOOR_X)]
     segs = segments(st)
-    slots = [] if ground else [(0, DOOR_X + HX, 1.0)]
+    slots = [] if ground else [(0, DOOR_X + HX, WIN_W)]
+    if W > 9.5:   # a double house has a flat bay between the door and the bay window
+        slots.append((0, (DOOR_X + HX + segs[0][3]) / 2, WIN_W))
     for i in (1, 2, 3):
-        slots.append((i, segs[i][3] / 2, 1.0 if i == 2 else 0.62))
+        slots.append((i, segs[i][3] / 2, WIN_W if i == 2 else 0.62))
     return slots
 
 
@@ -479,8 +509,9 @@ def basement_window(b, cx, z0, w, h):
         b.box(x - 0.011, x + 0.011, yb0, yb1, z0, z1, 'metal', skip=('+y', '-z', '+z'))
 
 
-def downspout(b, z0, z1, x=HX - 0.12, kick=False, head=False):
+def downspout(b, z0, z1, x=None, kick=False, head=False):
     """Painted steel leader on the party wall line, with straps; a kick-out shoe at the ground."""
+    x = HX - 0.12 if x is None else x
     b.box(x - 0.045, x + 0.045, -0.13, -0.04, z0 + (0.25 if kick else 0.0), z1, 'metal', skip=('+y', '-z', '+z'))
     zz = z0 + 0.9
     while zz < z1 - 0.1:
@@ -634,7 +665,7 @@ def areaway(b):
     ground floor's base wall needs."""
     x0, x1, d, depth = AREA
     zb = -depth
-    door_x, win_x = -0.5, 2.2
+    door_x, win_x = x0 + 0.6, x1 - 1.0
     # pit walls (concrete, facing in), floor
     b.quad([(x0, -d, zb), (x0, 0.0, zb), (x0, 0.0, 0.0), (x0, -d, 0.0)], 'stone', (1, 0, 0))
     b.quad([(x1, 0.0, zb), (x1, -d, zb), (x1, -d, 0.0), (x1, 0.0, 0.0)], 'stone', (-1, 0, 0))
@@ -892,12 +923,13 @@ def build_cornice(v):
         for p, q in zip(poly, poly[1:]):                                    # corbel table
             L = math.hypot(q[0] - p[0], q[1] - p[1])
             b.frame(p[0], p[1], math.atan2(q[1] - p[1], q[0] - p[0]))
-            k = int(L / 0.2)
+            step = 0.2 * min(1.0, W / 7.0)
+            k = int(L / step)
             for j in range(k):
-                x = (L - k * 0.2) / 2 + j * 0.2 + 0.05
-                b.box(x, x + 0.1, -0.1, -0.04, 0.12, 0.2, 'body', skip=('+y', '+z'))
+                x = (L - k * step) / 2 + j * step + step * 0.25
+                b.box(x, x + step * 0.5, -0.1, -0.04, 0.12, 0.2, 'body', skip=('+y', '+z'))
                 if j < k - 1:                                                # second, staggered row
-                    b.box(x + 0.1, x + 0.2, -0.06, -0.0, 0.04, 0.12, 'body', skip=('+y', '+z'))
+                    b.box(x + step * 0.5, x + step, -0.06, -0.0, 0.04, 0.12, 'body', skip=('+y', '+z'))
         b.reset()
         b.band(poly, -0.3, 0.07, H - 0.12, H, 'stone', back=True)        # coping
         downspout(b, 0.0, 0.32, head=True)
@@ -923,13 +955,17 @@ def build_cornice(v):
         if True:
             for xa, xb in zip(xs, xs[1:]):
                 a0, a1 = xa + bw + 0.03, xb - bw - 0.03
-                k = max(1, int((a1 - a0) / 0.16))
+                k = max(1, int((a1 - a0) / (0.16 * min(1.0, W / 7.0))))
                 step = (a1 - a0) / k
                 for j in range(k):
                     x = a0 + step * (j + 0.25)
                     b.box(x, x + step * 0.5, -0.17, -0.08, top - 0.09, top, mat, skip=('+y', '+z'))
-                if a1 - a0 > 0.7:
+                if a1 - a0 > 0.7 * min(1.0, W / 7.0):
                     b.box(a0 + 0.06, a1 - 0.06, -0.11, -0.08, 0.40, top - 0.15, mat, skip=('+y',))
+        if len(poly) == 2:   # a flat front: a deep end console at each party wall closes the cornice
+            for xa in (0.0, L - 0.16):
+                b.box(xa, xa + 0.16, -0.12, 0.0, 0.32, top - 0.22, mat, skip=('+y',))
+                b.box(xa, xa + 0.16, -0.2, 0.0, top - 0.22, top, mat, skip=('+y',))
     b.reset()
     if kind != 'wood':
         b.band(poly, 0.0, 0.17, top, top + 0.03, mat)
@@ -937,6 +973,108 @@ def build_cornice(v):
     b.band(poly, 0.0, proj + 0.10, top + 0.11, top + 0.21, mat)        # crown
     b.band(poly, -0.3, proj + 0.14, top + 0.21, max(H, top + 0.27), mat, back=True)  # cap, walkable
     downspout(b, 0.0, 0.32, head=True)
+    return b
+
+
+def build_mansard():
+    """A Second Empire mansard top for any flat front (variety pass, 2026-12-11): a short bracketed
+    cornice, then a steep slate slope with a dormer over each window bay, a crest, and the attic
+    block behind it back to MANSARD_DEPTH, its party-wall sides closed for when a neighbour is lower."""
+    st = STYLES['a']
+    b = Builder(f'{KIT}_m_cornice')
+    z_eave, z_top, y_top = 0.6, 2.7, 0.85
+    ys = lambda z: (z - z_eave) / (z_top - z_eave) * y_top   # the slope's depth at height z
+    b.wall(-HX, HX, 0.0, 0.3, 0.0, [], 'body')
+    b.box(-HX, HX, -0.10, 0.0, 0.22, 0.32, 'cornice', skip=('+y',))
+    n = 8   # brackets: the same count at every width
+    for i in range(n + 1):
+        x = -HX + 0.15 + (W - 0.3) * i / n
+        b.prism_x(x - 0.06, x + 0.06, [(0.0, 0.32), (-0.08, 0.32), (-0.26, 0.48), (-0.26, 0.5), (0.0, 0.5)],
+                  'cornice', skip_edges=(4,))
+    b.box(-HX, HX, -0.32, 0.0, 0.5, z_eave, 'cornice', skip=('+y',))
+    # dormers over the upper floors' window bays
+    slots = window_slots(STYLES['a'], ground=False)
+    zd0, zd1, yf = 0.9, 2.25, 0.05
+    dormers = []
+    for s_, c, w in slots:
+        cx, hw = c - HX, w / 2 + 0.18
+        dormers.append((cx - hw, cx + hw))
+        b.frame(0.0, yf, 0.0)
+        win = (cx - w * 0.42, cx + w * 0.42, zd0 + 0.18, zd1 - 0.12)
+        b.wall(cx - hw, cx + hw, zd0, zd1, 0.0, [win], 'cornice')
+        window(b, st, cx, win[2], win[1] - win[0], win[3] - win[2], head=False, sill=False)
+        b.reset()
+        for sx, nx in ((-hw, -1), (hw, 1)):     # cheeks back to the slope
+            x = cx + sx
+            b.quad([(x, yf, zd0), (x, ys(zd0), zd0), (x, ys(zd1), zd1), (x, yf, zd1)], 'cornice', (nx, 0, 0))
+        b.box(cx - hw - 0.08, cx + hw + 0.08, yf - 0.12, ys(zd1 + 0.16), zd1, zd1 + 0.16, 'cornice')  # cap
+        b.quad([(cx - hw - 0.08, yf - 0.12, zd1 + 0.16), (cx + hw + 0.08, yf - 0.12, zd1 + 0.16),
+                (cx, ys(zd1 + 0.5), zd1 + 0.5)], 'cornice', (0, -1, 0.6))    # little pediment
+        b.quad([(cx + hw + 0.08, yf - 0.12, zd1 + 0.16), (cx + hw + 0.08, ys(zd1 + 0.16), zd1 + 0.16),
+                (cx, ys(zd1 + 0.5), zd1 + 0.5)], 'roof', (1, 0, 0.5))
+        b.quad([(cx - hw - 0.08, ys(zd1 + 0.16), zd1 + 0.16), (cx - hw - 0.08, yf - 0.12, zd1 + 0.16),
+                (cx, ys(zd1 + 0.5), zd1 + 0.5)], 'roof', (-1, 0, 0.5))
+    # the slope, cut round each dormer
+    xs = sorted({-HX, HX, *[d for pr in dormers for d in pr]})
+    for xa, xb in zip(xs, xs[1:]):
+        mid = (xa + xb) / 2
+        inside = any(d0 < mid < d1 for d0, d1 in dormers)
+        bands = [(z_eave, zd0), (zd1 + 0.16, z_top)] if inside else [(z_eave, z_top)]
+        for za, zb in bands:
+            b.quad([(xa, ys(za), za), (xb, ys(za), za), (xb, ys(zb), zb), (xa, ys(zb), zb)], 'roof', (0, -1, 0.45))
+    b._part((-HX, 0.0, z_eave), (HX, y_top, z_top))
+    # crest and the attic block behind
+    b.box(-HX, HX, y_top - 0.06, y_top + 0.14, z_top, MANSARD_H, 'cornice', skip=('-x', '+x'))
+    b.quad([(-HX, y_top + 0.14, MANSARD_H), (HX, y_top + 0.14, MANSARD_H), (HX, MANSARD_DEPTH, MANSARD_H),
+            (-HX, MANSARD_DEPTH, MANSARD_H)], 'roof', (0, 0, 1))
+    prof = [(0.0, 0.0), (0.0, z_eave), (y_top, z_top), (y_top + 0.14, MANSARD_H), (MANSARD_DEPTH, MANSARD_H), (MANSARD_DEPTH, 0.0)]
+    b.quad([(-HX, y, z) for y, z in reversed(prof)], 'body', (-1, 0, 0))
+    b.quad([(HX, y, z) for y, z in prof], 'body', (1, 0, 0))
+    b.quad([(-HX, MANSARD_DEPTH, 0.0), (HX, MANSARD_DEPTH, 0.0), (HX, MANSARD_DEPTH, MANSARD_H),
+            (-HX, MANSARD_DEPTH, MANSARD_H)], 'body', (0, 1, 0))
+    b._part((-HX, 0.0, 0.0), (HX, MANSARD_DEPTH, MANSARD_H))
+    return b
+
+
+def build_roof(k):
+    """What stands on a flat roof behind the front, for the skyline (variety pass, 2026-12-11).
+    1: two chimney stacks on the party walls and a soil vent; 2: a stair bulkhead and one stack;
+    3: no masonry (frame houses): vent pipes and a TV antenna. Origin on the roof deck at the front."""
+    b = Builder(f'{KIT}_roof_{k}')
+    b.parts.append(((-HX, -0.3, -0.01), (HX, 10.0, 0.0)))     # the deck they stand on (the mass behind)
+
+    def stack(x0, x1, y0, y1, h):
+        b.box(x0, x1, y0, y1, 0.0, h, 'body', skip=('-z',))
+        b.box(x0 - 0.05, x1 + 0.05, y0 - 0.05, y1 + 0.05, h, h + 0.1, 'stone', skip=())
+        for i, x in enumerate((x0 + 0.12, x1 - 0.32)):
+            b.column(x + 0.1, (y0 + y1) / 2, 0.08, h + 0.1, h + 0.38 - 0.08 * i, 'metal', sides=6)
+
+    def vent(x, y, h):
+        b.column(x, y, 0.05, 0.0, h, 'metal', sides=6)
+        b.box(x - 0.08, x + 0.08, y - 0.08, y + 0.08, h, h + 0.06, 'metal')
+
+    if k == 1:
+        stack(-HX + 0.05, -HX + 0.85, 3.2, 3.75, 2.5)
+        stack(HX - 0.75, HX - 0.05, 6.0, 6.5, 2.2)
+        vent(0.6, 4.5, 1.4)
+    elif k == 2:
+        x0, x1, y0, y1, h = -0.4, 1.6, 4.5, 7.0, 2.5
+        b.box(x0, x1, y0, y1, 0.0, h, 'body', skip=('-z',))
+        b.box(x0 - 0.12, x1 + 0.12, y0 - 0.12, y1 + 0.12, h, h + 0.14, 'cornice')
+        b.quad([(x0 + 0.3, y0 - 0.01, 0.05), (x0 + 1.2, y0 - 0.01, 0.05), (x0 + 1.2, y0 - 0.01, 2.1),
+                (x0 + 0.3, y0 - 0.01, 2.1)], 'door', (0, -1, 0), 'door')
+        stack(-HX + 0.05, -HX + 0.85, 3.4, 3.95, 2.3)
+        vent(2.4, 3.0, 1.2)
+    else:
+        vent(-1.2, 3.5, 1.3)
+        vent(1.5, 5.0, 1.0)
+        mx, my = HX - 1.0, 4.0
+        b.beam((mx, my, 0.0), (mx, my, 3.4), 0.05, 'metal')
+        b.box(mx - 0.25, mx + 0.25, my - 0.25, my + 0.25, 0.0, 0.05, 'metal')
+        for z, half in ((2.6, 0.9), (2.95, 0.7), (3.25, 0.5)):
+            b.beam((mx - half, my, z), (mx + half, my, z), 0.03, 'metal')
+            for sx in (-1, 1):
+                b.beam((mx + sx * half, my - 0.25, z), (mx + sx * half, my + 0.25, z), 0.02, 'metal')
     return b
 
 
@@ -971,8 +1109,22 @@ def g(x, y, z):
 def colliders(v, module):
     """Boxes (centre, size) and convex hulls in Godot space. The facade's own collision only: the
     building mass behind it carries the rest."""
-    st = STYLES[v]
     boxes, hulls = [], []
+    if v == 'm':
+        hulls.append([g(x, y, z) for x in (-HX, HX) for y, z in
+                      [(0.0, 0.0), (0.0, 0.6), (0.85, 2.7), (0.85, MANSARD_H), (MANSARD_DEPTH, MANSARD_H), (MANSARD_DEPTH, 0.0)]])
+        return boxes, hulls
+    if v == 'roof':
+        def rbox(x0, x1, y0, y1, z0, z1):
+            boxes.append((g((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2), (x1 - x0, z1 - z0, y1 - y0)))
+        if module == '1':
+            rbox(-HX + 0.05, -HX + 0.85, 3.2, 3.75, 0.0, 2.6)
+            rbox(HX - 0.75, HX - 0.05, 6.0, 6.5, 0.0, 2.3)
+        elif module == '2':
+            rbox(-0.4, 1.6, 4.5, 7.0, 0.0, 2.64)
+            rbox(-HX + 0.05, -HX + 0.85, 3.4, 3.95, 0.0, 2.4)
+        return boxes, hulls
+    st = STYLES[v]
 
     def box(x0, x1, y0, y1, z0, z1):
         boxes.append((g((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2), (x1 - x0, z1 - z0, y1 - y0)))
@@ -1032,15 +1184,22 @@ def colliders(v, module):
     return boxes, hulls
 
 
+AREAWAY_OK = True   # set per width in main()
+
+
 def modules_of(v):
-    return ['ground', 'upper', 'cornice'] + (['ground_areaway'] if STYLES[v]['areaway'] else [])
+    if v == 'm':
+        return ['cornice']
+    if v == 'roof':
+        return ['1', '2', '3']
+    return ['ground', 'upper', 'cornice'] + (['ground_areaway'] if STYLES[v]['areaway'] and AREAWAY_OK else [])
 
 
 def write_scenes(v, report):
     os.makedirs(SCENE_DIR, exist_ok=True)
     tex = dict(TEX_COMMON, **TEX[v])
     for module in modules_of(v):
-        name = f'{KIT}_{v}_{module}'
+        name = f'{KIT}_{v}_{module}{SFX}'
         surf = report[name]['surfaces']
         boxes, hulls = colliders(v, module)
         L = ['[gd_scene format=3]', '',
@@ -1091,11 +1250,22 @@ def main():
     bpy.ops.wm.read_factory_settings(use_empty=True)
     report = {}
     objs = []
-    for v in STYLES:
-        builds = [lambda v=v: build_ground(v), lambda v=v: build_upper(v), lambda v=v: build_cornice(v)]
-        if STYLES[v]['areaway']:
-            builds.append(lambda v=v: build_ground(v, with_area=True))
-        for build in builds:
+    global AREAWAY_OK
+    jobs = []   # (sfx, width, window width, areaway ok, builder)
+    for sfx, w, ww, types, area_ok in WIDTHS:
+        set_width(sfx, w, ww)
+        AREAWAY_OK = area_ok
+        for v in types:
+            jobs += [(sfx, w, ww, area_ok, lambda v=v: build_ground(v)), (sfx, w, ww, area_ok, lambda v=v: build_upper(v)),
+                     (sfx, w, ww, area_ok, lambda v=v: build_cornice(v))]
+            if STYLES[v]['areaway'] and area_ok:
+                jobs.append((sfx, w, ww, area_ok, lambda v=v: build_ground(v, with_area=True)))
+        jobs.append((sfx, w, ww, area_ok, build_mansard))
+        for k in (1, 2, 3):
+            jobs.append((sfx, w, ww, area_ok, lambda k=k: build_roof(k)))
+    for sfx, w, ww, area_ok, build in jobs:
+            set_width(sfx, w, ww)
+            AREAWAY_OK = area_ok
             b = build()
             parts = list(b.parts)
             o = b.mesh()
@@ -1131,8 +1301,11 @@ def main():
                 export_yup=True, export_apply=True, export_image_format='NONE', export_materials='EXPORT',
                 export_vertex_color='ACTIVE', export_all_vertex_colors=False,
                 export_animations=False, export_cameras=False, export_lights=False)
-        for v in STYLES:
-            write_scenes(v, report)
+        for sfx, w, ww, types, area_ok in WIDTHS:
+            set_width(sfx, w, ww)
+            AREAWAY_OK = area_ok
+            for v in list(types) + ['m', 'roof']:
+                write_scenes(v, report)
     if '--no-save' not in argv:
         bpy.ops.wm.save_as_mainfile(filepath=BLEND)
 

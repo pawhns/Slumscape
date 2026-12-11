@@ -37,6 +37,30 @@ extends Resource
 ## (10_art_direction.md, Building the city).
 @export var min_floors: int = 2
 @export var max_floors: int = 4
+## Front widths the kit is built at (7 m three-bay, 8.5 m wide three-bay, 10 m four-bay) and how often
+## each is used; a run of fronts is split into these, then stretched by at most max_stretch to fill its lot.
+## Every house gets an interior, and InteriorAssembler's 2x2 room grid needs about 6.7 m inside the
+## party walls, so no front is ever narrower than min_front_m (only a lot shorter than that is).
+@export var width_weights: Dictionary = {7.0: 3.0, 8.5: 1.5, 10.0: 0.8}
+@export var max_stretch: float = 0.08
+@export var min_front_m: float = 7.0
+## Types built at each width, and widths too narrow for an areaway (none since the 5.5 m front went).
+@export var width_types: Dictionary = {7.0: ["a", "b", "c", "d", "e"], 8.5: ["a", "b", "c", "d", "e"], 10.0: ["a", "b", "c", "d", "e"]}
+@export var no_areaway_widths: Array[float] = []
+## Each house's own upper-floor height (the kit is drawn at 3.2 m and scaled; never under 3.1 m, since
+## interiors use 3.0 m floor-to-floor and a 2.9 m wall), sometimes a band of
+## plain wall under the cornice (the bible's parapet jitter), and a taller or squatter cornice.
+@export var upper_h_range: Vector2 = Vector2(3.1, 3.5)
+@export var attic_chance: float = 0.4
+@export var attic_range: Vector2 = Vector2(0.25, 0.7)
+@export var cornice_scale_range: Vector2 = Vector2(0.85, 1.3)
+## A Second Empire mansard top (cornice type "m") instead of the type's cornice, on flat fronts.
+@export var mansard_chance: float = 0.15
+## What stands on the roof: 1 chimneys and a vent, 2 a stair bulkhead, 3 vents and a TV antenna.
+## Frame houses only get 3 (no brick to build a stack from).
+@export var roof_chance: float = 0.8
+@export var roof_weights: Dictionary = {1: 2.0, 2: 1.0, 3: 1.0}
+@export var masonry_free_types: Array[String] = ["e"]
 ## Paint the owners chose. Door, window trim and cornice are picked apart, so neighbours never match.
 @export var door_paints: Array[Color] = [Color(0.45, 0.75, 0.5), Color(0.38, 0.38, 0.4), Color(1.25, 0.62, 0.52),
 	Color(0.55, 0.7, 1.1), Color(1.0, 1.0, 1.0), Color(0.9, 0.8, 0.55), Color(0.6, 0.45, 0.4), Color(0.3, 0.45, 0.6)]

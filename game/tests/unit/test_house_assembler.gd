@@ -74,3 +74,25 @@ func test_areaway_stair_steps_down_in_risers_of_20_cm() -> void:
 			tops.append(snappedf(cs.position.y + (cs.shape as BoxShape3D).size.y * 0.5, 0.01))
 	for i in 11:
 		assert_has(tops, snappedf(-0.2 * i, 0.01), "a walkable top at %.1f m (landing, treads, pit floor)" % (-0.2 * i))
+
+
+func _height(h: Node3D) -> float:
+	return (h.get_node("facade") as MeshInstance3D).mesh.get_aabb().size.y
+
+
+func test_upper_floor_height_and_attic_change_the_house_height() -> void:
+	var low: Dictionary = {"type": "a", "floors": 3, "upper_h": 3.0}
+	var high: Dictionary = {"type": "a", "floors": 3, "upper_h": 3.4, "attic_h": 0.5}
+	var a: Node3D = HouseAssembler.build(low)
+	var b: Node3D = HouseAssembler.build(high)
+	add_child_autofree(a)
+	add_child_autofree(b)
+	assert_almost_eq(_height(b) - _height(a), 2 * 0.4 + 0.5, 0.02)
+
+
+func test_standard_and_wide_fronts_and_stretch() -> void:
+	for w in [7.0, 8.5, 10.0]:
+		var h: Node3D = HouseAssembler.build({"type": "d", "floors": 2, "width": w, "stretch": 1.05})
+		add_child_autofree(h)
+		var size: Vector3 = (h.get_node("facade") as MeshInstance3D).mesh.get_aabb().size
+		assert_almost_eq(size.x, w * 1.05, 0.05, "%.1f m front, stretched 5%%" % w)

@@ -24,7 +24,13 @@ func _row(rng_seed: int) -> Array[Dictionary]:
 				pick = r
 				break
 		recipes.append(pick)
-	return RowhousePicker.pick_row(recipes, [], rng_seed, wt.default_floor_ranges[DISTRICT])
+	var widths: Array[float] = []
+	var run: float = 0.0
+	while widths.size() < N:   # runs of about 16 fronts, as a block face
+		for w in RowhousePicker.split_run(112.0, rng_seed + widths.size()):
+			if widths.size() < N:
+				widths.append(w)
+	return RowhousePicker.pick_row(recipes, [], rng_seed, wt.default_floor_ranges[DISTRICT], widths)
 
 
 func test_same_seed_same_row() -> void:
@@ -78,8 +84,60 @@ func test_every_pick_names_modules_that_exist_and_both_finishes() -> void:
 	for s in row:
 		var g: String = s.get("ground_type", s["type"])
 		var gm: String = "ground_areaway" if s["areaway"] else "ground"
-		for path in ["res://scenes/buildings/bld_mercer_rowhouse_%s_%s.tscn" % [g, gm],
-				"res://scenes/buildings/bld_mercer_rowhouse_%s_upper.tscn" % s["type"],
-				"res://scenes/buildings/bld_mercer_rowhouse_%s_cornice.tscn" % s.get("cornice_type", s["type"])]:
+		var sfx: String = HouseAssembler.WIDTH_SUFFIX[s["width"]]
+		var paths: Array = ["res://scenes/buildings/bld_mercer_rowhouse_%s_%s%s.tscn" % [g, gm, sfx],
+				"res://scenes/buildings/bld_mercer_rowhouse_%s_upper%s.tscn" % [s["type"], sfx],
+				"res://scenes/buildings/bld_mercer_rowhouse_%s_cornice%s.tscn" % [s.get("cornice_type", s["type"]), sfx]]
+		if s["roof"] > 0:
+			paths.append("res://scenes/buildings/bld_mercer_rowhouse_roof_%d%s.tscn" % [s["roof"], sfx])
+		for path in paths:
 			assert_true(ResourceLoader.exists(path), path)
 		assert_true(s.has("body") and s.has("stone"), "wall and stone always written out")
+
+
+func test_split_run_fills_the_lot_with_mixed_widths() -> void:
+	var t: RowhouseVariety = load(RowhousePicker.TUNING_PATH)
+	var seen: Dictionary = {}
+	for run in [21.0, 49.0, 112.0, 77.5]:
+		var ws: Array[float] = RowhousePicker.split_run(run, int(run))
+		var sum: float = 0.0
+		for w in ws:
+			sum += w
+			var k: float = RowhousePicker._module_width(t, w)
+			seen[k] = true
+			assert_almost_eq(w / k, 1.0, t.max_stretch + 0.02, "a front is its kit width, stretched a little")
+			assert_gte(w, t.min_front_m - 0.001, "every front is wide enough for an interior")
+		assert_almost_eq(sum, run, 0.001, "the fronts fill the run exactly")
+	assert_eq(seen.size(), 3, "7, 8.5 and 10 m fronts all appear")
+
+
+func test_split_run_never_goes_under_the_interior_width() -> void:
+	var t: RowhouseVariety = load(RowhousePicker.TUNING_PATH)
+	for run in [6.0, 9.0, 13.9, 14.0, 15.3, 22.0, 30.1, 64.0, 140.0]:
+		for sd in 8:
+			var ws: Array[float] = RowhousePicker.split_run(run, sd * 31 + int(run))
+			var sum: float = 0.0
+			for w in ws:
+				sum += w
+				if run >= t.min_front_m:
+					assert_gte(w, t.min_front_m - 0.001, "%.1f m run: no front under %.1f m" % [run, t.min_front_m])
+			assert_almost_eq(sum, run, 0.001, "the fronts fill the run exactly")
+
+
+func test_heights_vary_inside_their_ranges() -> void:
+	var t: RowhouseVariety = load(RowhousePicker.TUNING_PATH)
+	var row: Array[Dictionary] = _row(21)
+	var heights: Dictionary = {}
+	var mansards: int = 0
+	var roofs: int = 0
+	for s in row:
+		assert_between(float(s["upper_h"]), t.upper_h_range.x - 0.001, t.upper_h_range.y + 0.001)
+		assert_between(float(s["cornice_scale"]), t.cornice_scale_range.x - 0.001, t.cornice_scale_range.y + 0.001)
+		heights[snappedf(3.5 + float(s["upper_h"]) * (s["floors"] - 1) + float(s.get("attic_h", 0.0)), 0.1)] = true
+		mansards += 1 if s.get("cornice_type") == "m" else 0
+		roofs += 1 if s["roof"] > 0 else 0
+		if s["type"] == "e":
+			assert_true(s["roof"] in [0, 3], "no brick chimney on a frame house")
+	assert_gt(heights.size(), 20, "eave heights spread out, not two or three levels")
+	assert_gt(mansards, N / 20, "some mansards")
+	assert_gt(roofs, N / 2, "most roofs carry something")

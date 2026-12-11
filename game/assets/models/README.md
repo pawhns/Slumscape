@@ -145,5 +145,15 @@ upper type, cornice, floors, areaway) and rarely a ground floor, floors step one
 door, trim and cornice paint each differ from next door. Some houses have a replaced cornice or an
 altered 2003 ground floor under their old upper floors, and each wall is a little lighter or darker.
 All the weights and paint lists are in `data/tuning/rowhouse_variety.tres` (`RowhouseVariety`).
-`godot -s res://tools/variety_study.gd -- --seed=N` builds a street of 2 x 16 fronts, prints its
+`godot -s res://tools/variety_study.gd -- --seed=N` builds a street of facing rows, prints its
 stats and saves shots to `docs/screens/buildings/variety/`.
+
+**Geometry, height and scale.** Every type is built at three front widths: 7 m (suffix none, three
+bays), 8.5 m (`_w85`, three wider bays) and 10 m (`_w100`, four bays). `RowhousePicker.split_run(length, seed)`
+splits a lot's frontage into these and stretches them at most 8% to fill it exactly. No front is
+ever under `min_front_m` (7 m): every house gets an interior, and `InteriorAssembler`'s 2x2 room grid
+needs about 6.7 m between the party walls, which is why there is no 5.5 m front. Each house picks its
+own upper-floor height (3.1 to 3.5 m; interiors use 3.0 m floor-to-floor), sometimes a band of plain
+wall under the cornice (attic), a cornice scale, a Second Empire mansard top (`m_cornice`, 6 m deep,
+dormer per window, usable as an attic floor) and roof clutter (`roof_1` chimneys, `roof_2` stair
+bulkhead, `roof_3` vents and antenna; these are small-prop budget, 94 to 180 tris).

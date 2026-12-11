@@ -1,0 +1,63 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/buildings/bld_mercer_rowhouse_m_cornice.glb" id="glb"]
+[ext_resource type="Texture2D" path="res://assets/textures/brick_red.png" id="t_body"]
+[ext_resource type="Texture2D" path="res://assets/textures/normals/brick_normal.png" id="n_body"]
+[ext_resource type="Texture2D" path="res://assets/textures/normals/brick_shade.png" id="s_body"]
+[ext_resource type="Texture2D" path="res://assets/textures/window_frame.png" id="t_window"]
+[ext_resource type="Texture2D" path="res://assets/textures/metal_cornice.png" id="t_cornice"]
+[ext_resource type="Texture2D" path="res://assets/textures/slate_roof.png" id="t_roof"]
+[ext_resource type="Shader" path="res://shaders/facade_window.gdshader" id="sh_win"]
+
+[sub_resource type="StandardMaterial3D" id="m_body"]
+resource_name = "body"
+albedo_texture = ExtResource("t_body")
+normal_enabled = true
+normal_texture = ExtResource("n_body")
+detail_enabled = true
+detail_blend_mode = 3
+detail_albedo = ExtResource("s_body")
+texture_filter = 2
+roughness = 1.0
+metallic_specular = 0.0
+diffuse_mode = 1
+
+[sub_resource type="ShaderMaterial" id="m_window"]
+resource_name = "window"
+shader = ExtResource("sh_win")
+shader_parameter/albedo_tex = ExtResource("t_window")
+shader_parameter/lit_by_hour = PackedFloat32Array(0.45, 0.3, 0.2, 0.14, 0.12, 0.22, 0.4, 0.45, 0.3, 0.25, 0.25, 0.25, 0.25, 0.25, 0.25, 0.25, 0.3, 0.55, 0.75, 0.9, 1.0, 1.0, 0.9, 0.7)
+
+[sub_resource type="StandardMaterial3D" id="m_cornice"]
+resource_name = "cornice"
+albedo_texture = ExtResource("t_cornice")
+texture_filter = 2
+roughness = 1.0
+metallic_specular = 0.0
+diffuse_mode = 1
+
+[sub_resource type="StandardMaterial3D" id="m_roof"]
+resource_name = "roof"
+albedo_texture = ExtResource("t_roof")
+texture_filter = 2
+roughness = 1.0
+metallic_specular = 0.0
+diffuse_mode = 1
+
+[sub_resource type="ConvexPolygonShape3D" id="h0"]
+points = PackedVector3Array(-3.500, 0.000, -0.000, -3.500, 0.600, -0.000, -3.500, 2.700, -0.850, -3.500, 2.820, -0.850, -3.500, 2.820, -6.000, -3.500, 0.000, -6.000, 3.500, 0.000, -0.000, 3.500, 0.600, -0.000, 3.500, 2.700, -0.850, 3.500, 2.820, -0.850, 3.500, 2.820, -6.000, 3.500, 0.000, -6.000)
+
+[node name="bld_mercer_rowhouse_m_cornice" type="Node3D"]
+
+[node name="model" parent="." instance=ExtResource("glb")]
+
+[node name="bld_mercer_rowhouse_m_cornice" parent="model" index="0"]
+surface_material_override/0 = SubResource("m_body")
+surface_material_override/1 = SubResource("m_window")
+surface_material_override/2 = SubResource("m_cornice")
+surface_material_override/3 = SubResource("m_roof")
+
+[node name="StaticBody3D" type="StaticBody3D" parent="."]
+
+[node name="hull0" type="CollisionShape3D" parent="StaticBody3D"]
+shape = SubResource("h0")
