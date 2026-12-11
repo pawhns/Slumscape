@@ -67,11 +67,13 @@ def main():
     maps = {
         'brick_normal.png': to_normal(courses(256, 13, 4, 1, 6), 4.0),
         'stone_normal.png': to_normal(courses(256, 51, 26, 1, 25, chip=0.25, tilt=0.08), 3.0),
+        'ashlar_normal.png': to_normal(courses(256, 51, 26, 1, 25, chip=0.06, tilt=0.02), 1.2),
         'block_normal.png': to_normal(courses(256, 26, 13, 2, 13, chip=0.15, tilt=0.1), 3.0),
     }
     maps.update({
         'brick_shade.png': shade(256, 13, 4, 1, 6),
         'stone_shade.png': shade(256, 51, 26, 1, 25, joint_v=0.55, lip=0.82, side=0.92),
+        'ashlar_shade.png': shade(256, 51, 26, 1, 25, joint_v=0.88, lip=0.96, side=0.98),
         'block_shade.png': shade(256, 26, 13, 2, 13, joint_v=0.6, lip=0.82, side=0.92),
     })
     for name, im in maps.items():

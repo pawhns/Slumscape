@@ -100,8 +100,9 @@ Five types, named for real New York row houses (`v` in `bld_mercer_rowhouse_{v}_
 hood heads, pediment door hood, quoins), `c` bay-front (three-sided bay up every floor, colonnettes),
 `d` altered 2003 front (no stoop, stucco base, aluminium windows, grilles, awning, corbel-table
 parapet), `e` frame house (siding, portico on two columns, wood cornice, shutters). Types `a`, `d`
-and `e` also have `ground_areaway`: a walk-down pit 3.8 x 1.25 x 1.5 m deep with an 8-riser stair,
-steel nosings, handrail, basement door and window, fence and gate. The world builder must leave the
+and `e` also have `ground_areaway`: a walk-down pit 4.3 x 1.25 x 2.0 m deep; the gate opens onto a
+landing at grade, then ten 0.2 m risers with steel nosings and a handrail down to a 1.95 m clear
+basement door; barred window, fence. The world builder must leave the
 sidewalk out over the pit (`facade_study.gd` shows how). Masonry slots use `normals/*_normal.png`
 plus `normals/*_shade.png` in the detail slot (multiply), a painted bevel that makes the 1 px joints
 read; both come from `tools/texture_bake/author_normals.py`. Normal maps need `compress/normal_map=1`
@@ -111,7 +112,7 @@ in their `.import`.
 | --- | --- |
 | `bld_mercer_rowhouse_a_cornice` | 514 |
 | `bld_mercer_rowhouse_a_ground` | 1,098 |
-| `bld_mercer_rowhouse_a_ground_areaway` | 1,964 |
+| `bld_mercer_rowhouse_a_ground_areaway` | 2,082 |
 | `bld_mercer_rowhouse_a_upper` | 536 |
 | `bld_mercer_rowhouse_b_cornice` | 514 |
 | `bld_mercer_rowhouse_b_ground` | 1,352 |
@@ -121,12 +122,16 @@ in their `.import`.
 | `bld_mercer_rowhouse_c_upper` | 726 |
 | `bld_mercer_rowhouse_d_cornice` | 614 |
 | `bld_mercer_rowhouse_d_ground` | 752 |
-| `bld_mercer_rowhouse_d_ground_areaway` | 1,622 |
+| `bld_mercer_rowhouse_d_ground_areaway` | 1,740 |
 | `bld_mercer_rowhouse_d_upper` | 504 |
 | `bld_mercer_rowhouse_e_cornice` | 520 |
-| `bld_mercer_rowhouse_e_ground` | 858 |
-| `bld_mercer_rowhouse_e_ground_areaway` | 1,730 |
+| `bld_mercer_rowhouse_e_ground` | 904 |
+| `bld_mercer_rowhouse_e_ground_areaway` | 1,894 |
 | `bld_mercer_rowhouse_e_upper` | 796 |
 
-Round 2, in review. No LODs yet, and windows don't light at night yet (the whitebox wall shader's
-lit windows come back when the world builder places the kit).
+Round 3 (quality fixes), in review. Place houses with `HouseAssembler.build()`
+(`game/scripts/util/house_assembler.gd`): it stacks the modules, applies the lot's textures and
+paint, merges them into one mesh with one surface per material slot (6 draw calls a house, against
+17 to 21 loose), generates LODs and mirrors in the geometry (never a negative scale, which flips the
+brick relief and breaks physics). The `window` slot is `shaders/facade_window.gdshader`: lit windows
+by night on the same `lit_by_hour` curve as the whitebox walls.

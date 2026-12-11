@@ -2,8 +2,8 @@
 
 [ext_resource type="PackedScene" path="res://assets/models/buildings/bld_mercer_rowhouse_b_cornice.glb" id="glb"]
 [ext_resource type="Texture2D" path="res://assets/textures/sandstone_dark.png" id="t_body"]
-[ext_resource type="Texture2D" path="res://assets/textures/normals/stone_normal.png" id="n_body"]
-[ext_resource type="Texture2D" path="res://assets/textures/normals/stone_shade.png" id="s_body"]
+[ext_resource type="Texture2D" path="res://assets/textures/normals/ashlar_normal.png" id="n_body"]
+[ext_resource type="Texture2D" path="res://assets/textures/normals/ashlar_shade.png" id="s_body"]
 [ext_resource type="Texture2D" path="res://assets/textures/rusted_steel.png" id="t_metal"]
 [ext_resource type="Texture2D" path="res://assets/textures/metal_cornice.png" id="t_cornice"]
 

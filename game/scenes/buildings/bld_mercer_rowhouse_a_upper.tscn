@@ -9,6 +9,7 @@
 [ext_resource type="Texture2D" path="res://assets/textures/normals/stone_shade.png" id="s_stone"]
 [ext_resource type="Texture2D" path="res://assets/textures/rusted_steel.png" id="t_metal"]
 [ext_resource type="Texture2D" path="res://assets/textures/window_frame.png" id="t_window"]
+[ext_resource type="Shader" path="res://shaders/facade_window.gdshader" id="sh_win"]
 
 [sub_resource type="StandardMaterial3D" id="m_body"]
 resource_name = "body"
@@ -44,13 +45,11 @@ roughness = 1.0
 metallic_specular = 0.0
 diffuse_mode = 1
 
-[sub_resource type="StandardMaterial3D" id="m_window"]
+[sub_resource type="ShaderMaterial" id="m_window"]
 resource_name = "window"
-albedo_texture = ExtResource("t_window")
-texture_filter = 2
-roughness = 1.0
-metallic_specular = 0.0
-diffuse_mode = 1
+shader = ExtResource("sh_win")
+shader_parameter/albedo_tex = ExtResource("t_window")
+shader_parameter/lit_by_hour = PackedFloat32Array(0.45, 0.3, 0.2, 0.14, 0.12, 0.22, 0.4, 0.45, 0.3, 0.25, 0.25, 0.25, 0.25, 0.25, 0.25, 0.25, 0.3, 0.55, 0.75, 0.9, 1.0, 1.0, 0.9, 0.7)
 
 [sub_resource type="BoxShape3D" id="b0"]
 size = Vector3(7.000, 3.200, 0.300)

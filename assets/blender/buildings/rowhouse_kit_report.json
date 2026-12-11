@@ -61,13 +61,13 @@
   "min": [
    -3.5,
    -2.3,
-   -1.5
+   -2.0
   ],
-  "parts": 202,
+  "parts": 212,
   "size_m": [
    7.0,
    2.6,
-   5.0
+   5.5
   ],
   "surfaces": [
    "body",
@@ -76,7 +76,7 @@
    "door",
    "window"
   ],
-  "tris": 1964
+  "tris": 2082
  },
  "bld_mercer_rowhouse_a_upper": {
   "floating": 0,
@@ -321,13 +321,13 @@
   "min": [
    -3.5,
    -1.29,
-   -1.5
+   -2.0
   ],
-  "parts": 174,
+  "parts": 184,
   "size_m": [
    7.0,
    1.45,
-   5.107
+   5.607
   ],
   "surfaces": [
    "body",
@@ -336,7 +336,7 @@
    "door",
    "window"
   ],
-  "tris": 1622
+  "tris": 1740
  },
  "bld_mercer_rowhouse_d_upper": {
   "floating": 0,
@@ -394,54 +394,56 @@
   "max": [
    3.5,
    0.3,
-   3.5
+   3.64
   ],
   "min": [
    -3.5,
    -1.54,
    0.0
   ],
-  "parts": 96,
+  "parts": 101,
   "size_m": [
    7.0,
    1.84,
-   3.5
+   3.64
   ],
   "surfaces": [
    "body",
    "stone",
    "metal",
    "door",
-   "window"
+   "window",
+   "cornice"
   ],
-  "tris": 858
+  "tris": 904
  },
  "bld_mercer_rowhouse_e_ground_areaway": {
   "floating": 0,
   "max": [
    3.5,
    0.3,
-   3.5
+   3.64
   ],
   "min": [
    -3.5,
    -1.54,
-   -1.5
+   -2.0
   ],
-  "parts": 178,
+  "parts": 193,
   "size_m": [
    7.0,
    1.84,
-   5.0
+   5.64
   ],
   "surfaces": [
    "body",
    "stone",
    "metal",
    "door",
-   "window"
+   "window",
+   "cornice"
   ],
-  "tris": 1730
+  "tris": 1894
  },
  "bld_mercer_rowhouse_e_upper": {
   "floating": 0,

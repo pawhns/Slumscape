@@ -38,11 +38,13 @@ def brownstone(rng: np.random.Generator):
     joint = (yy % bh < 1) | ((xx + offset) % bw < 1)
     rgb = np.tile(np.array([112, 78, 62], float), (256, 256, 1))
     bid = row * 101 + (xx + offset) // bw
-    rgb += (((np.sin(bid * 12.9898) * 43758.5453) % 1.0 - 0.5) * 14)[..., None]
+    rgb += (((np.sin(bid * 12.9898) * 43758.5453) % 1.0 - 0.5) * 6)[..., None]
     rgb += jitter(rng, (256, 256, 1), 4)
     spall = (_wrap_noise(rng, 256, 12) > 0.78) & (_wrap_noise(rng, 256, 4) > 0.5)
     rgb[spall] = (138, 102, 82)
-    rgb[joint] = (74, 52, 44)
+    # joints barely darker than the face: a brownstone front reads as one smooth wall of stone from the
+    # street (quality pass, 2026-12-11: dark joints made it a wall of giant bricks)
+    rgb[joint] = (100, 70, 56)
     return rgb
 
 

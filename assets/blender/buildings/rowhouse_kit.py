@@ -61,7 +61,9 @@ HX = W / 2
 DOOR_X = -2.2     # door and stoop on the left; the world builder mirrors every other house
 
 # Areaway pit: x0, x1, depth out from the building line, floor below the sidewalk
-AREA = (-0.6, 3.2, 1.25, 1.5)
+AREA = (-1.1, 3.2, 1.25, 2.0)  # deep enough for a full-height basement door with its head at grade
+AREA_LANDING = 0.9  # at grade, inside the gate, before the first riser
+AREA_RISERS = 10
 
 MATS = ['body', 'stone', 'metal', 'door', 'window', 'cornice']
 TILE_M = {'body': 4.0, 'stone': 4.0, 'metal': 2.0, 'cornice': 2.0}  # metres per texture tile (64 px/m)
@@ -96,8 +98,11 @@ TEX = {
 }
 TEX_COMMON = {'metal': 'rusted_steel', 'door': 'door_wood', 'window': 'window_frame', 'cornice': 'metal_cornice'}
 # Normal maps (tools/texture_bake/author_normals.py) that go with each wall texture.
-NORMALS = {'brick_': 'brick_normal', 'cast_stone': 'stone_normal', 'sandstone_dark': 'stone_normal',
+NORMALS = {'brick_': 'brick_normal', 'cast_stone': 'stone_normal', 'sandstone_dark': 'ashlar_normal',
            'concrete_block': 'block_normal', 'block_painted': 'block_normal'}
+# WorldBuildTuning.lit_by_hour, copied into the window material so a loose module lights up too
+LIT_BY_HOUR = [0.45, 0.3, 0.2, 0.14, 0.12, 0.22, 0.4, 0.45, 0.3, 0.25, 0.25, 0.25,
+               0.25, 0.25, 0.25, 0.25, 0.3, 0.55, 0.75, 0.9, 1.0, 1.0, 0.9, 0.7]
 ZF = {'high': 0.9, 'low': 0.54, 'none': 0.15}  # door sill height for each stoop
 
 
@@ -116,6 +121,11 @@ class Builder:
         self.name = name
         self.bm = bmesh.new()
         self.uv = self.bm.loops.layers.uv.new('UVMap')
+        # vertex colour for the window shader (facade_window.gdshader): r is the window's own random
+        # place in the lighting-up order, g marks glass (1) against frames and everything else (0)
+        self.col = self.bm.loops.layers.float_color.new('Col')
+        self.win_n = 0
+        self.win_r = 0.0
         self.parts = []
         self.xf = Matrix.Identity(4)
 
@@ -127,6 +137,10 @@ class Builder:
     def reset(self):
         self.xf = Matrix.Identity(4)
 
+    def next_window(self):
+        self.win_n += 1
+        self.win_r = (math.sin(self.win_n * 78.233 + len(self.name) * 3.1) * 43758.5453) % 1.0
+
     def _face(self, pts, mat, mode, want=None):
         vs = [self.bm.verts.new(self.xf @ Vector(p)) for p in pts]
         f = self.bm.faces.new(vs)
@@ -135,6 +149,9 @@ class Builder:
             f.normal_flip()
         f.material_index = MATS.index(mat)
         self._uv(f, mat, mode)
+        g = 1.0 if mode in ('glass0', 'glass1') else 0.0
+        for l in f.loops:
+            l[self.col] = (self.win_r, g, 0.0, 1.0)
         return f
 
     def _part(self, lo, hi):
@@ -291,6 +308,9 @@ class Builder:
         self.bm.free()
         for m in MATS:
             me.materials.append(bpy.data.materials.get(m) or bpy.data.materials.new(m))
+        if me.color_attributes:
+            me.color_attributes.active_color = me.color_attributes[0]
+            me.color_attributes.render_color_index = me.color_attributes.active_color_index
         o = bpy.data.objects.new(self.name, me)
         bpy.context.scene.collection.objects.link(o)
         return o
@@ -353,6 +373,7 @@ def window_slots(st, ground):
 def window(b, st, cx, z0, w, h, pane=0, sill=True, head=True, shade=0.0):
     """A window in a brick reveal, of the type's kind: double-hung wood sash (2-over-2 or 1-over-1)
     or an aluminium replacement; with the type's head and a stone sill."""
+    b.next_window()
     kind = st['window']
     x0, x1, z1 = cx - w / 2, cx + w / 2, z0 + h
     depth = 0.16
@@ -445,6 +466,7 @@ def grille(b, cx, z0, w, h):
 
 
 def basement_window(b, cx, z0, w, h):
+    b.next_window()
     x0, x1, z1 = cx - w / 2, cx + w / 2, z0 + h
     b.reveal(x0, x1, z0, z1, 0.0, 0.14, 'stone')
     b.quad([(x0, 0.14, z0), (x1, 0.14, z0), (x1, 0.14, z1), (x0, 0.14, z1)], 'window', (0, -1, 0), 'glass1')
@@ -518,6 +540,7 @@ def stoop(b, cx, risers, rail=True):
 
 
 def front_door(b, st, cx, zf):
+    b.next_window()   # the transom and door lights: the hall light
     """Recessed entry with a frame and transom, a panelled wood door (or, on an altered front, an
     aluminium door with a glass light), knob, mail slot, and a lamp beside it."""
     w, h = 1.1, 2.3
@@ -590,8 +613,19 @@ def door_hood(b, st, cx, zf):
             b.box(x - 0.1, x + 0.1, -0.88, -0.68, zc, zc + 0.12, 'window', 'cream', skip=('-z',))
             b.column(x, -0.78, 0.07, zc + 0.12, top - 0.1, 'window', mode='cream')
             b.box(x - 0.1, x + 0.1, -0.88, -0.68, top - 0.1, top, 'window', 'cream', skip=())
-        b.box(cx - 1.0, cx + 1.0, -1.0, 0.0, top, top + 0.16, 'window', 'cream', skip=('+y',))
-        b.box(cx - 1.05, cx + 1.05, -1.05, 0.0, top + 0.16, top + 0.22, 'metal', skip=('+y',))
+        # beams from the column heads back to the wall, so the soffit reads as framed, not a slab
+        for x in (cx - 0.85, cx, cx + 0.85):
+            b.box(x - 0.06, x + 0.06, -0.9, 0.0, top - 0.12, top, 'window', 'cream', skip=('+y', '+z'))
+        b.box(cx - 1.0, cx + 1.0, -1.0, 0.0, top, top + 0.16, 'window', 'cream', skip=('+y',))   # frieze
+        b.box(cx - 1.05, cx + 1.05, -1.05, 0.0, top + 0.16, top + 0.21, 'window', 'cream', skip=('+y', '-z'))  # crown
+        b.box(cx - 1.05, cx + 1.05, -1.05, -1.0, top + 0.12, top + 0.16, 'window', 'cream', skip=('+y',))   # bed moulding
+        # shed roof of painted tin falling to the street, and a gutter along its edge
+        za, zr = top + 0.21, top + 0.5
+        b.quad([(cx - 1.05, -1.05, za), (cx + 1.05, -1.05, za), (cx + 1.05, 0.0, zr), (cx - 1.05, 0.0, zr)],
+               'cornice', (0, -0.3, 1))
+        for sx, nx in ((-1.05, -1), (1.05, 1)):
+            b.quad([(cx + sx, -1.05, za), (cx + sx, 0.0, za), (cx + sx, 0.0, zr)], 'cornice', (nx, 0, 0))
+        b.box(cx - 1.08, cx + 1.08, -1.14, -1.05, za - 0.06, za + 0.03, 'metal', skip=('+y',))
 
 
 def areaway(b):
@@ -600,7 +634,7 @@ def areaway(b):
     ground floor's base wall needs."""
     x0, x1, d, depth = AREA
     zb = -depth
-    door_x, win_x = 0.25, 2.2
+    door_x, win_x = -0.5, 2.2
     # pit walls (concrete, facing in), floor
     b.quad([(x0, -d, zb), (x0, 0.0, zb), (x0, 0.0, 0.0), (x0, -d, 0.0)], 'stone', (1, 0, 0))
     b.quad([(x1, 0.0, zb), (x1, -d, zb), (x1, -d, 0.0), (x1, 0.0, 0.0)], 'stone', (-1, 0, 0))
@@ -608,32 +642,34 @@ def areaway(b):
     b.quad([(x0, -d, zb), (x1, -d, zb), (x1, 0.0, zb), (x0, 0.0, zb)], 'stone', (0, 0, 1))
     b.parts.append(((x0, -d, zb), (x1, 0.0, 0.0)))
     # the house wall below the sidewalk, cut for the basement door and window
-    hole_door = (door_x - 0.5, door_x + 0.5, zb, zb + 2.1)
-    hole_win = (win_x - 0.45, win_x + 0.45, zb + 0.9, zb + 1.6)
+    hole_door = (door_x - 0.5, door_x + 0.5, zb, zb + 2.0)   # head at grade: 1.95 m clear under the frame
+    hole_win = (win_x - 0.45, win_x + 0.45, zb + 1.1, zb + 1.8)
     b.wall(x0, x1, zb, 0.0, 0.0, [hole_door, hole_win], 'stone')
     b.reveal(*hole_door, 0.0, 0.12, 'stone')
-    b.quad([(hole_door[0] + 0.05, 0.1, zb), (hole_door[1] - 0.05, 0.1, zb), (hole_door[1] - 0.05, 0.1, zb + 2.0),
-            (hole_door[0] + 0.05, 0.1, zb + 2.0)], 'door', (0, -1, 0), 'door')
-    b.box(hole_door[0], hole_door[0] + 0.05, 0.06, 0.12, zb, zb + 2.1, 'window', 'cream', skip=('+y', '-z', '+z', '-x'))
-    b.box(hole_door[1] - 0.05, hole_door[1], 0.06, 0.12, zb, zb + 2.1, 'window', 'cream', skip=('+y', '-z', '+z', '+x'))
-    b.box(hole_door[0] + 0.05, hole_door[1] - 0.05, 0.06, 0.12, zb + 2.0, zb + 2.1, 'window', 'cream', skip=('+y', '+z'))
-    basement_window(b, win_x, zb + 0.9, 0.9, 0.7)
-    # eight risers along the front edge, from the sidewalk at x1 down toward the door
-    n, rise, tread, sw = 8, depth / 8, 0.26, 0.85
+    b.quad([(hole_door[0] + 0.05, 0.1, zb), (hole_door[1] - 0.05, 0.1, zb), (hole_door[1] - 0.05, 0.1, zb + 1.95),
+            (hole_door[0] + 0.05, 0.1, zb + 1.95)], 'door', (0, -1, 0), 'door')
+    b.box(hole_door[0], hole_door[0] + 0.05, 0.06, 0.12, zb, zb + 2.0, 'window', 'cream', skip=('+y', '-z', '+z', '-x'))
+    b.box(hole_door[1] - 0.05, hole_door[1], 0.06, 0.12, zb, zb + 2.0, 'window', 'cream', skip=('+y', '-z', '+z', '+x'))
+    b.box(hole_door[0] + 0.05, hole_door[1] - 0.05, 0.06, 0.12, zb + 1.95, zb + 2.0, 'window', 'cream', skip=('+y', '+z'))
+    basement_window(b, win_x, zb + 1.1, 0.9, 0.7)
+    # a landing at grade inside the gate, then the flight along the front edge down toward the door
+    n, rise, tread, sw = AREA_RISERS, depth / AREA_RISERS, 0.25, 0.85
     sy0, sy1 = -d, -d + sw
+    xl = x1 - AREA_LANDING
+    b.box(xl, x1, sy0, sy1, -0.2, 0.0, 'stone', skip=('-z', '+x', '-y'))
     for i in range(n - 1):
-        xa = x1 - tread * (i + 1)
-        b.box(xa, xa + tread, sy0, sy1, zb, -rise * (i + 1), 'stone', skip=('-z', '+x' if i else '', '-y'))
+        xa = xl - tread * (i + 1)
+        b.box(xa, xa + tread, sy0, sy1, zb, -rise * (i + 1), 'stone', skip=('-z', '-y'))
         # dark steel nosing on each tread, so the flight reads as steps from above and at night
         b.box(xa - 0.02, xa + 0.04, sy0, sy1, -rise * (i + 1), -rise * (i + 1) + 0.025, 'metal', skip=('-z', '-y'))
     # pipe handrail on the open side of the flight, two posts
-    top, bot = (x1 + 0.05, sy1 + 0.04), (x1 - tread * (n - 1), sy1 + 0.04)
+    top, bot = (xl, sy1 + 0.04), (xl - tread * (n - 1), sy1 + 0.04)
     b.beam((top[0], top[1], 0.9), (bot[0], bot[1], -rise * (n - 1) + 0.9), 0.025, 'metal')
     for px, pz in ((top[0], 0.0), (bot[0], -rise * (n - 1))):
         b.beam((px, top[1], pz), (px, top[1], pz + 0.9), 0.025, 'metal')
     # fence on the sidewalk: posts, top and bottom rails, pickets with points, a gate gap at the stair
     zt = 1.0
-    gate = (x1 - 0.95, x1 - 0.1)
+    gate = (x1 - AREA_LANDING + 0.02, x1 - 0.06)   # opens onto the landing
     runs = [((x0, -d), (gate[0], -d)), ((gate[1], -d), (x1, -d)), ((x0, -d), (x0, 0.0)), ((x1, -d), (x1, 0.0))]
     for p, q in runs:
         L = math.hypot(q[0] - p[0], q[1] - p[1])
@@ -972,13 +1008,14 @@ def colliders(v, module):
             box(x0 - 0.2, x0, -d, 0.0, -depth, 0.0)                    # pit side walls and front
             box(x1, x1 + 0.2, -d, 0.0, -depth, 0.0)
             box(x0, x1, -d - 0.2, -d, -depth, 0.0)
-            n, rise, tread = 8, depth / 8, 0.26
+            n, rise, tread = AREA_RISERS, depth / AREA_RISERS, 0.25
+            xl = x1 - AREA_LANDING
+            box(xl, x1, -d, -d + 0.85, -0.2, 0.0)                       # landing at grade
             for i in range(n - 1):
-                xa = x1 - tread * (i + 1)
+                xa = xl - tread * (i + 1)
                 box(xa, xa + tread, -d, -d + 0.85, -depth, -rise * (i + 1))
-            gate0 = x1 - 0.95
-            box(x0, gate0, -d - 0.03, -d + 0.03, 0.0, 1.1)             # fence, sidewalk side
-            box(x1 - 0.1, x1, -d - 0.03, -d + 0.03, 0.0, 1.1)
+            box(x0, xl + 0.02, -d - 0.03, -d + 0.03, 0.0, 1.1)          # fence, sidewalk side; gate open
+            box(x1 - 0.06, x1, -d - 0.03, -d + 0.03, 0.0, 1.1)
             box(x0 - 0.03, x0 + 0.03, -d, 0.0, 0.0, 1.1)
             box(x1 - 0.03, x1 + 0.03, -d, 0.0, 0.0, 1.1)
     elif module == 'upper':
@@ -1015,8 +1052,15 @@ def write_scenes(v, report):
                 L.append(f'[ext_resource type="Texture2D" path="res://assets/textures/normals/{nm}.png" id="n_{m}"]')
                 sh = nm.replace('_normal', '_shade')
                 L.append(f'[ext_resource type="Texture2D" path="res://assets/textures/normals/{sh}.png" id="s_{m}"]')
+        if 'window' in surf:
+            L.append('[ext_resource type="Shader" path="res://shaders/facade_window.gdshader" id="sh_win"]')
         L.append('')
         for m in surf:
+            if m == 'window':   # lit at night by the window shader, like the whitebox walls
+                L += [f'[sub_resource type="ShaderMaterial" id="m_{m}"]', f'resource_name = "{m}"',
+                      'shader = ExtResource("sh_win")', f'shader_parameter/albedo_tex = ExtResource("t_{m}")',
+                      'shader_parameter/lit_by_hour = PackedFloat32Array(%s)' % ', '.join(str(x) for x in LIT_BY_HOUR), '']
+                continue
             L += [f'[sub_resource type="StandardMaterial3D" id="m_{m}"]', f'resource_name = "{m}"',
                   f'albedo_texture = ExtResource("t_{m}")']
             if normal_for(tex[m]):
@@ -1085,6 +1129,7 @@ def main():
             bpy.ops.export_scene.gltf(
                 filepath=os.path.join(EXPORT_DIR, o.name + '.glb'), export_format='GLB', use_selection=True,
                 export_yup=True, export_apply=True, export_image_format='NONE', export_materials='EXPORT',
+                export_vertex_color='ACTIVE', export_all_vertex_colors=False,
                 export_animations=False, export_cameras=False, export_lights=False)
         for v in STYLES:
             write_scenes(v, report)
