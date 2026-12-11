@@ -4,6 +4,7 @@
 [ext_resource type="Texture2D" path="res://assets/textures/props/prop_fence_chainlink_a.png" id="2"]
 
 [sub_resource type="StandardMaterial3D" id="mat_mesh"]
+vertex_color_use_as_albedo = true
 albedo_texture = ExtResource("2")
 texture_filter = 0
 roughness = 1.0
@@ -14,6 +15,7 @@ alpha_scissor_threshold = 0.5
 cull_mode = 2
 
 [sub_resource type="StandardMaterial3D" id="mat_posts"]
+vertex_color_use_as_albedo = true
 albedo_texture = ExtResource("2")
 texture_filter = 2
 roughness = 1.0
@@ -34,6 +36,13 @@ surface_material_override/0 = SubResource("mat_mesh")
 
 [node name="posts_rail" parent="model/prop_fence_chainlink_a" index="1"]
 surface_material_override/0 = SubResource("mat_posts")
+visibility_range_end = 20.0
+visibility_range_end_margin = 1.0
+
+[node name="posts_rail_lod1" parent="model/prop_fence_chainlink_a" index="2"]
+surface_material_override/0 = SubResource("mat_posts")
+visibility_range_begin = 20.0
+visibility_range_begin_margin = 1.0
 
 [node name="StaticBody3D" type="StaticBody3D" parent="."]
 

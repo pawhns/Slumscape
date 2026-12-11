@@ -6,6 +6,7 @@
 [ext_resource type="Texture2D" path="res://assets/textures/props/prop_newsbox_a_decal2.png" id="4"]
 
 [sub_resource type="StandardMaterial3D" id="mat"]
+vertex_color_use_as_albedo = true
 albedo_texture = ExtResource("2")
 texture_filter = 2
 roughness = 1.0
@@ -13,6 +14,7 @@ metallic_specular = 0.0
 diffuse_mode = 1
 
 [sub_resource type="StandardMaterial3D" id="mat_masthead"]
+vertex_color_use_as_albedo = true
 albedo_texture = ExtResource("3")
 texture_filter = 2
 roughness = 1.0
@@ -20,6 +22,7 @@ metallic_specular = 0.0
 diffuse_mode = 1
 
 [sub_resource type="StandardMaterial3D" id="mat_window"]
+vertex_color_use_as_albedo = true
 albedo_texture = ExtResource("4")
 texture_filter = 2
 roughness = 1.0
@@ -27,7 +30,7 @@ metallic_specular = 0.0
 diffuse_mode = 1
 
 [sub_resource type="BoxShape3D" id="col"]
-size = Vector3(0.45, 1.0, 0.44)
+size = Vector3(0.47, 1.0, 0.44)
 
 [node name="prop_newsbox_a" type="Node3D"]
 
@@ -37,9 +40,27 @@ size = Vector3(0.45, 1.0, 0.44)
 surface_material_override/0 = SubResource("mat")
 surface_material_override/1 = SubResource("mat_masthead")
 surface_material_override/2 = SubResource("mat_window")
+visibility_range_end = 12.0
+visibility_range_end_margin = 1.0
+
+[node name="prop_newsbox_a_lod1" parent="model" index="1"]
+surface_material_override/0 = SubResource("mat")
+surface_material_override/1 = SubResource("mat_masthead")
+surface_material_override/2 = SubResource("mat_window")
+visibility_range_begin = 12.0
+visibility_range_begin_margin = 1.0
+visibility_range_end = 30.0
+visibility_range_end_margin = 1.0
+
+[node name="prop_newsbox_a_lod2" parent="model" index="2"]
+surface_material_override/0 = SubResource("mat")
+surface_material_override/1 = SubResource("mat_masthead")
+surface_material_override/2 = SubResource("mat_window")
+visibility_range_begin = 30.0
+visibility_range_begin_margin = 1.0
 
 [node name="StaticBody3D" type="StaticBody3D" parent="."]
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="StaticBody3D"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0.016)
 shape = SubResource("col")

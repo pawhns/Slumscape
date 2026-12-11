@@ -5,6 +5,7 @@
 [ext_resource type="Texture2D" path="res://assets/textures/props/prop_trashcan_a_decal.png" id="3"]
 
 [sub_resource type="StandardMaterial3D" id="mat"]
+vertex_color_use_as_albedo = true
 albedo_texture = ExtResource("2")
 texture_filter = 2
 roughness = 1.0
@@ -12,6 +13,7 @@ metallic_specular = 0.0
 diffuse_mode = 1
 
 [sub_resource type="StandardMaterial3D" id="mat_lid"]
+vertex_color_use_as_albedo = true
 albedo_texture = ExtResource("3")
 texture_filter = 2
 roughness = 1.0
@@ -29,6 +31,22 @@ height = 0.9
 [node name="prop_trashcan_a" parent="model" index="0"]
 surface_material_override/0 = SubResource("mat")
 surface_material_override/1 = SubResource("mat_lid")
+visibility_range_end = 12.0
+visibility_range_end_margin = 1.0
+
+[node name="prop_trashcan_a_lod1" parent="model" index="1"]
+surface_material_override/0 = SubResource("mat")
+surface_material_override/1 = SubResource("mat_lid")
+visibility_range_begin = 12.0
+visibility_range_begin_margin = 1.0
+visibility_range_end = 30.0
+visibility_range_end_margin = 1.0
+
+[node name="prop_trashcan_a_lod2" parent="model" index="2"]
+surface_material_override/0 = SubResource("mat")
+surface_material_override/1 = SubResource("mat_lid")
+visibility_range_begin = 30.0
+visibility_range_begin_margin = 1.0
 
 [node name="StaticBody3D" type="StaticBody3D" parent="."]
 

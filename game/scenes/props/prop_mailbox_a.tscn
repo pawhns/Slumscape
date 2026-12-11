@@ -6,6 +6,7 @@
 [ext_resource type="Texture2D" path="res://assets/textures/props/prop_mailbox_a_decal2.png" id="4"]
 
 [sub_resource type="StandardMaterial3D" id="mat"]
+vertex_color_use_as_albedo = true
 albedo_texture = ExtResource("2")
 texture_filter = 2
 roughness = 1.0
@@ -13,6 +14,7 @@ metallic_specular = 0.0
 diffuse_mode = 1
 
 [sub_resource type="StandardMaterial3D" id="mat_label"]
+vertex_color_use_as_albedo = true
 albedo_texture = ExtResource("3")
 texture_filter = 2
 roughness = 1.0
@@ -20,6 +22,7 @@ metallic_specular = 0.0
 diffuse_mode = 1
 
 [sub_resource type="StandardMaterial3D" id="mat_placard"]
+vertex_color_use_as_albedo = true
 albedo_texture = ExtResource("4")
 texture_filter = 2
 roughness = 1.0
@@ -27,7 +30,7 @@ metallic_specular = 0.0
 diffuse_mode = 1
 
 [sub_resource type="BoxShape3D" id="col"]
-size = Vector3(0.47, 1.25, 0.54)
+size = Vector3(0.47, 1.25, 0.59)
 
 [node name="prop_mailbox_a" type="Node3D"]
 
@@ -37,9 +40,26 @@ size = Vector3(0.47, 1.25, 0.54)
 surface_material_override/0 = SubResource("mat")
 surface_material_override/1 = SubResource("mat_label")
 surface_material_override/2 = SubResource("mat_placard")
+visibility_range_end = 12.0
+visibility_range_end_margin = 1.0
+
+[node name="prop_mailbox_a_lod1" parent="model" index="1"]
+surface_material_override/0 = SubResource("mat")
+surface_material_override/1 = SubResource("mat_label")
+surface_material_override/2 = SubResource("mat_placard")
+visibility_range_begin = 12.0
+visibility_range_begin_margin = 1.0
+visibility_range_end = 30.0
+visibility_range_end_margin = 1.0
+
+[node name="prop_mailbox_a_lod2" parent="model" index="2"]
+surface_material_override/0 = SubResource("mat")
+surface_material_override/1 = SubResource("mat_label")
+visibility_range_begin = 30.0
+visibility_range_begin_margin = 1.0
 
 [node name="StaticBody3D" type="StaticBody3D" parent="."]
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="StaticBody3D"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.625, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.625, 0.0185)
 shape = SubResource("col")

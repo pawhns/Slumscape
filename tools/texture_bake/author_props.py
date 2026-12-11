@@ -18,6 +18,8 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
 import texel  # same dir: tools/texture_bake/texel.py
+import pixel_font
+import prop_decal_layout as layout
 
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'game', 'assets', 'textures', 'props_src')
 
@@ -252,69 +254,162 @@ def trashcan_lid(rng):
 
 
 # ---------------------------------------------------------------------------
-# prop_newsbox_a: The Carver Ledger paper box
+# prop_newsbox_a: The Carver Ledger coin-op paper box (rebuilt in pass 5)
+# Body is flat enamelled sheet steel (no ribs: a paper box is smooth panels), so the read comes
+# from the geometry (door frame, recessed window, coin box, cap) and from wear: chipped paint
+# along edges, two scraps of torn-off sticker, rust weeping from the top. Ground grime is vertex
+# colour, not texture, so the tile stays uniform top to bottom.
 NEWSBOX_SIZE = 128
+LEDGER_RED = (146.0, 80.0, 72.0)  # muted to clear style_check's 0.55 saturation cap
+
+
+def _stickers(rgb, rng, n, colors, w_range=(5, 11), h_range=(3, 7)):
+    """Torn sticker scraps: small flat rectangles with one ragged side, in faded paper tones."""
+    size = rgb.shape[0]
+    for _ in range(n):
+        w, h = rng.integers(*w_range), rng.integers(*h_range)
+        x, y = rng.integers(0, size - w), rng.integers(8, size - h - 8)
+        col = np.array(colors[rng.integers(0, len(colors))], float)
+        rgb[y:y + h, x:x + w] = col
+        for yy in range(y, y + h):  # ragged right edge: the part that tore off
+            rgb[yy, x + w - rng.integers(0, 3):x + w] = rgb[yy, max(x - 1, 0)]
+    return rgb
+
+
+def _runs(rgb, rng, n, color, strength=(0.25, 0.45)):
+    """Rust weeping down from the top of a panel: 1-2 texel streaks that fade as they run."""
+    size = rgb.shape[0]
+    yy = np.arange(size)[:, None] / size
+    for _ in range(n):
+        x = rng.integers(0, size - 2)
+        length = rng.uniform(0.15, 0.4)
+        fade = np.clip(1.0 - yy / length, 0, 1) * rng.uniform(*strength)
+        w = rng.integers(1, 3)
+        rgb[:, x:x + w] = rgb[:, x:x + w] * (1 - fade[..., None]) + np.array(color) * fade[..., None]
+    return rgb
 
 
 def newsbox(rng):
     size = NEWSBOX_SIZE
-    yy, xx = grid(size)
-    red = np.array([150.0, 85.0, 78.0])  # muted, same fire-engine family as the hydrant
-    rgb = np.ones((size, size, 3)) * red
-    rib = np.sin(xx * 2 * np.pi * 8) * 0.5 + 0.5
-    rgb *= (0.9 + rib[..., None] * 0.1)
-    rgb = paint_wear(rgb, rng, (82.0, 62.0, 56.0), n=9)
+    rgb = np.ones((size, size, 3)) * np.array(LEDGER_RED)
+    rgb += _flat_blotches(size, rng, n_bands=3, swing=8.0)[..., None]
+    rgb = _runs(rgb, rng, 3, (96.0, 52.0, 34.0))
+    rgb = _stickers(rgb, rng, 2, [(196.0, 190.0, 172.0), (178.0, 170.0, 120.0)])
+    rgb = paint_wear(rgb, rng, (70.0, 58.0, 54.0), n=14, r_range=(1.5, 2.8))  # grey primer at the edges
     rgb += jitter(rng, rgb.shape, 4)
     return rgb
 
 
+def _decal_canvas(fill):
+    return np.ones((layout.SIZE, layout.SIZE, 3)) * np.array(fill, float)
+
+
 def newsbox_masthead_decal(rng):
-    def draw(d, w, h):
-        d.rectangle((0, 0, w, h), fill=(240, 236, 224))
-        bold_text(d, w, h, "THE CARVER LEDGER", (20, 20, 20), (240, 236, 224))
-    return flat_decal(128, draw)
+    """Masthead band (cream plate, red keyline, THE CARVER small over LEDGER big) and the coin
+    box face (steel plate, coin slot, price). Drawn texel by texel at 128 px/m."""
+    img = _decal_canvas(LEDGER_RED)
+    ink, paper, red = (22.0, 22.0, 24.0), (226.0, 220.0, 204.0), LEDGER_RED
+    x0, y0, x1, y1 = layout.NEWSBOX_MASTHEAD
+    img[y0:y1, x0:x1] = paper
+    img[y1 - 1, x0:x1] = red
+    pixel_font.draw_centered(img, 'THE CARVER', layout.NEWSBOX_MASTHEAD, y0 + 0, ink, size=3)
+    pixel_font.draw_centered(img, 'LEDGER', layout.NEWSBOX_MASTHEAD, y0 + 6, ink, size=5)
+    img[y0:y1 - 1, x0] = red
+    img[y0:y1 - 1, x1 - 1] = red
+
+    x0, y0, x1, y1 = layout.NEWSBOX_COIN
+    img[y0:y1, x0:x1] = (150.0, 150.0, 146.0)
+    img[y0:y1, x0] = (110.0, 110.0, 106.0)
+    img[y0, x0:x1] = (178.0, 178.0, 172.0)
+    img[y0 + 2:y0 + 7, x0 + 4] = (28.0, 28.0, 30.0)        # coin slot
+    pixel_font.draw(img, '50', x0 + 1, y0 + 9, ink, size=3)  # 50 cents
+    img[y1 - 3:y1 - 1, x0 + 2:x1 - 2] = (40.0, 40.0, 42.0)   # coin return
+    img += jitter(rng, img.shape, 3)
+    return img
 
 
 def newsbox_window_decal(rng):
-    def draw(d, w, h):
-        d.rectangle((0, 0, w, h), fill=(232, 228, 216))
-        bold_text(d, w, int(h * 0.32), "CITY HALL\nIN CRISIS", (24, 24, 24), (232, 228, 216), lines=2)
-        for row in range(int(h * 0.4), h - 4, 6):
-            d.line((6, row, w - 6, row), fill=(170, 168, 158), width=1)
-    return flat_decal(128, draw)
+    """Today's front page behind the door glass: a dark cabinet margin, the folded paper with a
+    small masthead, a two-line headline, a photo block and body columns, then a faint glass
+    tint and one diagonal glare band so it reads as glass, not a poster."""
+    img = _decal_canvas((40.0, 40.0, 44.0))
+    x0, y0, x1, y1 = layout.NEWSBOX_WINDOW
+    paper, ink, grey = (214.0, 208.0, 192.0), (26.0, 26.0, 28.0), (150.0, 146.0, 136.0)
+    px0, py0, px1, py1 = x0 + 1, y0 + 2, x1 - 1, y1
+    img[py0:py1, px0:px1] = paper
+    pixel_font.draw_centered(img, 'LEDGER', (px0, 0, px1, 0), py0 + 1, ink, size=3)
+    img[py0 + 7, px0 + 1:px1 - 1] = ink
+    pixel_font.draw_centered(img, 'PORT', (px0, 0, px1, 0), py0 + 9, ink, size=5)
+    pixel_font.draw_centered(img, 'STRIKE', (px0, 0, px1, 0), py0 + 17, ink, size=5)
+    img[py0 + 26:py0 + 35, px0 + 2:px0 + 17] = (96.0, 94.0, 90.0)        # photo
+    img[py0 + 30:py0 + 35, px0 + 4:px0 + 12] = (60.0, 58.0, 56.0)
+    for row in range(py0 + 26, py1 - 1, 2):                              # body columns
+        img[row, px0 + 19:px1 - 2] = grey
+    yy, xx = np.mgrid[0:layout.SIZE, 0:layout.SIZE]
+    inside = (xx >= x0) & (xx < x1) & (yy >= y0) & (yy < y1)
+    tint = np.array([118.0, 130.0, 138.0])
+    img[inside] = img[inside] * 0.84 + tint * 0.16
+    glare = inside & (np.abs((xx - x0) - (yy - y0) * 0.6 - 8) < 2.0)
+    img[glare] = img[glare] * 0.6 + np.array([226.0, 230.0, 232.0]) * 0.4
+    img += jitter(rng, img.shape, 3)
+    return img
 
 
 # ---------------------------------------------------------------------------
-# prop_mailbox_a: generic blue curbside collection box
+# prop_mailbox_a: curbside collection box (rebuilt in pass 5)
+# Postal blue enamel, scuffed, with the stickers every city mailbox collects (blank name tags,
+# a yellow flyer scrap) and a black marker tag. The arch, chute and legs carry the shape.
 MAILBOX_SIZE = 128
+POSTAL_BLUE = (50.0, 64.0, 100.0)  # same cap
 
 
 def mailbox(rng):
     size = MAILBOX_SIZE
-    yy, xx = grid(size)
-    blue = np.array([42.0, 58.0, 96.0])
-    rgb = np.ones((size, size, 3)) * blue
-    rib = np.sin(xx * 2 * np.pi * 9) * 0.5 + 0.5
-    rgb *= (0.9 + rib[..., None] * 0.1)
-    scuff = np.clip((np.sin(yy * 2 * np.pi * 3) * 0.5 + 0.5 - 0.85) * 7.0, 0, 1)[..., None]
-    rgb = rgb * (1 - scuff * 0.4) + np.array([24.0, 34.0, 56.0]) * (scuff * 0.4)
-    rgb += jitter(rng, rgb.shape, 5)
+    rgb = np.ones((size, size, 3)) * np.array(POSTAL_BLUE)
+    rgb += _flat_blotches(size, rng, n_bands=3, swing=7.0)[..., None]
+    rgb = _stickers(rgb, rng, 4, [(212.0, 208.0, 196.0), (196.0, 60.0, 52.0), (190.0, 176.0, 96.0)],
+                    w_range=(4, 9), h_range=(3, 6))
+    for _ in range(2):  # marker tags: a short wobbly black stroke, a texel wide
+        x, y = rng.integers(10, size - 30), rng.integers(10, size - 12)
+        for i in range(rng.integers(10, 18)):
+            rgb[y + int(3 * np.sin(i * 0.9)) + 4, x + i] = (24.0, 24.0, 30.0)
+    rgb = paint_wear(rgb, rng, (78.0, 82.0, 88.0), n=12, r_range=(1.5, 2.6))  # bare galvanised steel
+    rgb += jitter(rng, rgb.shape, 4)
     return rgb
 
 
 def mailbox_label_decal(rng):
-    def draw(d, w, h):
-        d.rectangle((0, 0, w, h), fill=(42, 58, 96))
-        bold_text(d, w, h, "MAIL", (235, 235, 235), (42, 58, 96))
-    return flat_decal(128, draw)
+    """Side wordmark (white U.S. MAIL on a dark band with a red keyline) and the chute front
+    (MAIL above a dark lip line where the pull handle sits)."""
+    img = _decal_canvas(POSTAL_BLUE)
+    white, dark, red = (224.0, 224.0, 222.0), (26.0, 36.0, 66.0), (170.0, 50.0, 46.0)
+    x0, y0, x1, y1 = layout.MAILBOX_SIDE
+    img[y0:y1, x0:x1] = dark
+    img[y1 - 2, x0:x1] = red
+    pixel_font.draw_centered(img, 'U.S. MAIL', layout.MAILBOX_SIDE, y0 + 3, white, size=5)
+
+    x0, y0, x1, y1 = layout.MAILBOX_CHUTE
+    img[y0:y1, x0:x1] = POSTAL_BLUE
+    img[y0:y0 + 2, x0:x1] = (22.0, 26.0, 36.0)       # the mail slot shadow under the handle lip
+    img[y0 + 2, x0:x1] = (70.0, 86.0, 124.0)         # light catch on the door's top edge
+    pixel_font.draw_centered(img, 'MAIL', layout.MAILBOX_CHUTE, y0 + 8, white, size=5)
+    img[y1 - 1, x0:x1] = dark
+    img += jitter(rng, img.shape, 3)
+    return img
 
 
 def mailbox_placard_decal(rng):
-    def draw(d, w, h):
-        d.rectangle((0, 0, w, h), fill=(225, 225, 220))
-        bold_text(d, w, h, "COLLECTION TIMES\nMON-SAT 9AM\nNO SUNDAY PICKUP",
-                   (24, 24, 24), (225, 225, 220), lines=3)
-    return flat_decal(128, draw)
+    """Collection-times plate: black header strip, two short rows of small print."""
+    img = _decal_canvas(POSTAL_BLUE)
+    x0, y0, x1, y1 = layout.MAILBOX_PLACARD
+    plate, ink = (222.0, 222.0, 216.0), (26.0, 26.0, 28.0)
+    img[y0:y1, x0:x1] = plate
+    img[y0:y0 + 6, x0:x1] = ink
+    pixel_font.draw_centered(img, 'PICKUP', layout.MAILBOX_PLACARD, y0 + 1, plate, size=3)
+    pixel_font.draw(img, 'M-F 5', x0 + 2, y0 + 8, ink, size=3)
+    img[y0 + 8:y0 + 13, x1 - 5:x1 - 2] = (196.0, 60.0, 52.0)  # the red "last pickup" tab
+    img += jitter(rng, img.shape, 3)
+    return img
 
 
 # ---------------------------------------------------------------------------
