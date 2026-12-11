@@ -81,6 +81,8 @@ global uniform float practical_glow; // 0 by day, 1 at night (LightRig.apply)
 global uniform float wetness;     // 0 dry to 1 soaked; streets dry for a couple of hours after rain (Rain)
 global uniform float rain_amount; // 0 to 1 while it rains: rings in the puddles
 uniform float lit_window_share = 0.35;
+uniform float lit_by_hour[24];             // share of those lit at each hour (WorldBuildTuning)
+global uniform float clock_hour;           // 0 to 24, set by DayNight
 uniform float window_glow = 2.2;      // over 1, so the grade's glow catches lit windows
 uniform vec3 lamp_glow = vec3(1.0, 0.54, 0.14) ; // sodium, as the streetlight colour
 uniform float drip_len_m = 1.1;      // streaks under each sill (10_art_direction.md, Grime decal kit: drips)
@@ -260,10 +262,14 @@ vec4 opening(vec2 face, vec2 size, bool boarded, out vec3 glow, out float bricke
 			return vec4(0.0);
 		}
 		vec3 w = texture(window_tex, vec2(bx / window_w + 0.5, 1.0 - (ly - sill_m) / window_h)).rgb;
-		// Some rooms are lit at night: mostly warm bulbs, some dim, now and then a TV's blue.
+		// Some rooms are lit at night, more in the evening, fewer after midnight: each window has its
+		// own place in the order, so they come on and go out one by one. Mostly warm bulbs, some dim,
+		// and the last ones up are TVs' blue.
 		float lit = hash(vec2(bay * 3.7 + floor_i, seed * 91.0));
-		if (lit < lit_window_share) {
-			float kind = lit / lit_window_share;
+		int h0 = int(floor(clock_hour)) % 24;
+		float occ = mix(lit_by_hour[h0], lit_by_hour[(h0 + 1) % 24], fract(clock_hour));
+		if (lit < lit_window_share * occ) {
+			float kind = 1.0 - lit / lit_window_share;
 			vec3 col = kind < 0.7 ? vec3(1.0, 0.72, 0.38) : (kind < 0.9 ? vec3(0.55, 0.38, 0.2) : vec3(0.45, 0.6, 1.0));
 			float glass = clamp(1.0 - dot(w, vec3(0.333)) * 2.5, 0.0, 1.0); // frames and sills stay unlit
 			glow = col * glass * window_glow * practical_glow;

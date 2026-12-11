@@ -805,6 +805,7 @@ func _surface_material(tuning: WorldBuildTuning) -> ShaderMaterial:
 	_material.set_shader_parameter("upper_floor_h", tuning.upper_floor_h)
 	_material.set_shader_parameter("bay_m", tuning.bay_m)
 	_material.set_shader_parameter("lit_window_share", tuning.lit_window_share)
+	_material.set_shader_parameter("lit_by_hour", tuning.lit_by_hour)
 	ResourceSaver.save(_material, MATERIAL_PATH)
 	_material = load(MATERIAL_PATH)
 	return _material

@@ -176,7 +176,7 @@ The bar for buildings is high, decided by the developer: every building the play
 - [ ] Pass 5, lived in (Resident agent): per-unit details picked from who lives there in the sim.
 - [ ] Pass 6, stories (Storyteller agent): at least three scenes per block; the sim-driven ones (closure, arrest, turf change) swap when the world changes.
 - [ ] Pass 7, signs and brands (Sign painter agent): store signs, posters, graffiti by faction turf, street names, house numbers.
-- [ ] Pass 8, light and mood (Gaffer agent): lit windows follow who is home through the `World` API, shop hours, neon on Lucky's Mart, safe dark spots.
+- [ ] Pass 8, light and mood (Gaffer agent): lit windows follow who is home through the `World` API, shop hours, neon on Lucky's Mart, safe dark spots. Started 2026-12-11: windows follow the hour (stand-in until the sim knows the real buildings); `tools/dark_spots_check.gd` proves every hiding spot is dark under the lamps and lists each block's darkest ground. Left: who is home (needs the Phase 4 sim bridge), shop hours and neon (need storefront and sign models), lamp flicker (with the lamp model).
 - [ ] Pass 9, exploration (Runner agent): rewards off the main street tied to systems (stash spots, ways into yards, rooftop views).
 - [ ] The Critic agent reviews every pass at player height, day and night, and sends work back; the developer reviews each block at the end.
 
