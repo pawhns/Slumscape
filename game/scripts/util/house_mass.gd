@@ -56,6 +56,7 @@ static func build(house: Node3D, body: StaticBody3D, spec: Dictionary, w: float,
 	var runs: Array = MassDetail.rear(m, t, rng, hx, depth, par, top_y, rear, brick, avoid)
 	if want_fe and not fe_bay.is_empty():
 		FireEscape.build(m, house, body, float(fe_bay.x), hx, depth, par, t.coping_h_m, t.rear_sill_m, anchors)
+	_rear_windows(m, t, rear, (house.get_meta("fire_escape") as Dictionary).window_keys if house.has_meta("fire_escape") else [])
 	for side: int in [-1, 1]:
 		runs += MassDetail.side(m, t, rng, side, spec.get("side_left" if side < 0 else "side_right", "exposed"), hx, depth, par, top_y, brick)
 	RoofHatch.build(m, house, body, spec, hx, depth, top_y, t.wall_m)   # the deck, with a hatch if asked
@@ -175,15 +176,28 @@ static func _rear(m: MassMesh, t: HouseMassTuning, rng: RandomNumberGenerator, h
 		_door(m, t, o, u, n, door)
 	# rear parapet's inner face
 	m.rect(Vector3(0, 0, -depth + t.wall_m), Vector3.RIGHT, Vector3.UP, Vector3.BACK, -hx + t.wall_m, hx - t.wall_m, top_y, par, brick, 0.85, par)
+	var wids: Array = []
 	for i in wins.size():
 		wid += 1.0
-		_window(m, t, o, u, n, wins[i], wid)
+		wids.append(wid)
 		anchors.append(_anchor(o, u, n, wins[i], t.reveal_m, int(floors[i]), "rear:%d" % i, "window", wid))
-	return {"wins": wins, "door": door, "count": count}
+	# the windows themselves are drawn by _rear_windows once it is known which open onto a fire escape
+	return {"wins": wins, "door": door, "count": count, "wids": wids, "o": o, "u": u, "n": n,
+		"grid_u": m.last_us.duplicate(), "grid_v": m.last_vs.duplicate()}
+
+
+## Draws the rear windows. Those in open_keys (a fire escape's) get no lower pane or meeting rail:
+## the interior hangs a working SashWindow there, whose sash and rail move.
+static func _rear_windows(m: MassMesh, t: HouseMassTuning, rear: Dictionary, open_keys: Array) -> void:
+	m.last_us = rear.grid_u
+	m.last_vs = rear.grid_v
+	for i in (rear.wins as Array).size():
+		_window(m, t, rear.o, rear.u, rear.n, rear.wins[i], float(rear.wids[i]), open_keys.has("rear:%d" % i))
 
 
 ## A window in a wall: reveals, glass set back, a frame and meeting rail, a stone sill.
-static func _window(m: MassMesh, t: HouseMassTuning, o: Vector3, u: Vector3, n: Vector3, r: Rect2, wid: float) -> void:
+static func _window(m: MassMesh, t: HouseMassTuning, o: Vector3, u: Vector3, n: Vector3, r: Rect2, wid: float,
+		working_sash: bool = false) -> void:
 	var v := Vector3.UP
 	var d: float = t.reveal_m
 	var a: float = r.position.x
@@ -195,13 +209,15 @@ static func _window(m: MassMesh, t: HouseMassTuning, o: Vector3, u: Vector3, n: 
 	# two panes filling exactly the space between them, so every edge meets an edge
 	var f: float = 0.06
 	var mid: float = (y0 + y1) * 0.5
-	m.rect(back, u, v, n, a + f, b - f, y0 + f, mid - 0.025, CELL.glass, 1.0, wid)
+	if not working_sash:
+		m.rect(back, u, v, n, a + f, b - f, y0 + f, mid - 0.025, CELL.glass, 1.0, wid)
 	m.rect(back, u, v, n, a + f, b - f, mid + 0.025, y1 - f, CELL.glass, 1.0, wid)
 	m.slab(back, u, v, n, a, a + f, y0, y1, 0.0, 0.04, CELL.trim)
 	m.slab(back, u, v, n, b - f, b, y0, y1, 0.0, 0.04, CELL.trim)
 	m.slab(back, u, v, n, a + f, b - f, y1 - f, y1, 0.0, 0.04, CELL.trim)
 	m.slab(back, u, v, n, a + f, b - f, y0, y0 + f, 0.0, 0.04, CELL.trim)
-	m.slab(back, u, v, n, a + f, b - f, mid - 0.025, mid + 0.025, 0.0, 0.03, CELL.trim)
+	if not working_sash:   # the meeting rail belongs to the lower sash
+		m.slab(back, u, v, n, a + f, b - f, mid - 0.025, mid + 0.025, 0.0, 0.03, CELL.trim)
 	_reveals(m, o, u, n, a, b, y0, y1, d, false)   # the sill's top is the opening's floor
 	# sill: a stone block from the frame out past the face, its top the opening's floor
 	m.slab(o, u, v, n, a - 0.05, b + 0.05, y0 - 0.06, y0, -d, 0.05, CELL.lintel, 0.9)
