@@ -79,6 +79,7 @@ static func build_floor(house_id: StringName, house: Node3D, levels: Array[Dicti
 	OuterLining.side(shell, f, outer, u0, 0.0, d_front, d_back, y, top, col)
 	OuterLining.side(shell, f, outer, width, u1, d_front, d_back, y, top, col)
 	OuterLining.back(shell, f, outer, 0.0, width, depth, d_back, y, top, col)
+	OuterLining.fire_windows(unit, house, outer)
 	var x0: float = -float(house.get_meta("width", 7.0)) * 0.5 + side
 	var front_z: float = -t.facade_back_m
 	InteriorAssembler.front_wall(shell, lv.holes, x0, x0 + width, y, top, front_z - t.wall_m * 0.5, t.wall_m, col)
@@ -135,6 +136,8 @@ static func build_floor(house_id: StringName, house: Node3D, levels: Array[Dicti
 	var walls: Array = plan.walls.duplicate()
 	walls.append(hall_wall)
 	var clear: Array[Rect2] = ApartmentPlanner.clearances(walls, t)
+	for r: Rect2 in OuterLining.fire_window_clearances(house, outer, f, depth, t.door_clear_m):
+		clear.append(r)   # a way to the fire escape: nothing stands under its window
 	var rooms_node := Node3D.new()
 	rooms_node.name = "rooms"
 	unit.add_child(rooms_node)

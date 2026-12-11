@@ -150,6 +150,15 @@ func _run() -> void:
 	cam.position = Vector3(-1.5, 1.65, -dm - 9.0)
 	cam.look_at(Vector3(0.0, 4.0, -dm))
 	await _shot(rig, "rear_yard", ["day", "night"])
+	# on the fire escape, at a window slid open
+	var wins: Array = h.find_children("*", "SashWindow", true, false)
+	if not wins.is_empty():
+		var sw: SashWindow = wins[-1]
+		sw.sash.position.y += sw.lift_m
+		var wp: Vector3 = (sw.get_parent() as Node3D).global_position
+		cam.position = Vector3(wp.x + 0.5, wp.y + 0.8, -dm - 0.9)
+		cam.look_at(Vector3(wp.x, wp.y + 0.5, -dm + 1.5))
+		await _shot(rig, "fire_window_open", ["day"])
 	cam.fov = 70.0
 	# plan variants: this house has a double parlor on the parlor floor and floor 1 split in two
 	var cw: float = WalkupKit.core_width(tn)
