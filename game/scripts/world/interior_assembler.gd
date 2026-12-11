@@ -148,8 +148,16 @@ static func floor_levels(house: Node3D, tuning: HouseInteriorTuning) -> Array[Di
 			lv.door_y = minf(lv.door_y, bottom)
 		else:
 			lv.y = minf(lv.y, bottom - (tuning.parlor_sill_m if a.level == "ground" else tuning.upper_sill_m))
-		lv.holes.append({"x": (a.o as Vector3).x, "w": float(a.w), "bottom": bottom, "top": bottom + float(a.h),
-			"door": a.kind == "door"})
+		var x: float = (a.o as Vector3).x
+		var hw: float = float(a.w)
+		if a.kind == "door" and a.has("leaf_w"):
+			# only as wide as the leaf: the frame's jambs are solid, and a gap beside a shut door
+			# would show the street (the facade is one-sided)
+			var l0: float = ((a.o as Vector3) + (a.right as Vector3) * float(a.leaf_x)).x
+			var l1: float = ((a.o as Vector3) + (a.right as Vector3) * (float(a.leaf_x) + float(a.leaf_w))).x
+			x = (l0 + l1) * 0.5
+			hw = absf(l1 - l0)
+		lv.holes.append({"x": x, "w": hw, "bottom": bottom, "top": bottom + float(a.h), "door": a.kind == "door"})
 	var floors: Array = by_floor.keys()
 	floors.sort()
 	var out: Array[Dictionary] = []
