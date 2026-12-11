@@ -1,5 +1,8 @@
 class_name OuterLining
 extends RefCounted
+
+const FRAME_M: float = 0.06 ## the body's window frame bars (HouseMass), the sash fits between them
+const SASH_SETBACK_M: float = 0.12 ## the body's glass sits this far in from the wall face (reveal_m)
 ## The interior's lining of the house body's side and back walls (HouseMass), left open where the
 ## body has a window or door on that floor (mass_anchors), so the rear and side windows show from
 ## inside and the rooms show through them. The body's back door gets a shut leaf's back, as the
@@ -93,20 +96,21 @@ static func fire_windows(unit: Node3D, house: Node3D, holes: Dictionary) -> void
 			continue
 		var out: Vector3 = a.out
 		var right: Vector3 = a.right
-		var w: float = float(a.w)
+		var w: float = float(a.w) - FRAME_M * 2.0       # between the body's frame bars
 		var h: float = float(a.h)
+		var sh_h: float = h * 0.5 - 0.025 - FRAME_M     # the lower sash: frame to the meeting rail
 		var root := Node3D.new()
 		root.name = "fire_window_%s" % String(a.key).replace(":", "_")
 		root.basis = Basis(right, Vector3.UP, out)
-		root.position = (a.o as Vector3) - out * 0.16
+		root.position = (a.o as Vector3) - out * (SASH_SETBACK_M + 0.02)   # just inside the body's upper pane
 		unit.add_child(root)
 		var sash := AnimatableBody3D.new()
 		sash.name = "sash"
-		sash.position = Vector3(0, h * 0.25, 0)
+		sash.position = Vector3(0, FRAME_M + sh_h * 0.5, 0)
 		root.add_child(sash)
 		var glass := MeshInstance3D.new()   # nearly clear: the body's glass is what reads
 		var gm := BoxMesh.new()
-		gm.size = Vector3(w, h * 0.5, 0.03)
+		gm.size = Vector3(w, sh_h, 0.03)
 		glass.mesh = gm
 		glass.transparency = 0.85
 		sash.add_child(glass)
@@ -119,7 +123,7 @@ static func fire_windows(unit: Node3D, house: Node3D, holes: Dictionary) -> void
 		var rm := BoxMesh.new()
 		rm.size = Vector3(w, 0.05, 0.05)
 		rail.mesh = rm
-		rail.position = Vector3(0, h * 0.25 - 0.025, 0)
+		rail.position = Vector3(0, sh_h * 0.5 - 0.025, 0)
 		var mat := StandardMaterial3D.new()
 		mat.albedo_color = Color(0.85, 0.83, 0.78)
 		rail.material_override = mat
@@ -139,6 +143,6 @@ static func fire_windows(unit: Node3D, house: Node3D, holes: Dictionary) -> void
 		win.sash = sash
 		win.glass = glass
 		win.inside_dir = Vector3.FORWARD
-		win.lift_m = h * 0.5 - 0.02
+		win.lift_m = sh_h - 0.02
 		win.position = Vector3(0, h * 0.5, 0)
 		root.add_child(win)
