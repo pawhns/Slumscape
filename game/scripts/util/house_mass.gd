@@ -40,7 +40,16 @@ static func build(house: Node3D, body: StaticBody3D, spec: Dictionary, w: float,
 		var kind: String = spec.get("side_left" if side < 0 else "side_right", "exposed")
 		win_id = _side(m, t, rng, side, kind, hx, depth, top_y, par, cornice_top, floor_y, brick, win_id, anchors)
 	var rear: Dictionary = _rear(m, t, rng, hx, depth, par, floor_y, top_y, brick, win_id, anchors)
-	var runs: Array = MassDetail.rear(m, t, rng, hx, depth, par, top_y, rear, brick)
+	# a fire escape over one rear bay when the spec asks (or by chance on walk-ups of 3+ floors);
+	# the pipes keep clear of its bay
+	var fe_bay: Dictionary = FireEscape.pick_bay(rear, hx)
+	var want_fe: bool = bool(spec.get("fire_escape", floor_y.size() >= 3 and rng.randf() < t.fire_escape_chance))
+	var avoid := Vector2(INF, -INF)
+	if want_fe and not fe_bay.is_empty():
+		avoid = Vector2(float(fe_bay.x) - 1.4, float(fe_bay.x) + 1.4)
+	var runs: Array = MassDetail.rear(m, t, rng, hx, depth, par, top_y, rear, brick, avoid)
+	if want_fe and not fe_bay.is_empty():
+		FireEscape.build(m, house, body, float(fe_bay.x), hx, depth, par, t.coping_h_m, t.rear_sill_m, anchors)
 	for side: int in [-1, 1]:
 		runs += MassDetail.side(m, t, rng, side, spec.get("side_left" if side < 0 else "side_right", "exposed"), hx, depth, par, top_y, brick)
 	RoofHatch.build(m, house, body, spec, hx, depth, top_y, t.wall_m)   # the deck, with a hatch if asked

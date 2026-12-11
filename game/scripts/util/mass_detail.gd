@@ -13,7 +13,7 @@ const CELL: Dictionary = HouseMass.CELL
 
 
 static func rear(m: MassMesh, t: HouseMassTuning, rng: RandomNumberGenerator, hx: float, depth: float, par: float,
-		top_y: float, rear_info: Dictionary, brick: int) -> Array:
+		top_y: float, rear_info: Dictionary, brick: int, avoid: Vector2 = Vector2(INF, -INF)) -> Array:
 	var z: float = -depth          # rear face; outward is -z
 	var wins: Array = rear_info.wins
 	# lintels: a stone slab over every window, standing 6 cm proud
@@ -40,15 +40,25 @@ static func rear(m: MassMesh, t: HouseMassTuning, rng: RandomNumberGenerator, hx
 	# drainage, soil stack and gas: see PipeKit; pipes hang tight to the brick
 	var runs: Array = []
 	var out := Vector3.FORWARD
+	# (avoid: a fire escape's bay, in house x, that no pipe may run up)
+	var clear := func(x: float) -> bool: return x < avoid.x - 0.15 or x > avoid.y + 0.15
 	var side: float = -1.0 if rng.randf() < 0.5 else 1.0
+	if not clear.call(side * (hx - 0.35)):
+		side = -side
 	var dx: float = side * (hx - 0.35)
-	runs.append(PipeKit.downspout(m, Vector3(dx, 0, z), out, Vector3.RIGHT, top_y))
-	# soil stack: between the first two rear windows, venting above the coping
+	if clear.call(dx):
+		runs.append(PipeKit.downspout(m, Vector3(dx, 0, z), out, Vector3.RIGHT, top_y))
+	# soil stack: on a pier between rear windows (the first two, else the first clear one), venting
+	# above the coping
 	var count: int = int(rear_info.count)
-	var sx: float = -side * (hx - 0.8)
-	if count >= 2:
-		sx = -(-hx + hx * 2.0 / count)   # the pier between windows 0 and 1 (u runs along -x)
-	runs.append(PipeKit.soil_stack(m, Vector3(sx, 0, z), out, Vector3.RIGHT, top_y, par, 0.12, par + t.coping_h_m))
+	var piers: Array = []
+	for k in range(1, count):
+		piers.append(-(-hx + hx * 2.0 * k / count))   # u runs along -x
+	piers.append(-side * (hx - 0.8))
+	for sx: float in piers:
+		if clear.call(sx) and absf(sx - dx) > 0.5:
+			runs.append(PipeKit.soil_stack(m, Vector3(sx, 0, z), out, Vector3.RIGHT, top_y, par, 0.12, par + t.coping_h_m))
+			break
 	# gas service: a pipe out of the ground, up to a meter, into the wall
 	var gx: float = side * (hx - 1.1)
 	var go: float = 0.045

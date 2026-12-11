@@ -169,3 +169,37 @@ func test_roof_hatch_cuts_the_deck_and_hangs_a_lid() -> void:
 	var plain: Node3D = _house({"type": "a", "floors": 3, "width": 7.0, "dress_seed": 2})
 	assert_false(plain.has_meta("roof_hatch"))
 	assert_null(plain.get_node_or_null("roof_hatch_lid"))
+
+
+## Bible 18, Fire escape; 10, Fire escapes: landings at the upper floors of one rear bay, ladders
+## through hatches, a raised drop ladder, and no pipe up the bay.
+func test_fire_escape_lands_at_the_upper_rear_windows_of_one_bay() -> void:
+	var rk: RouteKitTuning = load(FireEscape.ROUTE_TUNING)
+	for sd in 6:
+		for w: float in [7.0, 8.5, 10.0]:
+			var h: Node3D = _house({"type": "a", "floors": 4, "width": w, "dress_seed": sd, "fire_escape": true})
+			assert_true(h.has_meta("fire_escape"), "seed %d %.1f: built" % [sd, w])
+			var fe: Dictionary = h.get_meta("fire_escape")
+			assert_gte(fe.landings.size(), 2, "a landing at each upper floor with a window in the bay")
+			var keys: Array = []
+			for a: Dictionary in h.get_meta("mass_anchors"):
+				keys.append(a.key)
+			for k: String in fe.window_keys:
+				assert_true(keys.has(k), "window keys name real rear openings")
+			assert_gte(float(fe.x0), -w * 0.5, "bay inside the wall")
+			assert_lte(float(fe.x1), w * 0.5)
+			var ladders: int = 0
+			var drop_bottom: float = INF
+			for c: Node in h.get_children():
+				if c is VolumeArea and (c as VolumeArea).kind == &"ladder":
+					ladders += 1
+					var box: BoxShape3D = (c.get_child(0) as CollisionShape3D).shape
+					drop_bottom = minf(drop_bottom, (c as Node3D).position.y - box.size.y * 0.5)
+			assert_eq(ladders, fe.landings.size() + 1, "a ladder to each landing plus the roof")
+			assert_almost_eq(drop_bottom, rk.dumpster_size.y + rk.drop_ladder_reach_m - 0.0, 0.05, "the drop ladder hangs raised")
+			for run: Dictionary in h.get_meta("pipe_runs"):
+				var x: float = (run.base as Vector3).x
+				if run.out == Vector3.FORWARD:
+					assert_true(x < float(fe.x0) or x > float(fe.x1), "no pipe up the fire escape's bay")
+	var none: Node3D = _house({"type": "a", "floors": 3, "dress_seed": 1, "fire_escape": false})
+	assert_false(none.has_meta("fire_escape"))
