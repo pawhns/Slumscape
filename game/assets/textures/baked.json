@@ -94,6 +94,11 @@
   "preset": "default",
   "style": []
  },
+ "door_kit.png": {
+  "md5": "0ff4a685176d4a64647afb0a2b8f2150",
+  "preset": "default",
+  "style": []
+ },
  "door_wood.png": {
   "md5": "a69b7d7931ef8c18ba9fce5b0a246e17",
   "preset": "default",
@@ -189,6 +194,16 @@
   "preset": "sidewalk",
   "style": []
  },
+ "house_mass.png": {
+  "md5": "974ebb31364411fe039cc07b05619127",
+  "preset": "default",
+  "style": []
+ },
+ "metal_cornice.png": {
+  "md5": "5e202994a0a803065e39cade7a5e5276",
+  "preset": "default",
+  "style": []
+ },
  "motel_block_painted.png": {
   "md5": "200893274d20c128de1c131896d8856d",
   "preset": "default",
@@ -279,6 +294,11 @@
   "preset": "clothing",
   "style": []
  },
+ "sandstone_dark.png": {
+  "md5": "26d537a73fd46aa495f8fa87dc7fc31c",
+  "preset": "default",
+  "style": []
+ },
  "sidewalk_slab.png": {
   "md5": "42b5302b658b3593379cc44f34af7d2b",
   "preset": "sidewalk",
@@ -299,8 +319,28 @@
   "preset": "default",
   "style": []
  },
+ "slate_roof.png": {
+  "md5": "be936ac309cd8e8d294247b8e61b1b5b",
+  "preset": "default",
+  "style": []
+ },
  "stucco_rough.png": {
   "md5": "b2b23a4a2f32a0c84b25c0f9c7962151",
+  "preset": "default",
+  "style": []
+ },
+ "trim_white.png": {
+  "md5": "fca9160786d19d029000c43331dd6bf3",
+  "preset": "default",
+  "style": []
+ },
+ "window_coverings.png": {
+  "md5": "c444cfe8ea9fa7597b89cc78f83ad49f",
+  "preset": "default",
+  "style": []
+ },
+ "window_dress_kit.png": {
+  "md5": "e1e290c66d9537cd5c2e81ecaaaa750b",
   "preset": "default",
   "style": []
  },

@@ -1,0 +1,69 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/buildings/bld_mercer_rowhouse_roof_1.glb" id="glb"]
+[ext_resource type="Texture2D" path="res://assets/textures/brick_red.png" id="t_body"]
+[ext_resource type="Texture2D" path="res://assets/textures/normals/brick_normal.png" id="n_body"]
+[ext_resource type="Texture2D" path="res://assets/textures/normals/brick_shade.png" id="s_body"]
+[ext_resource type="Texture2D" path="res://assets/textures/cast_stone.png" id="t_stone"]
+[ext_resource type="Texture2D" path="res://assets/textures/normals/stone_normal.png" id="n_stone"]
+[ext_resource type="Texture2D" path="res://assets/textures/normals/stone_shade.png" id="s_stone"]
+[ext_resource type="Texture2D" path="res://assets/textures/rusted_steel.png" id="t_metal"]
+
+[sub_resource type="StandardMaterial3D" id="m_body"]
+resource_name = "body"
+albedo_texture = ExtResource("t_body")
+normal_enabled = true
+normal_texture = ExtResource("n_body")
+detail_enabled = true
+detail_blend_mode = 3
+detail_albedo = ExtResource("s_body")
+texture_filter = 2
+roughness = 1.0
+metallic_specular = 0.0
+diffuse_mode = 1
+
+[sub_resource type="StandardMaterial3D" id="m_stone"]
+resource_name = "stone"
+albedo_texture = ExtResource("t_stone")
+normal_enabled = true
+normal_texture = ExtResource("n_stone")
+detail_enabled = true
+detail_blend_mode = 3
+detail_albedo = ExtResource("s_stone")
+texture_filter = 2
+roughness = 1.0
+metallic_specular = 0.0
+diffuse_mode = 1
+
+[sub_resource type="StandardMaterial3D" id="m_metal"]
+resource_name = "metal"
+albedo_texture = ExtResource("t_metal")
+texture_filter = 2
+roughness = 1.0
+metallic_specular = 0.0
+diffuse_mode = 1
+
+[sub_resource type="BoxShape3D" id="b0"]
+size = Vector3(0.800, 2.600, 0.550)
+
+[sub_resource type="BoxShape3D" id="b1"]
+size = Vector3(0.700, 2.300, 0.500)
+
+[node name="bld_mercer_rowhouse_roof_1" type="Node3D"]
+
+[node name="model" parent="." instance=ExtResource("glb")]
+
+[node name="bld_mercer_rowhouse_roof_1" parent="model" index="0"]
+surface_material_override/0 = SubResource("m_body")
+surface_material_override/1 = SubResource("m_stone")
+surface_material_override/2 = SubResource("m_metal")
+
+[node name="StaticBody3D" type="StaticBody3D" parent="."]
+
+[node name="box0" type="CollisionShape3D" parent="StaticBody3D"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.050, 1.300, -3.475)
+shape = SubResource("b0")
+
+[node name="box1" type="CollisionShape3D" parent="StaticBody3D"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.100, 1.150, -6.250)
+shape = SubResource("b1")

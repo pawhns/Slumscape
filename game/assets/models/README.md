@@ -82,3 +82,98 @@ props_pass5.py`, or `python props_pass5.py` with the `bpy` 5.1 wheel).
 `prop_pistol_a.glb` (Glock 17 style, 648 tris) and `prop_baggie_a.glb` (bag of Green, 284 tris),
 textures embedded. No scene or mechanic uses them yet, so they never appear in game. Built by
 `assets/blender/items/items_test.py`.
+
+## buildings/ — Phase 3B pass 3 facade kit
+
+Built by a re-runnable script, `assets/blender/buildings/rowhouse_kit.py` (Blender 5.1 or the `bpy`
+wheel; it also writes the scenes and `rowhouse_kit_report.json` with tris and floating-part counts).
+Each module's origin is the bottom centre of its front wall plane, on the lot's building line; the
+front faces +Z and the stoop and trim project toward +Z. Material slots are named for the district
+recipes: `body` (brick), `stone` (base, trim, stoop), `metal` (railings, bars, downspout), `door`,
+`window`, `cornice`. Brick and stone UVs are a box projection at 64 px/m, the same as the whitebox
+walls, so any wall texture can reskin a slot. The mass behind a front must sit 0.3 m back, or it
+covers the window and door recesses. Scenes: `game/scenes/buildings/`. Study shots:
+`godot -s res://tools/facade_study.gd` (`docs/screens/buildings/`).
+
+Five types, named for real New York row houses (`v` in `bld_mercer_rowhouse_{v}_{module}`):
+`a` brick Italianate (high stoop, key lintels, bracket cornice, piers), `b` brownstone (`sandstone_dark`,
+hood heads, pediment door hood, quoins), `c` bay-front (three-sided bay up every floor, colonnettes),
+`d` altered 2003 front (no stoop, stucco base, aluminium windows, grilles, awning, corbel-table
+parapet), `e` frame house (siding, portico on two columns, wood cornice, shutters). Types `a`, `d`
+and `e` also have `ground_areaway`: a walk-down pit 4.3 x 1.25 x 2.0 m deep; the gate opens onto a
+landing at grade, then ten 0.2 m risers with steel nosings and a handrail down to a 1.95 m clear
+basement door; barred window, fence. The world builder must leave the
+sidewalk out over the pit (`facade_study.gd` shows how). Masonry slots use `normals/*_normal.png`
+plus `normals/*_shade.png` in the detail slot (multiply), a painted bevel that makes the 1 px joints
+read; both come from `tools/texture_bake/author_normals.py`. Normal maps need `compress/normal_map=1`
+in their `.import`.
+
+| Module | Tris |
+| --- | --- |
+| `bld_mercer_rowhouse_a_cornice` | 514 |
+| `bld_mercer_rowhouse_a_ground` | 1,098 |
+| `bld_mercer_rowhouse_a_ground_areaway` | 2,082 |
+| `bld_mercer_rowhouse_a_upper` | 536 |
+| `bld_mercer_rowhouse_b_cornice` | 514 |
+| `bld_mercer_rowhouse_b_ground` | 1,352 |
+| `bld_mercer_rowhouse_b_upper` | 730 |
+| `bld_mercer_rowhouse_c_cornice` | 702 |
+| `bld_mercer_rowhouse_c_ground` | 1,164 |
+| `bld_mercer_rowhouse_c_upper` | 726 |
+| `bld_mercer_rowhouse_d_cornice` | 614 |
+| `bld_mercer_rowhouse_d_ground` | 752 |
+| `bld_mercer_rowhouse_d_ground_areaway` | 1,740 |
+| `bld_mercer_rowhouse_d_upper` | 504 |
+| `bld_mercer_rowhouse_e_cornice` | 520 |
+| `bld_mercer_rowhouse_e_ground` | 904 |
+| `bld_mercer_rowhouse_e_ground_areaway` | 1,894 |
+| `bld_mercer_rowhouse_e_upper` | 796 |
+
+Round 3 (quality fixes), in review. Place houses with `HouseAssembler.build()`
+(`game/scripts/util/house_assembler.gd`): it stacks the modules, applies the lot's textures and
+paint, merges them into one mesh with one surface per material slot (6 draw calls a house, against
+17 to 21 loose), generates LODs and mirrors in the geometry (never a negative scale, which flips the
+brick relief and breaks physics). The `window` slot is `shaders/facade_window.gdshader`: lit windows
+by night on the same `lit_by_hour` curve as the whitebox walls.
+
+**Variety.** Don't hand-pick houses: `RowhousePicker.pick_row(recipes, floors, seed, floor_range)`
+(`game/scripts/util/rowhouse_picker.gd`) turns a row of district wall recipes into HouseAssembler
+specs. The recipe decides what a front is built of and so which types fit (clapboard is a frame
+house, stucco an altered front, any brick street can take a brownstone). A type never repeats
+within two houses unless the recipe forces it, neighbours never share a silhouette (ground type,
+upper type, cornice, floors, areaway) and rarely a ground floor, floors step one up or down, and
+door, trim and cornice paint each differ from next door. Some houses have a replaced cornice or an
+altered 2003 ground floor under their old upper floors, and each wall is a little lighter or darker.
+All the weights and paint lists are in `data/tuning/rowhouse_variety.tres` (`RowhouseVariety`).
+`godot -s res://tools/variety_study.gd -- --seed=N` builds a street of facing rows, prints its
+stats and saves shots to `docs/screens/buildings/variety/`.
+
+**Geometry, height and scale.** Every type is built at three front widths: 7 m (suffix none, three
+bays), 8.5 m (`_w85`, three wider bays) and 10 m (`_w100`, four bays). `RowhousePicker.split_run(length, seed)`
+splits a lot's frontage into these and stretches them at most 8% to fill it exactly. No front is
+ever under `min_front_m` (7 m): every house gets an interior, and `InteriorAssembler`'s 2x2 room grid
+needs about 6.7 m between the party walls, which is why there is no 5.5 m front. Each house picks its
+own upper-floor height (3.1 to 3.5 m; interiors use 3.0 m floor-to-floor), sometimes a band of plain
+wall under the cornice (attic), a cornice scale, a Second Empire mansard top (`m_cornice`, 6 m deep,
+dormer per window, usable as an attic floor) and roof clutter (`roof_1` chimneys, `roof_2` stair
+bulkhead, `roof_3` vents and antenna; these are small-prop budget, 94 to 180 tris).
+
+**Scale (2026-12-11).** Sized against the player (1.8 m, eye 1.65 m) and the interiors (3.0 m floor
+to floor): front door leaf 2.12 m, ground module 3.5 / 3.7 / 4.0 m for no stoop / low / high stoop
+so the parlor floor always has 3.1 m or more to the floor above, parlor sills 0.75 m above that
+floor, upper sills 0.85 m. `tests/unit/test_rowhouse_scale.gd` pins these; `tools/dressing_study.gd`
+prints them and shoots the row with 1.8 m stand-ins.
+
+## Front dressing (`dressing/`)
+
+Small pieces that hang on any front, from `assets/blender/dressing/front_dressing.py` (one material,
+`window_dress_kit.png`, paintable parts take a vertex colour): `dress_awning_alu` (140 tris),
+`dress_awning_canvas` (52), `dress_planter` (100), `dress_grille` (220), `dress_board_up` (30),
+`dress_box_fan` (28), `dress_sat_dish` (82), `dress_flag` (34), `dress_numbers_0-3` (10),
+`dress_mailbox_1-3` (20 to 60, stacked), `dress_buzzer` (18), `dress_sign_0-3` (30). Window AC units are
+the street kit's `prop_ac_unit_a`. Don't place them by hand: give `HouseAssembler.build()` a
+`district` (and `dress_seed`) and `FrontDresser` picks households, coverings and pieces from
+`data/tuning/front_dressing.tres` (sizes each piece fits, mount, households, chance per district),
+using the openings every module exports to `data/buildings/rowhouse_anchors.json`. Coverings are not
+models: they are drawn on the glass by `shaders/facade_window.gdshader` from
+`textures/window_coverings.png`.

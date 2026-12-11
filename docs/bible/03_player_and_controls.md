@@ -15,11 +15,13 @@ All speeds are tuning values in `data/tuning/player_movement.tres`.
 | Jog | 3.6 | 8 | Default movement |
 | Sprint | 6.0 | 15 | Drains stamina; impossible while carrying two-handed |
 | Ladder climb | 2.0 vertical | 4 | Raised from 1.0 after play (2026-12-09): a floor of fire escape takes under 2 s |
+| Pipe climb | up to 1.1 vertical | 3 per 0.7 m climbed | Developer, 2026-12-11. Downspouts, soil stacks and flues on the backs and sides of buildings |
 | Swim | 1.2 | 6 | Only in the harbor; cold water drains stamina fast |
 
 - **Acceleration:** 0 to jog in 0.15 s; stopping from sprint takes 0.3 s. Movement should feel weighty but never floaty.
 - **Jump:** 0.45 m apex. The game is not a platformer.
 - **Mantle:** automatic when jumping into a ledge between 0.5 m and 1.6 m high. Takes 0.6 s. Mantling is loud (noise radius 6 m).
+- **Pipe climb:** walk into a downspout, soil stack or flue and look up to take hold (walking past one never grabs it). Hold forward and look up to climb, look down to come down; the steeper the look the faster, up to 1.1 m/s, and looking level holds still. Back reverses it. Hanging costs 2 stamina a second, moving 6; at none the grip slips and the fall counts from there. Jump pushes off the wall. Climbing on at the top of a pipe tops out onto the parapet (up to 1.7 m). Each pipe's climb volume comes with the building (`PipeKit.add_climbs`).
 - **Lean:** 25 degrees left or right, moves the camera 0.35 m sideways. Leaning does not move the body's collision, so peeking around corners is safe.
 - **Fall damage:** starts above 3.5 m. Above 8 m is lethal.
 - **Surface noise multipliers:** carpet 0.5, wood 1.0, concrete 1.0, metal 1.6, gravel 1.4, broken glass 2.0, puddles 1.3.
@@ -107,6 +109,7 @@ Everything the player can use shows a small white dot that becomes a short label
 - **Tap** does the normal action at normal speed and noise.
 - **Hold** does the careful version: eases a door open over 1.5 s with no creak, sets an object down silently, slides a drawer slowly.
 - This single rule is the player's main stealth tool and must apply consistently to every door, drawer, window, object and container.
+- Blinds (2026-12-11): tap opens or shuts the slats with a rattle a neighbour can hear; hold tilts them slowly and silently. Households also pull blinds up; the player's controls for that can come later.
 
 ### Holding and carrying
 

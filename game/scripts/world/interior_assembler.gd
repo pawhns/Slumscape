@@ -10,8 +10,12 @@ extends RefCounted
 const TEMPLATE_DIR: String = "res://data/interiors/room_templates/"
 const WALL_COLOR: Color = Color(0.58, 0.54, 0.46)
 const FLOOR_COLOR: Color = Color(0.5, 0.42, 0.32)
+const CEILING_COLOR: Color = Color(0.86, 0.85, 0.8)
+const DOOR_COLOR: Color = Color(0.4, 0.26, 0.15)
+const DOOR_BACK_M: float = 0.05
 const WALL_H: float = 2.9 ## floor top to the slab above (3.0 m floors, 0.2 m slabs centred on each level)
 const GAP: float = 0.6 ## spacing between the 2x2 room grid cells
+const TUNING_PATH: String = "res://data/tuning/house_interiors.tres"
 
 static var _templates: Array[RoomTemplate] = []
 
@@ -23,6 +27,139 @@ static func build_unit(unit_id: StringName, parent: Node, record: BuildingRecord
 	var root := Node3D.new()
 	root.name = String(unit_id)
 	parent.add_child(root)
+	var size: Vector2 = _furnish(root, unit_id, fit)
+	_perimeter(root, Vector3(size.x, WALL_H, size.y))
+	restore_state(root, unit_id, record)
+	return root
+
+
+## Builds a row house's interior behind its facade (HouseAssembler.build), one apartment per floor
+## that has windows, with the stair hall that serves them (RowhouseInterior), so the street sees
+## real rooms through the glass. 11_technical_architecture.md, World
+## streaming, "Seeing in through windows": the front wall has openings exactly where the facade's
+## windows and door are (the house's "anchors" meta, from rowhouse_anchors.json), and every floor sits
+## where the facade puts it: the parlor at the door's sill, upper floors on their module line, each
+## ceiling one slab under the next floor. The facade is a one-sided shell, so this front wall is also
+## what stops the sky showing through the bricks from inside. Units are named "<house_id>_f<floor>"
+## and their furniture comes back from record.interior_state like any other unit.
+## Returns the "interior" node, a child of the house.
+static func build_house(house_id: StringName, house: Node3D, record: BuildingRecord, tuning: HouseInteriorTuning = null) -> Node3D:
+	if tuning == null:
+		tuning = load(TUNING_PATH)
+	var root := Node3D.new()
+	root.name = "interior"
+	house.add_child(root)
+	var levels: Array[Dictionary] = floor_levels(house, tuning)
+	if RowhouseInterior.has_basement(house, levels, tuning):
+		var cellar: Node3D = RowhouseInterior.build_cellar(house_id, house, levels, tuning)
+		root.add_child(cellar)
+	for i: int in levels.size():
+		var unit: Node3D = RowhouseInterior.build_floor(house_id, house, levels, i, tuning)
+		root.add_child(unit)
+		restore_state(unit.get_node("rooms"), StringName(unit.name), record)
+	return root
+
+
+## How thick the interior's side and back walls are: its own, or, when the house has a body behind
+## it (HouseMass), a centimetre past that body's walls so their faces never fight.
+static func side_wall(house: Node3D, tuning: HouseInteriorTuning) -> float:
+	if house.has_meta("depth_m"):
+		var mt: Resource = load(HouseMass.TUNING_PATH)
+		return maxf(tuning.party_wall_m, float(mt.get("wall_m")) + 0.01)
+	return tuning.party_wall_m
+
+
+## Front wall's back face to the back wall's outer face: the house body's depth when it has one.
+static func inner_depth(house: Node3D, tuning: HouseInteriorTuning) -> float:
+	if house.has_meta("depth_m"):
+		return float(house.get_meta("depth_m")) - tuning.facade_back_m - tuning.wall_m
+	return tuning.depth_m
+
+
+## Writes every floor's furniture into the record. Call before the house's interior is freed.
+static func save_house(house_id: StringName, house: Node3D, record: BuildingRecord) -> void:
+	var root: Node = house.get_node_or_null("interior")
+	if root == null:
+		return
+	for unit: Node in root.get_children():
+		var rooms: Node3D = unit.get_node_or_null("rooms")
+		if rooms:
+			save_state(rooms, StringName(unit.name), record)
+
+
+## The house's floors as the facade has them: {floor, y (floor top), ceil (ceiling), holes}, lowest
+## first. A floor is a module with windows above grade; basements and the mansard attic are left out.
+## holes are the front wall's openings on that floor: {x, w, bottom, top}, house space.
+static func floor_levels(house: Node3D, tuning: HouseInteriorTuning) -> Array[Dictionary]:
+	var by_floor: Dictionary = {}
+	for a: Dictionary in house.get_meta("anchors", []):
+		if (a.kind != "window" and a.kind != "door") or (a.level != "ground" and a.level != "upper"):
+			continue
+		var f: int = a.floor
+		if not by_floor.has(f):
+			by_floor[f] = {"floor": f, "y": INF, "door_y": INF, "holes": []}
+		var lv: Dictionary = by_floor[f]
+		var bottom: float = (a.o as Vector3).y
+		if a.kind == "door":
+			lv.door_y = minf(lv.door_y, bottom)
+		else:
+			lv.y = minf(lv.y, bottom - (tuning.parlor_sill_m if a.level == "ground" else tuning.upper_sill_m))
+		var x: float = (a.o as Vector3).x
+		var hw: float = float(a.w)
+		if a.kind == "door" and a.has("leaf_w"):
+			# only as wide as the leaf: the frame's jambs are solid, and a gap beside a shut door
+			# would show the street (the facade is one-sided)
+			var l0: float = ((a.o as Vector3) + (a.right as Vector3) * float(a.leaf_x)).x
+			var l1: float = ((a.o as Vector3) + (a.right as Vector3) * (float(a.leaf_x) + float(a.leaf_w))).x
+			x = (l0 + l1) * 0.5
+			hw = absf(l1 - l0)
+		lv.holes.append({"x": x, "w": hw, "bottom": bottom, "top": bottom + float(a.h), "door": a.kind == "door"})
+	var floors: Array = by_floor.keys()
+	floors.sort()
+	var out: Array[Dictionary] = []
+	for f: int in floors:
+		var lv: Dictionary = by_floor[f]
+		if lv.door_y < INF:
+			lv.y = lv.door_y   # you walk in level with the parlor floor
+		lv.erase("door_y")
+		out.append(lv)
+	var top_y: float = float(house.get_meta("top_y", 0.0))
+	for i: int in out.size():
+		var next_y: float = out[i + 1].y if i + 1 < out.size() else top_y
+		out[i].ceil = next_y - tuning.slab_m
+	return out
+
+
+## The front wall in columns: wherever an opening spans, wall below and above it; elsewhere full height.
+## holes: {x, w, bottom, top, door}.
+static func front_wall(shell: ShellMesh, holes: Array, x0: float, x1: float, y: float, top: float, z: float, t: float, col: Color) -> void:
+	var cuts: Array[float] = [x0, x1]
+	for hole: Dictionary in holes:
+		cuts.append(clampf(hole.x - hole.w * 0.5, x0, x1))
+		cuts.append(clampf(hole.x + hole.w * 0.5, x0, x1))
+	cuts.sort()
+	for i: int in cuts.size() - 1:
+		var a: float = cuts[i]
+		var b: float = cuts[i + 1]
+		if b - a < 0.001:
+			continue
+		var mid: float = (a + b) * 0.5
+		var gaps: Array = []   # [bottom, top] of every opening over this column, lowest first
+		for hole: Dictionary in holes:
+			if absf(mid - float(hole.x)) < float(hole.w) * 0.5:
+				gaps.append([clampf(hole.bottom, y, top), clampf(hole.top, y, top)])
+		gaps.sort_custom(func(p: Array, q: Array) -> bool: return p[0] < q[0])
+		gaps.append([top, top])
+		var from: float = y
+		for g: Array in gaps:
+			if g[0] - from > 0.001:
+				shell.add(Vector3(b - a, g[0] - from, t), Vector3(mid, (from + g[0]) * 0.5, z), col)
+			from = maxf(from, g[1])
+
+
+## Lays the 2x2 room grid out from root's origin toward +x and +z, rooms shrunk to `fit`, seeded by
+## unit id. Returns the grid's footprint (x by z).
+static func _furnish(root: Node3D, unit_id: StringName, fit: Vector2) -> Vector2:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash(unit_id)
 	var templates: Array[RoomTemplate] = _load_templates()
@@ -43,10 +180,7 @@ static func build_unit(unit_id: StringName, parent: Node, record: BuildingRecord
 		cell_x += w + GAP
 		row_h = maxf(row_h, d)
 		max_x = maxf(max_x, cell_x - GAP)
-	var total_z: float = cell_z + row_h
-	_perimeter(root, Vector3(max_x, WALL_H, total_z))
-	restore_state(root, unit_id, record)
-	return root
+	return Vector2(max_x, cell_z + row_h)
 
 
 ## Call before the unit node is freed: writes every movable's current transform into the record.
@@ -142,3 +276,4 @@ static func _attach_box(body: Node3D, size: Vector3, color: Color) -> void:
 	shape.size = size
 	col.shape = shape
 	body.add_child(col)
+
