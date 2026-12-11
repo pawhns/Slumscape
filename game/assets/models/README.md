@@ -95,12 +95,38 @@ walls, so any wall texture can reskin a slot. The mass behind a front must sit 0
 covers the window and door recesses. Scenes: `game/scenes/buildings/`. Study shots:
 `godot -s res://tools/facade_study.gd` (`docs/screens/buildings/`).
 
-| Module | Size (W x D x H, m) | Tris | Collision |
-| --- | --- | --- | --- |
-| `bld_mercer_rowhouse_a_ground` | 7.0 x 2.6 x 3.5 | 1,028 | wall box, stone base, landing and four step boxes, two convex cheek walls with the railing height |
-| `bld_mercer_rowhouse_a_upper` | 7.0 x 0.3 x 3.2 | 536 | wall box |
-| `bld_mercer_rowhouse_a_cornice` | 7.0 x 0.9 x 1.2 | 530 | wall box, walkable cap |
-| `bld_mercer_rowhouse_a` (ground, 2 upper, cornice) | 7.0 x 2.6 x 11.1 | 2,630 | |
+Five types, named for real New York row houses (`v` in `bld_mercer_rowhouse_{v}_{module}`):
+`a` brick Italianate (high stoop, key lintels, bracket cornice, piers), `b` brownstone (`sandstone_dark`,
+hood heads, pediment door hood, quoins), `c` bay-front (three-sided bay up every floor, colonnettes),
+`d` altered 2003 front (no stoop, stucco base, aluminium windows, grilles, awning, corbel-table
+parapet), `e` frame house (siding, portico on two columns, wood cornice, shutters). Types `a`, `d`
+and `e` also have `ground_areaway`: a walk-down pit 3.8 x 1.25 x 1.5 m deep with an 8-riser stair,
+steel nosings, handrail, basement door and window, fence and gate. The world builder must leave the
+sidewalk out over the pit (`facade_study.gd` shows how). Masonry slots use `normals/*_normal.png`
+plus `normals/*_shade.png` in the detail slot (multiply), a painted bevel that makes the 1 px joints
+read; both come from `tools/texture_bake/author_normals.py`. Normal maps need `compress/normal_map=1`
+in their `.import`.
 
-Round 1, in review. No LODs yet, and windows don't light at night yet (the whitebox wall shader's
+| Module | Tris |
+| --- | --- |
+| `bld_mercer_rowhouse_a_cornice` | 514 |
+| `bld_mercer_rowhouse_a_ground` | 1,098 |
+| `bld_mercer_rowhouse_a_ground_areaway` | 1,964 |
+| `bld_mercer_rowhouse_a_upper` | 536 |
+| `bld_mercer_rowhouse_b_cornice` | 514 |
+| `bld_mercer_rowhouse_b_ground` | 1,352 |
+| `bld_mercer_rowhouse_b_upper` | 730 |
+| `bld_mercer_rowhouse_c_cornice` | 702 |
+| `bld_mercer_rowhouse_c_ground` | 1,164 |
+| `bld_mercer_rowhouse_c_upper` | 726 |
+| `bld_mercer_rowhouse_d_cornice` | 614 |
+| `bld_mercer_rowhouse_d_ground` | 752 |
+| `bld_mercer_rowhouse_d_ground_areaway` | 1,622 |
+| `bld_mercer_rowhouse_d_upper` | 504 |
+| `bld_mercer_rowhouse_e_cornice` | 520 |
+| `bld_mercer_rowhouse_e_ground` | 858 |
+| `bld_mercer_rowhouse_e_ground_areaway` | 1,730 |
+| `bld_mercer_rowhouse_e_upper` | 796 |
+
+Round 2, in review. No LODs yet, and windows don't light at night yet (the whitebox wall shader's
 lit windows come back when the world builder places the kit).

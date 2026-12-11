@@ -1,11 +1,34 @@
 {
- "bld_mercer_rowhouse_a_ground": {
-  "tris": 1028,
+ "bld_mercer_rowhouse_a_cornice": {
   "floating": 0,
-  "parts": 113,
+  "max": [
+   3.5,
+   0.3,
+   1.2
+  ],
+  "min": [
+   -3.5,
+   -0.6,
+   0.0
+  ],
+  "parts": 51,
   "size_m": [
    7.0,
-   2.6,
+   0.9,
+   1.2
+  ],
+  "surfaces": [
+   "body",
+   "metal",
+   "cornice"
+  ],
+  "tris": 514
+ },
+ "bld_mercer_rowhouse_a_ground": {
+  "floating": 0,
+  "max": [
+   3.5,
+   0.3,
    3.5
   ],
   "min": [
@@ -13,9 +36,10 @@
    -2.3,
    0.0
   ],
-  "max": [
-   3.5,
-   0.3,
+  "parts": 120,
+  "size_m": [
+   7.0,
+   2.6,
    3.5
   ],
   "surfaces": [
@@ -24,15 +48,41 @@
    "metal",
    "door",
    "window"
-  ]
+  ],
+  "tris": 1098
  },
- "bld_mercer_rowhouse_a_upper": {
-  "tris": 536,
+ "bld_mercer_rowhouse_a_ground_areaway": {
   "floating": 0,
-  "parts": 69,
+  "max": [
+   3.5,
+   0.3,
+   3.5
+  ],
+  "min": [
+   -3.5,
+   -2.3,
+   -1.5
+  ],
+  "parts": 202,
   "size_m": [
    7.0,
-   0.3,
+   2.6,
+   5.0
+  ],
+  "surfaces": [
+   "body",
+   "stone",
+   "metal",
+   "door",
+   "window"
+  ],
+  "tris": 1964
+ },
+ "bld_mercer_rowhouse_a_upper": {
+  "floating": 0,
+  "max": [
+   3.5,
+   0.16,
    3.2
   ],
   "min": [
@@ -40,9 +90,10 @@
    -0.14,
    0.0
   ],
-  "max": [
-   3.5,
-   0.16,
+  "parts": 69,
+  "size_m": [
+   7.0,
+   0.3,
    3.2
   ],
   "surfaces": [
@@ -50,31 +101,372 @@
    "stone",
    "metal",
    "window"
-  ]
+  ],
+  "tris": 536
  },
- "bld_mercer_rowhouse_a_cornice": {
-  "tris": 530,
+ "bld_mercer_rowhouse_b_cornice": {
   "floating": 0,
-  "parts": 52,
-  "size_m": [
-   7.0,
-   0.9,
+  "max": [
+   3.5,
+   0.3,
    1.2
   ],
   "min": [
    -3.5,
-   -0.6,
+   -0.761,
    0.0
   ],
-  "max": [
-   3.5,
-   0.3,
+  "parts": 51,
+  "size_m": [
+   7.0,
+   1.061,
    1.2
   ],
   "surfaces": [
    "body",
    "metal",
    "cornice"
-  ]
+  ],
+  "tris": 514
+ },
+ "bld_mercer_rowhouse_b_ground": {
+  "floating": 0,
+  "max": [
+   3.5,
+   0.3,
+   3.5
+  ],
+  "min": [
+   -3.5,
+   -2.3,
+   0.0
+  ],
+  "parts": 147,
+  "size_m": [
+   7.0,
+   2.6,
+   3.5
+  ],
+  "surfaces": [
+   "body",
+   "stone",
+   "metal",
+   "door",
+   "window"
+  ],
+  "tris": 1352
+ },
+ "bld_mercer_rowhouse_b_upper": {
+  "floating": 0,
+  "max": [
+   3.5,
+   0.16,
+   3.2
+  ],
+  "min": [
+   -3.5,
+   -0.16,
+   0.0
+  ],
+  "parts": 91,
+  "size_m": [
+   7.0,
+   0.32,
+   3.2
+  ],
+  "surfaces": [
+   "body",
+   "stone",
+   "metal",
+   "window"
+  ],
+  "tris": 730
+ },
+ "bld_mercer_rowhouse_c_cornice": {
+  "floating": 0,
+  "max": [
+   3.5,
+   0.3,
+   1.2
+  ],
+  "min": [
+   -3.5,
+   -1.3,
+   0.0
+  ],
+  "parts": 49,
+  "size_m": [
+   7.0,
+   1.6,
+   1.2
+  ],
+  "surfaces": [
+   "body",
+   "metal",
+   "cornice"
+  ],
+  "tris": 702
+ },
+ "bld_mercer_rowhouse_c_ground": {
+  "floating": 0,
+  "max": [
+   3.5,
+   0.3,
+   3.5
+  ],
+  "min": [
+   -3.5,
+   -1.54,
+   0.0
+  ],
+  "parts": 133,
+  "size_m": [
+   7.0,
+   1.84,
+   3.5
+  ],
+  "surfaces": [
+   "body",
+   "stone",
+   "metal",
+   "door",
+   "window"
+  ],
+  "tris": 1164
+ },
+ "bld_mercer_rowhouse_c_upper": {
+  "floating": 0,
+  "max": [
+   3.5,
+   0.16,
+   3.2
+  ],
+  "min": [
+   -3.5,
+   -0.85,
+   0.0
+  ],
+  "parts": 89,
+  "size_m": [
+   7.0,
+   1.01,
+   3.2
+  ],
+  "surfaces": [
+   "body",
+   "stone",
+   "metal",
+   "window"
+  ],
+  "tris": 726
+ },
+ "bld_mercer_rowhouse_d_cornice": {
+  "floating": 0,
+  "max": [
+   3.5,
+   0.3,
+   1.2
+  ],
+  "min": [
+   -3.5,
+   -0.2,
+   0.0
+  ],
+  "parts": 76,
+  "size_m": [
+   7.0,
+   0.5,
+   1.2
+  ],
+  "surfaces": [
+   "body",
+   "stone",
+   "metal"
+  ],
+  "tris": 614
+ },
+ "bld_mercer_rowhouse_d_ground": {
+  "floating": 0,
+  "max": [
+   3.5,
+   0.16,
+   3.607
+  ],
+  "min": [
+   -3.5,
+   -0.97,
+   0.0
+  ],
+  "parts": 92,
+  "size_m": [
+   7.0,
+   1.13,
+   3.607
+  ],
+  "surfaces": [
+   "body",
+   "stone",
+   "metal",
+   "window"
+  ],
+  "tris": 752
+ },
+ "bld_mercer_rowhouse_d_ground_areaway": {
+  "floating": 0,
+  "max": [
+   3.5,
+   0.16,
+   3.607
+  ],
+  "min": [
+   -3.5,
+   -1.29,
+   -1.5
+  ],
+  "parts": 174,
+  "size_m": [
+   7.0,
+   1.45,
+   5.107
+  ],
+  "surfaces": [
+   "body",
+   "stone",
+   "metal",
+   "door",
+   "window"
+  ],
+  "tris": 1622
+ },
+ "bld_mercer_rowhouse_d_upper": {
+  "floating": 0,
+  "max": [
+   3.5,
+   0.16,
+   3.2
+  ],
+  "min": [
+   -3.5,
+   -0.16,
+   0.0
+  ],
+  "parts": 67,
+  "size_m": [
+   7.0,
+   0.32,
+   3.2
+  ],
+  "surfaces": [
+   "body",
+   "stone",
+   "metal",
+   "window"
+  ],
+  "tris": 504
+ },
+ "bld_mercer_rowhouse_e_cornice": {
+  "floating": 0,
+  "max": [
+   3.5,
+   0.3,
+   1.2
+  ],
+  "min": [
+   -3.5,
+   -0.462,
+   0.0
+  ],
+  "parts": 54,
+  "size_m": [
+   7.0,
+   0.762,
+   1.2
+  ],
+  "surfaces": [
+   "body",
+   "metal",
+   "cornice"
+  ],
+  "tris": 520
+ },
+ "bld_mercer_rowhouse_e_ground": {
+  "floating": 0,
+  "max": [
+   3.5,
+   0.3,
+   3.5
+  ],
+  "min": [
+   -3.5,
+   -1.54,
+   0.0
+  ],
+  "parts": 96,
+  "size_m": [
+   7.0,
+   1.84,
+   3.5
+  ],
+  "surfaces": [
+   "body",
+   "stone",
+   "metal",
+   "door",
+   "window"
+  ],
+  "tris": 858
+ },
+ "bld_mercer_rowhouse_e_ground_areaway": {
+  "floating": 0,
+  "max": [
+   3.5,
+   0.3,
+   3.5
+  ],
+  "min": [
+   -3.5,
+   -1.54,
+   -1.5
+  ],
+  "parts": 178,
+  "size_m": [
+   7.0,
+   1.84,
+   5.0
+  ],
+  "surfaces": [
+   "body",
+   "stone",
+   "metal",
+   "door",
+   "window"
+  ],
+  "tris": 1730
+ },
+ "bld_mercer_rowhouse_e_upper": {
+  "floating": 0,
+  "max": [
+   3.5,
+   0.16,
+   3.2
+  ],
+  "min": [
+   -3.5,
+   -0.14,
+   0.0
+  ],
+  "parts": 109,
+  "size_m": [
+   7.0,
+   0.3,
+   3.2
+  ],
+  "surfaces": [
+   "body",
+   "metal",
+   "door",
+   "window"
+  ],
+  "tris": 796
  }
 }

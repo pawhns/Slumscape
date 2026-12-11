@@ -2,7 +2,11 @@
 
 [ext_resource type="PackedScene" path="res://assets/models/buildings/bld_mercer_rowhouse_a_ground.glb" id="glb"]
 [ext_resource type="Texture2D" path="res://assets/textures/brick_red.png" id="t_body"]
+[ext_resource type="Texture2D" path="res://assets/textures/normals/brick_normal.png" id="n_body"]
+[ext_resource type="Texture2D" path="res://assets/textures/normals/brick_shade.png" id="s_body"]
 [ext_resource type="Texture2D" path="res://assets/textures/cast_stone.png" id="t_stone"]
+[ext_resource type="Texture2D" path="res://assets/textures/normals/stone_normal.png" id="n_stone"]
+[ext_resource type="Texture2D" path="res://assets/textures/normals/stone_shade.png" id="s_stone"]
 [ext_resource type="Texture2D" path="res://assets/textures/rusted_steel.png" id="t_metal"]
 [ext_resource type="Texture2D" path="res://assets/textures/door_wood.png" id="t_door"]
 [ext_resource type="Texture2D" path="res://assets/textures/window_frame.png" id="t_window"]
@@ -10,6 +14,11 @@
 [sub_resource type="StandardMaterial3D" id="m_body"]
 resource_name = "body"
 albedo_texture = ExtResource("t_body")
+normal_enabled = true
+normal_texture = ExtResource("n_body")
+detail_enabled = true
+detail_blend_mode = 3
+detail_albedo = ExtResource("s_body")
 texture_filter = 2
 roughness = 1.0
 metallic_specular = 0.0
@@ -18,6 +27,11 @@ diffuse_mode = 1
 [sub_resource type="StandardMaterial3D" id="m_stone"]
 resource_name = "stone"
 albedo_texture = ExtResource("t_stone")
+normal_enabled = true
+normal_texture = ExtResource("n_stone")
+detail_enabled = true
+detail_blend_mode = 3
+detail_albedo = ExtResource("s_stone")
 texture_filter = 2
 roughness = 1.0
 metallic_specular = 0.0
@@ -51,21 +65,18 @@ diffuse_mode = 1
 size = Vector3(7.000, 3.500, 0.300)
 
 [sub_resource type="BoxShape3D" id="b1"]
-size = Vector3(7.000, 0.960, 0.090)
-
-[sub_resource type="BoxShape3D" id="b2"]
 size = Vector3(1.500, 0.900, 1.100)
 
-[sub_resource type="BoxShape3D" id="b3"]
+[sub_resource type="BoxShape3D" id="b2"]
 size = Vector3(1.500, 0.720, 0.280)
 
-[sub_resource type="BoxShape3D" id="b4"]
+[sub_resource type="BoxShape3D" id="b3"]
 size = Vector3(1.500, 0.540, 0.280)
 
-[sub_resource type="BoxShape3D" id="b5"]
+[sub_resource type="BoxShape3D" id="b4"]
 size = Vector3(1.500, 0.360, 0.280)
 
-[sub_resource type="BoxShape3D" id="b6"]
+[sub_resource type="BoxShape3D" id="b5"]
 size = Vector3(1.500, 0.180, 0.280)
 
 [sub_resource type="ConvexPolygonShape3D" id="h0"]
@@ -92,28 +103,24 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.000, 1.750, -0.150)
 shape = SubResource("b0")
 
 [node name="box1" type="CollisionShape3D" parent="StaticBody3D"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.000, 0.480, 0.045)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.200, 0.450, 0.550)
 shape = SubResource("b1")
 
 [node name="box2" type="CollisionShape3D" parent="StaticBody3D"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.200, 0.450, 0.550)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.200, 0.360, 1.240)
 shape = SubResource("b2")
 
 [node name="box3" type="CollisionShape3D" parent="StaticBody3D"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.200, 0.360, 1.240)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.200, 0.270, 1.520)
 shape = SubResource("b3")
 
 [node name="box4" type="CollisionShape3D" parent="StaticBody3D"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.200, 0.270, 1.520)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.200, 0.180, 1.800)
 shape = SubResource("b4")
 
 [node name="box5" type="CollisionShape3D" parent="StaticBody3D"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.200, 0.180, 1.800)
-shape = SubResource("b5")
-
-[node name="box6" type="CollisionShape3D" parent="StaticBody3D"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.200, 0.090, 2.080)
-shape = SubResource("b6")
+shape = SubResource("b5")
 
 [node name="hull0" type="CollisionShape3D" parent="StaticBody3D"]
 shape = SubResource("h0")

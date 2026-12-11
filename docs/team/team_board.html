@@ -179,9 +179,9 @@ h2{font:800 28px/1.1 Newsreader,serif;margin:0 0 4px}
 {
 /* BOARD DATA: the Lead edits only this block. busy: 0 to 5. */
 const UPDATED = "2026-12-11";
-const UPDATED_AT = "02:10 UTC"; // time of this edition, so a fresh page is easy to tell from a cached one
-const HEADLINE = "The first real house goes up";
-const DECK = "The Modeller starts on the buildings: a three-storey Mercer Flats brick rowhouse with a stoop, sash windows and a pressed-metal cornice, built in three stackable modules that take every district wall recipe. Round 1 is waiting on your review.";
+const UPDATED_AT = "05:00 UTC"; // time of this edition, so a fresh page is easy to tell from a cached one
+const HEADLINE = "Five kinds of row house";
+const DECK = "Round 2 of the facade kit turns one rowhouse into five New York types: brick Italianate, brownstone, bay-front, an altered 2003 front and a frame house, with walk-down basement areaways and brick that reads as laid courses. Waiting on your review.";
 const CREW = [
   {id:"lead", name:"Lead", role:"Main session", busy:1, status:"Pass 8 started",
    now:"Pass 2 closed; windows follow the hour; dark-spot check", next:"Pass 5 to 9 work that needs no models; walk-ups wait on your go"},
@@ -191,12 +191,13 @@ const CREW = [
    now:"Nothing", next:"Review the Mercer Flats starter blocks, when asked"},
   {id:"asset", name:"Asset reviewer", role:"Reviewer", busy:0, status:"Notes fixed",
    now:"All 3 notes fixed by the Lead", next:"Review the next new prop, when asked"},
-  {id:"modeller", name:"Modeller", role:"Builder, learns", busy:1, status:"Facade kit round 1",
-   now:"Rowhouse facade kit: ground floor with stoop, upper floor, cornice", next:"Your notes on round 1, then the storefront module", models:true}
+  {id:"modeller", name:"Modeller", role:"Builder, learns", busy:1, status:"Facade kit round 2",
+   now:"Five row house types, basement areaways, 3D brick", next:"Your notes on round 2, then the storefront module", models:true}
 ];
 const MODELS = [ // one print per model, rounds oldest first; img paths are this page's own files (docs/team/models/)
-  {id:"bld_mercer_rowhouse_a", name:"Mercer rowhouse", kind:"Facade kit, 3 modules", tris:2630, state:"Round 1, in review", rounds:[
-    {img:"models/bld_mercer_rowhouse_a/1.jpg", date:"2026-12-11", note:"Round 1: 7 m Bronx-style brick rowhouse in three stackable modules (ground 1,028 tris with stoop and railings, upper 536, cornice 530), 0 floating parts. Shown as a row of four in different Mercer recipes, day and night. Lessons applied: L-008, L-010, L-018, R1 to R5."}]},
+  {id:"bld_mercer_rowhouse_a", name:"Mercer rowhouse", kind:"Facade kit, 5 types, 18 modules", tris:2630, state:"Round 2, in review", rounds:[
+    {img:"models/bld_mercer_rowhouse_a/1.jpg", date:"2026-12-11", note:"Round 1: 7 m Bronx-style brick rowhouse in three stackable modules (ground 1,028 tris with stoop and railings, upper 536, cornice 530), 0 floating parts. Shown as a row of four in different Mercer recipes, day and night. Lessons applied: L-008, L-010, L-018, R1 to R5."},
+    {img:"models/bld_mercer_rowhouse_a/2.jpg", date:"2026-12-11", note:"Round 2, after notes asking for New York variety, 3D retro brick, more columns and depth, and basement stairs: five types (brick Italianate, brownstone, bay-front, altered 2003 front, frame house), 18 modules from 504 to 1,964 tris. Walk-down areaways with an 8-riser stair, nosings, handrail, fence and gate. Brick and stone get chunky normal maps plus a painted-bevel shade map. Lesson L-019."}]},
   {id:"prop_pistol_a", name:"Pistol", kind:"Item, Glock 17 style", tris:648, state:"Approved, stored", rounds:[
     {img:"models/prop_pistol_a/1.jpg", date:"2026-12-09", note:"Round 1: untextured, and a generic pistol rather than a real one. Rebuilt at a real Glock 17's size after this (lesson L-010)."},
     {img:"models/prop_pistol_a/2.jpg", date:"2026-12-09", note:"Round 2: 64 px point-sampled textures, finger grooves, rail. The trigger guard stopped short of the grip (L-011)."},
@@ -248,6 +249,7 @@ const IDEAS = [
   {by:"lead", title:"Old Harbor paving", state:"Proposed", body:"Cobbles or brick on some Old Harbor streets, so the old district reads older."}
 ];
 const REPORTS = [
+  {date:"2026-12-11", by:"modeller", text:"Facade kit round 2: five New York row house types with stoops, bays, pilasters, quoins and porticoes, walk-down basement areaways on three of them, and brick that reads as laid courses. Every module sits inside the 500 to 3,000 tri budget. Waiting on your review."},
   {date:"2026-12-11", by:"modeller", text:"Facade kit round 1: bld_mercer_rowhouse_a, a three-storey brick rowhouse front in three modules (ground floor with stoop, upper floor, cornice), all inside the 500 to 3,000 tri chunk budget. Reuses the wall textures at 64 px/m plus one new cornice paint. Shot in Godot by day and night. Waiting on your review."},
   {date:"2026-12-11", by:"modeller", text:"Round 2 approved for the newsbox, mailbox and AC unit. Scorecard: 5 models approved, mean 2.4 rounds, none over budget. Lesson L-018 (aim at 60 to 90% of the budget, climbable parts are geometry) confirmed."},
   {date:"2026-12-11", by:"modeller", text:"Street kit pass 5: newsbox (202 tris), mailbox (268) and AC unit (224) remade from real references after round 1 came back thin (new lesson L-018). Base grime on all 9 street props, LODs on 8. Bake and texel checks clean, judged in Godot day and night. Waiting on your review."},

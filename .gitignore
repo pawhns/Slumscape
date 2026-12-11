@@ -19,3 +19,6 @@ game/scenes/world/chunks/
 
 # Build coordination lock (see CLAUDE.md agent coordination note)
 game/.build_lock
+
+# normal maps need compress/normal_map=1, which a headless import does not detect
+!game/assets/textures/normals/*_normal.png.import

@@ -284,6 +284,11 @@
   "preset": "clothing",
   "style": []
  },
+ "sandstone_dark.png": {
+  "md5": "1c28e5a376ee316bec1fe6881f61afa7",
+  "preset": "default",
+  "style": []
+ },
  "sidewalk_slab.png": {
   "md5": "42b5302b658b3593379cc44f34af7d2b",
   "preset": "sidewalk",
@@ -306,6 +311,11 @@
  },
  "stucco_rough.png": {
   "md5": "b2b23a4a2f32a0c84b25c0f9c7962151",
+  "preset": "default",
+  "style": []
+ },
+ "trim_white.png": {
+  "md5": "fca9160786d19d029000c43331dd6bf3",
   "preset": "default",
   "style": []
  },

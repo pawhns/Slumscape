@@ -2,13 +2,22 @@
 
 [ext_resource type="PackedScene" path="res://assets/models/buildings/bld_mercer_rowhouse_a_upper.glb" id="glb"]
 [ext_resource type="Texture2D" path="res://assets/textures/brick_red.png" id="t_body"]
+[ext_resource type="Texture2D" path="res://assets/textures/normals/brick_normal.png" id="n_body"]
+[ext_resource type="Texture2D" path="res://assets/textures/normals/brick_shade.png" id="s_body"]
 [ext_resource type="Texture2D" path="res://assets/textures/cast_stone.png" id="t_stone"]
+[ext_resource type="Texture2D" path="res://assets/textures/normals/stone_normal.png" id="n_stone"]
+[ext_resource type="Texture2D" path="res://assets/textures/normals/stone_shade.png" id="s_stone"]
 [ext_resource type="Texture2D" path="res://assets/textures/rusted_steel.png" id="t_metal"]
 [ext_resource type="Texture2D" path="res://assets/textures/window_frame.png" id="t_window"]
 
 [sub_resource type="StandardMaterial3D" id="m_body"]
 resource_name = "body"
 albedo_texture = ExtResource("t_body")
+normal_enabled = true
+normal_texture = ExtResource("n_body")
+detail_enabled = true
+detail_blend_mode = 3
+detail_albedo = ExtResource("s_body")
 texture_filter = 2
 roughness = 1.0
 metallic_specular = 0.0
@@ -17,6 +26,11 @@ diffuse_mode = 1
 [sub_resource type="StandardMaterial3D" id="m_stone"]
 resource_name = "stone"
 albedo_texture = ExtResource("t_stone")
+normal_enabled = true
+normal_texture = ExtResource("n_stone")
+detail_enabled = true
+detail_blend_mode = 3
+detail_albedo = ExtResource("s_stone")
 texture_filter = 2
 roughness = 1.0
 metallic_specular = 0.0
