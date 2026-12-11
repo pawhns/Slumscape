@@ -55,6 +55,11 @@ extends Resource
 @export var bath_m: Vector2 = Vector2(1.7, 2.4) ## across by deep
 @export var door_clear_m: float = 0.9 ## kept free of furniture each side of a doorway
 
+## Upholstery colours households pick from (sofas and other FurniturePiece scenes): worn 1990s
+## blue-greys, rusts, browns, mustard and olive.
+@export var fabric_colors: PackedColorArray = PackedColorArray([Color(0.3, 0.4, 0.45), Color(0.55, 0.3, 0.22),
+	Color(0.45, 0.36, 0.26), Color(0.62, 0.52, 0.25), Color(0.4, 0.42, 0.28), Color(0.5, 0.44, 0.4), Color(0.32, 0.3, 0.38)])
+
 @export_group("Plan variants")
 ## How each storey is cut up, picked per house and floor from the building id (same every visit).
 @export var split_chance: float = 0.3 ## an upper floor cut into a front studio and a rear flat
