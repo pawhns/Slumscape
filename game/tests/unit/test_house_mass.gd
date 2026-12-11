@@ -203,3 +203,30 @@ func test_fire_escape_lands_at_the_upper_rear_windows_of_one_bay() -> void:
 					assert_true(x < float(fe.x0) or x > float(fe.x1), "no pipe up the fire escape's bay")
 	var none: Node3D = _house({"type": "a", "floors": 3, "dress_seed": 1, "fire_escape": false})
 	assert_false(none.has_meta("fire_escape"))
+
+
+## The interiors hang a SashWindow in each fire escape window; the wall itself must not block it.
+func test_rear_collider_is_open_only_at_fire_escape_windows() -> void:
+	var h: Node3D = _house({"type": "a", "floors": 4, "width": 8.5, "dress_seed": 3, "fire_escape": true})
+	var keys: Array = (h.get_meta("fire_escape") as Dictionary).window_keys
+	var shapes: Array = (h.get_node("StaticBody3D") as StaticBody3D).get_children().filter(
+		func(c: Node) -> bool: return c is CollisionShape3D and (c as CollisionShape3D).shape is BoxShape3D)
+	var depth: float = float(h.get_meta("depth_m"))
+	var blocked := func(p: Vector3) -> bool:
+		for c: CollisionShape3D in shapes:
+			var size: Vector3 = (c.shape as BoxShape3D).size
+			if AABB(c.position - size * 0.5, size).has_point(p):
+				return true
+		return false
+	var opened: int = 0
+	for a: Dictionary in h.get_meta("mass_anchors"):
+		if a.level != "rear" or a.kind != "window":
+			continue
+		var p: Vector3 = (a.o as Vector3) + Vector3(0, float(a.h) * 0.5, 0.15)
+		p.z = -depth + 0.15
+		if keys.has(a.key):
+			assert_false(blocked.call(p), "%s opens onto the fire escape" % a.key)
+			opened += 1
+		else:
+			assert_true(blocked.call(p), "%s stays solid" % a.key)
+	assert_eq(opened, keys.size())

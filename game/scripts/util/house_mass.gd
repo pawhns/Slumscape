@@ -64,7 +64,7 @@ static func build(house: Node3D, body: StaticBody3D, spec: Dictionary, w: float,
 	mi.name = "mass"
 	mi.mesh = m.commit(_material(), [CELL.glass])
 	house.add_child(mi)
-	_collide(body, hx, depth, top_y, par, t.wall_m)
+	_collide(body, hx, depth, top_y, par, t.wall_m, house, anchors)
 	PipeKit.add_climbs(house, body, runs, t.pipe_volume_m)
 	house.set_meta("depth_m", depth)
 	house.set_meta("pipe_runs", runs)
@@ -221,19 +221,59 @@ static func _reveals(m: MassMesh, o: Vector3, u: Vector3, n: Vector3, a: float, 
 	m.rect(o + v * y0, u, n, v, a, b, -d, 0.0, CELL.parging, 0.8)
 
 
-static func _collide(body: StaticBody3D, hx: float, depth: float, top_y: float, par: float, wall: float) -> void:
-	var boxes: Array = [
-		[Vector3(wall, par, depth), Vector3(-hx + wall * 0.5, par * 0.5, -depth * 0.5)],
-		[Vector3(wall, par, depth), Vector3(hx - wall * 0.5, par * 0.5, -depth * 0.5)],
-		[Vector3(hx * 2.0, par, wall), Vector3(0, par * 0.5, -depth + wall * 0.5)],
-	]
-	for bx: Array in boxes:
-		var cs := CollisionShape3D.new()
-		var sh := BoxShape3D.new()
-		sh.size = bx[0]
-		cs.shape = sh
-		cs.position = bx[1]
-		body.add_child(cs)
+## Side and rear wall colliders. The rear wall is solid except at the windows that open onto a fire
+## escape (house meta "fire_escape" window_keys), so a player can climb out once the sash is up;
+## the interior hangs a SashWindow there whose sash carries the collider.
+static func _collide(body: StaticBody3D, hx: float, depth: float, top_y: float, par: float, wall: float,
+		house: Node3D = null, anchors: Array = []) -> void:
+	_box(body, Vector3(wall, par, depth), Vector3(-hx + wall * 0.5, par * 0.5, -depth * 0.5))
+	_box(body, Vector3(wall, par, depth), Vector3(hx - wall * 0.5, par * 0.5, -depth * 0.5))
+	var holes: Array = []
+	if house and house.has_meta("fire_escape"):
+		var keys: Array = (house.get_meta("fire_escape") as Dictionary).window_keys
+		for a: Dictionary in anchors:
+			if keys.has(a.key):
+				var o: Vector3 = a.o
+				holes.append(Rect2(o.x - float(a.w) * 0.5, o.y, float(a.w), float(a.h)))
+	# the rear wall cut into a grid on the holes' edges, keeping every cell outside them
+	var xs: Array[float] = [-hx, hx]
+	var ys: Array[float] = [0.0, par]
+	for h: Rect2 in holes:
+		xs.append_array([h.position.x, h.end.x])
+		ys.append_array([h.position.y, h.end.y])
+	xs.sort()
+	ys.sort()
+	var zc: float = -depth + wall * 0.5
+	for i in xs.size() - 1:
+		var j: int = 0
+		while j < ys.size() - 1:
+			var w: float = xs[i + 1] - xs[i]
+			var mid := Vector2((xs[i] + xs[i + 1]) * 0.5, (ys[j] + ys[j + 1]) * 0.5)
+			var open: bool = w < 0.001 or ys[j + 1] - ys[j] < 0.001
+			for h: Rect2 in holes:
+				open = open or h.has_point(mid)
+			if open:
+				j += 1
+				continue
+			var y0: float = ys[j]
+			while j < ys.size() - 1:   # merge the column's solid cells upward into one box
+				var m2 := Vector2(mid.x, (ys[j] + ys[j + 1]) * 0.5)
+				var hit: bool = false
+				for h: Rect2 in holes:
+					hit = hit or h.has_point(m2)
+				if hit:
+					break
+				j += 1
+			_box(body, Vector3(w, ys[j] - y0, wall), Vector3(mid.x, (y0 + ys[j]) * 0.5, zc))
+
+
+static func _box(body: StaticBody3D, size: Vector3, pos: Vector3) -> void:
+	var cs := CollisionShape3D.new()
+	var sh := BoxShape3D.new()
+	sh.size = size
+	cs.shape = sh
+	cs.position = pos
+	body.add_child(cs)
 
 
 static func _material() -> ShaderMaterial:
