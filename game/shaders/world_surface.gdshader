@@ -36,7 +36,7 @@ uniform sampler2D door_tex : source_color, filter_nearest_mipmap;
 uniform float tile_m = 4.0;          // a 256 px texture at 64 px per metre (10_art_direction.md)
 uniform float small_tile_m = 2.0;    // the 128 px ones: curb and roof
 uniform vec2 sidewalk_tile_m = vec2(8.0, 4.0); // along the street, out from the curb: 256x128 px at 32 px per metre
-uniform float curb_side_shade = 0.6;  // the face takes road spray and full low sun: kept dark so it never reads as painted
+uniform float curb_side_shade = 0.85; // the face takes road spray: a touch darker than the top, but it must still read as a step
 uniform float curb_foot_m = 0.055;   // the gutter's top at the curb, where the face's texture starts (build_world sets it)
 uniform float gutter_tile_m = 4.0;   // the 128 px concrete over 4 m: chunky like the walk, a joint every 2 m
 uniform float gutter_flow_dark = 0.55; // the flow line against the curb: wet, silted, darkest
@@ -47,12 +47,13 @@ uniform float drain_spacing_m = 45.0;
 uniform float drain_first_m = 9.0;
 uniform float drain_open_m = 1.5;    // the opening in the curb face
 uniform float drain_grate_m = 0.9;   // the grate in the gutter in front of it
-// Running water in the gutters (10_art_direction.md, Weather): flat tones, stepped to the texel grid.
+// Running water in the gutters (10_art_direction.md, Weather): glossy like the puddles; these tint the pours.
 uniform float flow_speed_mps = 0.9;
-uniform vec3 water_dark : source_color = vec3(0.09, 0.11, 0.12);
 uniform vec3 water_light : source_color = vec3(0.42, 0.47, 0.5);
 uniform vec3 drain_iron = vec3(0.075, 0.06, 0.05); // rusted cast iron, dark even in sun
 uniform float curb_side_tile_m = 4.0;
+uniform float curb_paint_run_m = 8.0; // a painted no-parking run's length
+uniform float curb_paint_share = 0.07; // the share of runs that are painted
 uniform float curb_top_w = 0.15;     // the curb's own top strip, before the joint to the slabs
 uniform float curb_top_light = 1.08; // polished by feet and tyres, a touch lighter than the walk
 uniform float curb_arris_m = 0.04;   // the rounded road-side edge
@@ -337,14 +338,16 @@ void fragment() {
 			nearer_frame(UV, UV2, fd, fo);
 			float along = dot(world_pos.xz, fd) - fo.x;
 			float up = clamp((world_pos.y - curb_foot_m) / (floor_base_m - curb_foot_m), 0.001, 0.999);
-			int side_v = pick_variant(fo, 9.1, 2);
+			// No-parking paint comes in short runs (by hydrants, at corners), never a whole street: the
+			// frame's offset is the centre line since the one-width curb trace, shared by both curbs.
+			int side_v = hash(vec2(floor(along / curb_paint_run_m), fo.x + fo.y * 3.1 + sign(dot(world_n.xz, vec2(-fd.y, fd.x))))) < curb_paint_share ? 1 : 0;
 			c = curb_side_sample(side_v, vec2(along / curb_side_tile_m, 1.0 - up)) * curb_side_shade;
 			// A storm drain: a long black throat in the face, a steel lip over it.
 			if (abs(drain_d(along)) < drain_open_m * 0.5) {
 				c = up < 0.55 ? vec3(0.02) : (up < 0.75 ? drain_iron * (0.8 + 0.4 * hash(vec2(floor(along * 8.0), 3.0))) : c);
 				// Water spilling over the throat's sill: short bright streaks falling in, in steps.
 				if (up < 0.3 && flow > 0.0) {
-					float fall = fract(floor(up * 16.0) / 16.0 * 3.0 + TIME * 2.6 + hash(vec2(floor(along * 24.0), 5.0)));
+					float fall = fract(up * 3.0 + TIME * 2.6 + hash(vec2(floor(along * 24.0), 5.0)));
 					c = mix(c, water_light * 0.7, step(0.72, fall) * flow);
 				}
 			}
@@ -377,24 +380,28 @@ void fragment() {
 			c = frame || bar ? drain_iron * (0.8 + 0.4 * hash(vec2(floor(g.x / 0.065), 1.0))) : vec3(0.008);
 			if (!frame && !bar && flow > 0.0) {
 				// Water pouring between the bars toward the curb opening.
-				float pour = fract(floor(out_m * 32.0) / 32.0 * 4.0 + TIME * 2.2 + hash(vec2(floor(g.x / 0.065), 2.0)));
+				float pour = fract(out_m * 4.0 + TIME * 2.2 + hash(vec2(floor(g.x / 0.065), 2.0)));
 				c = mix(c, water_light * 0.55, step(0.7, pour) * flow);
 			}
 		} else {
 			if (dd < drain_open_m * 0.5 + 0.3) {
 				c *= 0.8; // silt and leaves washed toward the inlet
 			}
-			// Running water: a stream hugging the curb, scrolling toward the nearest drain, wider the
-			// harder it rains. Flat tones on the texture grid, so it reads like a PS2 scrolling texture.
-			float width = gutter_w_m * mix(0.3, 0.85, flow);
-			if (flow > 0.0 && out_m < width) {
-				float u = floor((dd + TIME * flow_speed_mps) * 16.0) / 16.0;
-				float v = floor(out_m * 32.0) / 32.0;
-				float tone = floor(vnoise2(vec2(u * 2.5, v * 10.0 + u * 0.7)) * 3.0) / 2.0;
-				vec3 wc = mix(water_dark, water_light, tone * 0.7);
-				wc = mix(wc, water_light, step(width - 0.03, out_m) * 0.6); // a lighter lip where it meets the dry pan
-				c = mix(c, wc, 0.85);
-				water = 1.0;
+			// Running water: a sheet hugging the curb, sliding toward the nearest drain, wider the harder
+			// it rains. Drawn like the road's puddles (darkened surface, near-mirror gloss) so it
+			// matches them, with ripples flowing along it and a wandering edge.
+			float run = dd + TIME * flow_speed_mps;
+			float edge = gutter_w_m * mix(0.3, 0.85, flow) * (0.85 + 0.3 * vnoise1(run * 1.3 + fo.x));
+			float cover = flow > 0.0 ? 1.0 - smoothstep(edge - 0.03, edge, out_m) : 0.0;
+			if (cover > 0.0) {
+				c = mix(c, c * 0.8, cover); // the wet pass darkens it as well: the gloss carries it
+				vec2 rp = vec2(run * 5.0, out_m * 12.0);
+				float h0 = vnoise2(rp);
+				vec2 grad = vec2(vnoise2(rp + vec2(0.15, 0.0)) - h0, vnoise2(rp + vec2(0.0, 0.15)) - h0) / 0.15;
+				vec3 side = vec3(-fd.y, 0.0, fd.x);
+				vec3 n = normalize(vec3(0.0, 1.0, 0.0) + (vec3(fd.x, 0.0, fd.y) * grad.x + side * grad.y) * 0.12 * cover);
+				NORMAL = normalize((VIEW_MATRIX * vec4(n, 0.0)).xyz);
+				water = cover;
 			}
 		}
 		c *= shade;
@@ -475,8 +482,8 @@ void fragment() {
 			spec = 0.6 * wetness;
 		}
 		if (water > 0.0) {
-			rough = 0.04;
-			spec = 0.6;
+			rough = mix(rough, 0.03, water);
+			spec = mix(spec, 0.6, water);
 		}
 		if (ground) {
 			// Puddles a metre or two across, in hollows (more in the gutter, fewer on bare yards).

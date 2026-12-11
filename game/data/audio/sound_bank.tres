@@ -1,0 +1,49 @@
+[gd_resource type="Resource" script_class="SoundBank" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/util/defs/sound_bank.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+sounds = {
+"bag_close": {"bus": "Player", "db": -14.0, "pitch": 0.05, "ref_m": 0.0},
+"bag_open": {"bus": "Player", "db": -14.0, "pitch": 0.05, "ref_m": 0.0},
+"door_close": {"bus": "World", "db": -8.0, "pitch": 0.06, "ref_m": 6.0},
+"door_kick": {"bus": "World", "db": -3.0, "pitch": 0.08, "ref_m": 20.0},
+"door_open": {"bus": "World", "db": -10.0, "pitch": 0.1, "ref_m": 6.0},
+"door_rattle": {"bus": "World", "db": -8.0, "pitch": 0.08, "ref_m": 6.0},
+"door_unlock": {"bus": "World", "db": -10.0, "pitch": 0.05, "ref_m": 3.0},
+"drawer": {"bus": "World", "db": -10.0, "pitch": 0.08, "ref_m": 4.0},
+"glass_break": {"bus": "World", "db": -4.0, "pitch": 0.08, "ref_m": 25.0},
+"impact_hard": {"bus": "World", "db": -7.0, "pitch": 0.1, "ref_m": 10.0},
+"impact_soft": {"bus": "World", "db": -10.0, "pitch": 0.12, "ref_m": 6.0},
+"item_take": {"bus": "Player", "db": -16.0, "pitch": 0.1, "ref_m": 0.0},
+"land": {"bus": "Player", "db": -9.0, "pitch": 0.06, "ref_m": 8.0},
+"mantle": {"bus": "Player", "db": -12.0, "pitch": 0.06, "ref_m": 4.0},
+"step_carpet": {"bus": "Player", "db": -18.0, "pitch": 0.08, "ref_m": 4.0},
+"step_concrete": {"bus": "Player", "db": -15.0, "pitch": 0.08, "ref_m": 4.0},
+"step_glass": {"bus": "Player", "db": -13.0, "pitch": 0.1, "ref_m": 4.0},
+"step_gravel": {"bus": "Player", "db": -14.0, "pitch": 0.08, "ref_m": 4.0},
+"step_ladder": {"bus": "Player", "db": -15.0, "pitch": 0.06, "ref_m": 4.0},
+"step_metal": {"bus": "Player", "db": -15.0, "pitch": 0.06, "ref_m": 4.0},
+"step_puddle": {"bus": "Player", "db": -14.0, "pitch": 0.1, "ref_m": 4.0},
+"step_wet": {"bus": "Player", "db": -14.0, "pitch": 0.12, "ref_m": 4.0},
+"step_wood": {"bus": "Player", "db": -15.0, "pitch": 0.08, "ref_m": 4.0},
+"swim": {"bus": "Player", "db": -14.0, "pitch": 0.08, "ref_m": 4.0},
+"switch": {"bus": "World", "db": -14.0, "pitch": 0.05, "ref_m": 2.0},
+"window_slide": {"bus": "World", "db": -11.0, "pitch": 0.08, "ref_m": 4.0},
+"far_horn": {"bus": "Ambience", "db": -22.0, "pitch": 0.08, "ref_m": 0.0},
+"far_siren": {"bus": "Ambience", "db": -24.0, "pitch": 0.05, "ref_m": 0.0},
+"far_train": {"bus": "Ambience", "db": -16.0, "pitch": 0.04, "ref_m": 0.0},
+"ship_horn": {"bus": "Ambience", "db": -18.0, "pitch": 0.03, "ref_m": 0.0}
+}
+beds = {
+"amb_city_day": -14.0,
+"amb_city_night": -18.0,
+"amb_harbor": -12.0,
+"amb_rain": -10.0,
+"amb_downpour": -6.0,
+"amb_drizzle": -14.0,
+"amb_rain_roof": -12.0,
+"amb_gutter": -20.0
+}
+distant = [["far_siren", 1.0, 2.0], ["far_horn", 2.0, 0.6], ["far_train", 1.0, 1.0], ["ship_horn", 0.7, 0.7]]

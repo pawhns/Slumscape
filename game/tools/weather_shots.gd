@@ -39,7 +39,7 @@ func _run() -> void:
 	cam.look_at(LOOK)
 	var day0: int = int(clock.get("total_minutes")) / 1440 * 1440
 	var sheet := Image.create(PANEL.x * TIMES.size(), PANEL.y * WEATHERS.size(), false, Image.FORMAT_RGB8)
-	for i in WEATHERS.size():
+	for i in (0 if "--drain-only" in OS.get_cmdline_user_args() else WEATHERS.size()):
 		world.get("sim").weather.call("force", WEATHERS[i][1], WEATHERS[i][2])
 		for j in TIMES.size():
 			clock.set("total_minutes", day0 + int(TIMES[j][1]))
@@ -50,7 +50,8 @@ func _run() -> void:
 			frame.resize(PANEL.x, PANEL.y, Image.INTERPOLATE_LANCZOS)
 			frame.convert(Image.FORMAT_RGB8)
 			sheet.blit_rect(frame, Rect2i(Vector2i.ZERO, PANEL), Vector2i(j * PANEL.x, i * PANEL.y))
-	sheet.save_png(OUT + "weather_study.png")
+	if not "--drain-only" in OS.get_cmdline_user_args():
+		sheet.save_png(OUT + "weather_study.png")
 	var d: Vector2 = (STREET_B - STREET_A).normalized()
 	var at: Vector2 = STREET_A + Vector2(-d.y, d.x) * 6.6 + d * 5.5
 	cam.global_position = Vector3(at.x, 0.95, at.y)

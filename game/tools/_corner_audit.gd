@@ -69,7 +69,7 @@ func _run() -> void:
 	for c in city.find_children("*", "Node", true, false):
 		if c.get_script() and ((c.get_script() as Script).resource_path.ends_with("district_card.gd")):
 			(c as CanvasItem).hide()
-		if c.get_script() and (c.get_script() as Script).resource_path.get_file() in ["day_night.gd", "rain.gd"]: # fixed light, dry streets
+		if is_instance_valid(c) and c.get_script() and (c.get_script() as Script).resource_path.get_file() in ["day_night.gd", "rain.gd"]: # fixed light, dry streets
 			c.free()
 	(city.get("rig") as Node).call("apply", load("res://data/tuning/light_day.tres"))
 	for we in city.find_children("*", "WorldEnvironment", true, false):

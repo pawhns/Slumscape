@@ -341,7 +341,7 @@ func _try_mantle() -> bool:
 	_jump_buffer = 0.0
 	mode = &"mantle"
 	velocity = Vector3.ZERO
-	NoiseEvent.emit(&"footstep", global_position, tuning.mantle_noise, self)
+	NoiseEvent.emit(&"footstep", global_position, tuning.mantle_noise, self, &"mantle")
 	var top: Vector3 = hit.position + fwd * 0.15
 	var tw: Tween = create_tween()
 	tw.tween_property(self, "global_position:y", top.y + 0.02, tuning.mantle_time * 0.6).set_trans(Tween.TRANS_SINE)
@@ -359,7 +359,7 @@ func _land_and_fall() -> void:
 	elif not _was_on_floor:
 		var height: float = _fall_top - global_position.y
 		if height > 1.0:
-			NoiseEvent.emit(&"footstep", global_position, tuning.land_noise * surface_mult(_floor_surface()), self)
+			NoiseEvent.emit(&"footstep", global_position, tuning.land_noise * surface_mult(_floor_surface()), self, &"land")
 		var dmg: float = state.fall_damage(height)
 		if dmg > 0.0 and state.damage(dmg):
 			_collapse(&"fall")
@@ -392,8 +392,10 @@ func _footsteps(delta: float) -> void:
 		&"sprint": base = tuning.sprint_noise
 		&"ladder": base = tuning.ladder_noise
 		&"swim": base = tuning.swim_noise
-	var mult: float = 1.0 if mode in [&"ladder", &"swim"] else surface_mult(_floor_surface())
-	NoiseEvent.emit(&"footstep", global_position, base * mult, self)
+	var surface: StringName = _floor_surface()
+	var mult: float = 1.0 if mode in [&"ladder", &"swim"] else surface_mult(surface)
+	var sound: StringName = &"swim" if mode == &"swim" else (&"step_ladder" if mode == &"ladder" else StringName("step_" + surface))
+	NoiseEvent.emit(&"footstep", global_position, base * mult, self, sound)
 
 
 func _floor_surface() -> StringName:

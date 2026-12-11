@@ -43,7 +43,7 @@ func _run() -> void:
 	var city: Node3D = load("res://scenes/world/city.tscn").instantiate()
 	root.add_child(city)
 	for c in city.find_children("*", "Node", true, false):
-		if c.get_script() and (c.get_script() as Script).resource_path.get_file() in ["day_night.gd", "rain.gd"]: # fixed light, dry streets
+		if is_instance_valid(c) and c.get_script() and (c.get_script() as Script).resource_path.get_file() in ["day_night.gd", "rain.gd"]: # fixed light, dry streets
 			c.free() # the clock would re-apply its own preset between shots
 	await create_timer(2.0).timeout
 	var player_cam: Camera3D = (city.get("player") as Node).find_children("*", "Camera3D", true, false)[0]

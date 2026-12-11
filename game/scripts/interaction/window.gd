@@ -50,7 +50,7 @@ func interact(player: Player, careful: bool) -> void:
 		&"locked":
 			if _player_inside(player):
 				state = &"closed"
-				NoiseEvent.emit(&"impact", global_position, noise_careful_m, self)
+				NoiseEvent.emit(&"impact", global_position, noise_careful_m, self, &"switch")
 
 
 func hit(_player: Player) -> bool:
@@ -67,7 +67,7 @@ func smash() -> void:
 	glass.visible = false
 	for c: Node in sash.find_children("*", "CollisionShape3D", true, false):
 		(c as CollisionShape3D).set_deferred("disabled", true)
-	NoiseEvent.emit(&"glass", global_position, noise_break_m, self)
+	NoiseEvent.emit(&"glass", global_position, noise_break_m, self, &"glass_break")
 
 
 ## Quiet entry. The glass cutter tool and its 8 s use arrive with burglary (Phase 8).
@@ -86,7 +86,7 @@ func _slide(to: StringName, careful: bool) -> void:
 		_tween.kill()
 	_tween = create_tween().set_trans(Tween.TRANS_SINE)
 	_tween.tween_property(sash, "position:y", _closed_y + (lift_m if to == &"open" else 0.0), careful_time_s if careful else tap_time_s)
-	NoiseEvent.emit(&"impact", global_position, noise_careful_m if careful else noise_tap_m, self)
+	NoiseEvent.emit(&"impact", global_position, noise_careful_m if careful else noise_tap_m, self, &"window_slide")
 
 
 func _player_inside(player: Player) -> bool:

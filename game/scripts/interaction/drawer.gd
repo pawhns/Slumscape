@@ -36,7 +36,7 @@ func interact(_player: Player, careful: bool) -> void:
 		_tween.kill()
 	_tween = create_tween().set_trans(Tween.TRANS_SINE)
 	_tween.tween_property(body, "position", _open_pos() if is_open else _closed_pos, careful_time_s if careful else tap_time_s)
-	NoiseEvent.emit(&"impact", global_position, noise_careful_m if careful else noise_tap_m, self)
+	NoiseEvent.emit(&"impact", global_position, noise_careful_m if careful else noise_tap_m, self, &"drawer")
 
 
 func _open_pos() -> Vector3:

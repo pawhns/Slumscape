@@ -82,4 +82,4 @@ func _on_body_entered(other: Node) -> void:
 		(w as SashWindow).smash()
 	var base: float = lerpf(5.0, 12.0, clampf(item.weight_kg / 30.0, 0.0, 1.0))
 	var mult: float = Player.surface_mult(Surfaces.of(other))
-	NoiseEvent.emit(&"impact", body.global_position, base * mult * clampf(speed / 4.0, 0.5, 1.0), body)
+	NoiseEvent.emit(&"impact", body.global_position, base * mult * clampf(speed / 4.0, 0.5, 1.0), body, &"impact_hard" if item.weight_kg > 4.0 else &"impact_soft")

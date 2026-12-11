@@ -330,6 +330,7 @@ Standing is a player stat beside Reputation; its sources and tier thresholds liv
 | --- | --- |
 | `data/tuning/player_movement.tres` | Speeds, acceleration, stamina, jump, mantle, fall damage, footstep noise per state and surface, camera, interaction and throw (`PlayerMovementTuning`) |
 | `data/tuning/light_day.tres`, `light_night.tres` | Sun, sky, ambient, fog, streetlight and grade values per time of day (`LightPreset`) |
+| `data/audio/sound_bank.tres` | `SoundBank`: each sound key's volume, pitch spread, reference noise radius and bus; bed levels; distant one-shot weights by day and night; wet-step and indoor settings (`09_ui_audio.md`) |
 | `data/tuning/weather.tres` | Weather spells (tomorrow's odds from today), rain intensity per state, haze build-up and burn-off, change hours, fade and drying times (`WeatherTuning`) |
 | `data/tuning/weather/<name>.tres` | How each weather dresses the time of day's light: rain, downpour, drizzle, clear_hazy, clear_golden (`WeatherLook`) |
 | `data/tuning/perception.tres` | Sight cones, ranges, hearing radii, wall multipliers, awareness rates |

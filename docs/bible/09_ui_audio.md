@@ -194,6 +194,18 @@ Threat sounds that matter to stealth are captioned for players who can't hear th
 - Script lines live in `DialogueLine` resources with the text, emphasis marks, mood and speaker id. Blips are triggered from the same tick that reveals a character, so sound and text never drift apart.
 - Localization: VT323 covers basic Latin only. Ship a matching pixel fallback for accented Latin and Cyrillic, and a 12 px CJK bitmap font (for example Zpix or Unifont, check licenses) for CJK.
 
+### The first sound pass (decided 2026-12-10)
+
+Plan: `docs/plans/sound.md`. The mix is calm: soft, low and lo-fi, with the rain as its backbone.
+
+- `AudioDirector` only listens: `Events.noise_emitted` (each `NoiseEvent` names its `sound`), `Events.sound_cue` (sounds the AI doesn't hear, such as the bag) and `Events.district_entered`. Volume follows the noise radius the AI uses.
+- What plays and how loud is data: `data/audio/sound_bank.tres` (`SoundBank`). A key's files are `assets/audio/<key>.wav` or `<key>_0.wav`, `<key>_1.wav` and so on, picked at random with a small pitch spread.
+- Buses: Ambience, Weather, World and Player, all into Master. Weather gets a low-pass under a roof.
+- Beds: city day and night, the harbour (Old Harbor, Container Port), rain, downpour, drizzle, rain on the roof overhead, and gutter run-off when the streets are wet. A ray straight up from the camera decides whether a roof is overhead.
+- Footsteps play per surface (concrete, wood, metal, gravel, carpet, glass, puddle) plus ladder and swim. Outdoors on wet ground, a soft splash plays under each step.
+- Distant one-shots keep the city from going quiet: a siren (more at night), a car horn, a train and a ship's horn, from a random direction 70 to 140 m out.
+- Every sound is a placeholder synthesised by `tools/audio_synth/synth.py`. A recorded file with the same name replaces it.
+
 ### Music outside the radio
 
 - No score during free play; the radio and ambience carry the mood.

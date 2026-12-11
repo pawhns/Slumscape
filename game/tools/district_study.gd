@@ -23,7 +23,7 @@ func _run() -> void:
 	root.add_child(city)
 	await create_timer(2.0).timeout
 	for c in city.find_children("*", "Node", true, false):
-		if c.get_script() and (c.get_script() as Script).resource_path.get_file() in ["day_night.gd", "rain.gd"]: # fixed light, dry streets
+		if is_instance_valid(c) and c.get_script() and (c.get_script() as Script).resource_path.get_file() in ["day_night.gd", "rain.gd"]: # fixed light, dry streets
 			c.free() # the clock would override the shot's preset
 	city.call("set_flying", true)
 	city.set_process_input(false)

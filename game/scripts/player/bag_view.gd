@@ -27,6 +27,7 @@ func toggle() -> void:
 
 func open() -> void:
 	is_open = true
+	Events.sound_cue.emit(&"bag_open", Vector3.INF)
 	_saved_pitch = player.head.rotation.x
 	var tw: Tween = create_tween()
 	tw.tween_property(player.head, "rotation:x", deg_to_rad(LOOK_DOWN_DEG), 0.25).set_trans(Tween.TRANS_SINE)
@@ -35,6 +36,7 @@ func open() -> void:
 
 func close() -> void:
 	is_open = false
+	Events.sound_cue.emit(&"bag_close", Vector3.INF)
 	var tw: Tween = create_tween()
 	tw.tween_property(player.head, "rotation:x", _saved_pitch, 0.25).set_trans(Tween.TRANS_SINE)
 	for c: Node in get_children():
@@ -117,6 +119,7 @@ func take_out(id: StringName) -> void:
 	var def: ItemDef = ItemDb.get_item(id)
 	if def.hands > 0 and player.carrier.is_holding():
 		return
+	Events.sound_cue.emit(&"item_take", Vector3.INF)
 	if not player.inventory.remove(id):
 		return
 	var spot := Transform3D(Basis(), player.global_position + (-player.global_basis.z) * 0.5 + Vector3.UP * 0.9)

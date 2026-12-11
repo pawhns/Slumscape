@@ -62,23 +62,23 @@ func interact(player: Player, careful: bool) -> void:
 		&"locked":
 			if key_id != &"" and player.inventory.count(key_id) > 0:
 				state = &"closed"
-				NoiseEvent.emit(&"door", global_position, noise_careful_m, self)
+				NoiseEvent.emit(&"door", global_position, noise_careful_m, self, &"door_unlock")
 			else:
-				NoiseEvent.emit(&"door", global_position, noise_rattle_m, self)
+				NoiseEvent.emit(&"door", global_position, noise_rattle_m, self, &"door_rattle")
 
 
 ## Shoving an ajar door with a carried object: it opens, loudly.
 func push(_player: Player) -> void:
 	if state == &"ajar":
 		_swing(&"open", false)
-		NoiseEvent.emit(&"door", global_position, noise_push_m, self)
+		NoiseEvent.emit(&"door", global_position, noise_push_m, self, &"door_open")
 
 
 func hit(_player: Player) -> bool:
 	if state == &"open" or state == &"broken":
 		return false
 	kicks_taken += 1
-	NoiseEvent.emit(&"door", global_position, noise_kick_m, self)
+	NoiseEvent.emit(&"door", global_position, noise_kick_m, self, &"door_kick")
 	var needed: int = KICKS.get(material, 3)
 	if needed > 0 and kicks_taken >= needed:
 		state = &"broken"
@@ -89,7 +89,7 @@ func hit(_player: Player) -> bool:
 func _swing(to: StringName, careful: bool) -> void:
 	state = to
 	_set_angle(_angle_for(to), careful_time_s if careful else tap_time_s)
-	NoiseEvent.emit(&"door", global_position, noise_careful_m if careful else noise_tap_m, self)
+	NoiseEvent.emit(&"door", global_position, noise_careful_m if careful else noise_tap_m, self, &"door_close" if to == &"closed" else &"door_open")
 
 
 func _angle_for(s: StringName) -> float:

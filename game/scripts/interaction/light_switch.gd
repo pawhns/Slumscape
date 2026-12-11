@@ -23,7 +23,7 @@ func get_label(_player: Player) -> String:
 func interact(_player: Player, _careful: bool) -> void:
 	is_on = not is_on
 	_apply()
-	NoiseEvent.emit(&"impact", global_position, noise_m, self)
+	NoiseEvent.emit(&"impact", global_position, noise_m, self, &"switch")
 
 
 func _apply() -> void:
