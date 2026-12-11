@@ -4,7 +4,7 @@ extends SceneTree
 ## two minutes at most. Writes docs/screens/flow/jog_times.md. Headless:
 ##   godot --headless -s res://tools/jog_times.gd
 ## Each place is snapped to the navmesh next to its building (the nearest walkable point to its
-## centre), a stand-in for its door until doors are placed. Routes over fences and roofs don't count:
+## centre), a stand-in for its door until doors are placed; the motel starts at the player's spawn. Routes over fences and roofs don't count:
 ## the navmesh only knows streets, alleys and yards.
 
 const INDEX: String = "res://data/world/chunk_index.json"
@@ -30,10 +30,15 @@ func _run() -> void:
 	var index: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(INDEX))
 	var jog: float = (load("res://data/tuning/player_movement.tres") as Resource).get("jog_speed")
 	var at: Dictionary = {}
+	var city: Dictionary = (load("res://scripts/world/city.gd") as Script).get_script_constant_map() # loaded late: it needs the autoloads
 	for id: String in index.buildings:
 		var b: Dictionary = index.buildings[id]
 		if String(b.get("place", "")) in PLACES:
 			at[String(b.place)] = Vector3(float(b.center.x), 0.0, float(b.center.z))
+			if b.place == city.SPAWN_PLACE and b.has("hero_origin"):
+				# The start of the day is the player's room door, not the middle of a 66 m lot.
+				var o: Array = b.hero_origin
+				at[String(b.place)] = Transform3D(Basis(Vector3.UP, float(b.hero_yaw)), Vector3(o[0], 0.0, o[2])) * Vector3(city.SPAWN_LOCAL.x, 0.0, city.SPAWN_LOCAL.z)
 	# Places with no building (parks) come from the map: world metres are map pixels times 1.5.
 	var csv := FileAccess.open(PLACES_CSV, FileAccess.READ)
 	csv.get_csv_line()

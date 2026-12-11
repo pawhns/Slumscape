@@ -1,7 +1,7 @@
 # Phase 3B plan: City art I, the build passes
 
 Source: `docs/bible/13_production_plan.md` Phase 3B and `10_art_direction.md` "Building the city".
-Status: approved by the developer 2026-12-08; step 1 in progress.
+Status: approved by the developer 2026-12-08. Steps 1 and 2 done (2026-12-11); 3 and 4 need Blender and are paused by the developer; passes 5 to 9 go ahead without new models.
 
 ## The starter blocks
 
