@@ -22,3 +22,4 @@ game/.build_lock
 
 # normal maps need compress/normal_map=1, which a headless import does not detect
 !game/assets/textures/normals/*_normal.png.import
+*.blend1
