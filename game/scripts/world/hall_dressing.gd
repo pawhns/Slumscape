@@ -49,11 +49,16 @@ static func radiator(shell: ShellMesh, f: WalkupKit.Frame, u: float, y: float, d
 ## The mat and the number plate at a flat door in a wall along d at plan u = wall_u, the hall on
 ## the low-u side. n is the flat's number, its colour picks the mat.
 static func flat_door(shell: ShellMesh, f: WalkupKit.Frame, wall_u: float, y: float, at: float, w: float, n: int, t: HouseInteriorTuning) -> void:
-	var mat: Color = t.mat_colors[posmod(hash(n * 7919), t.mat_colors.size())] if t.mat_colors.size() > 0 else Color(0.3, 0.25, 0.2)
-	f.box(shell, wall_u - 0.5, y, at - w * 0.4, wall_u - 0.06, y + 0.015, at + w * 0.4, mat, false)
+	mat(shell, f, wall_u - 0.5, at - w * 0.4, wall_u - 0.06, at + w * 0.4, y, n, t)
 	# brass plate beside the frame, at eye height, on the hall face
 	var pd: float = at + w * 0.5 + 0.08
 	f.box(shell, wall_u - 0.005 - t.partition_m * 0.5, y + 1.5, pd, wall_u - t.partition_m * 0.5, y + 1.6, pd + 0.08, t.mailbox_color, false)
+
+
+## A doormat over plan rect (u0, d0)-(u1, d1), coloured by flat number n.
+static func mat(shell: ShellMesh, f: WalkupKit.Frame, u0: float, d0: float, u1: float, d1: float, y: float, n: int, t: HouseInteriorTuning) -> void:
+	var c: Color = t.mat_colors[posmod(hash(n * 7919), t.mat_colors.size())] if t.mat_colors.size() > 0 else Color(0.3, 0.25, 0.2)
+	f.box(shell, u0, y, d0, u1, y + 0.015, d1, c, false)
 
 
 ## The landing's ceiling fixture and its bulb, at plan (u, d) under the ceiling at top. Returns

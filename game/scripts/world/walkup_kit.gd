@@ -137,6 +137,8 @@ static func furnish(shell: ShellMesh, rooms_node: Node3D, f: Frame, unit_id: Str
 	var inset: float = t.partition_m * 0.5 + 0.05
 	for room: Dictionary in rooms:
 		var r: Rect2 = room.rect
+		if room.get("template", &"") == &"" and not overrides.has(room.key):
+			continue   # a corridor: nothing stands in it
 		var pieces: Array = overrides.get(room.key, [])
 		if pieces.is_empty() and not overrides.has(room.key):
 			var tpl: RoomTemplate = load(InteriorAssembler.TEMPLATE_DIR + String(room.template) + ".tres")

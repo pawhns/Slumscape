@@ -113,7 +113,8 @@ func test_row_house_has_a_stair_hall_and_a_flat_on_every_floor() -> void:
 		assert_eq(keys.has("hall_room"), i > 0, "a hall bedroom over the entry on upper floors only")
 		var doors: Array = units[i].find_children("*", "Door", true, false)
 		var locked: Array = doors.filter(func(d: Door) -> bool: return d.state == &"locked")
-		assert_eq(locked.size(), 1, "one locked flat door off the landing, floor %d" % i)
+		var flats: int = 2 if plan.variant == &"split" else 1
+		assert_eq(locked.size(), flats, "a locked door off the landing for each flat, floor %d" % i)
 		assert_not_null(units[i].get_node_or_null("hall_lamp"), "a bulb over the landing, floor %d" % i)
 	# the stair hall is on the front door's side
 	var door: Node3D = h.get_node("front_door")
@@ -187,3 +188,35 @@ func test_stoop_house_has_a_cellar_under_the_stair() -> void:
 	assert_not_null(door, "a door to the cellar stair under the main flight")
 	if door != null:
 		assert_almost_eq(door.global_position.y, levels[0].y, 0.05, "on the parlor floor")
+
+
+func test_planner_splits_a_floor_into_two_flats() -> void:
+	var t: HouseInteriorTuning = _t()
+	for size: Vector2 in [Vector2(4.2, 10.5), Vector2(5.8, 12.0), Vector2(7.2, 11.0)]:
+		var ls: float = 2.2
+		var plan: Dictionary = ApartmentPlanner.split(size.x, size.y, ls + 0.6, ls, t, {"fz": ls + 1.2, "bz": ls + 1.2 + 3.1})
+		var rects: Array = plan.rooms.map(func(r: Dictionary) -> Rect2: return r.rect)
+		for a: int in rects.size():
+			var ra: Rect2 = rects[a]
+			assert_true(ra.size.x > 0.6 and ra.size.y > 0.6, "%s: room %s has floor" % [size, plan.rooms[a].key])
+			assert_true(Rect2(0, 0, size.x, size.y).grow(0.001).encloses(ra), "%s: %s inside the flat" % [size, plan.rooms[a].key])
+			for b: int in range(a + 1, rects.size()):
+				var ov: Rect2 = ra.intersection(rects[b])
+				assert_true(ov.size.x < 0.06 or ov.size.y < 0.06, "%s: %s and %s overlap" % [size, plan.rooms[a].key, plan.rooms[b].key])
+		var cor: Rect2 = plan.rooms.filter(func(r: Dictionary) -> bool: return r.key == "corridor")[0].rect
+		var e: float = plan.entry.at
+		assert_true(e - plan.entry.w * 0.5 >= cor.position.y - 0.001 and e + plan.entry.w * 0.5 <= cor.end.y + 0.001, "the rear flat's door opens into its corridor")
+
+
+func test_plan_variants_mix_across_a_street() -> void:
+	var t: HouseInteriorTuning = _t()
+	var h: Node3D = HouseAssembler.build({"type": "a", "floors": 4})
+	add_child_autofree(h)
+	var levels: Array[Dictionary] = InteriorAssembler.floor_levels(h, t)
+	var seen: Dictionary = {}
+	for n: int in 40:
+		for i: int in levels.size():
+			seen[RowhouseInterior.plan_variant(StringName("house_%d" % n), h, levels, i, t)] = true
+	for v: StringName in [&"railroad", &"split", &"parlor"]:
+		assert_true(seen.has(v), "40 stoop houses show a %s floor" % v)
+	assert_eq(RowhouseInterior.plan_variant(&"house_3", h, levels, 2, t), RowhouseInterior.plan_variant(&"house_3", h, levels, 2, t), "same plan every visit")

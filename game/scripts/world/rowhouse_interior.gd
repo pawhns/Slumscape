@@ -91,15 +91,29 @@ static func build_floor(house_id: StringName, house: Node3D, levels: Array[Dicti
 	var entry_d: float = (ls + fz) * 0.5
 	var hall_doors: Array = [{"at": entry_d, "w": t.entry_door_w_m, "leaf": true}]
 	var rooms: Array = []
+	var variant: StringName = plan_variant(house_id, house, levels, i, t)
 	if i > 0:   # the hall bedroom over the entry, its door into the living room
 		hall_doors.append({"at": ls * 0.5, "w": t.door_w_m, "leaf": true})
-		WalkupKit.wall(shell, unit, f, Vector2(0, ls), Vector2(cw, ls), y, top, [], t.hall_color, t)
+		if variant == &"split":   # the front studio is entered through it, from the landing
+			var fd: Array = [{"at": cw * 0.5, "w": t.entry_door_w_m, "leaf": true}]
+			WalkupKit.wall(shell, unit, f, Vector2(0, ls), Vector2(cw, ls), y, top, fd, t.hall_color, t, cw * 0.5)
+		else:
+			WalkupKit.wall(shell, unit, f, Vector2(0, ls), Vector2(cw, ls), y, top, [], t.hall_color, t)
 		rooms.append({"key": "hall_room", "template": &"bedroom", "rect": Rect2(0, 0, cw, ls - pw * 0.5)})
 	var hall_wall: Dictionary = {"a": Vector2(cw + pw * 0.5, 0), "b": Vector2(cw + pw * 0.5, ce), "doors": hall_doors}
 	WalkupKit.wall(shell, unit, f, hall_wall.a, hall_wall.b, y, top, hall_doors, t.hall_color, t, entry_d)
 	# the apartment
 	var off: float = cw + pw
-	var plan: Dictionary = WalkupKit.shift_plan(ApartmentPlanner.railroad(width - off, depth, entry_d, t, {"fz": fz, "bz": ce + pw * 0.5}), off)
+	var opts: Dictionary = {"fz": fz, "bz": ce + pw * 0.5}
+	var raw: Dictionary
+	if variant == &"split":
+		raw = ApartmentPlanner.split(width - off, depth, entry_d, ls, t, opts)
+	else:
+		if variant == &"parlor":
+			opts["front_open_w"] = t.parlor_open_m.x
+			opts["back_open_w"] = t.parlor_open_m.y
+		raw = ApartmentPlanner.railroad(width - off, depth, entry_d, t, opts)
+	var plan: Dictionary = WalkupKit.shift_plan(raw, off)
 	for wl: Dictionary in plan.walls:
 		WalkupKit.wall(shell, unit, f, wl.a, wl.b, y, top, wl.doors, col, t)
 	for room: Dictionary in plan.rooms:
@@ -116,8 +130,13 @@ static func build_floor(house_id: StringName, house: Node3D, levels: Array[Dicti
 	WalkupKit.furnish(shell, rooms_node, f, unit_id, rooms, clear, y, t)
 	# hall life: the entry's mailboxes and buzzer, a mat and number at the flat door, a landing bulb
 	if i == 0:
-		HallDressing.entry(shell, f, y, levels.size(), ls, t)
-	HallDressing.flat_door(shell, f, cw + pw * 0.5, y, entry_d, t.entry_door_w_m, i + 1, t)
+		var flats: int = 0
+		for k: int in levels.size():
+			flats += 2 if plan_variant(house_id, house, levels, k, t) == &"split" else 1
+		HallDressing.entry(shell, f, y, flats, ls, t)
+	HallDressing.flat_door(shell, f, cw + pw * 0.5, y, entry_d, t.entry_door_w_m, i * 2 + 1, t)
+	if variant == &"split":
+		HallDressing.mat(shell, f, cw * 0.5 - 0.36, ls + 0.06, cw * 0.5 + 0.36, ls + 0.5, y, i * 2 + 2, t)
 	HallDressing.bulb(shell, unit, f, cw * 0.5, (ls + fz) * 0.5 if i > 0 else fz * 0.5, top, t)
 	unit.add_child(shell.commit("shell"))
 	var lamp := OmniLight3D.new()
@@ -130,8 +149,20 @@ static func build_floor(house_id: StringName, house: Node3D, levels: Array[Dicti
 	lamp.distance_fade_begin = t.lamp_fade_begin_m
 	lamp.distance_fade_length = 5.0
 	unit.add_child(lamp)
-	unit.set_meta("plan", {"rooms": rooms, "walls": walls, "fz": fz, "ce": ce})
+	unit.set_meta("plan", {"rooms": rooms, "walls": walls, "fz": fz, "ce": ce, "variant": variant})
 	return unit
+
+
+## How storey i is cut up, the same every time for this house: a stoop house's parlor floor may
+## stay a double parlor (wide openings, no leaf to the back room); an upper floor may be split into
+## a front studio and a rear flat; otherwise one railroad flat.
+static func plan_variant(house_id: StringName, house: Node3D, levels: Array[Dictionary], i: int, t: HouseInteriorTuning) -> StringName:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash("%s:plan:%d" % [house_id, i])
+	var roll: float = rng.randf()
+	if i == 0:
+		return &"parlor" if has_basement(house, levels, t) and roll < t.parlor_chance else &"railroad"
+	return &"split" if roll < t.split_chance else &"railroad"
 
 
 ## Where everything goes in this house: the plan frame (stair side = the front door's side), the

@@ -53,6 +53,13 @@ extends Resource
 @export var bath_m: Vector2 = Vector2(1.7, 2.4) ## across by deep
 @export var door_clear_m: float = 0.9 ## kept free of furniture each side of a doorway
 
+@export_group("Plan variants")
+## How each storey is cut up, picked per house and floor from the building id (same every visit).
+@export var split_chance: float = 0.3 ## an upper floor cut into a front studio and a rear flat
+@export var parlor_chance: float = 0.5 ## a stoop house's parlor floor kept as a double parlor
+@export var parlor_open_m: Vector2 = Vector2(1.8, 1.6) ## its wide openings: front to middle, middle to back
+@export var corridor_m: float = 0.95 ## the rear flat's private corridor beside the stair hall
+
 @export_group("Streaming")
 @export var load_radius_m: float = 30.0 ## an opening this close and in view brings its house's interior in
 @export var unload_radius_m: float = 40.0 ## farther than this it goes; the gap stops it flickering at the edge

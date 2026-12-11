@@ -135,6 +135,19 @@ func _run() -> void:
 	cam.look_at(f.p(1.0, fl[1] + 1.2, g.fz))
 	await _shot(rig, "flat_back", ["day"])
 	var tn: HouseInteriorTuning = load(InteriorAssembler.TUNING_PATH)
+	# plan variants: this house has a double parlor on the parlor floor and floor 1 split in two
+	var cw: float = WalkupKit.core_width(tn)
+	var off: float = cw + tn.partition_m
+	var ls: float = g.fz - tn.floor_landing_m
+	cam.position = f.p(g.width - 0.5, fl[0] + 1.65, 0.6)
+	cam.look_at(f.p(off + 0.8, fl[0] + 1.3, g.depth - 0.5))
+	await _shot(rig, "parlor_through", ["day"])
+	cam.position = f.p(cw * 0.5 + 0.4, fl[1] + 1.65, g.fz - 0.1)
+	cam.look_at(f.p(cw * 0.5 + 0.6, fl[1] + 1.0, ls - 0.6))
+	await _shot(rig, "split_landing", ["day"])
+	cam.position = f.p(off + 0.45, fl[1] + 1.65, ls + 0.25)
+	cam.look_at(f.p(off + 0.6, fl[1] + 1.3, g.ce + 1.5))
+	await _shot(rig, "split_corridor", ["day"])
 	if RowhouseInterior.has_basement(h, InteriorAssembler.floor_levels(h, tn), tn):
 		var yb: float = fl[0] - tn.basement_storey_m
 		var b0: float = tn.lane_m + tn.divider_m
