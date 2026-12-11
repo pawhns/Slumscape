@@ -32,6 +32,27 @@ extends Resource
 	"grow": {5: 1.0},
 }
 @export var miss_chance: float = 0.2
+
+## Front door leaves (assets/blender/dressing/doors.py), picked by the street-level household. A
+## leaf is a real Door: its build sets the kick rule (03_player_and_controls.md: hollow 1 kick,
+## solid 3, steel never). Altered fronts (a shallow aluminium frame, door anchor leaf_d under
+## altered_below_m) rarely keep the original wood doors.
+@export var door_leaves: Dictionary = {
+	"tidy": {"door_panel4": 3.0, "door_brownstone": 3.0, "door_flush": 1.0},
+	"plain": {"door_panel4": 2.0, "door_flush": 3.0, "door_alu": 1.0, "door_steel": 1.0},
+	"poor": {"door_flush": 3.0, "door_steel": 2.0, "door_alu": 1.0},
+	"old_timer": {"door_panel4": 4.0, "door_brownstone": 2.0},
+	"vacant": {"door_boarded": 4.0, "door_steel": 1.0},
+	"grow": {"door_steel": 4.0, "door_flush": 1.0},
+}
+@export var door_builds: Dictionary = {"door_panel4": &"solid", "door_brownstone": &"solid", "door_flush": &"hollow",
+	"door_alu": &"hollow", "door_steel": &"steel", "door_boarded": &"hollow"}
+## On an altered front the original wood leaves are this much less likely and the aluminium one more.
+@export var altered_below_m: float = 0.15
+@export var altered_wood: float = 0.25
+@export var altered_alu: float = 3.0
+## Leaves that keep their own finish (aluminium, plywood over steel) instead of the house's door paint.
+@export var unpainted_leaves: Array[String] = ["door_alu"]
 ## How far each covering is drawn, as a range of 0..7 steps (shade and blind: how far down; curtain:
 ## how wide the gap; lace and cardboard: how high from the sill).
 @export var cover_drawn: Dictionary = {0: Vector2i(1, 7), 1: Vector2i(2, 7), 2: Vector2i(0, 6), 3: Vector2i(3, 7),

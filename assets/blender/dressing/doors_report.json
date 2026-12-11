@@ -1,0 +1,56 @@
+{
+ "door_alu": {
+  "build": "hollow",
+  "size_m": [
+   0.98,
+   2.13,
+   0.045
+  ],
+  "tris": 154
+ },
+ "door_boarded": {
+  "build": "hollow",
+  "size_m": [
+   0.98,
+   2.13,
+   0.045
+  ],
+  "tris": 42
+ },
+ "door_brownstone": {
+  "build": "solid",
+  "size_m": [
+   0.98,
+   2.13,
+   0.045
+  ],
+  "tris": 394
+ },
+ "door_flush": {
+  "build": "hollow",
+  "size_m": [
+   0.98,
+   2.13,
+   0.045
+  ],
+  "tris": 114
+ },
+ "door_panel4": {
+  "build": "solid",
+  "size_m": [
+   0.98,
+   2.13,
+   0.045
+  ],
+  "tris": 170
+ },
+ "door_steel": {
+  "build": "steel",
+  "size_m": [
+   0.98,
+   2.13,
+   0.045
+  ],
+  "tris": 144
+ }
+}

@@ -145,6 +145,7 @@ static func build(spec: Dictionary) -> Node3D:
 	house.set_meta("dressing", plan)
 	house.set_meta("top_y", top_y)   # where the cornice starts: the building mass behind is this tall
 	house.set_meta("ground_h", ground_h)
+	HouseDoor.hang(house, spec)   # the front door is a real Door, not part of the merged mesh
 	return house
 
 

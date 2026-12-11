@@ -18,7 +18,8 @@ const EDGE_M: float = 0.3         ## party-wall piers and downspout at each end 
 ## anchors: HouseAssembler's house-space openings ({kind, o, right, out, w, h, head_top, glass_y,
 ## floor, level, key, ...}). info: {width, top_y, floor_y (Array of each floor's base height)}.
 ## Returns {covers: {key: Vector3i(covering, colour, drawn)}, pieces: [{id, scene, xf, paint,
-## collide}], households: {floor: kind}}.
+## collide}], households: {floor: kind}, door: {leaf, build, key, paint}} (door only on fronts that
+## have one).
 static func plan(anchors: Array, info: Dictionary, district: String, rng_seed: int,
 		catalog: FrontDressingCatalog = null) -> Dictionary:
 	var c: FrontDressingCatalog = catalog if catalog else load(CATALOG_PATH) as FrontDressingCatalog
@@ -85,7 +86,26 @@ static func plan(anchors: Array, info: Dictionary, district: String, rng_seed: i
 						walls.append(_piece_rect(p, a))
 						if p.id == "board_up":
 							out.covers.erase(a.key)
+	if not doors.is_empty() and out.households.has(0):
+		out["door"] = _door_leaf(c, doors[0], String(out.households[0]), rng_seed)
 	return out
+
+
+## The front door leaf for the street-level household. Its own generator, so adding doors did not
+## reshuffle the coverings and pieces of fronts that were already approved.
+static func _door_leaf(c: FrontDressingCatalog, door: Dictionary, household: String, rng_seed: int) -> Dictionary:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = rng_seed ^ 0x5D00
+	var w: Dictionary = (c.door_leaves.get(household, c.door_leaves["plain"]) as Dictionary).duplicate()
+	if float(door.get("leaf_d", 0.25)) < c.altered_below_m:
+		for id: String in w:
+			if id == "door_panel4" or id == "door_brownstone":
+				w[id] = float(w[id]) * c.altered_wood
+		# whoever altered the front put in the aluminium door, even if an old-timer lives there now
+		w["door_alu"] = maxf(float(w.get("door_alu", 0.0)), 1.0) * c.altered_alu
+	var leaf: String = String(_weighted(rng, w))
+	return {"leaf": leaf, "build": c.door_builds.get(leaf, &"solid"), "key": door.key,
+		"paint": not c.unpainted_leaves.has(leaf)}
 
 
 static func _household_floor(a: Dictionary) -> int:
