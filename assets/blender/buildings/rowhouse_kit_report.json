@@ -1,0 +1,80 @@
+{
+ "bld_mercer_rowhouse_a_ground": {
+  "tris": 1028,
+  "floating": 0,
+  "parts": 113,
+  "size_m": [
+   7.0,
+   2.6,
+   3.5
+  ],
+  "min": [
+   -3.5,
+   -2.3,
+   0.0
+  ],
+  "max": [
+   3.5,
+   0.3,
+   3.5
+  ],
+  "surfaces": [
+   "body",
+   "stone",
+   "metal",
+   "door",
+   "window"
+  ]
+ },
+ "bld_mercer_rowhouse_a_upper": {
+  "tris": 536,
+  "floating": 0,
+  "parts": 69,
+  "size_m": [
+   7.0,
+   0.3,
+   3.2
+  ],
+  "min": [
+   -3.5,
+   -0.14,
+   0.0
+  ],
+  "max": [
+   3.5,
+   0.16,
+   3.2
+  ],
+  "surfaces": [
+   "body",
+   "stone",
+   "metal",
+   "window"
+  ]
+ },
+ "bld_mercer_rowhouse_a_cornice": {
+  "tris": 530,
+  "floating": 0,
+  "parts": 52,
+  "size_m": [
+   7.0,
+   0.9,
+   1.2
+  ],
+  "min": [
+   -3.5,
+   -0.6,
+   0.0
+  ],
+  "max": [
+   3.5,
+   0.3,
+   1.2
+  ],
+  "surfaces": [
+   "body",
+   "metal",
+   "cornice"
+  ]
+ }
+}

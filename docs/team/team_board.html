@@ -178,23 +178,25 @@ h2{font:800 28px/1.1 Newsreader,serif;margin:0 0 4px}
 <script>
 {
 /* BOARD DATA: the Lead edits only this block. busy: 0 to 5. */
-const UPDATED = "2026-12-10";
-const UPDATED_AT = "00:15 UTC"; // time of this edition, so a fresh page is easy to tell from a cached one
-const HEADLINE = "The city gets a sound, and its curbs back";
-const DECK = "Rain, gutters, footsteps, doors and far-off sirens, all calm and lo-fi. Curbs are concrete again, gutter water shines like the puddles, and faint splashes land in the rain.";
+const UPDATED = "2026-12-11";
+const UPDATED_AT = "02:10 UTC"; // time of this edition, so a fresh page is easy to tell from a cached one
+const HEADLINE = "The first real house goes up";
+const DECK = "The Modeller starts on the buildings: a three-storey Mercer Flats brick rowhouse with a stoop, sash windows and a pressed-metal cornice, built in three stackable modules that take every district wall recipe. Round 1 is waiting on your review.";
 const CREW = [
-  {id:"lead", name:"Lead", role:"Main session", busy:1, status:"Sound and curbs shipped",
-   now:"Curbs fixed, glossy gutter water, rain splashes, first sound pass", next:"Trash can and prop re-exports need Blender; walk-ups wait on your go"},
+  {id:"lead", name:"Lead", role:"Main session", busy:1, status:"Pass 8 started",
+   now:"Pass 2 closed; windows follow the hour; dark-spot check", next:"Pass 5 to 9 work that needs no models; walk-ups wait on your go"},
   {id:"qa", name:"QA playtest", role:"Reviewer", busy:0, status:"Report filed",
    now:"Walked the new walls: checks green, 2 notes", next:"Next run after the weather work"},
   {id:"level", name:"Level critic", role:"Reviewer", busy:0, status:"Ready, not run yet",
    now:"Nothing", next:"Review the Mercer Flats starter blocks, when asked"},
-  {id:"asset", name:"Asset reviewer", role:"Reviewer", busy:0, status:"Report filed",
-   now:"Reviewed all 11 Blender models: 8 OK, 3 notes", next:"Re-check after the trash can and re-exports"},
-  {id:"modeller", name:"Modeller", role:"Builder, learns", busy:0, status:"Ready, Blender MCP needed",
-   now:"Lessons file seeded: 5 rules, 17 lessons", next:"Next model, when you name one", models:true}
+  {id:"asset", name:"Asset reviewer", role:"Reviewer", busy:0, status:"Notes fixed",
+   now:"All 3 notes fixed by the Lead", next:"Review the next new prop, when asked"},
+  {id:"modeller", name:"Modeller", role:"Builder, learns", busy:1, status:"Facade kit round 1",
+   now:"Rowhouse facade kit: ground floor with stoop, upper floor, cornice", next:"Your notes on round 1, then the storefront module", models:true}
 ];
 const MODELS = [ // one print per model, rounds oldest first; img paths are this page's own files (docs/team/models/)
+  {id:"bld_mercer_rowhouse_a", name:"Mercer rowhouse", kind:"Facade kit, 3 modules", tris:2630, state:"Round 1, in review", rounds:[
+    {img:"models/bld_mercer_rowhouse_a/1.jpg", date:"2026-12-11", note:"Round 1: 7 m Bronx-style brick rowhouse in three stackable modules (ground 1,028 tris with stoop and railings, upper 536, cornice 530), 0 floating parts. Shown as a row of four in different Mercer recipes, day and night. Lessons applied: L-008, L-010, L-018, R1 to R5."}]},
   {id:"prop_pistol_a", name:"Pistol", kind:"Item, Glock 17 style", tris:648, state:"Approved, stored", rounds:[
     {img:"models/prop_pistol_a/1.jpg", date:"2026-12-09", note:"Round 1: untextured, and a generic pistol rather than a real one. Rebuilt at a real Glock 17's size after this (lesson L-010)."},
     {img:"models/prop_pistol_a/2.jpg", date:"2026-12-09", note:"Round 2: 64 px point-sampled textures, finger grooves, rail. The trigger guard stopped short of the grip (L-011)."},
@@ -209,9 +211,11 @@ const MODELS = [ // one print per model, rounds oldest first; img paths are this
   {id:"prop_trashcan_a", name:"Trash can", kind:"Street prop", tris:332, state:"In the city", rounds:[
     {img:"models/prop_trashcan_a/1.jpg", date:"2026-12-09", note:"First version, placed at corners and mid-block."},
     {img:"models/prop_trashcan_a/2.jpg", date:"2026-12-09", note:"Rebuilt from your review: galvanized can with ribbed bands and a domed lid set askew (L-009)."}]},
-  {id:"prop_mailbox_a", name:"Mailbox", kind:"Street prop", tris:186, state:"In the city", rounds:[
+  {id:"prop_mailbox_a", name:"Mailbox", kind:"Street prop", tris:268, state:"Approved in 2 rounds", rounds:[
     {img:"models/prop_mailbox_a/1.jpg", date:"2026-12-09", note:"Rebuilt with a domed top, chute and legs. In game it was invisible from the front: decal faces wound backward and a stray 180 degree turn (L-001, L-002)."},
-    {img:"models/prop_mailbox_a/2.jpg", date:"2026-12-09", note:"Facing audit: decals flipped and the turn removed, so it reads from the street."}]},
+    {img:"models/prop_mailbox_a/2.jpg", date:"2026-12-09", note:"Facing audit: decals flipped and the turn removed, so it reads from the street."},
+    {img:"models/prop_mailbox_a/3.jpg", date:"2026-12-11", note:"Pass 5 round 1 (106 tris): arched body, corner legs, pull-down chute, U.S. MAIL drawn texel by texel. Sent back: full remake, fix the sides, more detail (L-018)."},
+    {img:"models/prop_mailbox_a/4.jpg", date:"2026-12-11", note:"Round 2 (268 tris), from the 2003 USPS standard box: flanged front and back panels whose lip runs down both sides and over the arch, angle-iron legs with foot plates, access door and lock, chute and handle lip. Base grime and two LODs."}]},
   {id:"prop_bench_a", name:"Bus bench", kind:"Street prop", tris:168, state:"In the city", rounds:[
     {img:"models/prop_bench_a/1.jpg", date:"2026-12-09", note:"First saved shot, seat toward the camera."},
     {img:"models/prop_bench_a/2.jpg", date:"2026-12-09", note:"Re-shot with the ad back (CASH HUSTLE) toward the camera."},
@@ -226,10 +230,13 @@ const MODELS = [ // one print per model, rounds oldest first; img paths are this
     {img:"models/prop_pallet_stack_a/2.jpg", date:"2026-12-09", note:"Mesh recentred: it sat 0.47 m off its own collider (L-003)."}]},
   {id:"prop_hydrant_a", name:"Hydrant", kind:"Street prop", tris:640, state:"In the city", rounds:[
     {img:"models/prop_hydrant_a/1.jpg", date:"2026-12-09", note:"Only this shot was kept in the repo. Its collider was later widened to cover the side nozzles (L-003)."}]},
-  {id:"prop_newsbox_a", name:"Newsbox", kind:"Street prop", tris:56, state:"In the city", rounds:[
-    {img:"models/prop_newsbox_a/1.jpg", date:"2026-12-09", note:"Carver Ledger cabinet on a pedestal. Only this shot was kept."}]},
-  {id:"prop_ac_unit_a", name:"Window AC unit", kind:"Route kit step", state:"In the city", rounds:[
-    {img:"models/prop_ac_unit_a/1.jpg", date:"2026-12-09", note:"First model, replacing the whitebox: grille facing out, flat top to climb on."}]}
+  {id:"prop_newsbox_a", name:"Newsbox", kind:"Street prop", tris:202, state:"Approved in 2 rounds", rounds:[
+    {img:"models/prop_newsbox_a/1.jpg", date:"2026-12-09", note:"Carver Ledger cabinet on a pedestal. Only this shot was kept."},
+    {img:"models/prop_newsbox_a/2.jpg", date:"2026-12-11", note:"Pass 5 round 1 (108 tris): framed door, recessed window with a Ledger front page, coin box, masthead at 128 px/m. Sent back: full remake with more detail (L-018)."},
+    {img:"models/prop_newsbox_a/3.jpg", date:"2026-12-11", note:"Round 2 (202 tris), from a K-Jack style rack: sloped lid, hinge and U handle on the door, coin return, the name on both sides, anchor bolts on the base plate. Base grime and two LODs."}]},
+  {id:"prop_ac_unit_a", name:"Window AC unit", kind:"Route kit step", tris:224, state:"Approved in 2 rounds", rounds:[
+    {img:"models/prop_ac_unit_a/1.jpg", date:"2026-12-09", note:"First model, replacing the whitebox: grille facing out, flat top to climb on. A 12 tri box with the grille painted on; sent back for real 3D features (L-018)."},
+    {img:"models/prop_ac_unit_a/2.jpg", date:"2026-12-11", note:"Round 2 (224 tris): the street sees the outdoor half of a window unit, so the coil sits recessed behind six guard bars, with stamped louvres on both sides, support rails and a drip spout. Same 0.7 x 0.6 x 0.5 m step box, flat top."}]}
 ];
 const IDEAS = [
   {by:"lead", title:"Rain city weather", state:"Built", body:"Rain in spells, rare clear days, smog haze lifting to golden, wet reflective streets. Built 2026-12-10. Sound and gameplay effects later."},
@@ -241,9 +248,14 @@ const IDEAS = [
   {by:"lead", title:"Old Harbor paving", state:"Proposed", body:"Cobbles or brick on some Old Harbor streets, so the old district reads older."}
 ];
 const REPORTS = [
-  {date:"2026-12-11", by:"modeller", text:"Joined the crew. Reads docs/modelling/lessons.md before every model and logs each review round to the scorecard. Seeded with 17 lessons from the street kit, pistol and baggie reviews. Photo desk added with every saved round."},
+  {date:"2026-12-11", by:"modeller", text:"Facade kit round 1: bld_mercer_rowhouse_a, a three-storey brick rowhouse front in three modules (ground floor with stoop, upper floor, cornice), all inside the 500 to 3,000 tri chunk budget. Reuses the wall textures at 64 px/m plus one new cornice paint. Shot in Godot by day and night. Waiting on your review."},
+  {date:"2026-12-11", by:"modeller", text:"Round 2 approved for the newsbox, mailbox and AC unit. Scorecard: 5 models approved, mean 2.4 rounds, none over budget. Lesson L-018 (aim at 60 to 90% of the budget, climbable parts are geometry) confirmed."},
+  {date:"2026-12-11", by:"modeller", text:"Street kit pass 5: newsbox (202 tris), mailbox (268) and AC unit (224) remade from real references after round 1 came back thin (new lesson L-018). Base grime on all 9 street props, LODs on 8. Bake and texel checks clean, judged in Godot day and night. Waiting on your review."},
+  {date:"2026-12-11", by:"lead", text:"Asset fixes: trash can down to 774 tris, six props re-exported without embedded images. Found the mailbox and pallet stack sitting beside their colliders in game (offsets baked in the export); both now on them. Newsbox kept at its approved shape."},
+  {date:"2026-12-11", by:"lead", text:"Pass 2 closed: measured from the motel's real door, every home loop is under two minutes (Lucky's Mart 120 s). Pass 8 started: windows follow the hour; all 6 hiding spots dark under the lamps. Modelling paused by the developer."},
   {date:"2026-12-10", by:"asset", text:"All 11 Blender models checked. Trash can is 966 tris, over the 800 budget. Five props carry unused embedded textures. README has stale tris and collider numbers. Colliders, pivots and nearest filtering all fine."},
   {date:"2026-12-10", by:"lead", text:"Curbs: whole streets had gone red no-parking paint since the curb trace change; now short rare runs on a lighter concrete face. Glossy gutter water, low-res splashes, and a first calm sound pass: 77 synthesised placeholders. GUT 101/101."},
+  {date:"2026-12-11", by:"modeller", text:"Joined the crew. Reads docs/modelling/lessons.md before every model and logs each review round to the scorecard. Seeded with 17 lessons from the street kit, pistol and baggie reviews. Photo desk added with every saved round."},
   {date:"2026-12-10", by:"lead", text:"Wet roads (patchy sheen, puddles, drop glints) and retro gutter streams running into storm drains. Found and fixed: drains had not drawn since the one-width curb change. GUT 99/99, checks pass, 1.3 ms a frame."},
   {date:"2026-12-10", by:"lead", text:"Weather built: sim spells and haze (5 new tests), weather looks over day, dusk and night, wet surfaces with reflections and puddles, rain streaks and splashes, F7 debug, weather study sheet. GUT 99/99, placement and route checks pass, boots clean, 1.3 ms a frame with rain."},
   {date:"2026-12-10", by:"qa", text:"New walls: placement check, route check and GUT 94/94 pass, no shader errors. Bricked windows, boarding, roofs, graffiti and paper read right. Flagged a blurry grey wall up close (lead: it is the stucco base seen from 30 cm, not a bug, but stucco is too soft) and fire escape shots that miss the hatch (older camera aim, not the walls)."},

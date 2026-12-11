@@ -1,0 +1,19 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/buildings/bld_mercer_rowhouse_a_ground.tscn" id="ground"]
+[ext_resource type="PackedScene" path="res://scenes/buildings/bld_mercer_rowhouse_a_upper.tscn" id="upper"]
+[ext_resource type="PackedScene" path="res://scenes/buildings/bld_mercer_rowhouse_a_cornice.tscn" id="cornice"]
+
+[node name="bld_mercer_rowhouse_a" type="Node3D"]
+
+[node name="ground0" parent="." instance=ExtResource("ground")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.00, 0)
+
+[node name="upper1" parent="." instance=ExtResource("upper")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.50, 0)
+
+[node name="upper2" parent="." instance=ExtResource("upper")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.70, 0)
+
+[node name="cornice3" parent="." instance=ExtResource("cornice")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 9.90, 0)

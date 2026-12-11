@@ -189,6 +189,11 @@
   "preset": "sidewalk",
   "style": []
  },
+ "metal_cornice.png": {
+  "md5": "5e202994a0a803065e39cade7a5e5276",
+  "preset": "default",
+  "style": []
+ },
  "motel_block_painted.png": {
   "md5": "200893274d20c128de1c131896d8856d",
   "preset": "default",

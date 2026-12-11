@@ -82,3 +82,25 @@ props_pass5.py`, or `python props_pass5.py` with the `bpy` 5.1 wheel).
 `prop_pistol_a.glb` (Glock 17 style, 648 tris) and `prop_baggie_a.glb` (bag of Green, 284 tris),
 textures embedded. No scene or mechanic uses them yet, so they never appear in game. Built by
 `assets/blender/items/items_test.py`.
+
+## buildings/ — Phase 3B pass 3 facade kit
+
+Built by a re-runnable script, `assets/blender/buildings/rowhouse_kit.py` (Blender 5.1 or the `bpy`
+wheel; it also writes the scenes and `rowhouse_kit_report.json` with tris and floating-part counts).
+Each module's origin is the bottom centre of its front wall plane, on the lot's building line; the
+front faces +Z and the stoop and trim project toward +Z. Material slots are named for the district
+recipes: `body` (brick), `stone` (base, trim, stoop), `metal` (railings, bars, downspout), `door`,
+`window`, `cornice`. Brick and stone UVs are a box projection at 64 px/m, the same as the whitebox
+walls, so any wall texture can reskin a slot. The mass behind a front must sit 0.3 m back, or it
+covers the window and door recesses. Scenes: `game/scenes/buildings/`. Study shots:
+`godot -s res://tools/facade_study.gd` (`docs/screens/buildings/`).
+
+| Module | Size (W x D x H, m) | Tris | Collision |
+| --- | --- | --- | --- |
+| `bld_mercer_rowhouse_a_ground` | 7.0 x 2.6 x 3.5 | 1,028 | wall box, stone base, landing and four step boxes, two convex cheek walls with the railing height |
+| `bld_mercer_rowhouse_a_upper` | 7.0 x 0.3 x 3.2 | 536 | wall box |
+| `bld_mercer_rowhouse_a_cornice` | 7.0 x 0.9 x 1.2 | 530 | wall box, walkable cap |
+| `bld_mercer_rowhouse_a` (ground, 2 upper, cornice) | 7.0 x 2.6 x 11.1 | 2,630 | |
+
+Round 1, in review. No LODs yet, and windows don't light at night yet (the whitebox wall shader's
+lit windows come back when the world builder places the kit).
