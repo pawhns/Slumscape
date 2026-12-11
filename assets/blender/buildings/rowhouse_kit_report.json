@@ -86,7 +86,7 @@
    -2.3,
    0.0
   ],
-  "parts": 120,
+  "parts": 118,
   "size_m": [
    7.0,
    2.6,
@@ -96,10 +96,9 @@
    "body",
    "stone",
    "metal",
-   "door",
    "window"
   ],
-  "tris": 1084
+  "tris": 1062
  },
  "bld_mercer_rowhouse_a_ground_areaway": {
   "floating": 0,
@@ -113,7 +112,7 @@
    -2.3,
    -2.0
   ],
-  "parts": 212,
+  "parts": 210,
   "size_m": [
    7.0,
    2.6,
@@ -126,7 +125,7 @@
    "door",
    "window"
   ],
-  "tris": 2068
+  "tris": 2046
  },
  "bld_mercer_rowhouse_a_ground_areaway_w100": {
   "floating": 0,
@@ -140,7 +139,7 @@
    -2.3,
    -2.0
   ],
-  "parts": 251,
+  "parts": 249,
   "size_m": [
    10.0,
    2.6,
@@ -153,7 +152,7 @@
    "door",
    "window"
   ],
-  "tris": 2462
+  "tris": 2440
  },
  "bld_mercer_rowhouse_a_ground_areaway_w85": {
   "floating": 0,
@@ -167,7 +166,7 @@
    -2.3,
    -2.0
   ],
-  "parts": 223,
+  "parts": 221,
   "size_m": [
    8.5,
    2.6,
@@ -180,7 +179,7 @@
    "door",
    "window"
   ],
-  "tris": 2200
+  "tris": 2178
  },
  "bld_mercer_rowhouse_a_ground_w100": {
   "floating": 0,
@@ -194,7 +193,7 @@
    -2.3,
    0.0
   ],
-  "parts": 144,
+  "parts": 142,
   "size_m": [
    10.0,
    2.6,
@@ -204,10 +203,9 @@
    "body",
    "stone",
    "metal",
-   "door",
    "window"
   ],
-  "tris": 1268
+  "tris": 1246
  },
  "bld_mercer_rowhouse_a_ground_w85": {
   "floating": 0,
@@ -221,7 +219,7 @@
    -2.3,
    0.0
   ],
-  "parts": 120,
+  "parts": 118,
   "size_m": [
    8.5,
    2.6,
@@ -231,10 +229,9 @@
    "body",
    "stone",
    "metal",
-   "door",
    "window"
   ],
-  "tris": 1084
+  "tris": 1062
  },
  "bld_mercer_rowhouse_a_upper": {
   "floating": 0,
@@ -401,7 +398,7 @@
    -2.3,
    0.0
   ],
-  "parts": 149,
+  "parts": 147,
   "size_m": [
    7.0,
    2.6,
@@ -411,10 +408,9 @@
    "body",
    "stone",
    "metal",
-   "door",
    "window"
   ],
-  "tris": 1354
+  "tris": 1332
  },
  "bld_mercer_rowhouse_b_ground_w100": {
   "floating": 0,
@@ -428,7 +424,7 @@
    -2.3,
    0.0
   ],
-  "parts": 180,
+  "parts": 178,
   "size_m": [
    10.0,
    2.6,
@@ -438,10 +434,9 @@
    "body",
    "stone",
    "metal",
-   "door",
    "window"
   ],
-  "tris": 1604
+  "tris": 1582
  },
  "bld_mercer_rowhouse_b_ground_w85": {
   "floating": 0,
@@ -455,7 +450,7 @@
    -2.3,
    0.0
   ],
-  "parts": 149,
+  "parts": 147,
   "size_m": [
    8.5,
    2.6,
@@ -465,10 +460,9 @@
    "body",
    "stone",
    "metal",
-   "door",
    "window"
   ],
-  "tris": 1354
+  "tris": 1332
  },
  "bld_mercer_rowhouse_b_upper": {
   "floating": 0,
@@ -635,7 +629,7 @@
    -1.54,
    0.0
   ],
-  "parts": 133,
+  "parts": 131,
   "size_m": [
    7.0,
    1.84,
@@ -645,10 +639,9 @@
    "body",
    "stone",
    "metal",
-   "door",
    "window"
   ],
-  "tris": 1160
+  "tris": 1138
  },
  "bld_mercer_rowhouse_c_ground_w100": {
   "floating": 0,
@@ -662,7 +655,7 @@
    -1.54,
    0.0
   ],
-  "parts": 159,
+  "parts": 157,
   "size_m": [
    10.0,
    1.84,
@@ -672,10 +665,9 @@
    "body",
    "stone",
    "metal",
-   "door",
    "window"
   ],
-  "tris": 1376
+  "tris": 1354
  },
  "bld_mercer_rowhouse_c_ground_w85": {
   "floating": 0,
@@ -689,7 +681,7 @@
    -1.54,
    0.0
   ],
-  "parts": 133,
+  "parts": 131,
   "size_m": [
    8.5,
    1.84,
@@ -699,10 +691,9 @@
    "body",
    "stone",
    "metal",
-   "door",
    "window"
   ],
-  "tris": 1160
+  "tris": 1138
  },
  "bld_mercer_rowhouse_c_upper": {
   "floating": 0,
@@ -869,7 +860,7 @@
    -0.97,
    0.0
   ],
-  "parts": 92,
+  "parts": 87,
   "size_m": [
    7.0,
    1.13,
@@ -881,7 +872,7 @@
    "metal",
    "window"
   ],
-  "tris": 748
+  "tris": 696
  },
  "bld_mercer_rowhouse_d_ground_areaway": {
   "floating": 0,
@@ -895,7 +886,7 @@
    -1.29,
    -2.0
   ],
-  "parts": 184,
+  "parts": 179,
   "size_m": [
    7.0,
    1.45,
@@ -908,7 +899,7 @@
    "door",
    "window"
   ],
-  "tris": 1736
+  "tris": 1684
  },
  "bld_mercer_rowhouse_d_ground_areaway_w100": {
   "floating": 0,
@@ -922,7 +913,7 @@
    -1.29,
    -2.0
   ],
-  "parts": 232,
+  "parts": 227,
   "size_m": [
    10.0,
    1.45,
@@ -935,7 +926,7 @@
    "door",
    "window"
   ],
-  "tris": 2194
+  "tris": 2142
  },
  "bld_mercer_rowhouse_d_ground_areaway_w85": {
   "floating": 0,
@@ -949,7 +940,7 @@
    -1.29,
    -2.0
   ],
-  "parts": 195,
+  "parts": 190,
   "size_m": [
    8.5,
    1.45,
@@ -962,7 +953,7 @@
    "door",
    "window"
   ],
-  "tris": 1868
+  "tris": 1816
  },
  "bld_mercer_rowhouse_d_ground_w100": {
   "floating": 0,
@@ -976,7 +967,7 @@
    -0.97,
    0.0
   ],
-  "parts": 125,
+  "parts": 120,
   "size_m": [
    10.0,
    1.13,
@@ -988,7 +979,7 @@
    "metal",
    "window"
   ],
-  "tris": 996
+  "tris": 944
  },
  "bld_mercer_rowhouse_d_ground_w85": {
   "floating": 0,
@@ -1002,7 +993,7 @@
    -0.97,
    0.0
   ],
-  "parts": 92,
+  "parts": 87,
   "size_m": [
    8.5,
    1.13,
@@ -1014,7 +1005,7 @@
    "metal",
    "window"
   ],
-  "tris": 748
+  "tris": 696
  },
  "bld_mercer_rowhouse_d_upper": {
   "floating": 0,
@@ -1181,7 +1172,7 @@
    -1.54,
    0.0
   ],
-  "parts": 101,
+  "parts": 99,
   "size_m": [
    7.0,
    1.84,
@@ -1191,11 +1182,10 @@
    "body",
    "stone",
    "metal",
-   "door",
    "window",
    "cornice"
   ],
-  "tris": 892
+  "tris": 870
  },
  "bld_mercer_rowhouse_e_ground_areaway": {
   "floating": 0,
@@ -1209,7 +1199,7 @@
    -1.54,
    -2.0
   ],
-  "parts": 193,
+  "parts": 191,
   "size_m": [
    7.0,
    1.84,
@@ -1223,7 +1213,7 @@
    "window",
    "cornice"
   ],
-  "tris": 1882
+  "tris": 1860
  },
  "bld_mercer_rowhouse_e_ground_areaway_w100": {
   "floating": 0,
@@ -1237,7 +1227,7 @@
    -1.54,
    -2.0
   ],
-  "parts": 234,
+  "parts": 232,
   "size_m": [
    10.0,
    1.84,
@@ -1251,7 +1241,7 @@
    "window",
    "cornice"
   ],
-  "tris": 2300
+  "tris": 2278
  },
  "bld_mercer_rowhouse_e_ground_areaway_w85": {
   "floating": 0,
@@ -1265,7 +1255,7 @@
    -1.54,
    -2.0
   ],
-  "parts": 204,
+  "parts": 202,
   "size_m": [
    8.5,
    1.84,
@@ -1279,7 +1269,7 @@
    "window",
    "cornice"
   ],
-  "tris": 2014
+  "tris": 1992
  },
  "bld_mercer_rowhouse_e_ground_w100": {
   "floating": 0,
@@ -1293,7 +1283,7 @@
    -1.54,
    0.0
   ],
-  "parts": 127,
+  "parts": 125,
   "size_m": [
    10.0,
    1.84,
@@ -1303,11 +1293,10 @@
    "body",
    "stone",
    "metal",
-   "door",
    "window",
    "cornice"
   ],
-  "tris": 1098
+  "tris": 1076
  },
  "bld_mercer_rowhouse_e_ground_w85": {
   "floating": 0,
@@ -1321,7 +1310,7 @@
    -1.54,
    0.0
   ],
-  "parts": 101,
+  "parts": 99,
   "size_m": [
    8.5,
    1.84,
@@ -1331,11 +1320,10 @@
    "body",
    "stone",
    "metal",
-   "door",
    "window",
    "cornice"
   ],
-  "tris": 892
+  "tris": 870
  },
  "bld_mercer_rowhouse_e_upper": {
   "floating": 0,

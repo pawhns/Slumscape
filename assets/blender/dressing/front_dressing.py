@@ -42,13 +42,15 @@ ATLAS = 256
 
 
 class Piece:
-    def __init__(self, name):
+    def __init__(self, name, regions=None, material='dress'):
         self.name = name
+        self.regions = regions or REGIONS
+        self.material = material
         self.bm = bmesh.new()
         self.uv = self.bm.loops.layers.uv.new('UVMap')
         self.col = self.bm.loops.layers.float_color.new('Col')
 
-    def face(self, pts, region, want, paint=False, sub=None):
+    def face(self, pts, region, want, paint=False, sub=None, shade=1.0):
         """sub = (u0, u1): the share of the region across this face takes, so a strip of faces (the
         flag's folds) reads one picture instead of repeating it on every face."""
         vs = [self.bm.verts.new(Vector(p)) for p in pts]
@@ -63,22 +65,24 @@ class Piece:
         cos = [l.vert.co for l in f.loops]
         ua = [c[a] for c in cos]
         vb = [c[b] for c in cos]
-        x0, y0, x1, y1 = REGIONS[region]
+        x0, y0, x1, y1 = self.regions[region]
         flip_u = (ax == 1 and n[1] > 0) or (ax == 0 and n[0] < 0)   # read left to right from the front
         for l in f.loops:
             fu = (l.vert.co[a] - min(ua)) / max(max(ua) - min(ua), 1e-6)
             fv = (l.vert.co[b] - min(vb)) / max(max(vb) - min(vb), 1e-6)
             if sub is not None:
                 fu = sub[0] + fu * (sub[1] - sub[0])
+                if len(sub) == 4:   # (u0, u1, v0, v1): a panel takes its own patch of the region
+                    fv = sub[2] + fv * (sub[3] - sub[2])
             if flip_u:
                 fu = 1 - fu
             px = x0 + 0.5 + fu * (x1 - x0 - 1)
             py = y1 - 0.5 - fv * (y1 - y0 - 1)
             l[self.uv].uv = (px / ATLAS, 1 - py / ATLAS)
-            l[self.col] = (1.0, 1.0, 1.0, 1.0 if paint else 0.0)
+            l[self.col] = (shade, shade, shade, 1.0 if paint else 0.0)   # shade: a baked bevel tone
         return f
 
-    def box(self, x0, x1, y0, y1, z0, z1, region, paint=False, skip=()):
+    def box(self, x0, x1, y0, y1, z0, z1, region, paint=False, skip=(), sub_y=None):
         P = lambda x, y, z: (x, y, z)
         faces = {
             '-y': ([P(x0, y0, z0), P(x1, y0, z0), P(x1, y0, z1), P(x0, y0, z1)], (0, -1, 0)),
@@ -90,7 +94,7 @@ class Piece:
         }
         for k, (pts, n) in faces.items():
             if k not in skip:
-                self.face(pts, region, n, paint)
+                self.face(pts, region, n, paint, sub=sub_y if k in ('-y', '+y') else None)
 
     def beam(self, p0, p1, w, region, paint=False):
         p0, p1 = Vector(p0), Vector(p1)
@@ -130,7 +134,7 @@ class Piece:
         me = bpy.data.meshes.new(self.name + '_mesh')
         self.bm.to_mesh(me)
         self.bm.free()
-        me.materials.append(bpy.data.materials.get('dress') or bpy.data.materials.new('dress'))
+        me.materials.append(bpy.data.materials.get(self.material) or bpy.data.materials.new(self.material))
         if me.color_attributes:
             me.color_attributes.active_color = me.color_attributes[0]
             me.color_attributes.render_color_index = me.color_attributes.active_color_index

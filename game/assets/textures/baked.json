@@ -94,6 +94,11 @@
   "preset": "default",
   "style": []
  },
+ "door_kit.png": {
+  "md5": "0ff4a685176d4a64647afb0a2b8f2150",
+  "preset": "default",
+  "style": []
+ },
  "door_wood.png": {
   "md5": "a69b7d7931ef8c18ba9fce5b0a246e17",
   "preset": "default",
@@ -187,6 +192,11 @@
  "gutter_dark.png": {
   "md5": "fbbaaaa0fb530862b24e81e9b4dcec7c",
   "preset": "sidewalk",
+  "style": []
+ },
+ "house_mass.png": {
+  "md5": "ca55c6cae3d8e60c6d204314fbacf28e",
+  "preset": "default",
   "style": []
  },
  "metal_cornice.png": {

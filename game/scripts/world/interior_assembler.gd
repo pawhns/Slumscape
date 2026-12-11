@@ -49,10 +49,13 @@ static func build_house(house_id: StringName, house: Node3D, record: BuildingRec
 	root.name = "interior"
 	house.add_child(root)
 	var w: float = float(house.get_meta("width", 7.0))
-	var x0: float = -w * 0.5 + tuning.party_wall_m
-	var x1: float = w * 0.5 - tuning.party_wall_m
+	var side: float = side_wall(house, tuning)
+	var x0: float = -w * 0.5 + side
+	var x1: float = w * 0.5 - side
 	var front_z: float = -tuning.facade_back_m
-	var back_z: float = front_z - tuning.wall_m - tuning.depth_m
+	var depth: float = inner_depth(house, tuning)
+	var back_z: float = front_z - tuning.wall_m - depth
+	var has_leaf: bool = house.get_node_or_null("front_door") != null
 	var levels: Array[Dictionary] = floor_levels(house, tuning)
 	for i: int in levels.size():
 		var lv: Dictionary = levels[i]
@@ -70,27 +73,27 @@ static func build_house(house_id: StringName, house: Node3D, record: BuildingRec
 		if i == levels.size() - 1:
 			shell.add(Vector3(w, tuning.slab_m, span_z), Vector3(0, top + tuning.slab_m * 0.5, mid_z), CEILING_COLOR)
 		var wall_h: float = top - y
-		shell.add(Vector3(tuning.party_wall_m, wall_h, span_z), Vector3(x0 - tuning.party_wall_m * 0.5, y + wall_h * 0.5, mid_z), col)
-		shell.add(Vector3(tuning.party_wall_m, wall_h, span_z), Vector3(x1 + tuning.party_wall_m * 0.5, y + wall_h * 0.5, mid_z), col)
-		shell.add(Vector3(x1 - x0, wall_h, tuning.wall_m), Vector3(0, y + wall_h * 0.5, back_z + tuning.wall_m * 0.5), col)
+		shell.add(Vector3(side, wall_h, span_z), Vector3(x0 - side * 0.5, y + wall_h * 0.5, mid_z), col)
+		shell.add(Vector3(side, wall_h, span_z), Vector3(x1 + side * 0.5, y + wall_h * 0.5, mid_z), col)
+		shell.add(Vector3(x1 - x0, wall_h, side), Vector3(0, y + wall_h * 0.5, back_z + side * 0.5), col)
 		_front_wall(shell, lv.holes, x0, x1, y, top, front_z - tuning.wall_m * 0.5, tuning.wall_m, col)
 		for hole: Dictionary in lv.holes:
 			# The facade's door leaf is one-sided, so from the hall you would see the street through it.
-			# A shut leaf's back fills the opening until front doors open (door variants, still queued).
-			if hole.door:
+			# A house without a hung leaf (HouseDoor) gets the back of a shut one in the opening.
+			if hole.door and not has_leaf:
 				var dh: float = minf(hole.top, top) - hole.bottom
 				shell.add(Vector3(hole.w, dh, DOOR_BACK_M), Vector3(hole.x, hole.bottom + dh * 0.5, front_z - tuning.wall_m * 0.5), DOOR_COLOR)
 		unit.add_child(shell.commit("shell"))
 		var rooms := Node3D.new()
 		rooms.name = "rooms"
 		unit.add_child(rooms)
-		var fit := Vector2(x1 - x0, tuning.depth_m - tuning.front_clear_m)
+		var fit := Vector2(x1 - x0, depth - side - tuning.front_clear_m)
 		var size: Vector2 = _furnish(rooms, unit_id, fit)
-		rooms.position = Vector3(x0 + (fit.x - size.x) * 0.5, y, back_z + tuning.wall_m)
+		rooms.position = Vector3(x0 + (fit.x - size.x) * 0.5, y, back_z + side)
 		restore_state(rooms, unit_id, record)
 		var lamp := OmniLight3D.new()
 		lamp.name = "lamp"
-		lamp.position = Vector3(0, top - tuning.lamp_drop_m, front_z - tuning.depth_m * 0.35)
+		lamp.position = Vector3(0, top - tuning.lamp_drop_m, front_z - depth * 0.35)
 		lamp.light_color = tuning.lamp_color
 		lamp.light_energy = tuning.lamp_energy
 		lamp.omni_range = tuning.lamp_range_m
@@ -99,6 +102,22 @@ static func build_house(house_id: StringName, house: Node3D, record: BuildingRec
 		lamp.distance_fade_length = 5.0
 		unit.add_child(lamp)
 	return root
+
+
+## How thick the interior's side and back walls are: its own, or, when the house has a body behind
+## it (HouseMass), a centimetre past that body's walls so their faces never fight.
+static func side_wall(house: Node3D, tuning: HouseInteriorTuning) -> float:
+	if house.has_meta("depth_m"):
+		var mt: Resource = load(HouseMass.TUNING_PATH)
+		return maxf(tuning.party_wall_m, float(mt.get("wall_m")) + 0.01)
+	return tuning.party_wall_m
+
+
+## Front wall's back face to the back wall's outer face: the house body's depth when it has one.
+static func inner_depth(house: Node3D, tuning: HouseInteriorTuning) -> float:
+	if house.has_meta("depth_m"):
+		return float(house.get_meta("depth_m")) - tuning.facade_back_m - tuning.wall_m
+	return tuning.depth_m
 
 
 ## Writes every floor's furniture into the record. Call before the house's interior is freed.

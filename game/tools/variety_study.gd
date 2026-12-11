@@ -8,7 +8,6 @@ extends SceneTree
 
 const SIDEWALK_M: float = 4.75
 const ROAD_M: float = 8.0
-const MASS_DEPTH_M: float = 12.0
 const W: float = 7.0
 const RUN_M: float = 112.0 ## each row's lot run: about 16 fronts of 7 m, split into mixed widths
 
@@ -85,8 +84,7 @@ func _row(world: Node3D, specs: Array[Dictionary], xf: Transform3D, walk: Materi
 		var h: Node3D = HouseAssembler.build(spec)
 		h.position = Vector3(cx, 0, 0)
 		row.add_child(h)
-		var y: float = float(h.get_meta("top_y"))
-		_box(h, Vector3(fw, y, MASS_DEPTH_M), Vector3(0, y * 0.5, -0.32 - MASS_DEPTH_M * 0.5), _tex("brick_sooty", 4.0))
+		# the body behind each front (sides, roof, back) now comes with the house: HouseMass
 		if spec["areaway"]:
 			# rowhouse_kit.py set_width: AREA x from the door bay + 1.1 to 0.3 short of the party wall
 			var a: float = (-mw * 0.5 + 2.4) * float(spec["stretch"])

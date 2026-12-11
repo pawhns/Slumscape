@@ -60,7 +60,7 @@ func test_front_wall_is_open_exactly_at_the_windows() -> void:
 		InteriorAssembler.build_house(&"h", h, BuildingRecord.new(), t)
 		var levels: Array[Dictionary] = InteriorAssembler.floor_levels(h, t)
 		var z: float = -t.facade_back_m - t.wall_m * 0.5
-		var half: float = float(h.get_meta("width")) * 0.5 - t.party_wall_m
+		var half: float = float(h.get_meta("width")) * 0.5 - InteriorAssembler.side_wall(h, t)
 		for lv: Dictionary in levels:
 			var boxes: Array[AABB] = _boxes(h.get_node("interior/h_f%d" % lv.floor))
 			# a 5 cm grid over the front wall: every point is either in an opening or in the wall
@@ -82,7 +82,7 @@ func test_front_wall_is_open_exactly_at_the_windows() -> void:
 						x += 0.05
 						continue
 					var door: bool = lv.holes.any(func(o: Dictionary) -> bool: return o.door and absf(x - o.x) < o.w * 0.5 and y > o.bottom and y < o.top)
-					if door:   # the door's opening is filled by the back of a shut leaf
+					if door:   # the hung leaf fills it (HouseDoor), or the back of a shut one where none hangs
 						x += 0.05
 						continue
 					var in_wall: bool = boxes.any(func(b: AABB) -> bool: return b.grow(0.001).has_point(p))
@@ -100,9 +100,9 @@ func test_rooms_stay_inside_the_house_and_off_the_windows() -> void:
 	for spec: Dictionary in SPECS:
 		var h: Node3D = _house(spec)
 		var root: Node3D = InteriorAssembler.build_house(&"h", h, BuildingRecord.new(), t)
-		var half: float = float(h.get_meta("width")) * 0.5 - t.party_wall_m
+		var half: float = float(h.get_meta("width")) * 0.5 - InteriorAssembler.side_wall(h, t)
 		var front: float = -t.facade_back_m - t.wall_m - t.front_clear_m
-		var back: float = -t.facade_back_m - t.wall_m - t.depth_m
+		var back: float = -float(h.get_meta("depth_m", t.facade_back_m + t.wall_m + t.depth_m))
 		for unit: Node in root.get_children():
 			for body: Node3D in (unit.get_node("rooms") as Node3D).get_children():
 				var p: Vector3 = h.to_local(body.global_position)
@@ -199,3 +199,17 @@ func test_streamer_keeps_to_its_cap_nearest_first() -> void:
 	s.update_now()
 	assert_true(HouseInteriorStreamer.is_loaded(houses[2]), "walking along swaps the farthest out")
 	assert_false(HouseInteriorStreamer.is_loaded(houses[0]))
+
+
+func test_a_hung_front_door_can_swing_in() -> void:
+	var h: Node3D = _house({"type": "a", "floors": 3, "district": "MERCER FLATS", "dress_seed": 3})
+	if not h.has_node("front_door"):
+		pending("this plan hung no door leaf")
+		return
+	var t: HouseInteriorTuning = _tuning()
+	InteriorAssembler.build_house(&"h", h, BuildingRecord.new(), t)
+	var lv: Dictionary = InteriorAssembler.floor_levels(h, t)[0]
+	var door: Dictionary = lv.holes.filter(func(o: Dictionary) -> bool: return o.door)[0]
+	var p := Vector3(door.x, door.bottom + 1.0, -t.facade_back_m - t.wall_m * 0.5)
+	for b: AABB in _boxes(h.get_node("interior/h_f%d" % lv.floor)):
+		assert_false(b.has_point(p), "nothing of the interior fills the doorway")

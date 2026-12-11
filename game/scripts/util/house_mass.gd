@@ -1,0 +1,239 @@
+class_name HouseMass
+extends RefCounted
+## The body behind a rowhouse front, built with the house so its sides are part of its shape
+## (developer, 2026-12-11: the sides of buildings are detailed and flush with the rest of the shape).
+## Side walls run back from the front face on the front's own party lines, up past the roof deck to a
+## parapet with stone coping, and rise under the cornice's end so the front and side read as one
+## block; a tar-paper roof deck; a rear wall with windows on every floor and a steel back door.
+## Sides are "party" (a neighbour covers it, or it shows above a lower one: common brick with cement
+## parging patches) or "exposed" (a row end: also the plaster and tar outline of the neighbour that
+## was pulled down, and lot-line windows punched in later). Values: data/tuning/house_mass.tres.
+
+const TUNING_PATH: String = "res://data/tuning/house_mass.tres"
+const ATLAS: String = "res://assets/textures/house_mass.png"
+const SHADER: String = "res://shaders/house_mass.gdshader"
+const WORLD_TUNING: String = "res://data/tuning/world_build.tres"
+const CELL: Dictionary = {"brick_red": 0, "brick_sooty": 1, "parging": 2, "tar": 3, "coping": 4, "roof_paper": 5,
+	"glass": 6, "trim": 7, "back_door": 8, "flashing": 9, "brick_buff": 10, "brick_painted": 11}
+
+static var _mat: ShaderMaterial
+
+
+## Adds the body to house: mesh "mass" and its collision on body. w is the front's width, top_y the
+## roof deck (where the cornice starts), cornice_top the cornice's top, floor_y each floor's level.
+## spec: depth_m, side_left / side_right ("party" or "exposed", default exposed), mass_seed.
+static func build(house: Node3D, body: StaticBody3D, spec: Dictionary, w: float, top_y: float,
+		cornice_top: float, floor_y: Array) -> void:
+	var t: HouseMassTuning = load(TUNING_PATH)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = int(spec.get("mass_seed", spec.get("dress_seed", hash(spec)))) ^ 0x3A55
+	var depth: float = float(spec.get("depth_m", rng.randf_range(t.depth_m.x, t.depth_m.y)))
+	var brick: int = CELL[String(_weighted(rng, t.side_bricks))]
+	var m := MassMesh.new()
+	var hx: float = w * 0.5
+	var par: float = top_y + t.parapet_m
+	var win_id: float = 0.0
+	for side: int in [-1, 1]:
+		var kind: String = spec.get("side_left" if side < 0 else "side_right", "exposed")
+		win_id = _side(m, t, rng, side, kind, hx, depth, top_y, par, cornice_top, floor_y, brick, win_id)
+	_rear(m, t, rng, hx, depth, par, floor_y, top_y, brick, win_id)
+	# roof deck, a hair under the deck the roof clutter modules stand on
+	m.rect(Vector3(0, top_y - 0.01, 0), Vector3.RIGHT, Vector3.FORWARD, Vector3.UP, -hx, hx, 0.3, depth, CELL.roof_paper)
+	# coping along the sides and the back, overhanging both faces
+	var c: float = t.coping_over_m
+	for side: int in [-1, 1]:
+		var x0: float = side * hx - side * t.wall_m
+		m.box(Vector3(minf(x0, side * hx) - c, par, -depth - c), Vector3(maxf(x0, side * hx) + c, par + t.coping_h_m, 0.0),
+			CELL.coping)
+	m.box(Vector3(-hx, par, -depth - c), Vector3(hx, par + t.coping_h_m, -depth + t.wall_m + c), CELL.coping)
+	var mi := MeshInstance3D.new()
+	mi.name = "mass"
+	mi.mesh = m.commit(_material())
+	house.add_child(mi)
+	_collide(body, hx, depth, top_y, par, t.wall_m)
+	house.set_meta("depth_m", depth)
+
+
+## One side wall: outer face on the party line from the front face back, parapet inner face, the
+## return that rises under the cornice's end, then its detail. Returns the next window id.
+static func _side(m: MassMesh, t: HouseMassTuning, rng: RandomNumberGenerator, side: int, kind: String, hx: float,
+		depth: float, top_y: float, par: float, cornice_top: float, floor_y: Array, brick: int, wid: float) -> float:
+	var x: float = side * hx
+	var n := Vector3(side, 0, 0)
+	# u runs back from the front face (so bricks keep their courses), v up
+	var u := Vector3(0, 0, -1)
+	var holes: Array = []
+	var lots: Array = []
+	if kind == "exposed" and rng.randf() < t.lot_window_chance:
+		for f in range(1, floor_y.size()):
+			var fy: float = float(floor_y[f])
+			if fy + 2.4 > top_y:
+				break
+			var z: float = rng.randf_range(2.5, depth - 2.5)
+			var r := Rect2(z - t.lot_window_m.x * 0.5, fy + t.rear_sill_m, t.lot_window_m.x, t.lot_window_m.y)
+			holes.append(r)
+			lots.append(r)
+	m.wall(Vector3(x, 0, 0), u, Vector3.UP, n, 0.0, depth, 0.0, par, brick, holes)
+	# the return: brick up to the cornice's top for the first 0.45 m, behind its end console, so the
+	# side's silhouette steps up to meet the front instead of stopping under it
+	if cornice_top > par + t.coping_h_m + 0.05:
+		var xi: float = x - side * t.wall_m
+		m.box(Vector3(minf(x, xi), par + t.coping_h_m, -0.45), Vector3(maxf(x, xi), cornice_top, 0.0), brick, ["+z", "-y"])
+	# the parapet's inner face, seen from the roof
+	m.rect(Vector3(x - side * t.wall_m, 0, 0), -u, Vector3.UP, -n, -depth + t.wall_m, -0.3, top_y, par, brick, 0.85)
+	for r: Rect2 in lots:
+		wid += 1.0
+		_window(m, t, Vector3(x, 0, 0), u, n, r, wid)
+	# parging on every side: patches of cement where the brick was repointed or a flue was closed
+	for k in rng.randi_range(t.parging_patches.x, t.parging_patches.y):
+		var pw: float = rng.randf_range(0.8, 3.2)
+		var ph: float = rng.randf_range(0.6, 2.6)
+		var pz: float = rng.randf_range(0.3, maxf(depth - pw - 0.3, 0.4))
+		var py: float = rng.randf_range(0.0, maxf(top_y - ph, 0.1))
+		m.rect(Vector3(x, 0, 0), u, Vector3.UP, n, pz, pz + pw, py, py + ph, CELL.parging, 1.0, 0.0, 0.004)
+	if kind == "exposed" and rng.randf() < t.ghost_chance:
+		_ghost(m, rng, x, n, u, depth, top_y)
+	return wid
+
+
+## The neighbour that was pulled down: its rooms' plaster left on the wall, a tar line where its roof
+## met ours, the floor lines and the diagonal of its stair.
+static func _ghost(m: MassMesh, rng: RandomNumberGenerator, x: float, n: Vector3, u: Vector3, depth: float, top_y: float) -> void:
+	var gh: float = rng.randf_range(minf(5.5, top_y - 1.0), maxf(top_y - 1.0, 5.6))
+	var z0: float = 0.15
+	var z1: float = depth * rng.randf_range(0.7, 0.95)
+	var o := Vector3(x, 0, 0)
+	# plaster left in patches where its rooms were, one or two per floor, never the whole wall
+	var fy: float = 0.0
+	while fy < gh - 1.0:
+		for k in rng.randi_range(1, 2):
+			var pw: float = rng.randf_range(1.5, (z1 - z0) * 0.5)
+			var pz: float = rng.randf_range(z0, z1 - pw)
+			var top: float = minf(fy + rng.randf_range(1.6, 2.9), gh)
+			m.rect(o, u, Vector3.UP, n, pz, pz + pw, fy + 0.1, top, CELL.parging, 0.95, 0.0, 0.006)
+		fy += 3.1
+	m.rect(o, u, Vector3.UP, n, z0, z1, gh, gh + 0.18, CELL.tar, 1.0, 0.0, 0.008)                  # roof flashing line
+	m.rect(o, u, Vector3.UP, n, z1, z1 + 0.14, 0.0, gh + 0.18, CELL.tar, 1.0, 0.0, 0.008)          # its back wall
+	fy = 3.2
+	while fy < gh - 1.0:
+		m.rect(o, u, Vector3.UP, n, z0, z1, fy, fy + 0.05, CELL.tar, 0.8, 0.0, 0.008)              # floor lines
+		fy += 3.1
+	# the stair's stringer, climbing toward the back: a slanted band built from short steps
+	var sz: float = z1 - 3.6
+	var sy: float = 0.2
+	while sy < minf(gh - 0.5, 3.1) and sz < z1 - 0.3:
+		m.rect(o, u, Vector3.UP, n, sz, sz + 0.3, sy, sy + 0.1, CELL.tar, 0.75, 0.0, 0.008)
+		sz += 0.25
+		sy += 0.19
+
+
+## Rear wall: brick with a window per rear_window_every_m on each floor and a back door at grade.
+static func _rear(m: MassMesh, t: HouseMassTuning, rng: RandomNumberGenerator, hx: float, depth: float, par: float,
+		floor_y: Array, top_y: float, brick: int, wid: float) -> void:
+	var o := Vector3(0, 0, -depth)
+	var u := Vector3.LEFT     # seen from the yard, u runs right
+	var n := Vector3.FORWARD
+	var holes: Array = []
+	var wins: Array = []
+	var count: int = maxi(int(floor(hx * 2.0 / t.rear_window_every_m)), 1)
+	var door_k: int = rng.randi_range(0, count - 1)
+	for f in floor_y.size():
+		var fy: float = float(floor_y[f])
+		if fy + t.rear_sill_m + t.rear_window_m.y > top_y - 0.2:
+			break
+		for k in count:
+			var cu: float = -hx + (k + 0.5) * hx * 2.0 / count
+			if f == 0 and k == door_k:
+				var d := Rect2(cu - t.back_door_m.x * 0.5, 0.0, t.back_door_m.x, t.back_door_m.y)
+				holes.append(d)
+				_door(m, t, o, u, n, d)
+				continue
+			var r := Rect2(cu - t.rear_window_m.x * 0.5, fy + t.rear_sill_m, t.rear_window_m.x, t.rear_window_m.y)
+			holes.append(r)
+			wins.append(r)
+	m.wall(o, u, Vector3.UP, n, -hx, hx, 0.0, par, brick, holes)
+	# rear parapet's inner face
+	m.rect(Vector3(0, 0, -depth + t.wall_m), Vector3.RIGHT, Vector3.UP, Vector3.BACK, -hx + t.wall_m, hx - t.wall_m, top_y, par, brick, 0.85)
+	for r: Rect2 in wins:
+		wid += 1.0
+		_window(m, t, o, u, n, r, wid)
+
+
+## A window in a wall: reveals, glass set back, a frame and meeting rail, a stone sill.
+static func _window(m: MassMesh, t: HouseMassTuning, o: Vector3, u: Vector3, n: Vector3, r: Rect2, wid: float) -> void:
+	var v := Vector3.UP
+	var d: float = t.reveal_m
+	var a: float = r.position.x
+	var b: float = r.end.x
+	var y0: float = r.position.y
+	var y1: float = r.end.y
+	var back: Vector3 = o - n * d
+	m.rect(back, u, v, n, a, b, y0, y1, CELL.glass, 1.0, wid)
+	var f: float = 0.06
+	m.rect(back, u, v, n, a, a + f, y0, y1, CELL.trim, 1.0, 0.0, 0.01)
+	m.rect(back, u, v, n, b - f, b, y0, y1, CELL.trim, 1.0, 0.0, 0.01)
+	m.rect(back, u, v, n, a, b, y1 - f, y1, CELL.trim, 1.0, 0.0, 0.01)
+	m.rect(back, u, v, n, a, b, y0, y0 + f, CELL.trim, 1.0, 0.0, 0.01)
+	var mid: float = (y0 + y1) * 0.5
+	m.rect(back, u, v, n, a, b, mid - 0.025, mid + 0.025, CELL.trim, 1.0, 0.0, 0.015)
+	_reveals(m, o, u, n, a, b, y0, y1, d)
+	# sill: a coping-stone slab standing proud under the opening
+	m.rect(o, u, v, n, a - 0.05, b + 0.05, y0 - 0.06, y0, CELL.coping, 0.9, 0.0, 0.05)
+	m.rect(o + v * y0 + n * 0.05, u, -n, v, a - 0.05, b + 0.05, 0.0, 0.05 + d, CELL.coping)
+
+
+static func _door(m: MassMesh, t: HouseMassTuning, o: Vector3, u: Vector3, n: Vector3, r: Rect2) -> void:
+	var back: Vector3 = o - n * 0.08
+	m.rect(back, u, Vector3.UP, n, r.position.x, r.end.x, 0.0, r.end.y, CELL.back_door)
+	_reveals(m, o, u, n, r.position.x, r.end.x, 0.0, r.end.y, 0.08)
+	m.rect(o, u, Vector3.UP, n, r.position.x - 0.1, r.end.x + 0.1, r.end.y, r.end.y + 0.12, CELL.flashing, 0.9, 0.0, 0.03)
+
+
+## The four faces inside an opening, darker than the wall.
+static func _reveals(m: MassMesh, o: Vector3, u: Vector3, n: Vector3, a: float, b: float, y0: float, y1: float, d: float) -> void:
+	var v := Vector3.UP
+	m.rect(o + u * a, -n, v, u, 0.0, d, y0, y1, CELL.parging, 0.7)
+	m.rect(o + u * b, n, v, -u, -d, 0.0, y0, y1, CELL.parging, 0.7)
+	m.rect(o + v * y1, u, -n, -v, a, b, 0.0, d, CELL.parging, 0.55)
+	m.rect(o + v * y0, u, n, v, a, b, -d, 0.0, CELL.parging, 0.8)
+
+
+static func _collide(body: StaticBody3D, hx: float, depth: float, top_y: float, par: float, wall: float) -> void:
+	var boxes: Array = [
+		[Vector3(wall, par, depth), Vector3(-hx + wall * 0.5, par * 0.5, -depth * 0.5)],
+		[Vector3(wall, par, depth), Vector3(hx - wall * 0.5, par * 0.5, -depth * 0.5)],
+		[Vector3(hx * 2.0, par, wall), Vector3(0, par * 0.5, -depth + wall * 0.5)],
+		[Vector3(hx * 2.0, 0.2, depth - 0.3), Vector3(0, top_y - 0.1, -0.3 - (depth - 0.3) * 0.5)],
+	]
+	for bx: Array in boxes:
+		var cs := CollisionShape3D.new()
+		var sh := BoxShape3D.new()
+		sh.size = bx[0]
+		cs.shape = sh
+		cs.position = bx[1]
+		body.add_child(cs)
+
+
+static func _material() -> ShaderMaterial:
+	if _mat:
+		return _mat
+	_mat = ShaderMaterial.new()
+	_mat.shader = load(SHADER)
+	_mat.set_shader_parameter("atlas", load(ATLAS))
+	if ResourceLoader.exists(WORLD_TUNING):
+		var wt: Resource = load(WORLD_TUNING)
+		_mat.set_shader_parameter("lit_by_hour", wt.get("lit_by_hour"))
+		_mat.set_shader_parameter("lit_window_share", wt.get("lit_window_share"))
+	return _mat
+
+
+static func _weighted(rng: RandomNumberGenerator, weights: Dictionary) -> Variant:
+	var total: float = 0.0
+	for k in weights:
+		total += float(weights[k])
+	var roll: float = rng.randf() * total
+	for k in weights:
+		roll -= float(weights[k])
+		if roll <= 0.0:
+			return k
+	return weights.keys()[-1]

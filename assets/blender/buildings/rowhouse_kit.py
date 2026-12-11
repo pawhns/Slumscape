@@ -621,13 +621,13 @@ def stoop(b, cx, risers, rail=True):
 
 def front_door(b, st, cx, zf):
     b.next_window()   # the transom and door lights: the hall light
-    """Recessed entry with a frame and transom, a panelled wood door (or, on an altered front, an
-    aluminium door with a glass light), knob, mail slot, and a lamp beside it."""
+    """Recessed entry with a frame, transom and a lamp beside it: deep and cream-framed on an
+    original front, shallow and aluminium on an altered one. The leaf is not here: it is one of the
+    door kit's leaves (assets/blender/dressing/doors.py), hung by HouseAssembler as a real Door."""
     w, h = 1.1, DOOR_H
     x0, x1, z1 = cx - w / 2, cx + w / 2, zf + h
     d = 0.30 if st['door'] == 'panel' else 0.12
     lx = x1 + (0.28 if not st['door_cols'] else 0.5)
-    b.anchor('door', cx, zf, w, h, d, lamp_x=round(lx - cx, 3), cols=bool(st['door_cols']))
     b.reveal(x0, x1, zf, z1, 0.0, d, 'stone', bottom=True)
     paint = 'cream' if st['door'] == 'panel' else 'alu'
     fw = 0.07 if st['door'] == 'panel' else 0.05
@@ -638,19 +638,12 @@ def front_door(b, st, cx, zf):
     b.box(x0 + fw, x1 - fw, d - 0.06, d, zt - 0.06, zt, 'window', paint, skip=('+y', '-x', '+x'))
     b.quad([(x0 + fw, d - 0.03, zt), (x1 - fw, d - 0.03, zt), (x1 - fw, d - 0.03, z1 - fw), (x0 + fw, d - 0.03, z1 - fw)],
            'window', (0, -1, 0), 'glass0')
-    if st['door'] == 'panel':
-        b.quad([(x0 + fw, d - 0.02, zf), (x1 - fw, d - 0.02, zf), (x1 - fw, d - 0.02, zt - 0.06), (x0 + fw, d - 0.02, zt - 0.06)],
-               'door', (0, -1, 0), 'door')
-        b.box(cx - 0.15, cx + 0.15, d - 0.035, d - 0.02, zf + 1.25, zf + 1.3, 'metal', skip=('+y',))
-    else:
-        dz = zt - 0.06
-        b.box(x0 + fw, x1 - fw, d - 0.05, d - 0.02, zf, zf + 0.9, 'window', 'alu', skip=('+y',))
-        b.box(x0 + fw, x0 + fw + 0.12, d - 0.05, d - 0.02, zf + 0.9, dz, 'window', 'alu', skip=('+y',))
-        b.box(x1 - fw - 0.12, x1 - fw, d - 0.05, d - 0.02, zf + 0.9, dz, 'window', 'alu', skip=('+y',))
-        b.quad([(x0 + fw + 0.12, d - 0.035, zf + 0.9), (x1 - fw - 0.12, d - 0.035, zf + 0.9),
-                (x1 - fw - 0.12, d - 0.035, dz), (x0 + fw + 0.12, d - 0.035, dz)], 'window', (0, -1, 0), 'glass1')
-        b.box(x0 + fw + 0.1, x1 - fw - 0.1, d - 0.09, d - 0.05, zf + 1.0, zf + 1.04, 'metal', skip=('+y',))
-    b.box(x1 - fw - 0.16, x1 - fw - 0.11, d - 0.08, d - 0.02, zf + 1.0, zf + 1.05, 'metal', skip=('+y',))
+    # the leaf itself is a real, hinged door (FrontDresser picks one of the door kit's leaves,
+    # HouseAssembler hangs it as a Door): the module keeps the frame, transom and lamp, and says
+    # where the leaf goes, hinge on the left seen from the street
+    b.anchor('door', cx, zf, w, h, d, lamp_x=round(lx - cx, 3), cols=bool(st['door_cols']),
+             leaf_x=round(-w / 2 + fw, 4), leaf_w=round(w - 2 * fw, 4), leaf_h=round(zt - 0.06 - zf, 4),
+             leaf_d=round(d - 0.05, 4))
     b.box(lx - 0.06, lx + 0.06, -0.03, 0.0, zf + 1.95, zf + 2.15, 'metal', skip=('+y',))
     b.box(lx - 0.05, lx + 0.05, -0.17, -0.03, zf + 1.95, zf + 2.12, 'window', 'cream', skip=('+y',))
     if st['door_cols']:
