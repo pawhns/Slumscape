@@ -41,8 +41,8 @@ GRIME_AO_RAYS = 64
 GRIME_AO_DIST_M = 0.35
 GRIME_MIN = 0.50
 
-# LODs: decimation ratios for the props built in pass 4 (the newsbox and mailbox get hand-built
-# LODs below). None = that LOD is skipped (the mesh is already below what the step would save).
+# LODs: decimation ratios for the props built in pass 4 (the newsbox, mailbox and AC unit get
+# hand-built LODs below). None = that LOD is skipped (the mesh is already below what the step would save).
 # Each ratio was checked by eye in Godot (LOD0/1/2 side by side): collapse wrecks thin parts, so
 # the bench and dumpster stop at LOD1 (their LOD2 lost legs and tilted the lid), and the pallet
 # stack has none (collapse broke the boards apart at any ratio that saved real triangles).
@@ -52,7 +52,6 @@ LOD_RATIOS = {
     'prop_dumpster_a': (0.6, None),
     'prop_bench_a': (0.55, None),
     'prop_pallet_stack_a': (None, None),
-    'prop_ac_unit_a': (None, None),
     'posts_rail': (0.5, None),
 }
 
@@ -69,8 +68,18 @@ class Builder:
     def __init__(self):
         self.faces = []  # (verts[Vector], mat_index, uv) where uv is 'box' or ('decal', rect)
 
-    def poly(self, verts, mat=0, uv='box'):
-        self.faces.append(([Vector(v) for v in verts], mat, uv))
+    def poly(self, verts, mat=0, uv='box', hint=None):
+        """hint: a rough outward direction; the winding is flipped to face it, for pieces whose
+        corner order is easier to write than to wind."""
+        vs = [Vector(v) for v in verts]
+        if hint is not None:
+            n = Vector()
+            for i, v in enumerate(vs):  # Newell normal
+                w = vs[(i + 1) % len(vs)]
+                n += Vector(((v.y - w.y) * (v.z + w.z), (v.z - w.z) * (v.x + w.x), (v.x - w.x) * (v.y + w.y)))
+            if n.dot(Vector(hint)) < 0:
+                vs.reverse()
+        self.faces.append((vs, mat, uv))
 
     def box(self, x0, x1, y0, y1, z0, z1, mat=0, skip=(), decal=None):
         """Axis box; skip any of '-x +x -y +y -z +z'; decal = (side, mat, rect) puts a graphic on one side."""
@@ -104,15 +113,17 @@ class Builder:
         self.poly(q, mat, ('decal', rect))
 
     def prism(self, profile_xz, y0, y1, mat=0, caps=True):
-        """Extrude a CCW (seen from -Y) XZ profile from y0 (front) to y1 (back)."""
+        """Extrude a CCW (seen from -Y) XZ profile from y0 (front) to y1 (back). caps: True, False,
+        'front' or 'back' (skip a cap that would sit hidden inside another part)."""
         n = len(profile_xz)
         front = [Vector((x, y0, z)) for x, z in profile_xz]
         back = [Vector((x, y1, z)) for x, z in profile_xz]
         for i in range(n):
             j = (i + 1) % n
             self.poly([front[i], back[i], back[j], front[j]], mat)
-        if caps:
+        if caps in (True, 'front'):
             self.poly(front, mat)
+        if caps in (True, 'back'):
             self.poly(back[::-1], mat)
 
     def to_mesh(self, name):
@@ -165,32 +176,45 @@ def _set_uv(face, uv_layer, uv):
 
 
 # --------------------------------------------------------------------------------------------
-# prop_newsbox_a: The Carver Ledger coin-op box on a pedestal
-# 0.47 W x 0.46 D x 1.0 H. Slots: 0 body (red enamel), 1 masthead + coin plate, 2 window.
+# prop_newsbox_a: The Carver Ledger coin-op box on a pedestal (round 2)
+# Reference: a K-Jack style steel vending rack bolted to the sidewalk, as on 2003 New York
+# corners: sloped lid, framed pull-down door with a window, coin mechanism and coin return
+# on the right, a pull handle and a hinge on the door, the paper's name above the door and on
+# both sides, a square post with a mounting plate, and a base plate held by four anchor bolts.
+# 0.47 W x 0.45 D x 1.0 H. Slots: 0 body (red enamel), 1 masthead, side plates and coin plate,
+# 2 window.
 
-def _nb_dims():
+def build_newsbox(lod=0):
     mw, mh = layout.size_m(layout.NEWSBOX_MASTHEAD)
     ww, wh = layout.size_m(layout.NEWSBOX_WINDOW)
     cw, ch = layout.size_m(layout.NEWSBOX_COIN)
-    return mw, mh, ww, wh, cw, ch
-
-
-def build_newsbox(lod=0):
-    mw, mh, ww, wh, cw, ch = _nb_dims()
+    sw, sh = layout.size_m(layout.NEWSBOX_SIDE)
     b = Builder()
-    CW, CD = 0.225, 0.19            # cabinet half width / half depth
-    CZ0, CZ1 = 0.34, 0.97           # cabinet bottom / top (lid above)
-    fy = -CD                         # cabinet front plane
-    door_x0, door_z0, door_z1 = -0.21, 0.40, 0.83
-    win_x0, win_z1 = -0.19, 0.81
-    win_x1, win_z0 = win_x0 + ww, win_z1 - wh
-    door_x1 = win_x1 + 0.028
-    frame_y = fy - 0.012
-    head_z0 = 0.845
+    CW, CD = 0.225, 0.19             # cabinet half width / half depth
+    CZ0, CZ1 = 0.36, 0.92            # cabinet bottom / where the sloped lid starts
+    fy = -CD                          # cabinet front plane
+    frame_y = fy - 0.012              # door face, 12 mm proud of the cabinet
+    door_x0, door_x1 = -0.205, 0.13
+    win_x0 = -0.185
+    win_x1 = win_x0 + ww
+    door_z0, win_z0 = 0.40, 0.445
+    win_z1 = win_z0 + wh
+    door_z1 = win_z1 + 0.02
+    head_z0 = door_z1 + 0.006
 
+    # base plate and pedestal
     if lod < 2:
-        b.box(-0.15, 0.15, -0.14, 0.14, 0.0, 0.025, skip=('-z',))             # bolted base plate
-    b.box(-0.05, 0.05, -0.05, 0.05, 0.0 if lod == 2 else 0.025, CZ0, skip=('-z', '+z'))  # pedestal
+        b.box(-0.16, 0.16, -0.15, 0.15, 0.0, 0.02, skip=('-z',))
+    if lod == 0:
+        for sx in (-1, 1):
+            for sy in (-1, 1):
+                x, y = sx * 0.12, sy * 0.11
+                b.box(x - 0.012, x + 0.012, y - 0.012, y + 0.012, 0.02, 0.034, skip=('-z',))  # anchor bolt
+        b.box(-0.09, 0.09, -0.09, 0.09, CZ0 - 0.018, CZ0, skip=('+z',))  # mounting plate under the cabinet
+    b.box(-0.045, 0.045, -0.045, 0.045, 0.0 if lod == 2 else 0.02, CZ0 - (0.018 if lod == 0 else 0.0),
+          skip=('-z', '+z'))
+
+    # cabinet
     if lod == 0:
         c = 0.018  # chamfered vertical corners catch a highlight edge
         prof = [(-CW + c, -CD), (CW - c, -CD), (CW, -CD + c), (CW, CD - c),
@@ -199,62 +223,113 @@ def build_newsbox(lod=0):
             (xa, ya), (xb, yb) = prof[i], prof[(i + 1) % 8]
             b.poly([(xa, ya, CZ0), (xb, yb, CZ0), (xb, yb, CZ1), (xa, ya, CZ1)])
         b.poly([(x, y, CZ0) for x, y in reversed(prof)])
-        b.box(-CW - 0.01, CW + 0.01, -CD - 0.012, CD + 0.01, CZ1, 1.0)         # cap, overhangs all round
-    elif lod == 1:
-        b.box(-CW, CW, -CD, CD, CZ0, CZ1, skip=('+z',))
-        b.box(-CW - 0.01, CW + 0.01, -CD - 0.012, CD + 0.01, CZ1, 1.0, skip=('-z',))
     else:
-        b.box(-CW, CW, -CD, CD, CZ0, 1.0)
+        b.box(-CW, CW, -CD, CD, CZ0, CZ1, skip=('+z',))
 
-    # masthead band above the door, 3 mm proud
+    # sloped lid: low at the front so the box leans toward the reader, overhanging all round
+    LX = CW + 0.012
+    lid = [(-CD - 0.014, CZ1), (-CD - 0.014, CZ1 + 0.035), (CD + 0.01, 1.0), (CD + 0.01, CZ1)]  # (y, z)
+    l0 = [(-LX, y, z) for y, z in lid]
+    l1 = [(LX, y, z) for y, z in lid]
+    hints = [(0, -1, 0), (0, -0.3, 1), (0, 1, 0), (0, 0, -1)]
+    for i in range(4):
+        j = (i + 1) % 4
+        if lod > 0 and i == 3:
+            continue  # underside of the lid
+        b.poly([l0[i], l1[i], l1[j], l0[j]], hint=hints[i])
+    b.poly(l0, hint=(-1, 0, 0))
+    b.poly(l1, hint=(1, 0, 0))
+
+    # masthead above the door, 3 mm proud
     b.front_quad(-mw / 2, mw / 2, head_z0, head_z0 + mh, fy - 0.003, 1, layout.NEWSBOX_MASTHEAD)
+    if lod < 2:
+        for sx in (-1, 1):  # the name again on both sides, where people queue at the box
+            b.side_quad(sx, -sw / 2, sw / 2, 0.76, 0.76 + sh, sx * (CW + 0.002), 1, layout.NEWSBOX_SIDE)
 
     if lod == 0:
-        # door: a frame of four rails 12 mm proud around the recessed window
+        # door: four rails around the recessed window
         b.box(door_x0, win_x0, frame_y, fy, door_z0, door_z1, skip=('+y',))
         b.box(win_x1, door_x1, frame_y, fy, door_z0, door_z1, skip=('+y',))
         b.box(win_x0, win_x1, frame_y, fy, door_z0, win_z0, skip=('+y', '-x', '+x'))
         b.box(win_x0, win_x1, frame_y, fy, win_z1, door_z1, skip=('+y', '-x', '+x'))
         b.front_quad(win_x0, win_x1, win_z0, win_z1, fy - 0.004, 2, layout.NEWSBOX_WINDOW)
-        # pull handle on the bottom rail
-        b.box(-0.10, 0.02, frame_y - 0.024, frame_y, 0.43, 0.452, skip=('+y',))
-        # coin mechanism right of the door, plate facing front
-        b.box(0.14, 0.14 + cw, fy - 0.042, fy, 0.64, 0.64 + ch, skip=('+y',),
+        # hinge rod along the door's foot
+        b.box(door_x0 + 0.01, door_x1 - 0.01, frame_y - 0.012, frame_y, door_z0 - 0.012, door_z0 + 0.004,
+              skip=('+y',))
+        # U pull handle on the bottom rail: two standoffs and a grip bar
+        hx0, hx1, hz0, hz1 = -0.08, 0.04, 0.412, 0.43
+        b.box(hx0, hx0 + 0.012, frame_y - 0.026, frame_y, hz0, hz1, skip=('+y',))
+        b.box(hx1 - 0.012, hx1, frame_y - 0.026, frame_y, hz0, hz1, skip=('+y',))
+        b.box(hx0, hx1, frame_y - 0.036, frame_y - 0.026, hz0, hz1, skip=('+y',))
+        # coin mechanism with its plate, and the coin return cup under it
+        b.box(0.14, 0.14 + cw, fy - 0.045, fy, 0.62, 0.62 + ch, skip=('+y',),
               decal=('-y', 1, layout.NEWSBOX_COIN))
+        b.box(0.15, 0.20, fy - 0.03, fy, 0.56, 0.595, skip=('+y',))
     elif lod == 1:
         b.front_quad(win_x0, win_x1, win_z0, win_z1, fy - 0.004, 2, layout.NEWSBOX_WINDOW)
-        b.box(0.14, 0.14 + cw, fy - 0.042, fy, 0.64, 0.64 + ch, skip=('+y', '-z'),
+        b.box(0.14, 0.14 + cw, fy - 0.045, fy, 0.62, 0.62 + ch, skip=('+y', '-z'),
               decal=('-y', 1, layout.NEWSBOX_COIN))
+        b.box(-0.08, 0.04, frame_y - 0.03, fy, 0.412, 0.43, skip=('+y', '-z', '+z'))
     else:
         b.front_quad(win_x0, win_x1, win_z0, win_z1, fy - 0.004, 2, layout.NEWSBOX_WINDOW)
     return b
 
 
 # --------------------------------------------------------------------------------------------
-# prop_mailbox_a: curbside collection box, arched top, four corner legs, pull-down chute
-# 0.47 W x 0.55 D x 1.25 H. Slots: 0 body (postal blue), 1 wordmark + chute, 2 placard.
+# prop_mailbox_a: curbside collection box (round 2)
+# Reference: the 2003 USPS standard collection box (about 0.5 W x 0.56 D x 1.27 H): a sheet
+# body with an arched top wrapped between flat front and back panels, whose rolled flanges show
+# as a lip around the sides and the arch; four angle-iron legs with bolted foot plates; the
+# pull-down chute high on the front with its handle lip; a locked access door below it; the
+# collection-times plate between them; the wordmark on both sides.
+# 0.47 W x 0.6 D x 1.25 H. Slots: 0 body (postal blue), 1 wordmark and chute, 2 placard.
+
+def _arch_profile(w, z0, shoulder, rise, segs):
+    """Tombstone outline seen from the front: flat sides from z0 up to shoulder, then an arch."""
+    arch = [(w * math.cos(math.pi * i / segs), shoulder + rise * math.sin(math.pi * i / segs))
+            for i in range(segs + 1)]
+    return [(-w, z0), (w, z0)] + arch
+
 
 def build_mailbox(lod=0):
     b = Builder()
-    W, D = 0.22, 0.26
+    W, D = 0.21, 0.25                 # body half width / half depth between the flanges
+    FW, FD = 0.008, 0.02              # flange: how far it stands out, and its depth
     Z0 = {0: 0.16, 1: 0.16, 2: 0.10}[lod]
-    SH, RISE = 0.95, 0.30
+    SH, RISE = 0.95, 0.29
     segs = {0: 8, 1: 6, 2: 4}[lod]
-    arch = [(W * math.cos(math.pi * i / segs), SH + RISE * math.sin(math.pi * i / segs)) for i in range(segs + 1)]
-    profile = [(-W, Z0), (W, Z0)] + arch  # arch runs from (W, SH) over to (-W, SH)
-    b.prism(profile, -D, D)
+    body = _arch_profile(W, Z0, SH, RISE, segs)
+    if lod < 2:
+        b.prism(body, -D, D, caps=False)
+        flange = _arch_profile(W + FW, Z0, SH, RISE + FW, segs)
+        b.prism(flange, -D - FD, -D)      # front panel and its rolled lip (inner cap closes the lip)
+        b.prism(flange, D, D + FD)        # back panel
+    else:
+        b.prism(_arch_profile(W + FW, Z0, SH, RISE + FW, segs), -D - FD, D + FD)
+    fy = -D - FD                          # the front face
 
     if lod < 2:
-        # corner legs: angle-iron brackets wrapping each corner, bolted up the body
+        # angle-iron legs at the corners: a plate facing front/back and one facing the side,
+        # each with a foot plate bolted to the sidewalk
         for sx in (-1, 1):
             for sy in (-1, 1):
-                xa, xb = sorted((sx * 0.205, sx * 0.235))
-                ya, yb = sorted((sy * 0.245, sy * 0.275))
-                b.box(xa, xb, ya, yb, 0.0, 0.32, skip=('-z',) if lod == 0 else ('-z', '+z'))
+                ox, oy = sx * (W + FW + 0.004), sy * (D + FD + 0.004)  # outer corner
+                x_in = ox - sx * 0.045
+                y_in = oy - sy * 0.045
+                t = 0.008
+                xa, xb = sorted((ox, x_in))
+                ya, yb = sorted((oy, oy - sy * t))
+                b.box(xa, xb, ya, yb, 0.0 if lod else 0.008, 0.32, skip=('-z',))
+                xa, xb = sorted((ox, ox - sx * t))
+                ya, yb = sorted((oy - sy * t, y_in))
+                b.box(xa, xb, ya, yb, 0.0 if lod else 0.008, 0.32, skip=('-z',))
+                if lod == 0:
+                    fxa, fxb = sorted((ox + sx * 0.012, x_in - sx * 0.012))
+                    fya, fyb = sorted((oy + sy * 0.012, y_in - sy * 0.012))
+                    b.box(fxa, fxb, fya, fyb, 0.0, 0.008, skip=('-z',))
 
-    fy = -D
     cw, ch = layout.size_m(layout.MAILBOX_CHUTE)
-    cz0, cz1 = 0.90, 0.90 + ch
+    cz0, cz1 = 0.86, 0.86 + ch
     if lod == 0:
         # pull-down chute door, top edge further out than the bottom edge
         p0, p1 = 0.012, 0.04
@@ -268,15 +343,87 @@ def build_mailbox(lod=0):
         b.poly([(x1, fy, cz0), (x1, fy, cz1), ft1, fb1])                      # right
         # handle lip across the top of the chute
         b.box(-0.11, 0.11, fy - 0.052, fy, cz1, cz1 + 0.022, skip=('+y',))
+        # access door under the placard, with its lock
+        b.box(-0.15, 0.15, fy - 0.006, fy, 0.24, 0.6, skip=('+y',))
+        b.box(0.095, 0.125, fy - 0.02, fy - 0.006, 0.53, 0.575, skip=('+y',))
     else:
         b.front_quad(-cw / 2, cw / 2, cz0, cz1, fy - 0.01, 1, layout.MAILBOX_CHUTE)
 
     pw, ph = layout.size_m(layout.MAILBOX_PLACARD)
     if lod < 2:
-        b.front_quad(-pw / 2, pw / 2, 0.74, 0.74 + ph, fy - 0.003, 2, layout.MAILBOX_PLACARD)
+        b.front_quad(-pw / 2, pw / 2, 0.68, 0.68 + ph, fy - 0.003, 2, layout.MAILBOX_PLACARD)
     sw, sh = layout.size_m(layout.MAILBOX_SIDE)
+    side_x = (W if lod < 2 else W + FW) + 0.002
     for sx in (-1, 1):
-        b.side_quad(sx, -sw / 2, sw / 2, 0.60, 0.60 + sh, sx * (W + 0.002), 1, layout.MAILBOX_SIDE)
+        b.side_quad(sx, -sw / 2, sw / 2, 0.60, 0.60 + sh, sx * side_x, 1, layout.MAILBOX_SIDE)
+    return b
+
+
+# --------------------------------------------------------------------------------------------
+# prop_ac_unit_a: through-the-window air conditioner, the part that hangs outside (round 2)
+# Reference: a 2003 window unit as seen from the street: a beige sheet-steel case, the
+# condenser coil behind a guard of horizontal bars on the outside face, rows of stamped
+# louvres on both sides, a drip spout, and two support rails under it. Everything stays inside
+# the route kit's 0.7 x 0.6 x 0.5 m step box (route_kit_tuning.ac_unit_size), top kept flat to
+# stand on. The outside face is the prop's front (-Y here, +Z in Godot), the side the placer
+# turns to the street. Slots: 0 body (beige steel), 1 coil and rating sticker.
+
+def build_ac_unit(lod=0):
+    b = Builder()
+    W, D, H = 0.34, 0.25, 0.6        # case; the side louvres stand out to 0.349
+    Z0 = 0.04                          # case bottom; the support rails sit under it
+    fy = -D
+    if lod < 2:
+        for sx in (-1, 1):
+            x = sx * 0.26
+            b.box(x - 0.025, x + 0.025, -D + 0.02, D, 0.0, Z0, skip=('+z',))
+    zb = 0.0 if lod == 2 else Z0
+    if lod == 0:
+        IN = 0.035                      # depth of the coil behind the front bezel
+        cw, ch = layout.size_m(layout.AC_COIL)
+        cz = (zb + H) / 2
+        ox0, ox1, oz0, oz1 = -cw / 2, cw / 2, cz - ch / 2, cz + ch / 2  # the opening is the coil
+        # case: top, bottom, back and two sides; front is a bezel ring around the coil opening
+        b.box(-W, W, -D, D, zb, H, skip=('-y',))
+        b.poly([(-W, fy, zb), (W, fy, zb), (W, fy, oz0), (-W, fy, oz0)])
+        b.poly([(-W, fy, oz1), (W, fy, oz1), (W, fy, H), (-W, fy, H)])
+        b.poly([(-W, fy, oz0), (ox0, fy, oz0), (ox0, fy, oz1), (-W, fy, oz1)])
+        b.poly([(ox1, fy, oz0), (W, fy, oz0), (W, fy, oz1), (ox1, fy, oz1)])
+        # the opening's inner walls, then the coil at the back of the recess
+        b.poly([(ox0, fy, oz0), (ox0, fy + IN, oz0), (ox0, fy + IN, oz1), (ox0, fy, oz1)])
+        b.poly([(ox1, fy, oz0), (ox1, fy, oz1), (ox1, fy + IN, oz1), (ox1, fy + IN, oz0)])
+        b.poly([(ox0, fy, oz0), (ox1, fy, oz0), (ox1, fy + IN, oz0), (ox0, fy + IN, oz0)])
+        b.poly([(ox0, fy, oz1), (ox0, fy + IN, oz1), (ox1, fy + IN, oz1), (ox1, fy, oz1)])
+        b.front_quad(ox0, ox1, oz0, oz1, fy + IN, 1, layout.AC_COIL)
+        # guard bars across the opening, set back 5 mm from the bezel face
+        n_bars = 6
+        for i in range(n_bars):
+            z = oz0 + (oz1 - oz0) * (i + 0.5) / n_bars
+            b.box(ox0, ox1, fy + 0.005, fy + 0.017, z - 0.007, z + 0.007, skip=('+y', '-x', '+x'))
+        # stamped louvres on both sides: 2 columns x 4 rows of hoods leaning out 9 mm, open
+        # underneath (the slot reads dark from the grime bake's occlusion)
+        for sx in (-1, 1):
+            x, xo = sx * W, sx * (W + 0.009)
+            for col in range(2):
+                y0 = -0.17 + col * 0.18
+                y1 = y0 + 0.14
+                for row in range(4):
+                    z0 = 0.2 + row * 0.085
+                    z1, zl = z0 + 0.045, z0 + 0.012
+                    b.poly([(x, y0, z1), (xo, y0, zl), (xo, y1, zl), (x, y1, z1)], hint=(sx, 0, 1))
+                    b.poly([(xo, y0, zl), (xo, y0, z0), (xo, y1, z0), (xo, y1, zl)], hint=(sx, 0, 0))
+                    b.poly([(x, y0, z1), (x, y0, z0), (xo, y0, z0), (xo, y0, zl)], hint=(0, -1, 0))
+                    b.poly([(x, y1, z1), (xo, y1, zl), (xo, y1, z0), (x, y1, z0)], hint=(0, 1, 0))
+        # drip spout under the front edge, rating sticker on the right side
+        b.box(0.22, 0.25, fy, fy + 0.03, Z0 - 0.025, Z0, skip=('+z',))
+        stw, sth = layout.size_m(layout.AC_STICKER)
+        b.side_quad(1, 0.16, 0.16 + stw, 0.48, 0.48 + sth, W + 0.002, 1, layout.AC_STICKER)
+    else:
+        b.box(-W, W, -D, D, zb, H, skip=('-y',))
+        b.poly([(-W, fy, zb), (W, fy, zb), (W, fy, H), (-W, fy, H)])
+        cw, ch = layout.size_m(layout.AC_COIL)
+        b.front_quad(-cw / 2, cw / 2, (zb + H) / 2 - ch / 2, (zb + H) / 2 + ch / 2, fy - 0.003, 1,
+                     layout.AC_COIL)
     return b
 
 
@@ -470,6 +617,7 @@ def main(argv):
     if not report_only:
         _replace_object('prop_newsbox_a', build_newsbox)
         _replace_object('prop_mailbox_a', build_mailbox)
+        _replace_object('prop_ac_unit_a', build_ac_unit)
         for name, (r1, r2) in LOD_RATIOS.items():
             src = bpy.data.objects[name]
             for lod, r in ((1, r1), (2, r2)):

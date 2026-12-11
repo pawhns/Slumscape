@@ -324,6 +324,11 @@ def newsbox_masthead_decal(rng):
     img[y0 + 2:y0 + 7, x0 + 4] = (28.0, 28.0, 30.0)        # coin slot
     pixel_font.draw(img, '50', x0 + 1, y0 + 9, ink, size=3)  # 50 cents
     img[y1 - 3:y1 - 1, x0 + 2:x1 - 2] = (40.0, 40.0, 42.0)   # coin return
+
+    x0, y0, x1, y1 = layout.NEWSBOX_SIDE  # side name plate: cream name on a dark band, red keyline
+    img[y0:y1, x0:x1] = ink
+    img[y1 - 1, x0:x1] = red
+    pixel_font.draw_centered(img, 'LEDGER', layout.NEWSBOX_SIDE, y0 + 1, paper, size=5)
     img += jitter(rng, img.shape, 3)
     return img
 
@@ -463,32 +468,36 @@ AC_SIZE = 128
 
 
 def ac_unit(rng):
+    """Beige enamelled sheet steel (round 2): one flat tone with faint panel blotches, rust weeping
+    from the top seams, primer chips at the edges. The louvres, guard bars and rails are geometry
+    now, so nothing here pretends to be a vent."""
     size = AC_SIZE
-    yy, xx = grid(size)
-    beige = np.array([196.0, 188.0, 170.0])
-    rgb = np.ones((size, size, 3)) * beige
-    louvre = np.sin(yy * 2 * np.pi * 12) * 0.5 + 0.5
-    rgb *= (0.88 + louvre[..., None] * 0.12)
-    for _ in range(4):
-        cx = rng.random()
-        d = np.minimum(np.abs(xx - cx), 1 - np.abs(xx - cx))
-        streak = np.clip(1 - d * 55.0, 0, 1) * rng.uniform(0.25, 0.5)
-        streak = streak[..., None] * np.clip(yy[..., None] * 1.3, 0, 1)  # rust runs down from the top
-        rgb = rgb * (1 - streak) + np.array([120.0, 78.0, 48.0]) * streak
-    rgb = paint_wear(rgb, rng, (140.0, 128.0, 104.0), n=8)
-    rgb += jitter(rng, rgb.shape, 5)
+    rgb = np.ones((size, size, 3)) * np.array([188.0, 180.0, 160.0])
+    rgb += _flat_blotches(size, rng, n_bands=3, swing=7.0)[..., None]
+    rgb = _runs(rgb, rng, 4, (128.0, 86.0, 54.0), strength=(0.3, 0.5))
+    rgb = paint_wear(rgb, rng, (120.0, 112.0, 96.0), n=10, r_range=(1.5, 2.6))
+    rgb += jitter(rng, rgb.shape, 4)
     return rgb
 
 
 def ac_unit_grille_decal(rng):
-    def draw(d, w, h):
-        d.rectangle((0, 0, w, h), fill=(176, 170, 154))
-        for row in range(int(h * 0.12), int(h * 0.78), 5):
-            d.line((w * 0.08, row, w * 0.92, row), fill=(90, 86, 78), width=2)
-        d.rectangle((w * 0.1, h * 0.82, w * 0.4, h * 0.92), fill=(70, 70, 70))   # control knob plate
-        d.ellipse((w * 0.46, h * 0.83, w * 0.56, h * 0.93), fill=(60, 60, 60))   # knob
-    img = flat_decal(AC_SIZE, draw)
-    img += jitter(rng, img.shape, 8)
+    """Condenser coil behind the guard: dark aluminium fins as 1-texel vertical lines on a darker
+    core, a little rust at the foot where water sits; and the rating sticker for the side."""
+    img = np.ones((layout.SIZE, layout.SIZE, 3)) * np.array([188.0, 180.0, 160.0])
+    x0, y0, x1, y1 = layout.AC_COIL
+    img[y0:y1, x0:x1] = (58.0, 60.0, 62.0)
+    img[y0:y1, x0:x1:2] = (92.0, 94.0, 94.0)                  # fins
+    for k in range(3):                                         # copper tube bends crossing the fins
+        row = y0 + 8 + k * 20
+        img[row:row + 2, x0:x1] = (110.0, 82.0, 62.0)
+    foot = img[y1 - 6:y1, x0:x1]
+    img[y1 - 6:y1, x0:x1] = foot * 0.7 + np.array([110.0, 72.0, 44.0]) * 0.3
+    x0, y0, x1, y1 = layout.AC_STICKER
+    img[y0:y1, x0:x1] = (214.0, 210.0, 196.0)
+    img[y0 + 1, x0 + 1:x1 - 1] = (40.0, 40.0, 44.0)
+    for r in (y0 + 3, y0 + 5):
+        img[r, x0 + 1:x1 - 3] = (120.0, 118.0, 112.0)
+    img += jitter(rng, img.shape, 3)
     return img
 
 

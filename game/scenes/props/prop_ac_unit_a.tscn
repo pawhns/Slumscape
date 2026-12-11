@@ -30,6 +30,22 @@ size = Vector3(0.7, 0.6, 0.5)
 [node name="prop_ac_unit_a" parent="model" index="0"]
 surface_material_override/0 = SubResource("mat")
 surface_material_override/1 = SubResource("mat_grille")
+visibility_range_end = 12.0
+visibility_range_end_margin = 1.0
+
+[node name="prop_ac_unit_a_lod1" parent="model" index="1"]
+surface_material_override/0 = SubResource("mat")
+surface_material_override/1 = SubResource("mat_grille")
+visibility_range_begin = 12.0
+visibility_range_begin_margin = 1.0
+visibility_range_end = 30.0
+visibility_range_end_margin = 1.0
+
+[node name="prop_ac_unit_a_lod2" parent="model" index="2"]
+surface_material_override/0 = SubResource("mat")
+surface_material_override/1 = SubResource("mat_grille")
+visibility_range_begin = 30.0
+visibility_range_begin_margin = 1.0
 
 [node name="StaticBody3D" type="StaticBody3D" parent="."]
 

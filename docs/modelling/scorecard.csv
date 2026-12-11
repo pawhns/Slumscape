@@ -5,3 +5,6 @@ date,asset,class,round,verdict,tris,budget,tris_ok,texel_max,texel_ok,style_ok,n
 2026-12-09,prop_baggie_a,Small prop,1,revise,284,50-300,yes,,,,untextured
 2026-12-09,prop_baggie_a,Small prop,2,revise,284,50-300,yes,,,,"buds cut by the bag, sheets crossed, glare too strong (L-012, L-013)"
 2026-12-09,prop_baggie_a,Small prop,3,approved,284,50-300,yes,,,,"0 bud/bag intersections; approved for storage, not placed"
+2026-12-11,prop_newsbox_a,Small prop,1,revise,108,50-300,yes,128,yes,yes,pass 5 round 1 rebuild; developer: full remake with more detail
+2026-12-11,prop_mailbox_a,Medium prop,1,revise,106,200-800,yes,128,yes,yes,"pass 5 round 1 rebuild; developer: full remake, fix the sides, more detail"
+2026-12-11,prop_ac_unit_a,Small prop,1,revise,12,50-300,yes,198,no,yes,pass 4 box with a painted grille; developer: give it more 3D features

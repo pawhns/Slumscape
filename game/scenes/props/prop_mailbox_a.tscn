@@ -30,7 +30,7 @@ metallic_specular = 0.0
 diffuse_mode = 1
 
 [sub_resource type="BoxShape3D" id="col"]
-size = Vector3(0.47, 1.25, 0.59)
+size = Vector3(0.47, 1.25, 0.61)
 
 [node name="prop_mailbox_a" type="Node3D"]
 
@@ -61,5 +61,5 @@ visibility_range_begin_margin = 1.0
 [node name="StaticBody3D" type="StaticBody3D" parent="."]
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="StaticBody3D"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.625, 0.0185)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.625, 0.018)
 shape = SubResource("col")

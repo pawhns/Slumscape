@@ -13,6 +13,7 @@ SIZE = 128
 # prop_newsbox_a_decal.png: the masthead band above the door and the coin box face
 NEWSBOX_MASTHEAD = (0, 0, 55, 14)   # 0.43 x 0.11 m
 NEWSBOX_COIN = (60, 0, 69, 18)      # 0.07 x 0.14 m
+NEWSBOX_SIDE = (0, 22, 41, 31)      # 0.32 x 0.07 m, the name plate on each side
 # prop_newsbox_a_decal2.png: today's front page seen through the door window
 NEWSBOX_WINDOW = (0, 0, 38, 42)     # 0.30 x 0.33 m
 
@@ -21,6 +22,11 @@ MAILBOX_SIDE = (0, 0, 56, 15)       # 0.44 x 0.12 m
 MAILBOX_CHUTE = (0, 20, 43, 41)     # 0.34 x 0.16 m
 # prop_mailbox_a_decal2.png: the collection-times placard under the chute
 MAILBOX_PLACARD = (0, 0, 26, 15)    # 0.20 x 0.12 m
+
+# prop_ac_unit_a_decal.png: the condenser coil seen through the street-side grille, and the
+# rating sticker on the side
+AC_COIL = (0, 0, 79, 61)            # 0.62 x 0.48 m
+AC_STICKER = (84, 0, 94, 7)         # 0.08 x 0.055 m
 
 
 def size_m(rect):
