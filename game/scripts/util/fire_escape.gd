@@ -93,12 +93,12 @@ static func _landing(m: MassMesh, body: StaticBody3D, x0: float, x1: float, z: f
 	while x < x1 - f - 0.02:
 		var in_hatch: bool = absf(x - hatch_x) < hatch_half + 0.01
 		if in_hatch:
-			m.box(Vector3(x, y - 0.04, zo + f), Vector3(x + BAR, y - 0.005, hz0), CELL.iron, ["-y"], 0.9)
-			m.box(Vector3(x, y - 0.04, hz1), Vector3(x + BAR, y - 0.005, z - f), CELL.iron, ["-y"], 0.9)
+			m.box(Vector3(x, y - 0.04, zo + f), Vector3(x + BAR, y - 0.005, hz0), CELL.iron, [], 0.9)
+			m.box(Vector3(x, y - 0.04, hz1), Vector3(x + BAR, y - 0.005, z - f), CELL.iron, [], 0.9)
 		else:
-			m.box(Vector3(x, y - 0.04, zo + f), Vector3(x + BAR, y - 0.005, z - f), CELL.iron, ["-y"], 0.9)
+			m.box(Vector3(x, y - 0.04, zo + f), Vector3(x + BAR, y - 0.005, z - f), CELL.iron, [], 0.9)
 		x += 0.075
-	m.box(Vector3(x0, y - 0.03, zo + d * 0.5 - 0.01), Vector3(x1, y - 0.01, zo + d * 0.5 + 0.01), CELL.iron, ["-y"], 0.8)
+	m.box(Vector3(x0, y - 0.07, zo + d * 0.5 - 0.01), Vector3(x1, y - 0.04, zo + d * 0.5 + 0.01), CELL.iron, [], 0.8)   # cross bearer under the bars
 	# rails: top and mid rail on posts, square balusters between
 	var top: float = y + rail_h
 	var r: float = 0.022

@@ -195,6 +195,8 @@ const CREW = [
    now:"Window coverings and a front dressing kit placed by fit and district; scale checked against the player", next:"Your notes on the dressing, then door variants", models:true}
 ];
 const MODELS = [ // one print per model, rounds oldest first; img paths are this page's own files (docs/team/models/)
+  {id:"mesh_quality", name:"Mesh quality pass", kind:"Every house mesh: facade kit, doors, dressing, body, pipes, fire escape", tris:0, state:"Round 1, in review", rounds:[
+    {img:"models/mesh_quality/1.jpg", date:"2026-12-11", note:"New mesh audit (tools/modelling/mesh_audit.py) and a shared Blender cleanup (assets/blender/topology.py). Facade kit cracks 6,788 to 62, flickering faces 85 to 0, slivers 0. Body: window frames and sills closed, reveals and corners share the wall's vertices, canopy closed; pipe collars and straps capped, open pipe ends sealed; fire escape grating closed. Lesson L-030."}]},
   {id:"fire_escape", name:"Rear fire escape", kind:"Procedural, built with the house body", tris:0, state:"Round 1, in review", rounds:[
     {img:"models/fire_escape/1.jpg", date:"2026-12-11", note:"Round 1: one rear bay, angle-iron landings with flat-bar grating at each upper floor, rails with a mid rail and square balusters, struts into the brick, ladders alternating ends through hatches, a raised drop ladder at bin reach, a gooseneck ladder over the parapet. Built for the interiors thread's entry points (bible 18). Also this round: rear window openings exported and a roof hatch."}]},
   {id:"house_sides", name:"Building sides and back", kind:"Procedural body behind every front", tris:0, state:"Round 3, in review", rounds:[

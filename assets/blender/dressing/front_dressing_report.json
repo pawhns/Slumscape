@@ -1,22 +1,22 @@
 {
  "dress_awning_alu": {
   "max": [
-   0.6,
+   0.601,
    0.575,
    0.755
   ],
   "min": [
-   -0.6,
+   -0.601,
    -0.359,
    -0.005
   ],
   "mount": "window_head",
   "size_m": [
-   1.2,
+   1.202,
    0.934,
    0.76
   ],
-  "tris": 140
+  "tris": 154
  },
  "dress_awning_canvas": {
   "max": [
@@ -35,7 +35,7 @@
    0.7,
    0.705
   ],
-  "tris": 104
+  "tris": 106
  },
  "dress_blind_bottom": {
   "max": [
@@ -192,21 +192,21 @@
  "dress_grille": {
   "max": [
    0.508,
-   1.0,
+   1.001,
    0.066
   ],
   "min": [
    -0.508,
-   0.0,
+   -0.001,
    0.035
   ],
   "mount": "window_face",
   "size_m": [
    1.016,
-   1.0,
+   1.002,
    0.031
   ],
-  "tris": 220
+  "tris": 256
  },
  "dress_mailbox_1": {
   "max": [
@@ -225,7 +225,7 @@
    0.36,
    0.12
   ],
-  "tris": 20
+  "tris": 22
  },
  "dress_mailbox_2": {
   "max": [
@@ -244,7 +244,7 @@
    0.76,
    0.12
   ],
-  "tris": 40
+  "tris": 44
  },
  "dress_mailbox_3": {
   "max": [
@@ -263,7 +263,7 @@
    1.16,
    0.12
   ],
-  "tris": 60
+  "tris": 66
  },
  "dress_numbers_0": {
   "max": [
@@ -358,7 +358,7 @@
    0.84,
    0.314
   ],
-  "tris": 194
+  "tris": 196
  },
  "dress_sat_dish": {
   "max": [

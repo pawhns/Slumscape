@@ -43,6 +43,8 @@ import sys
 
 import bpy  # first: the bpy wheel only exposes bmesh/mathutils once bpy is loaded
 import bmesh
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
+import topology
 from mathutils import Matrix, Vector
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -569,6 +571,7 @@ def downspout(b, z0, z1, x=None, kick=False, head=False):
     if kick:
         b.box(x - 0.045, x + 0.045, -0.33, -0.04, 0.0, 0.25, 'metal', skip=('+y', '-z'))
     if head:
+        x = min(x, HX - 0.13)   # its end stops short of the party line, not flush with the cornice's end
         b.box(x - 0.12, x + 0.12, -0.2, 0.0, z1 - 0.3, z1, 'metal', skip=('+y',))
 
 
@@ -962,7 +965,9 @@ def build_cornice(v):
         b.frame(x, y, ang)
         b.wall(0.0, L, 0.0, 0.25 if kind != 'parapet' else H - 0.12, 0.0, [], 'body')
     b.reset()
-    b.box(-HX, HX, 0.0, 0.3, 0.0, H - 0.1, 'body', skip=('-y', '-z', '+z', '-x', '+x'), part=False)
+    # the brick behind, up to where the coping or cap begins (one face per height: no overlap)
+    back_top = H - 0.12 if kind == 'parapet' else (0.7 if kind == 'wood' else 0.85) + 0.21
+    b.box(-HX, HX, 0.0, 0.3, 0.0, back_top, 'body', skip=('-y', '-z', '+z', '-x', '+x'), part=False)
     if kind == 'parapet':
         b.band(poly, 0.0, 0.04, 0.2, 0.28, 'body')
         b.band(poly, 0.0, 0.08, 0.28, 0.36, 'body')
@@ -1322,7 +1327,7 @@ def main():
             me = o.data
             bm = bmesh.new()
             bm.from_mesh(me)
-            bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=0.0005)
+            topo = topology.clean(bm)   # no T-junction cracks, hidden duplicates or slivers
             bm.to_mesh(me)
             bm.free()
             lo = [min(x.co[i] for x in me.vertices) for i in range(3)]
@@ -1332,7 +1337,7 @@ def main():
                 'tris': tris(o), 'floating': len(floating(parts)), 'parts': len(parts),
                 'size_m': [round(hi[i] - lo[i], 3) for i in range(3)],
                 'min': [round(x, 3) for x in lo], 'max': [round(x, 3) for x in hi],
-                'surfaces': [MATS[i] for i in used],
+                'surfaces': [MATS[i] for i in used], 'topology': topo,
             }
             objs.append(o)
     for k, r in report.items():

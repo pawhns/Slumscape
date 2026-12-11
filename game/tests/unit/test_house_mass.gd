@@ -150,7 +150,7 @@ func test_rear_and_side_openings_are_exported_with_their_own_glass() -> void:
 				assert_almost_eq(o.y, 0.0, 0.001)
 		assert_eq(keys.size(), anchors.size(), "keys are unique")
 		assert_eq(doors, 1, "one back door")
-		assert_eq(glass.size(), (anchors.size() - 1) * 6, "one glass quad per window anchor")
+		assert_eq(glass.size(), (anchors.size() - 1) * 12, "two panes per window anchor")
 
 
 func test_roof_hatch_cuts_the_deck_and_hangs_a_lid() -> void:

@@ -29,10 +29,11 @@ static func downspout(m: MassMesh, w: Vector3, out: Vector3, al: Vector3, top_y:
 	var path: Array = [p.call(0.145, top_y - 0.46), p.call(0.145, top_y - 0.58), p.call(off, top_y - 0.74),
 		p.call(off, 0.42), p.call(off + 0.03, 0.3), p.call(off + 0.3, 0.1)]
 	m.tube(path, [r, r, r, r, r, r], CELL.flashing)
+	_seal(m, path[4], path[5], r, CELL.flashing)
 	# lapped joints every 10 ft section, and straps between them
 	var y: float = 0.42 + 3.0
 	while y < top_y - 0.9:
-		m.tube([p.call(off, y - 0.03), p.call(off, y + 0.03)], [r + 0.005, r + 0.005], CELL.flashing, false, 0.9)
+		collar(m, p.call(off, y - 0.03), p.call(off, y + 0.03), r, r + 0.005, CELL.flashing, 0.9)
 		y += 3.0
 	y = 1.3
 	while y < top_y - 0.9:
@@ -61,6 +62,7 @@ static func soil_stack(m: MassMesh, w: Vector3, out: Vector3, al: Vector3, top_y
 		if y < jog0 - 0.15 or y > jog1 + 0.1:
 			var o: float = off if y < jog0 else off2
 			m.tube([p.call(o, y - 0.035), p.call(o, y), p.call(o, y + 0.085)], [r, r * 1.3, r * 1.3], CELL.iron, false, 0.95)
+			m.ring_cap(p.call(o, y + 0.085), Vector3.UP, r, r * 1.3, CELL.iron, 0.95)
 		y += 1.52
 	# a riser clamp at every floor
 	y = 2.9
@@ -74,8 +76,12 @@ static func soil_stack(m: MassMesh, w: Vector3, out: Vector3, al: Vector3, top_y
 	_abox(m, plug - Vector3.UP * 0.035 - out * 0.035, plug + al * 0.035 + Vector3.UP * 0.035 + out * 0.035, CELL.iron, 0.8)
 	# where it passes the coping: a lead collar; above it an increaser, open to the sky
 	m.tube([p.call(off2, coping_y - 0.02), p.call(off2, coping_y + 0.12)], [r + 0.025, r + 0.012], CELL.flashing, false)
+	m.ring_cap(p.call(off2, coping_y + 0.12), Vector3.UP, r, r + 0.012, CELL.flashing)
+	# the increaser is open to the sky: an inside wall and a rim, so looking in shows a dark bore
 	m.tube([p.call(off2, vent - 0.08), p.call(off2, vent), p.call(off2, vent + 0.22)], [r, r * 1.35, r * 1.35], CELL.iron)
-	disc(m, p.call(off2, vent + 0.17), r * 1.3, CELL.tar)
+	m.tube([p.call(off2, vent + 0.1), p.call(off2, vent + 0.22)], [r * 1.2, r * 1.2], CELL.tar, false, 0.5, 8, true)
+	m.ring_cap(p.call(off2, vent + 0.22), Vector3.UP, r * 1.2, r * 1.35, CELL.iron)
+	disc(m, p.call(off2, vent + 0.1), r * 1.2, CELL.tar)
 	return {"base": p.call(off, 0.0), "out": out, "al": al, "r": r, "y0": 0.0, "y1": vent}
 
 
@@ -87,9 +93,11 @@ static func flue(m: MassMesh, w: Vector3, out: Vector3, al: Vector3, y_from: flo
 	var top: float = par + 1.0
 	m.tube([p.call(0.0, y_from), p.call(off, y_from), p.call(off, top)], [r, r, r], CELL.sheet_metal)
 	m.tube([p.call(0.0, y_from), p.call(0.04, y_from)], [r * 1.35, r * 1.35], CELL.iron, false, 0.9)   # thimble
+	m.ring_cap(p.call(0.04, y_from), out, r, r * 1.35, CELL.iron, 0.9)
+	m.ring_cap(p.call(off, top), Vector3.UP, 0.0, r, CELL.tar, 0.5)
 	var y: float = y_from + 0.9
 	while y < top - 0.1:
-		m.tube([p.call(off, y - 0.02), p.call(off, y + 0.02)], [r + 0.006, r + 0.006], CELL.sheet_metal, false, 0.85)   # crimp
+		collar(m, p.call(off, y - 0.02), p.call(off, y + 0.02), r, r + 0.006, CELL.sheet_metal, 0.85)   # crimp
 		y += 0.9
 	y = y_from + 1.0
 	while y < par:
@@ -97,6 +105,7 @@ static func flue(m: MassMesh, w: Vector3, out: Vector3, al: Vector3, y_from: flo
 		y += 2.0
 	# rain cap: a cone hat on three legs
 	m.tube([p.call(off, top + 0.1), p.call(off, top + 0.24)], [r * 2.1, 0.01], CELL.iron, true)
+	m.ring_cap(p.call(off, top + 0.1), Vector3.DOWN, 0.0, r * 2.1, CELL.iron, 0.6)
 	for k in 3:
 		var a: float = TAU * k / 3.0
 		var d: Vector3 = out * cos(a) + al * sin(a)
@@ -110,7 +119,7 @@ static func conduit(m: MassMesh, w: Vector3, out: Vector3, al: Vector3, y0: floa
 	var off: float = r + 0.008
 	var p := func(o: float, y: float) -> Vector3: return w + out * o + Vector3.UP * y
 	var corner: Vector3 = p.call(off, y1)
-	m.tube([p.call(off, y0), corner, corner + al * run_al], [r, r, r], CELL.conduit)
+	m.tube([p.call(off, y0), corner, corner + al * run_al], [r, r, r], CELL.conduit, true)
 	_abox(m, corner - Vector3.UP * 0.08 - al * 0.035 - out * 0.03, corner + Vector3.UP * 0.035 + al * 0.035 + out * 0.035, CELL.conduit, 0.9)
 	var y: float = y0 + 0.5
 	while y < y1 - 0.3:
@@ -125,20 +134,36 @@ static func conduit(m: MassMesh, w: Vector3, out: Vector3, al: Vector3, y0: floa
 ## A strap round a pipe at c: a band round the front and two ears nailed flat to the brick either side.
 ## back is how far the axis stands off the wall.
 static func strap(m: MassMesh, c: Vector3, r: float, back: float, out: Vector3, al: Vector3, cell: int, h: float = 0.035) -> void:
-	m.tube([c - Vector3.UP * h * 0.5, c + Vector3.UP * h * 0.5], [r + 0.005, r + 0.005], cell, false, 0.9)
+	collar(m, c - Vector3.UP * h * 0.5, c + Vector3.UP * h * 0.5, r, r + 0.005, cell, 0.9)
 	for s: float in [-1.0, 1.0]:
 		var side: Vector3 = c + al * s * (r + 0.004)
 		var wall_pt: Vector3 = side - out * back
 		_abox(m, wall_pt - Vector3.UP * h * 0.5, side + al * s * 0.004 + Vector3.UP * h * 0.5, cell, 0.85)
-		_abox(m, wall_pt - Vector3.UP * h * 0.5, wall_pt + al * s * 0.035 + out * 0.004 + Vector3.UP * h * 0.5, cell, 0.85)
+		var ear: Vector3 = wall_pt + al * s * 0.004   # the ear starts where the standoff ends: no shared faces
+		_abox(m, ear - Vector3.UP * h * 0.5, ear + al * s * 0.031 + out * 0.004 + Vector3.UP * h * 0.5, cell, 0.85)
 
 
 ## A flat round disc facing up (inside an open pipe end, so it reads dark rather than hollow).
 static func disc(m: MassMesh, c: Vector3, r: float, cell: int) -> void:
-	for k in 8:
-		var a0: float = TAU * k / 8.0
-		var a1: float = TAU * (k + 1) / 8.0
-		m._tri(c, c + Vector3(cos(a0), 0, sin(a0)) * r, c + Vector3(cos(a1), 0, sin(a1)) * r, Vector3.UP, cell, 0.5)
+	m.ring_cap(c, Vector3.UP, 0.0, r, cell, 0.5)
+
+
+## A band round a pipe from a to b (radius r) out to r1, closed top and bottom so it never shows
+## a hollow slot round the pipe.
+static func collar(m: MassMesh, a: Vector3, b: Vector3, r: float, r1: float, cell: int, shade: float = 1.0) -> void:
+	var ax: Vector3 = (b - a).normalized()
+	m.tube([a, b], [r1, r1], cell, false, shade)
+	m.ring_cap(b, ax, r, r1, cell, shade)
+	m.ring_cap(a, -ax, r, r1, cell, shade * 0.7)
+
+
+## Seals an open pipe end at b (coming from a): a short dark bore just inside, so the inside of the
+## pipe never shows through to the wall behind.
+static func _seal(m: MassMesh, a: Vector3, b: Vector3, r: float, cell: int) -> void:
+	var ax: Vector3 = (b - a).normalized()
+	m.tube([b - ax * 0.06, b], [r * 0.9, r * 0.9], CELL.tar, false, 0.5, 8, true)
+	m.ring_cap(b, ax, r * 0.9, r, cell)
+	m.ring_cap(b - ax * 0.06, ax, 0.0, r * 0.9, CELL.tar, 0.4)
 
 
 ## A box between two corners in any order.
