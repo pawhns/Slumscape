@@ -191,15 +191,16 @@ const CREW = [
    now:"Nothing", next:"Review the Mercer Flats starter blocks, when asked"},
   {id:"asset", name:"Asset reviewer", role:"Reviewer", busy:0, status:"Notes fixed",
    now:"All 3 notes fixed by the Lead", next:"Review the next new prop, when asked"},
-  {id:"modeller", name:"Modeller", role:"Builder, learns", busy:1, status:"Street variety",
-   now:"House picker: no repeats next door, recipes pick the type, swapped cornices", next:"Your notes on round 3, then the storefront module", models:true}
+  {id:"modeller", name:"Modeller", role:"Builder, learns", busy:1, status:"Geometry and height variety",
+   now:"7, 8.5 and 10 m fronts, mansard tops, roof clutter, all sized to hold an interior", next:"Window coverings and door variants", models:true}
 ];
 const MODELS = [ // one print per model, rounds oldest first; img paths are this page's own files (docs/team/models/)
-  {id:"bld_mercer_rowhouse_a", name:"Mercer rowhouse", kind:"Facade kit, 5 types, 18 modules", tris:2630, state:"Round 3, in review", rounds:[
+  {id:"bld_mercer_rowhouse_a", name:"Mercer rowhouse", kind:"Facade kit, 5 types, 66 modules", tris:2630, state:"Round 3, in review", rounds:[
     {img:"models/bld_mercer_rowhouse_a/1.jpg", date:"2026-12-11", note:"Round 1: 7 m Bronx-style brick rowhouse in three stackable modules (ground 1,028 tris with stoop and railings, upper 536, cornice 530), 0 floating parts. Shown as a row of four in different Mercer recipes, day and night. Lessons applied: L-008, L-010, L-018, R1 to R5."},
     {img:"models/bld_mercer_rowhouse_a/2.jpg", date:"2026-12-11", note:"Round 2, after notes asking for New York variety, 3D retro brick, more columns and depth, and basement stairs: five types (brick Italianate, brownstone, bay-front, altered 2003 front, frame house), 18 modules from 504 to 1,964 tris. Walk-down areaways with an 8-riser stair, nosings, handrail, fence and gate. Brick and stone get chunky normal maps plus a painted-bevel shade map. Lesson L-019."},
     {img:"models/bld_mercer_rowhouse_a/3.jpg", date:"2026-12-11", note:"Round 3, the fixes from its own quality pass: the areaway gate opens onto a landing, the pit is 2 m deep with ten 0.2 m risers and a 1.95 m basement door; windows light up at night on the city's curve; brownstone joints softened; the frame house portico gets a real roof; HouseAssembler merges a house to 6 draw calls with LODs and mirrors it in the geometry. Lessons L-020, L-021."},
-    {img:"models/bld_mercer_rowhouse_a/4.jpg", date:"2026-12-11", note:"Street variety: RowhousePicker on a Mercer Flats street of 2 x 16 fronts. The wall recipe picks the type, a type never repeats within two houses, neighbours never share a silhouette, paint always differs from next door, some cornices replaced and ground floors altered. 12 and 11 silhouettes per row, 0 repeats."}]},
+    {img:"models/bld_mercer_rowhouse_a/4.jpg", date:"2026-12-11", note:"Street variety: RowhousePicker on a Mercer Flats street of 2 x 16 fronts. The wall recipe picks the type, a type never repeats within two houses, neighbours never share a silhouette, paint always differs from next door, some cornices replaced and ground floors altered. 12 and 11 silhouettes per row, 0 repeats."},
+    {img:"models/bld_mercer_rowhouse_a/5.jpg", date:"2026-12-11", note:"Geometry, height and scale: every type at 7, 8.5 and 10 m fronts (10 m has four bays), a Second Empire mansard top with dormers, and roof clutter (chimneys, stair bulkhead, antenna). Floor heights 3.1 to 3.5 m, attic bands, cornice scale. The 5.5 m front was built then dropped because interiors need about 6.7 m between party walls. 12 of 14 silhouettes per row, 0 repeats. Lesson L-022."}]},
   {id:"prop_pistol_a", name:"Pistol", kind:"Item, Glock 17 style", tris:648, state:"Approved, stored", rounds:[
     {img:"models/prop_pistol_a/1.jpg", date:"2026-12-09", note:"Round 1: untextured, and a generic pistol rather than a real one. Rebuilt at a real Glock 17's size after this (lesson L-010)."},
     {img:"models/prop_pistol_a/2.jpg", date:"2026-12-09", note:"Round 2: 64 px point-sampled textures, finger grooves, rail. The trigger guard stopped short of the grip (L-011)."},
@@ -251,6 +252,7 @@ const IDEAS = [
   {by:"lead", title:"Old Harbor paving", state:"Proposed", body:"Cobbles or brick on some Old Harbor streets, so the old district reads older."}
 ];
 const REPORTS = [
+  {date:"2026-12-11", by:"modeller", text:"Houses now vary in width (7, 8.5, 10 m), floor height, attic, cornice size, mansard tops and roof clutter. Nothing narrower than 7 m, so every house fits an interior. GUT 111/117, the 6 known cloud LFS failures."},
   {date:"2026-12-11", by:"modeller", text:"Street variety: a house picker so placed rows never repeat. Wall recipes decide the type, neighbours never share a silhouette or paint, some cornices replaced and ground floors altered. A 32-front test street: 23 silhouettes, 0 repeats next door. 6 new tests pass."},
   {date:"2026-12-11", by:"modeller", text:"Quality pass on the facade kit, then round 3 with every finding fixed: walkable basement areaways, lit windows by night, softer brownstone, a portico roof, and houses merged to 6 draw calls with LODs and true mirroring. 5 new tests pass; the suite is 100 of 106, the same 6 cloud-only failures as before."},
   {date:"2026-12-11", by:"modeller", text:"Facade kit round 2: five New York row house types with stoops, bays, pilasters, quoins and porticoes, walk-down basement areaways on three of them, and brick that reads as laid courses. Every module sits inside the 500 to 3,000 tri budget. Waiting on your review."},
