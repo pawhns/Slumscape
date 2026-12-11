@@ -8,3 +8,6 @@ date,asset,class,round,verdict,tris,budget,tris_ok,texel_max,texel_ok,style_ok,n
 2026-12-11,prop_newsbox_a,Small prop,1,revise,108,50-300,yes,128,yes,yes,pass 5 round 1 rebuild; developer: full remake with more detail
 2026-12-11,prop_mailbox_a,Medium prop,1,revise,106,200-800,yes,128,yes,yes,"pass 5 round 1 rebuild; developer: full remake, fix the sides, more detail"
 2026-12-11,prop_ac_unit_a,Small prop,1,revise,12,50-300,yes,198,no,yes,pass 4 box with a painted grille; developer: give it more 3D features
+2026-12-11,prop_newsbox_a,Small prop,2,approved,202,50-300,yes,128,yes,yes,pass 5 round 2: full remake at 60-90% of budget (L-018); approved first look
+2026-12-11,prop_mailbox_a,Medium prop,2,approved,268,200-800,yes,128,yes,yes,pass 5 round 2: full remake at 60-90% of budget (L-018); approved first look
+2026-12-11,prop_ac_unit_a,Small prop,2,approved,224,50-300,yes,128,yes,yes,pass 5 round 2: full remake at 60-90% of budget (L-018); approved first look
