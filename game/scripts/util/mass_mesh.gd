@@ -76,28 +76,82 @@ func box(lo: Vector3, hi: Vector3, cell: int, skip: Array = [], shade: float = 1
 		rect(Vector3(0, 0, lo.z), -X, Y, -Z, -hi.x, -lo.x, lo.y, hi.y, cell, shade * 0.8)
 
 
-## A six-sided pipe from a to b (radius r): the PS2 way to draw a round pipe. UV runs round it and
-## along it in metres; cap closes the top end.
+## A straight round pipe from a to b (radius r): see tube().
 func pipe(a: Vector3, b: Vector3, r: float, cell: int, cap: bool = true, shade: float = 1.0) -> void:
-	var ax: Vector3 = (b - a).normalized()
-	var side: Vector3 = Vector3.FORWARD if absf(ax.dot(Vector3.FORWARD)) < 0.9 else Vector3.RIGHT
-	var e1: Vector3 = ax.cross(side).normalized()
-	var e2: Vector3 = ax.cross(e1).normalized()
-	var length: float = a.distance_to(b)
-	var ring: Array[Vector3] = []
-	for k in 6:
-		var ang: float = TAU * k / 6.0
-		ring.append(e1 * cos(ang) + e2 * sin(ang))
-	var arc: float = TAU * r / 6.0
-	for k in 6:
-		var d0: Vector3 = ring[k]
-		var d1: Vector3 = ring[(k + 1) % 6]
-		var n: Vector3 = (d0 + d1).normalized()
-		_tri4(a + d0 * r, a + d1 * r, b + d1 * r, b + d0 * r, n,
-			Vector2(k * arc, 0.0), Vector2((k + 1) * arc, length), cell, shade * (0.75 + 0.25 * maxf(n.y, n.dot(Vector3.BACK))))
+	tube([a, b], [r, r], cell, cap, shade)
+
+
+## A round tube along a polyline, eight-sided with smooth normals, so it shades round under the
+## sun instead of in six flat stripes. Each corner gets one ring on the bisector of its two runs
+## (a mitred elbow, like a sheet-metal gooseneck) and the ring frame is carried along the path so
+## it never twists. radii gives each point its own radius (hubs, collars, increasers). UV runs
+## round the tube and along it in metres. cap closes the last end.
+func tube(points: Array, radii: Array, cell: int, cap: bool = false, shade: float = 1.0, sides: int = 8) -> void:
+	var n_pts: int = points.size()
+	var dirs: Array[Vector3] = []
+	for i in n_pts - 1:
+		dirs.append((points[i + 1] - points[i]).normalized())
+	var ref: Vector3 = Vector3.FORWARD if absf(dirs[0].dot(Vector3.FORWARD)) < 0.9 else Vector3.RIGHT
+	var e1: Vector3 = dirs[0].cross(ref).normalized()
+	var rings: Array = []
+	var along: float = 0.0
+	for i in n_pts:
+		var t_in: Vector3 = dirs[maxi(i - 1, 0)]
+		var t_out: Vector3 = dirs[mini(i, n_pts - 2)]
+		if i > 0:
+			if t_in.dot(t_out) < 0.9999:
+				e1 = Quaternion(t_in, t_out) * e1   # carry the frame round the bend, never through it
+			e1 = (e1 - t_out * e1.dot(t_out)).normalized()
+			along += points[i - 1].distance_to(points[i])
+		var e2: Vector3 = t_out.cross(e1).normalized()
+		var ring: Array = []
+		for k in sides + 1:
+			var ang: float = TAU * k / sides
+			var d: Vector3 = e1 * cos(ang) + e2 * sin(ang)
+			ring.append([points[i] + _mitre(d, t_in, t_out) * float(radii[i]), d, ang * float(radii[i])])
+		rings.append([ring, along])
+	for i in n_pts - 1:
+		var r0: Array = rings[i][0]
+		var r1: Array = rings[i + 1][0]
+		for k in sides:
+			var q: Array = [r0[k], r0[k + 1], r1[k + 1], r1[k]]
+			var vs: Array = [rings[i][1], rings[i][1], rings[i + 1][1], rings[i + 1][1]]
+			var tris: Array = [[0, 1, 2], [0, 2, 3]]
+			for t: Array in tris:
+				var ps: Array = []
+				for j: int in t:
+					ps.append([q[j][0], q[j][1], Vector2(q[j][2], vs[j])])
+				_tri_smooth(ps, cell, shade)
 	if cap:
-		for k in 6:
-			_tri(b, b + ring[(k + 1) % 6] * r, b + ring[k] * r, ax, cell, shade)
+		var last: Array = rings[n_pts - 1][0]
+		var c: Vector3 = points[n_pts - 1]
+		var ax: Vector3 = dirs[n_pts - 2]
+		for k in sides:
+			_tri(c, last[k][0], last[k + 1][0], ax, cell, shade)
+
+
+## Where a ring direction d lands on the mitre plane of a corner from t_in to t_out, as an offset
+## from the corner per unit radius.
+static func _mitre(d: Vector3, t_in: Vector3, t_out: Vector3) -> Vector3:
+	var pn: Vector3 = (t_in + t_out).normalized()   # the mitre plane's normal
+	var denom: float = t_out.dot(pn)
+	if absf(denom) < 0.2:
+		return d
+	return d - t_out * (d.dot(pn) / denom)
+
+
+## A triangle of [position, normal, uv] corners, wound to face the corners' mean normal.
+func _tri_smooth(ps: Array, cell: int, shade: float) -> void:
+	var n: Vector3 = (ps[0][1] + ps[1][1] + ps[2][1]).normalized()
+	if (ps[1][0] - ps[0][0]).cross(ps[2][0] - ps[0][0]).dot(n) > 0.0:
+		ps = [ps[0], ps[2], ps[1]]
+	for c: Array in ps:
+		verts.append(c[0])
+		normals.append(c[1])
+		uvs.append(c[2])
+		uv2s.append(Vector2(cell, 0.0))
+		var s: float = shade * (0.8 + 0.2 * maxf(c[1].y, 0.0))
+		colors.append(Color(s, s, s))
 
 
 ## A quad from four corners (in order round it) with a UV rectangle, wound to face n.

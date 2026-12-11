@@ -8,6 +8,7 @@ const SPEC: Dictionary = {"kit": "bld_mercer_rowhouse", "type": "a", "floors": 3
 func _build(mirrored: bool) -> Node3D:
 	var spec: Dictionary = SPEC.duplicate()
 	spec["mirrored"] = mirrored
+	spec["mass_seed"] = 7   # same body both ways, so the pipe colliders match
 	var h: Node3D = HouseAssembler.build(spec)
 	add_child_autofree(h)
 	return h

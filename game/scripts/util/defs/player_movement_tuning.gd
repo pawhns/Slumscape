@@ -34,6 +34,24 @@ extends Resource
 @export var mantle_time: float = 0.6
 @export var mantle_reach_m: float = 0.7
 
+@export_group("Pipe climb")
+## Shimmying up a downspout, soil stack or flue (developer, 2026-12-11): hold forward and look up
+## to climb, look down to come down; how steeply you look sets the speed. Back reverses it.
+@export var pipe_speed: float = 1.1 ## vertical m/s at full tilt
+@export var pipe_dead_deg: float = 8.0 ## looking within this of level: hold still
+@export var pipe_full_deg: float = 35.0 ## looking this far up or down: full speed
+@export var pipe_grab_deg: float = 12.0 ## from the ground, look at least this far up to grab
+@export var pipe_reach_m: float = 2.3 ## feet may be this far under a pipe's foot and still grab it
+@export var pipe_top_gap_m: float = 1.0 ## feet stop this far under the pipe's top
+@export var pipe_hold_m: float = 0.03 ## gap between the body and the pipe while hanging on
+@export var pipe_drain: float = 6.0 ## stamina per second while moving; at 0 the grip slips
+@export var pipe_hang_drain: float = 2.0 ## stamina per second while hanging still
+@export var pipe_noise: float = 3.0 ## a rattle or creak every pipe_stride_m climbed
+@export var pipe_stride_m: float = 0.7
+@export var pipe_regrab_s: float = 0.5 ## after letting go, before the same hands grab again
+@export var pipe_push_off: float = 2.0 ## jump: m/s away from the wall
+@export var pipe_mantle_max_m: float = 1.7 ## top-out onto a parapet from the pipe
+
 @export_group("Stamina")
 @export var stamina_max: float = 100.0
 @export var sprint_drain: float = 12.0 ## per second

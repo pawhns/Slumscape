@@ -38,9 +38,9 @@ static func build(house: Node3D, body: StaticBody3D, spec: Dictionary, w: float,
 		var kind: String = spec.get("side_left" if side < 0 else "side_right", "exposed")
 		win_id = _side(m, t, rng, side, kind, hx, depth, top_y, par, cornice_top, floor_y, brick, win_id)
 	var rear: Dictionary = _rear(m, t, rng, hx, depth, par, floor_y, top_y, brick, win_id)
-	MassDetail.rear(m, t, rng, hx, depth, par, top_y, rear, brick)
+	var runs: Array = MassDetail.rear(m, t, rng, hx, depth, par, top_y, rear, brick)
 	for side: int in [-1, 1]:
-		MassDetail.side(m, t, rng, side, spec.get("side_left" if side < 0 else "side_right", "exposed"), hx, depth, par, top_y, brick)
+		runs += MassDetail.side(m, t, rng, side, spec.get("side_left" if side < 0 else "side_right", "exposed"), hx, depth, par, top_y, brick)
 	# roof deck, a hair under the deck the roof clutter modules stand on
 	m.rect(Vector3(0, top_y - 0.01, 0), Vector3.RIGHT, Vector3.FORWARD, Vector3.UP, -hx, hx, 0.3, depth, CELL.roof_paper)
 	# coping along the sides and the back, overhanging both faces
@@ -55,7 +55,9 @@ static func build(house: Node3D, body: StaticBody3D, spec: Dictionary, w: float,
 	mi.mesh = m.commit(_material())
 	house.add_child(mi)
 	_collide(body, hx, depth, top_y, par, t.wall_m)
+	PipeKit.add_climbs(house, body, runs, t.pipe_volume_m)
 	house.set_meta("depth_m", depth)
+	house.set_meta("pipe_runs", runs)
 
 
 ## One side wall: outer face on the party line from the front face back, parapet inner face, the
@@ -100,8 +102,7 @@ static func _side(m: MassMesh, t: HouseMassTuning, rng: RandomNumberGenerator, s
 	return wid
 
 
-## The neighbour that was pulled down: its rooms' plaster left on the wall, a tar line where its roof
-## met ours, the floor lines and the diagonal of its stair.
+## The neighbour that was pulled down: its rooms' plaster left on the wall in patches.
 static func _ghost(m: MassMesh, rng: RandomNumberGenerator, x: float, n: Vector3, u: Vector3, depth: float, top_y: float) -> void:
 	var gh: float = rng.randf_range(minf(5.5, top_y - 1.0), maxf(top_y - 1.0, 5.6))
 	var z0: float = 0.15
@@ -116,19 +117,8 @@ static func _ghost(m: MassMesh, rng: RandomNumberGenerator, x: float, n: Vector3
 			var top: float = minf(fy + rng.randf_range(1.6, 2.9), gh)
 			m.rect(o, u, Vector3.UP, n, pz, pz + pw, fy + 0.1, top, CELL.parging, 0.95, 0.0, 0.006)
 		fy += 3.1
-	m.rect(o, u, Vector3.UP, n, z0, z1, gh, gh + 0.18, CELL.tar, 1.0, 0.0, 0.008)                  # roof flashing line
-	m.rect(o, u, Vector3.UP, n, z1, z1 + 0.14, 0.0, gh + 0.18, CELL.tar, 1.0, 0.0, 0.008)          # its back wall
-	fy = 3.2
-	while fy < gh - 1.0:
-		m.rect(o, u, Vector3.UP, n, z0, z1, fy, fy + 0.05, CELL.tar, 0.8, 0.0, 0.008)              # floor lines
-		fy += 3.1
-	# the stair's stringer, climbing toward the back: a slanted band built from short steps
-	var sz: float = z1 - 3.6
-	var sy: float = 0.2
-	while sy < minf(gh - 0.5, 3.1) and sz < z1 - 0.3:
-		m.rect(o, u, Vector3.UP, n, sz, sz + 0.3, sy, sy + 0.1, CELL.tar, 0.75, 0.0, 0.008)
-		sz += 0.25
-		sy += 0.19
+	# No tar lines for its floors, roof or stair: drawn on the brick they read as the house's own
+	# floors and stair poking through the wall (developer, 2026-12-11), so only the plaster stays.
 
 
 ## Rear wall: brick with a window per rear_window_every_m on each floor and a back door at grade.
