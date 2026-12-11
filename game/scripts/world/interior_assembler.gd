@@ -50,6 +50,9 @@ static func build_house(house_id: StringName, house: Node3D, record: BuildingRec
 	root.name = "interior"
 	house.add_child(root)
 	var levels: Array[Dictionary] = floor_levels(house, tuning)
+	if RowhouseInterior.has_basement(house, levels, tuning):
+		var cellar: Node3D = RowhouseInterior.build_cellar(house_id, house, levels, tuning)
+		root.add_child(cellar)
 	for i: int in levels.size():
 		var unit: Node3D = RowhouseInterior.build_floor(house_id, house, levels, i, tuning)
 		root.add_child(unit)

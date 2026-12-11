@@ -76,7 +76,8 @@ func test_row_house_stairs_climb_every_storey_with_headroom() -> void:
 		var levels: Array[Dictionary] = InteriorAssembler.floor_levels(h, t)
 		var g: Dictionary = RowhouseInterior.geometry(h, levels, t)
 		var solids: Dictionary = _solids(h)
-		assert_eq(solids.ramps.size(), (levels.size() - 1) * 2, "two flights a storey: %s" % spec)
+		var down: int = 1 if RowhouseInterior.has_basement(h, levels, t) else 0
+		assert_eq(solids.ramps.size(), (levels.size() - 1) * 2 + down, "two flights a storey, one to the cellar: %s" % spec)
 		for i: int in levels.size() - 1:
 			var storey: float = levels[i + 1].y - levels[i].y
 			assert_lte(storey / (2.0 * g.m), t.riser_max_m + 0.0001, "riser height")
@@ -102,7 +103,7 @@ func test_row_house_has_a_stair_hall_and_a_flat_on_every_floor() -> void:
 	var h: Node3D = HouseAssembler.build({"type": "a", "floors": 4, "district": "MERCER FLATS", "dress_seed": 3})
 	add_child_autofree(h)
 	var root: Node3D = InteriorAssembler.build_house(&"h", h, BuildingRecord.new(), t)
-	var units: Array[Node] = root.get_children()
+	var units: Array[Node] = root.get_children().filter(func(u: Node) -> bool: return not String(u.name).ends_with("_cellar"))
 	assert_eq(units.size(), 4)
 	for i: int in units.size():
 		var plan: Dictionary = units[i].get_meta("plan")
@@ -157,3 +158,31 @@ func test_interior_stays_inside_the_house_body() -> void:
 				fail_test("%s: interior box %s pokes out of the body %s" % [spec, b, inside])
 				return
 	pass_test("every interior box inside the body")
+
+
+func test_stoop_house_has_a_cellar_under_the_stair() -> void:
+	var t: HouseInteriorTuning = _t()
+	var h: Node3D = HouseAssembler.build({"type": "a", "floors": 3, "district": "MERCER FLATS", "dress_seed": 3})
+	add_child_autofree(h)
+	var levels: Array[Dictionary] = InteriorAssembler.floor_levels(h, t)
+	assert_true(RowhouseInterior.has_basement(h, levels, t), "type a sits on a high stoop over a basement")
+	var root: Node3D = InteriorAssembler.build_house(&"h", h, BuildingRecord.new(), t)
+	var cellar: Node = root.get_node_or_null("h_cellar")
+	assert_not_null(cellar, "a cellar unit")
+	if cellar == null:
+		return
+	var floor_y: float = levels[0].y - t.basement_storey_m
+	var solids: Dictionary = _solids(root)
+	var low: Array = solids.ramps.filter(func(r: Dictionary) -> bool: return (r.from as Vector3).y < levels[0].y - 0.5)
+	assert_eq(low.size(), 1, "one flight down")
+	for r: Dictionary in low:
+		assert_almost_eq((r.from as Vector3).y, floor_y, 0.05, "the flight starts on the cellar floor")
+		for k: int in range(1, 10):
+			var p: Vector3 = (r.from as Vector3).lerp(r.to, k / 10.0)
+			if not _headroom_ok(solids, p, 2.0):
+				fail_test("head hits something at %s on the cellar stair" % p)
+				return
+	var door: Node3D = root.find_child("cellar_door", true, false) as Node3D
+	assert_not_null(door, "a door to the cellar stair under the main flight")
+	if door != null:
+		assert_almost_eq(door.global_position.y, levels[0].y, 0.05, "on the parlor floor")

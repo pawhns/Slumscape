@@ -28,6 +28,9 @@ extends Resource
 @export var stair_color: Color = Color(0.42, 0.36, 0.3)
 @export var hall_color: Color = Color(0.62, 0.58, 0.5)
 
+@export var basement_storey_m: float = 2.6 ## cellar floor to the parlor floor: 2.4 m clear under the slab
+@export var basement_min_parlor_m: float = 0.85 ## only a parlor this high over the street has a cellar under it
+
 @export_group("Apartment")
 ## One floor-through apartment per storey, rooms in a line from the street back (the railroad
 ## flat): living room at the windows, kitchen and bathroom in the middle, bedroom at the back.

@@ -49,8 +49,15 @@ static func build_floor(house_id: StringName, house: Node3D, levels: Array[Dicti
 	var d_back: float = depth + out
 	var u0: float = -out
 	var u1: float = width + out
-	if i == 0:
+	var cellar: bool = i == 0 and has_basement(house, levels, t)
+	if i == 0 and not cellar:
 		f.box(shell, u0, y - sl, d_front, u1, y, d_back, InteriorAssembler.FLOOR_COLOR)
+	elif i == 0:   # open over the cellar stair, which runs down the inner lane
+		var b0: float = t.lane_m + t.divider_m
+		f.box(shell, u0, y - sl, d_front, u1, y, fz, InteriorAssembler.FLOOR_COLOR)
+		f.box(shell, u0, y - sl, ce, u1, y, d_back, InteriorAssembler.FLOOR_COLOR)
+		f.box(shell, u0, y - sl, fz, b0, y, ce, InteriorAssembler.FLOOR_COLOR)
+		f.box(shell, cw, y - sl, fz, u1, y, ce, InteriorAssembler.FLOOR_COLOR)
 	else:
 		f.box(shell, u0, y - sl, d_front, u1, y, fz, InteriorAssembler.FLOOR_COLOR)
 		f.box(shell, u0, y - sl, ce, u1, y, d_back, InteriorAssembler.FLOOR_COLOR)
@@ -75,9 +82,12 @@ static func build_floor(house_id: StringName, house: Node3D, levels: Array[Dicti
 	WalkupKit.wall(shell, unit, f, Vector2(0, ce + pw * 0.5), Vector2(cw, ce + pw * 0.5), y, top, [], t.hall_color, t)
 	if not top_floor:
 		var storey: float = levels[i + 1].y - y
-		WalkupKit.flights(shell, f, y, storey, g.m, fz, t, i == 0)
+		WalkupKit.flights(shell, f, y, storey, g.m, fz, t, i == 0, i == 0 and not cellar)
 	else:   # nothing climbs from the top floor: a rail across the open outer lane
 		f.box(shell, 0, y, fz, t.lane_m, y + t.rail_h_m, fz + TOP_RAIL_M, t.stair_color)
+	if cellar:   # the cellar door, across the inner lane under the flight up
+		var b0: float = t.lane_m + t.divider_m
+		WalkupKit.leaf(unit, f, Vector2(b0, fz), Vector2.RIGHT, t.lane_m, y, t, false).get_parent().name = "cellar_door"
 	var entry_d: float = (ls + fz) * 0.5
 	var hall_doors: Array = [{"at": entry_d, "w": t.entry_door_w_m, "leaf": true}]
 	var rooms: Array = []
@@ -143,3 +153,65 @@ static func geometry(house: Node3D, levels: Array[Dictionary], t: HouseInteriorT
 	var length: float = WalkupKit.core_length(m, t)
 	var fz: float = clampf(depth - length - t.back_room_min_m, t.floor_landing_m + 2.0, t.front_room_m.y)
 	return {"frame": frame, "side": side, "width": w - side * 2.0, "depth": depth, "m": m, "fz": fz, "ce": fz + length}
+
+
+## Stoop houses (parlor floor raised well above grade, front basement windows) have a cellar.
+static func has_basement(house: Node3D, levels: Array[Dictionary], t: HouseInteriorTuning) -> bool:
+	if levels.is_empty() or levels[0].y < t.basement_min_parlor_m:
+		return false
+	return house.get_meta("anchors", []).any(func(a: Dictionary) -> bool: return a.kind == "basement")
+
+
+## The cellar under a stoop house: one open room under the whole house, the front wall open at the
+## basement windows, reached by a straight flight down the stair hall's inner lane from the parlor
+## floor (behind a door under the main stair). Unit "<house_id>_cellar".
+static func build_cellar(house_id: StringName, house: Node3D, levels: Array[Dictionary], t: HouseInteriorTuning) -> Node3D:
+	var g: Dictionary = geometry(house, levels, t)
+	var f: WalkupKit.Frame = g.frame
+	var y0: float = levels[0].y
+	var yb: float = y0 - t.basement_storey_m
+	var top: float = y0 - t.slab_m
+	var unit_id := StringName("%s_cellar" % house_id)
+	var unit := Node3D.new()
+	unit.name = String(unit_id)
+	var shell := ShellMesh.new()
+	var body: bool = house.has_meta("depth_m")
+	var out: float = LINING_M if body else g.side
+	var width: float = g.width
+	var depth: float = g.depth
+	var col := Color(0.55, 0.52, 0.48)   # whitewashed brick gone grey
+	f.box(shell, -out, yb - t.slab_m, -t.wall_m, width + out, yb, depth + out, Color(0.4, 0.39, 0.37))
+	f.box(shell, -out, yb, -t.wall_m, 0, top, depth + out, col)
+	f.box(shell, width, yb, -t.wall_m, width + out, top, depth + out, col)
+	f.box(shell, 0, yb, depth, width, top, depth + out, col)
+	var holes: Array = []
+	for a: Dictionary in house.get_meta("anchors", []):
+		if a.kind == "basement":
+			var b: float = (a.o as Vector3).y
+			holes.append({"x": (a.o as Vector3).x, "w": float(a.w), "bottom": b, "top": b + float(a.h), "door": false})
+	var x0: float = -float(house.get_meta("width", 7.0)) * 0.5 + g.side
+	InteriorAssembler.front_wall(shell, holes, x0, x0 + width, yb, top, -t.facade_back_m - t.wall_m * 0.5, t.wall_m, col)
+	var end_d: float = WalkupKit.flight_down(shell, f, y0, t.basement_storey_m, g.fz, t)
+	# the stairwell's sides down here: the divider carried down, and the lane's outer wall
+	var b0: float = t.lane_m + t.divider_m
+	f.box(shell, t.lane_m, yb, g.fz, b0, top, end_d, t.hall_color)
+	f.box(shell, WalkupKit.core_width(t), yb, g.fz, WalkupKit.core_width(t) + t.partition_m, top, end_d, t.hall_color)
+	# what a cellar holds: the boiler, the oil tank, a workbench, storage bins
+	var c_iron := Color(0.25, 0.24, 0.23)
+	f.box(shell, width - 1.6, yb, depth - 1.4, width - 0.4, yb + 1.6, depth - 0.3, c_iron)        # boiler
+	f.box(shell, width - 2.9, yb, depth - 1.1, width - 1.9, yb + 1.2, depth - 0.3, Color(0.35, 0.4, 0.33))  # oil tank
+	f.box(shell, width - 0.7, yb, 1.2, width - 0.1, yb + 0.9, 3.0, Color(0.45, 0.35, 0.25))      # workbench
+	f.box(shell, 0.1, yb, end_d + 1.2, 1.0, yb + 1.0, end_d + 2.4, Color(0.5, 0.42, 0.3))       # storage bins
+	unit.add_child(shell.commit("shell"))
+	var rooms := Node3D.new()
+	rooms.name = "rooms"
+	unit.add_child(rooms)
+	var bulb := OmniLight3D.new()   # one bare bulb at the stair foot
+	bulb.name = "lamp"
+	bulb.position = f.p(b0 + 0.5, top - 0.3, end_d + 0.8)
+	bulb.light_color = Color(1.0, 0.85, 0.6)
+	bulb.light_energy = 0.9
+	bulb.omni_range = 5.0
+	unit.add_child(bulb)
+	unit.set_meta("plan", {"rooms": [{"key": "cellar", "rect": Rect2(0, 0, width, depth)}], "walls": [], "fz": g.fz, "ce": g.ce})
+	return unit

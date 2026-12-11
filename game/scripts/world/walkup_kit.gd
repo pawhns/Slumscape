@@ -49,7 +49,7 @@ static func core_width(t: HouseInteriorTuning) -> float:
 
 ## One storey's two flights and half landing, from floor y up `storey` metres. solid: steps go
 ## down to y (a ground floor, nothing below); otherwise each step is a thick block (a sawtooth soffit).
-static func flights(shell: ShellMesh, f: Frame, y: float, storey: float, m: int, fz: float, t: HouseInteriorTuning, solid: bool) -> void:
+static func flights(shell: ShellMesh, f: Frame, y: float, storey: float, m: int, fz: float, t: HouseInteriorTuning, solid: bool, solid_b: bool = solid) -> void:
 	var r: float = storey / (2.0 * m)
 	var tr: float = t.tread_m
 	var a0: float = 0.0
@@ -64,7 +64,7 @@ static func flights(shell: ShellMesh, f: Frame, y: float, storey: float, m: int,
 	f.box(shell, a0, hl - 0.2, fz + (m - 1) * tr, b1, hl, fz + core_length(m, t), c)
 	for j: int in range(1, m):   # flight B, up the inner lane toward the front
 		var top: float = hl + j * r
-		f.box(shell, b0, y if solid else top - r - 0.15, fz + (m - 1 - j) * tr, b1, top, fz + (m - j) * tr, c, false)
+		f.box(shell, b0, y if solid_b else top - r - 0.15, fz + (m - 1 - j) * tr, b1, top, fz + (m - j) * tr, c, false)
 	var mid_a: float = (a0 + a1) * 0.5
 	var mid_b: float = (b0 + b1) * 0.5
 	shell.ramp(f.p(mid_a, y, fz - tr), f.p(mid_a, hl, fz + (m - 1) * tr), t.lane_m)
@@ -192,3 +192,20 @@ static func shift_plan(plan: Dictionary, du: float) -> Dictionary:
 	for wl: Dictionary in plan.walls:
 		walls.append({"a": (wl.a as Vector2) + off, "b": (wl.b as Vector2) + off, "doors": wl.doors})
 	return {"rooms": rooms, "walls": walls, "entry": plan.entry}
+
+
+## A straight flight down the inner lane from floor y at d = fz toward the back, `drop` metres,
+## for the cellar stair under the main one. Returns the d where it reaches the bottom.
+static func flight_down(shell: ShellMesh, f: Frame, y: float, drop: float, fz: float, t: HouseInteriorTuning) -> float:
+	var n: int = ceili(drop / t.riser_max_m - 0.0001)
+	var r: float = drop / n
+	var tr: float = t.tread_m
+	var b0: float = t.lane_m + t.divider_m
+	var b1: float = b0 + t.lane_m
+	for i: int in range(1, n):
+		var top: float = y - i * r
+		f.box(shell, b0, top - r - 0.15, fz + (i - 1) * tr, b1, top, fz + i * tr, t.stair_color, false)
+	var mid: float = (b0 + b1) * 0.5
+	var end_d: float = fz + (n - 1) * tr
+	shell.ramp(f.p(mid, y - drop, end_d + tr), f.p(mid, y, fz), t.lane_m)
+	return end_d

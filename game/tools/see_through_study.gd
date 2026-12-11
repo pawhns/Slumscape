@@ -128,4 +128,19 @@ func _run() -> void:
 	cam.position = f.p(g.width - 0.6, fl[1] + 1.65, g.depth - 0.4)
 	cam.look_at(f.p(1.0, fl[1] + 1.2, g.fz))
 	await _shot(rig, "flat_back", ["day"])
+	var tn: HouseInteriorTuning = load(InteriorAssembler.TUNING_PATH)
+	if RowhouseInterior.has_basement(h, InteriorAssembler.floor_levels(h, tn), tn):
+		var yb: float = fl[0] - tn.basement_storey_m
+		var b0: float = tn.lane_m + tn.divider_m
+		# the cellar door under the main flight, from the hall
+		cam.position = f.p(b0 + 0.5, fl[0] + 1.65, g.fz - 1.6)
+		cam.look_at(f.p(b0 + 0.5, fl[0] + 0.8, g.fz + 1.0))
+		await _shot(rig, "cellar_door", ["day"])
+		# down in the cellar, looking at the basement windows and the stair
+		cam.position = f.p(g.width - 0.8, yb + 1.65, g.depth - 2.2)
+		cam.look_at(f.p(1.5, yb + 1.0, 0.5))
+		await _shot(rig, "cellar", ["day"])
+		cam.position = f.p(g.width * 0.6, yb + 1.65, 0.8)
+		cam.look_at(f.p(g.width * 0.4, yb + 0.7, g.depth - 1.0))
+		await _shot(rig, "cellar_back", ["day"])
 	quit()
