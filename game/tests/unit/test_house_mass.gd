@@ -21,9 +21,10 @@ func test_sides_run_flush_from_the_front_face_on_the_party_lines() -> void:
 		for w: float in [7.0, 8.5, 10.0]:
 			var h: Node3D = _house({"type": v, "floors": 3, "width": w, "dress_seed": 2})
 			var mass: AABB = _aabb(h.get_node("mass"))
-			var over: float = t.coping_over_m
-			assert_almost_eq(mass.position.x, -w * 0.5 - over, 0.01, "%s %.1f: left side on the party line" % [v, w])
-			assert_almost_eq(mass.end.x, w * 0.5 + over, 0.01, "%s %.1f: right side on the party line" % [v, w])
+			var walls: Vector2 = _brick_x(h)   # the side walls themselves; pipes may stand off them
+			assert_almost_eq(walls.x, -w * 0.5, 0.06, "%s %.1f: left side on the party line" % [v, w])
+			assert_almost_eq(walls.y, w * 0.5, 0.06, "%s %.1f: right side on the party line" % [v, w])
+			assert_gt(_on_plane(h, w * 0.5), 20, "%s %.1f: a wall face lies exactly on the party line" % [v, w])
 			assert_almost_eq(mass.end.z, 0.0, 0.01, "%s: the sides start at the front face" % v)
 			var depth: float = float(h.get_meta("depth_m"))
 			assert_between(depth, t.depth_m.x, t.depth_m.y)
@@ -32,6 +33,34 @@ func test_sides_run_flush_from_the_front_face_on_the_party_lines() -> void:
 			var front: AABB = _aabb(h.get_node("facade"))
 			assert_lte(front.end.x, w * 0.5 + 0.06, "%s %.1f: front's right edge within the side" % [v, w])
 			assert_gte(front.position.x, -w * 0.5 - 0.06, "%s %.1f: front's left edge within the side" % [v, w])
+
+
+const BRICKS: Array[int] = [0, 1, 10, 11]
+
+
+## The outermost brick vertices left and right: walls, corbels, returns; not pipes or coping.
+func _brick_x(h: Node3D) -> Vector2:
+	var a: Array = (h.get_node("mass") as MeshInstance3D).mesh.surface_get_arrays(0)
+	var lo: float = 0.0
+	var hi: float = 0.0
+	var vs: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
+	var u2: PackedVector2Array = a[Mesh.ARRAY_TEX_UV2]
+	for i in vs.size():
+		if BRICKS.has(roundi(u2[i].x)):
+			lo = minf(lo, vs[i].x)
+			hi = maxf(hi, vs[i].x)
+	return Vector2(lo, hi)
+
+
+func _on_plane(h: Node3D, x: float) -> int:
+	var a: Array = (h.get_node("mass") as MeshInstance3D).mesh.surface_get_arrays(0)
+	var n: int = 0
+	var vs: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
+	var u2: PackedVector2Array = a[Mesh.ARRAY_TEX_UV2]
+	for i in vs.size():
+		if BRICKS.has(roundi(u2[i].x)) and absf(absf(vs[i].x) - x) < 0.002:
+			n += 1
+	return n
 
 
 func _side_glass(h: Node3D, x: float) -> int:

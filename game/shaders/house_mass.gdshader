@@ -33,9 +33,35 @@ void fragment() {
 	// brick cells: each brick gets its own tone from its place on the wall, so a wall does not repeat
 	// every metre (the cell's own tones tile with it); parging and tar get a slow blotch
 	if (cell < 1.5 || abs(cell - 10.0) < 0.5 || abs(cell - 11.0) < 0.5) {
-		float course = floor(UV.y * 16.0);
-		float bid = floor(UV.x * 4.0 + mod(course, 2.0) * 0.5);
-		ALBEDO *= 0.9 + 0.2 * hash(vec2(bid, course));
+		// the same common bond author_mass.py paints, worked out per texel, so the joints can be cut in:
+		// 4 px courses (the bottom texel row is mortar), stretchers 16 px, a header course every eighth
+		vec2 tp = vec2(fract(UV.x), 1.0 - fract(UV.y)) * 64.0;   // texel in the cell, y down
+		float py = floor(tp.y);
+		float course = floor(py / 4.0);
+		float bw = mod(course, 8.0) < 0.5 ? 8.0 : 16.0;
+		float bx = mod(floor(tp.x) + (mod(course, 2.0) > 0.5 ? bw * 0.5 : 0.0), bw);
+		float row = mod(py, 4.0);
+		vec2 nm = vec2(0.0);   // tangent-space tilt: x along u, y up the wall
+		if (row > 2.5 || bx > bw - 1.5) {
+			ALBEDO *= 0.78;    // the joint, set back in shadow
+		} else {
+			if (row < 0.5) { nm.y += 0.55; }        // top arris catches the sky
+			if (row > 1.5) { nm.y -= 0.55; }        // bottom arris turns down
+			if (bx < 0.5) { nm.x -= 0.45; }
+			if (bx > bw - 2.5) { nm.x += 0.45; }
+		}
+		NORMAL_MAP = normalize(vec3(nm, 1.0)) * 0.5 + 0.5;
+		float wcourse = floor(UV.y * 16.0);
+		float bid = floor(UV.x * 4.0 + mod(wcourse, 2.0) * 0.5);
+		ALBEDO *= 0.9 + 0.2 * hash(vec2(bid, wcourse));
+		// rain runs down from the coping in streaks that fade over 2 to 4 m, and splash dirt at grade
+		if (wid > 0.5) {
+			float col = floor(UV.x * 8.0);
+			float len = 1.5 + 3.0 * hash(vec2(col, 3.7));
+			float s = clamp(1.0 - (wid - UV.y) / len, 0.0, 1.0) * step(0.55, hash(vec2(col, 9.1)));
+			ALBEDO *= 1.0 - 0.28 * s;
+		}
+		ALBEDO *= mix(0.8, 1.0, clamp(UV.y / 0.5, 0.0, 1.0));
 	} else if (cell < 3.5) {
 		ALBEDO *= 0.9 + 0.15 * hash(floor(UV * 0.7));
 	}
