@@ -1,4 +1,9 @@
 {
+ "furn_sofa_a_cloth.png": {
+  "md5": "211b79f321db2617bf0e4c7c912bcd25",
+  "preset": "clothing",
+  "style": []
+ },
  "prop_ac_unit_a.png": {
   "md5": "b719db0e89d38b9433cdda1ffd6b690f",
   "preset": "default",

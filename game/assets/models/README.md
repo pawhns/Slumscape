@@ -77,6 +77,31 @@ props_pass5.py`, or `python props_pass5.py` with the `bpy` 5.1 wheel).
   exactly 128 px/m and drawn texel by texel with `tools/texture_bake/pixel_font.py`, so their text
   is never resampled.
 
+## furniture/ (interiors)
+
+Built by re-runnable scripts in `assets/blender/furniture/` (`python <script>.py -- --export` with the
+`bpy` 5.1 wheel writes the glb, the `.blend` and `<name>_report.json` with tris, loose parts and
+intersections per LOD). Exported like the props: no images in the glb (`export_image_format='NONE'`),
+each LOD at the origin, front +Z, lowest point y = 0, centred on x/z. Scenes at
+`game/scenes/furniture/<name>.tscn`: the glb instance with `StandardMaterial3D` overrides (nearest with
+mipmaps, Lambert, roughness 1, specular off, `vertex_color_use_as_albedo` on: the piping is vertex
+colour, lessons L-032), a `StaticBody3D` with one `BoxShape3D` and a root script
+`FurniturePiece` (`game/scripts/props/furniture_piece.gd`). `set_tint(c)` gives every surface named
+`fabric` a cached copy of its material with `albedo_color` times `c` (shared across pieces per colour);
+`wood` is left alone. Cloth textures go through the props pipeline: source in
+`assets/textures/props_src/`, baked copy in `assets/textures/props/` (listed in `baked.json`), native
+px/m in `props_src/texel.json`.
+
+LODs switch on `visibility_range` at 10 m and 20 m with no margin: a margin is a hysteresis band, and a
+camera that arrives inside it (a cut, a spawn, a study shot) sees no LOD at all (lessons L-034).
+
+| Piece | Dimensions (W x D x H, m) | Tris (LOD0 / 1 / 2) | Texture | Collision | Placement |
+| --- | --- | --- | --- | --- | --- |
+| `furn_sofa_a` | 2.00 x 0.82 x 0.80 | 760 / 296 / 84 | `furn_sofa_a_cloth.png`, 128 x 256 px tweed at 128 px/m (worn patches on the middle seat and arm tops), near white so the tint carries the colour; wood legs flat colour | `BoxShape3D` 2.0 x 0.8 x 0.816, centre (0, 0.4, 0.008), equal to the mesh AABB | Walk-up and Carver Arms living rooms (the 2.0 x 0.8 x 0.8 sofa slot in `living_room.tres`), tinted per household. Late-1990s apartment Lawson sofa: rolled arms with set-on panels, three seat and three back cushions, tapered legs. LOD1 drops the piping and arm panels; LOD2 is seat block, back slab, frame and arms |
+
+Proof: `godot -s res://tools/sofa_study.gd -- --scene=res://scenes/furniture/furn_sofa_a.tscn --out=<dir>`
+(shots in `docs/screens/furniture/furn_sofa_a_final/`, day and night, with a forced-LOD sheet).
+
 ## items/ — stored for later
 
 `prop_pistol_a.glb` (Glock 17 style, 648 tris) and `prop_baggie_a.glb` (bag of Green, 284 tris),

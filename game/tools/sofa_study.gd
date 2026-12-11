@@ -1,16 +1,21 @@
 extends SceneTree
-## Review shots for a furniture glb loaded straight from disk (no import): furn_sofa_a rounds 1 and 2.
+## Review shots for furn_sofa_a: a glb loaded straight from disk (rounds 1 and 2, --glb), or the
+## finished scene with its LODs, material and FurniturePiece tint (--scene, the proof after approval).
 ## Floor, the wall it stands against, the orange 1.8 m stand-in (lessons L-023), print post on.
 ## Shoots front, three-quarter, player eye (1.6 m, 2.5 m off), side, back (wall hidden), top,
 ## 10 m and 20 m at the game's 75 degree FOV, and a household tint lineup, by day and night.
 ## Round 2 adds a close-up at 1 m (75 degree FOV) where the weave has to show.
 ##   godot -s res://tools/sofa_study.gd -- --glb=/abs/furn_sofa_a.glb --out=/abs/dir/
+##   godot -s res://tools/sofa_study.gd -- --scene=res://scenes/furniture/furn_sofa_a.tscn --out=/abs/dir/
+## With --scene the 10 m and 20 m shots show whichever LOD the scene's visibility ranges pick, and a
+## "lods" sheet puts LOD0, LOD1 and LOD2 side by side at 3.5 m, each forced on.
 ## Tint: the 'fabric' surface gets a material copy whose albedo_color is the household colour
 ## (multiplies the neutral fabric); the 'wood' surface is left alone. The fabric copy is set the way the
 ## game's materials are: nearest filtering with mipmaps (Rendering rules) and vertex colour on (the piping).
 
 const TINTS: Array[Color] = [Color(1, 1, 1), Color(0.3, 0.4, 0.45), Color(0.55, 0.3, 0.22), Color(0.62, 0.55, 0.38)]
 var _glb: String = ""
+var _scene: String = ""
 var _logged: bool = false
 var _out: String = "res://../docs/screens/furniture/"
 
@@ -19,6 +24,8 @@ func _initialize() -> void:
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--glb="):
 			_glb = a.substr(6)
+		elif a.begins_with("--scene="):
+			_scene = a.substr(8)
 		elif a.begins_with("--out="):
 			_out = a.substr(6)
 	if not _out.ends_with("/"):
@@ -47,6 +54,8 @@ func _box(parent: Node3D, size: Vector3, pos: Vector3, c: Color) -> MeshInstance
 
 
 func _load_sofa() -> Node3D:
+	if _scene != "":
+		return (load(_scene) as PackedScene).instantiate() as Node3D
 	var doc := GLTFDocument.new()
 	var state := GLTFState.new()
 	var err: int = doc.append_from_file(_glb, state)
@@ -65,6 +74,16 @@ func _meshes(n: Node, acc: Array) -> Array:
 
 
 func _tint(sofa: Node3D, c: Color) -> void:
+	if sofa is FurniturePiece:
+		(sofa as FurniturePiece).set_tint(c)
+		if not _logged:
+			_logged = true
+			for mi: MeshInstance3D in _meshes(sofa, []):
+				var m: BaseMaterial3D = mi.get_surface_override_material(0) as BaseMaterial3D
+				print(mi.name, ": ", mi.mesh.surface_get_name(0), " texture ", m.albedo_texture != null, ", filter ",
+					m.texture_filter, ", vertex colour ", m.vertex_color_use_as_albedo, ", range ",
+					mi.visibility_range_begin, "-", mi.visibility_range_end)
+		return
 	for mi in _meshes(sofa, []):
 		for s in mi.mesh.get_surface_count():
 			var m: Material = mi.mesh.surface_get_material(s)
@@ -143,6 +162,27 @@ func _run() -> void:
 	wall.visible = true
 	await _shot(rig, cam, "dist_10m", Vector3(1.5, 1.6, 10.0), c, 75.0, both)
 	await _shot(rig, cam, "dist_20m", Vector3(3.0, 1.6, 20.0), c, 75.0, ["day"])
+
+	if _scene != "":
+		# LOD sheet: LOD0, LOD1, LOD2 left to right, each forced on (visibility ranges cleared)
+		sofa.visible = false
+		var lods: Array[Node3D] = []
+		for i in 3:
+			var l: Node3D = _load_sofa()
+			l.position.x = -2.3 + i * 2.3
+			world.add_child(l)
+			_tint(l, TINTS[1])
+			var k: int = 0
+			for mi: MeshInstance3D in _meshes(l, []):
+				mi.visible = k == i
+				mi.visibility_range_begin = 0.0
+				mi.visibility_range_end = 0.0
+				k += 1
+			lods.append(l)
+		await _shot(rig, cam, "lods", Vector3(0, 1.6, 3.5), Vector3(0, 0.4, 0), 75.0, ["day"])
+		for l in lods:
+			l.queue_free()
+		sofa.visible = true
 
 	# household tints, left to right: neutral (untinted), template blue-grey, rust, mustard
 	sofa.position.x = -3.3

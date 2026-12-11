@@ -7,7 +7,9 @@ cushions, three loose back cushions, four short tapered wood legs. Catalogue siz
 interior slot it replaces (living_room.tres: 2.0 x 0.8 x 0.8 m), which sits inside that range.
 
 Run with Blender 5.1 or the bpy 5.1 wheel (paths are relative to this file):
-    python assets/blender/furniture/furn_sofa_a.py [-- --glb <path>] [--no-save]
+    python assets/blender/furniture/furn_sofa_a.py [-- --glb <path>] [--export] [--no-save]
+--export writes the game's glb (game/assets/models/furniture/furn_sofa_a.glb, no images: the scene's
+material carries the cloth) with LOD0 and the hand-built furn_sofa_a_lod1 / _lod2 beside it.
 Prints tris and QC counts as JSON, writes furn_sofa_a_report.json next to itself.
 
 Conventions (game/assets/models/README.md, lessons R2): front faces Blender -Y (Godot +Z),
@@ -258,7 +260,7 @@ def leg(cx, cy):
     return bm
 
 
-def arm_profile(side, shrink=0.0, z_floor=LEG_H):
+def arm_profile(side, shrink=0.0, z_floor=LEG_H, steps=9):
     """Rolled arm outline in XZ for the arm on `side` (+1 right, -1 left), CCW seen from the front."""
     cxr = W / 2 - ROLL_R - 0.005           # roll centre: roll's outer edge at W/2 - 0.005
     cz = ARM_TOP - ROLL_R
@@ -271,7 +273,6 @@ def arm_profile(side, shrink=0.0, z_floor=LEG_H):
     a0 = math.radians(-35)
     tuck_z = cz + r * math.sin(a0)
     pts.append((outer, tuck_z - 0.01))
-    steps = 9
     a1 = math.radians(180)
     for i in range(steps + 1):
         a = a0 + (a1 - a0) * i / steps
@@ -300,12 +301,7 @@ def build():
     bevel(bm, [e for e in bm.edges if all(v.co.y < -D / 2 + 1e-4 and v.co.z > DECK_Z - 1e-4 for v in e.verts)], 0.016)
     parts.append(obj_from(bm, 'base', 0, welt=lambda f: f.normal.y < -0.4 and f.normal.z > 0.4))
     # back frame: full width, front face leaning back, top rounded
-    bm = box_bm(-W / 2, BACK_Y0, LEG_H, W / 2, D / 2, H)
-    for v in bm.verts:
-        if v.co.y < BACK_Y0 + 1e-4 and v.co.z > H - 1e-4:
-            v.co.y += BACK_LEAN
-    bevel(bm, [e for e in bm.edges if all(v.co.z > H - 1e-4 for v in e.verts) and abs(e.verts[0].co.x - e.verts[1].co.x) > 1], 0.045, 3)
-    parts.append(obj_from(bm, 'back', 0))
+    parts.append(obj_from(back_frame(3), 'back', 0))
     # arms: rolled profile run from the front to the back frame (its top carries the elbow wear),
     # with a set-on front panel whose thin edge band is the piping round the arm front
     for s in (-1, 1):
@@ -334,6 +330,102 @@ def build():
             for v in bm.verts:
                 v.co.x -= (v.co.z - DECK_Z) * 0.012
         parts.append(obj_from(bm, 'back_cushion', 0))
+    return parts
+
+
+# ---- LODs (lessons: hand-built, like the pass 5 newsbox, mailbox and AC unit; the sofa's swept
+# cushions would tear under Collapse). Same footprint, slots, UVs and pivot as LOD0, so the collider
+# and the household tint fit every level. No piping: a 1 cm welt is under one pixel past 10 m.
+def seat_profile_lod(y0, y1, z0, z1, crown, front_drop):
+    def at(t, end):
+        mid = 1.0 - (2 * t - 1) ** 2
+        drop = 0.018 * end
+        pull = 0.014 * end
+        return [
+            (0.0, y1, z0, ''),
+            (0.004, y0 + 0.022, z0, ''),
+            (pull, y0 + pull * 0.5, z1 - front_drop - drop * 0.7, ''),
+            (pull * 0.7, y0 + 0.30, z1 + 0.016 + crown * mid - drop, ''),
+            (pull * 0.4, y1 - 0.004, z1 - 0.004 - drop * 0.5, ''),
+        ]
+    return at
+
+
+def back_profile_lod(yf, yb, zb, zt, belly, slump):
+    def at(t, end):
+        mid = 1.0 - (2 * t - 1) ** 2
+        b = belly * (0.45 + 0.55 * mid) * (1.0 - 0.75 * end)
+        drop = 0.02 * end + slump * mid
+        pull = 0.016 * end
+        return [
+            (0.0, yb, zb, ''),
+            (0.004, yf + 0.012, zb, ''),
+            (pull, yf - b, zb + 0.27, ''),
+            (pull, yf + 0.016 - b * 0.3, zt - drop * 0.8, ''),
+            (pull * 0.3, yb, zt - 0.012 - drop * 0.6, ''),
+        ]
+    return at
+
+
+def back_frame(segs):
+    bm = box_bm(-W / 2, BACK_Y0, LEG_H, W / 2, D / 2, H)
+    for v in bm.verts:
+        if v.co.y < BACK_Y0 + 1e-4 and v.co.z > H - 1e-4:
+            v.co.y += BACK_LEAN
+    if segs:
+        bevel(bm, [e for e in bm.edges if all(v.co.z > H - 1e-4 for v in e.verts) and abs(e.verts[0].co.x - e.verts[1].co.x) > 1], 0.045, segs)
+        # the two clamped bevels meet in one line along the top: weld it, or a zero-area quad
+        # stays there (mesh_audit 'sliver', lessons L-033)
+        bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-5)
+    return bm
+
+
+def build_lod1():
+    """10 to 20 m: legs kept, arms one prism with a 4-step roll, cushions two spans with five-point
+    profiles (still crowned, sat-in and bellied), back frame with one bevel."""
+    parts = [obj_from(box_bm(-ARM_IN, -D / 2, LEG_H, ARM_IN, BACK_Y0, DECK_Z), 'base', 0)]
+    lx = W / 2 - 0.06
+    for sx in (-1, 1):
+        for y in (-D / 2 + 0.06, D / 2 - 0.06):
+            parts.append(obj_from(leg(sx * lx, y), 'leg', 1))
+    parts.append(obj_from(back_frame(1), 'back', 0))
+    for s in (-1, 1):
+        parts.append(obj_from(prism(arm_profile(s, steps=4), -D / 2, BACK_Y0, BACK_LEAN / (H - LEG_H)), 'arm', 0, wear='arm'))
+    cw = (2 * ARM_IN - 4 * GAP) / 3
+    st = [0.0, 0.5, 1.0]
+    worn = [(0.010, 0.012), (-0.020, 0.0), (0.014, 0.0)]
+    for i in range(3):
+        x0 = -ARM_IN + GAP + i * (cw + GAP)
+        prof = seat_profile_lod(SEAT_FRONT, SEAT_BACK, DECK_Z, DECK_Z + SEAT_T, *worn[i])
+        parts.append(obj_from(cushion(x0, x0 + cw, st, prof), 'seat', 0, wear='seat' if i == 1 else None))
+    top = H - 0.06
+    k = BACK_LEAN / (H - LEG_H)
+    for i in range(3):
+        x0 = -ARM_IN + GAP + i * (cw + GAP)
+        prof = back_profile_lod(SEAT_BACK + 0.002, BACK_Y0, DECK_Z, top, belly=0.03, slump=0.012 if i == 0 else 0.0)
+        bm = cushion(x0, x0 + cw, st, prof)
+        for v in bm.verts:
+            v.co.y += (v.co.z - DECK_Z) * k
+        if i == 0:
+            for v in bm.verts:
+                v.co.x -= (v.co.z - DECK_Z) * 0.012
+        parts.append(obj_from(bm, 'back_cushion', 0))
+    return parts
+
+
+def build_lod2():
+    """20 m and beyond: the silhouette only. One seat block, one back cushion slab, the leaning back
+    frame, two arms with a 2-step roll standing on the floor (they hide where the legs were)."""
+    parts = [obj_from(box_bm(-ARM_IN, SEAT_FRONT, LEG_H, ARM_IN, BACK_Y0, DECK_Z + SEAT_T), 'seat', 0, wear='seat')]
+    parts.append(obj_from(back_frame(0), 'back', 0))
+    for s in (-1, 1):
+        parts.append(obj_from(prism(arm_profile(s, steps=2, z_floor=0.0), -D / 2, BACK_Y0, BACK_LEAN / (H - LEG_H)), 'arm', 0, wear='arm'))
+    k = BACK_LEAN / (H - LEG_H)
+    z0 = DECK_Z + SEAT_T
+    bm = box_bm(-ARM_IN, SEAT_BACK - 0.03, z0, ARM_IN, BACK_Y0, H - 0.07)
+    for v in bm.verts:
+        v.co.y += (v.co.z - LEG_H) * k  # the slab's back lies flat on the leaning frame
+    parts.append(obj_from(bm, 'back_cushion', 0))
     return parts
 
 
@@ -396,16 +488,36 @@ def tri_count(o):
     return sum(len(p.vertices) - 2 for p in o.data.polygons)
 
 
-def join(parts):
+def join(parts, name=NAME):
     bpy.ops.object.select_all(action='DESELECT')
     for o in parts:
         o.select_set(True)
     bpy.context.view_layer.objects.active = parts[0]
     bpy.ops.object.join()
     o = bpy.context.view_layer.objects.active
-    o.name = NAME
-    o.data.name = NAME + '_mesh'
+    o.name = name
+    o.data.name = name + '_mesh'
     return o
+
+
+def finish_lod(parts, name):
+    """QC, join, triangulate and set the render colour for one LOD; returns (object, report)."""
+    names = [o.name for o in parts]
+    loose = floating(parts)
+    hits = intersections(parts)
+    o = join(parts, name)
+    bm = bmesh.new()
+    bm.from_mesh(o.data)
+    bmesh.ops.triangulate(bm, faces=bm.faces)
+    bm.to_mesh(o.data)
+    bm.free()
+    o.data.color_attributes.active_color = o.data.color_attributes[0]
+    o.data.color_attributes.render_color_index = 0
+    vs = [v.co for v in o.data.vertices]
+    return o, {'tris': tri_count(o), 'parts': len(names), 'loose_parts': [names[i] for i in loose],
+               'intersections': hits,
+               'aabb_min': [round(min(v[i] for v in vs), 4) for i in range(3)],
+               'aabb_max': [round(max(v[i] for v in vs), 4) for i in range(3)]}
 
 
 def main(argv):
@@ -446,12 +558,20 @@ def main(argv):
         'tris_by_slot': {m.name: sum(len(p.vertices) - 2 for p in sofa.data.polygons if p.material_index == i)
                          for i, m in enumerate(sofa.data.materials)},
     }
+    # LODs: hand-built, switched in the scene at 10 m and 20 m (visibility_range)
+    report['lods'] = {}
+    for lvl, builder in ((1, build_lod1), (2, build_lod2)):
+        _o, r = finish_lod(builder(), f'{NAME}_lod{lvl}')
+        report['lods'][f'lod{lvl}'] = r
     glb = argv[argv.index('--glb') + 1] if '--glb' in argv else None
+    if '--export' in argv:  # the game's glb: no images (the scene's material carries the texture)
+        glb = glb or os.path.join(HERE, '..', '..', '..', 'game', 'assets', 'models', 'furniture', NAME + '.glb')
+        os.makedirs(os.path.dirname(os.path.abspath(glb)), exist_ok=True)
     if glb:
-        bpy.ops.export_scene.gltf(filepath=glb, export_format='GLB', use_selection=False,
-                                  export_yup=True, export_apply=True,
-                                  export_vertex_color='ACTIVE', export_image_format='AUTO')
-        report['review_glb'] = glb
+        bpy.ops.export_scene.gltf(filepath=os.path.abspath(glb), export_format='GLB', use_selection=False,
+                                  export_yup=True, export_apply=True, export_vertex_color='ACTIVE',
+                                  export_image_format='NONE' if '--export' in argv else 'AUTO')
+        report['glb'] = os.path.relpath(os.path.abspath(glb), os.path.join(HERE, '..', '..', '..'))
     if '--no-save' not in argv:
         bpy.ops.wm.save_as_mainfile(filepath=os.path.join(HERE, NAME + '.blend'))
     with open(os.path.join(HERE, NAME + '_report.json'), 'w') as f:
