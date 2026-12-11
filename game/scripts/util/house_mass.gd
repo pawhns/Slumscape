@@ -22,7 +22,8 @@ static var _mat: ShaderMaterial
 
 ## Adds the body to house: mesh "mass" and its collision on body. w is the front's width, top_y the
 ## roof deck (where the cornice starts), cornice_top the cornice's top, floor_y each floor's level.
-## spec: depth_m, side_left / side_right ("party" or "exposed", default exposed), mass_seed.
+## spec: depth_m, side_left / side_right ("party" or "exposed", default exposed), mass_seed, roof_hatch
+## (RoofHatch).
 static func build(house: Node3D, body: StaticBody3D, spec: Dictionary, w: float, top_y: float,
 		cornice_top: float, floor_y: Array) -> void:
 	var t: HouseMassTuning = load(TUNING_PATH)
@@ -34,15 +35,15 @@ static func build(house: Node3D, body: StaticBody3D, spec: Dictionary, w: float,
 	var hx: float = w * 0.5
 	var par: float = top_y + t.parapet_m
 	var win_id: float = 0.0
+	var anchors: Array = []
 	for side: int in [-1, 1]:
 		var kind: String = spec.get("side_left" if side < 0 else "side_right", "exposed")
-		win_id = _side(m, t, rng, side, kind, hx, depth, top_y, par, cornice_top, floor_y, brick, win_id)
-	var rear: Dictionary = _rear(m, t, rng, hx, depth, par, floor_y, top_y, brick, win_id)
+		win_id = _side(m, t, rng, side, kind, hx, depth, top_y, par, cornice_top, floor_y, brick, win_id, anchors)
+	var rear: Dictionary = _rear(m, t, rng, hx, depth, par, floor_y, top_y, brick, win_id, anchors)
 	var runs: Array = MassDetail.rear(m, t, rng, hx, depth, par, top_y, rear, brick)
 	for side: int in [-1, 1]:
 		runs += MassDetail.side(m, t, rng, side, spec.get("side_left" if side < 0 else "side_right", "exposed"), hx, depth, par, top_y, brick)
-	# roof deck, a hair under the deck the roof clutter modules stand on
-	m.rect(Vector3(0, top_y - 0.01, 0), Vector3.RIGHT, Vector3.FORWARD, Vector3.UP, -hx, hx, 0.3, depth, CELL.roof_paper)
+	RoofHatch.build(m, house, body, spec, hx, depth, top_y, t.wall_m)   # the deck, with a hatch if asked
 	# coping along the sides and the back, overhanging both faces
 	var c: float = t.coping_over_m
 	for side: int in [-1, 1]:
@@ -52,18 +53,20 @@ static func build(house: Node3D, body: StaticBody3D, spec: Dictionary, w: float,
 	m.box(Vector3(-hx, par, -depth - c), Vector3(hx, par + t.coping_h_m, -depth + t.wall_m + c), CELL.coping)
 	var mi := MeshInstance3D.new()
 	mi.name = "mass"
-	mi.mesh = m.commit(_material())
+	mi.mesh = m.commit(_material(), [CELL.glass])
 	house.add_child(mi)
 	_collide(body, hx, depth, top_y, par, t.wall_m)
 	PipeKit.add_climbs(house, body, runs, t.pipe_volume_m)
 	house.set_meta("depth_m", depth)
 	house.set_meta("pipe_runs", runs)
+	house.set_meta("mass_anchors", anchors)
 
 
 ## One side wall: outer face on the party line from the front face back, parapet inner face, the
 ## return that rises under the cornice's end, then its detail. Returns the next window id.
 static func _side(m: MassMesh, t: HouseMassTuning, rng: RandomNumberGenerator, side: int, kind: String, hx: float,
-		depth: float, top_y: float, par: float, cornice_top: float, floor_y: Array, brick: int, wid: float) -> float:
+		depth: float, top_y: float, par: float, cornice_top: float, floor_y: Array, brick: int, wid: float,
+		anchors: Array) -> float:
 	var x: float = side * hx
 	var n := Vector3(side, 0, 0)
 	# u runs back from the front face (so bricks keep their courses), v up
@@ -78,7 +81,7 @@ static func _side(m: MassMesh, t: HouseMassTuning, rng: RandomNumberGenerator, s
 			var z: float = rng.randf_range(2.5, depth - 2.5)
 			var r := Rect2(z - t.lot_window_m.x * 0.5, fy + t.rear_sill_m, t.lot_window_m.x, t.lot_window_m.y)
 			holes.append(r)
-			lots.append(r)
+			lots.append([r, f])
 	m.wall(Vector3(x, 0, 0), u, Vector3.UP, n, 0.0, depth, 0.0, par, brick, holes, 1.0, par)
 	# the return: brick up to the cornice's top for the first 0.45 m, behind its end console, so the
 	# side's silhouette steps up to meet the front instead of stopping under it
@@ -87,9 +90,10 @@ static func _side(m: MassMesh, t: HouseMassTuning, rng: RandomNumberGenerator, s
 		m.box(Vector3(minf(x, xi), par + t.coping_h_m, -0.45), Vector3(maxf(x, xi), cornice_top, 0.0), brick, ["+z", "-y"])
 	# the parapet's inner face, seen from the roof
 	m.rect(Vector3(x - side * t.wall_m, 0, 0), -u, Vector3.UP, -n, -depth + t.wall_m, -0.3, top_y, par, brick, 0.85, par)
-	for r: Rect2 in lots:
+	for lf: Array in lots:
 		wid += 1.0
-		_window(m, t, Vector3(x, 0, 0), u, n, r, wid)
+		_window(m, t, Vector3(x, 0, 0), u, n, lf[0], wid)
+		anchors.append(_anchor(Vector3(x, 0, 0), u, n, lf[0], t.reveal_m, int(lf[1]), "side%+d:%d" % [side, anchors.size()], "window", wid))
 	# parging on every side: patches of cement where the brick was repointed or a flue was closed
 	for k in rng.randi_range(t.parging_patches.x, t.parging_patches.y):
 		var pw: float = rng.randf_range(0.8, 3.2)
@@ -123,12 +127,13 @@ static func _ghost(m: MassMesh, rng: RandomNumberGenerator, x: float, n: Vector3
 
 ## Rear wall: brick with a window per rear_window_every_m on each floor and a back door at grade.
 static func _rear(m: MassMesh, t: HouseMassTuning, rng: RandomNumberGenerator, hx: float, depth: float, par: float,
-		floor_y: Array, top_y: float, brick: int, wid: float) -> Dictionary:
+		floor_y: Array, top_y: float, brick: int, wid: float, anchors: Array) -> Dictionary:
 	var o := Vector3(0, 0, -depth)
 	var u := Vector3.LEFT     # seen from the yard, u runs right
 	var n := Vector3.FORWARD
 	var holes: Array = []
 	var wins: Array = []
+	var floors: Array = []
 	var count: int = maxi(int(floor(hx * 2.0 / t.rear_window_every_m)), 1)
 	var door := Rect2()
 	var door_k: int = rng.randi_range(0, count - 1)
@@ -142,17 +147,20 @@ static func _rear(m: MassMesh, t: HouseMassTuning, rng: RandomNumberGenerator, h
 				var d := Rect2(cu - t.back_door_m.x * 0.5, 0.0, t.back_door_m.x, t.back_door_m.y)
 				holes.append(d)
 				door = d
+				anchors.append(_anchor(o, u, n, d, 0.08, 0, "rear:door", "door", 0.0))
 				_door(m, t, o, u, n, d)
 				continue
 			var r := Rect2(cu - t.rear_window_m.x * 0.5, fy + t.rear_sill_m, t.rear_window_m.x, t.rear_window_m.y)
 			holes.append(r)
 			wins.append(r)
+			floors.append(f)
 	m.wall(o, u, Vector3.UP, n, -hx, hx, 0.0, par, brick, holes, 1.0, par)
 	# rear parapet's inner face
 	m.rect(Vector3(0, 0, -depth + t.wall_m), Vector3.RIGHT, Vector3.UP, Vector3.BACK, -hx + t.wall_m, hx - t.wall_m, top_y, par, brick, 0.85, par)
-	for r: Rect2 in wins:
+	for i in wins.size():
 		wid += 1.0
-		_window(m, t, o, u, n, r, wid)
+		_window(m, t, o, u, n, wins[i], wid)
+		anchors.append(_anchor(o, u, n, wins[i], t.reveal_m, int(floors[i]), "rear:%d" % i, "window", wid))
 	return {"wins": wins, "door": door, "count": count}
 
 
@@ -186,6 +194,15 @@ static func _door(m: MassMesh, t: HouseMassTuning, o: Vector3, u: Vector3, n: Ve
 	m.rect(o, u, Vector3.UP, n, r.position.x - 0.1, r.end.x + 0.1, r.end.y, r.end.y + 0.12, CELL.flashing, 0.9, 0.0, 0.03)
 
 
+## An opening in the body, in the shape of the front's anchors (HouseAssembler._house_anchor): o the
+## bottom centre on the wall face, w, h, out, right, depth (reveal), floor, key; kind window or
+## door, level "rear" or "side"; wid the glass's window id (house_mass.gdshader, lit at night).
+static func _anchor(o: Vector3, u: Vector3, n: Vector3, r: Rect2, depth: float, f: int, key: String, kind: String, wid: float) -> Dictionary:
+	return {"o": o + u * (r.position.x + r.size.x * 0.5) + Vector3.UP * r.position.y, "w": r.size.x, "h": r.size.y,
+		"out": n, "right": Vector3.UP.cross(n).normalized(), "depth": depth, "floor": f, "key": key, "kind": kind,
+		"level": "rear" if key.begins_with("rear") else "side", "wid": wid}
+
+
 ## The four faces inside an opening, darker than the wall.
 static func _reveals(m: MassMesh, o: Vector3, u: Vector3, n: Vector3, a: float, b: float, y0: float, y1: float, d: float) -> void:
 	var v := Vector3.UP
@@ -200,7 +217,6 @@ static func _collide(body: StaticBody3D, hx: float, depth: float, top_y: float, 
 		[Vector3(wall, par, depth), Vector3(-hx + wall * 0.5, par * 0.5, -depth * 0.5)],
 		[Vector3(wall, par, depth), Vector3(hx - wall * 0.5, par * 0.5, -depth * 0.5)],
 		[Vector3(hx * 2.0, par, wall), Vector3(0, par * 0.5, -depth + wall * 0.5)],
-		[Vector3(hx * 2.0, 0.2, depth - 0.3), Vector3(0, top_y - 0.1, -0.3 - (depth - 0.3) * 0.5)],
 	]
 	for bx: Array in boxes:
 		var cs := CollisionShape3D.new()

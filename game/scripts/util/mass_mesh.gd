@@ -183,19 +183,44 @@ func is_empty() -> bool:
 	return verts.is_empty()
 
 
-func commit(mat: Material) -> ArrayMesh:
+## One surface "mass", plus "mass_glass" holding the triangles of the cells in split (the rear and
+## lot-line glass), so the glass can go see-through on its own like the front's.
+func commit(mat: Material, split: Array = []) -> ArrayMesh:
+	var m := ArrayMesh.new()
+	var keep := PackedInt32Array()
+	var moved := PackedInt32Array()
+	for i in range(0, verts.size(), 3):
+		(moved if split.has(roundi(uv2s[i].x)) else keep).append(i)
+	_surface(m, keep, mat, "mass")
+	if not moved.is_empty():
+		_surface(m, moved, mat, "mass_glass")
+	return m
+
+
+func _surface(m: ArrayMesh, tris: PackedInt32Array, mat: Material, name: String) -> void:
+	var sv := PackedVector3Array()
+	var sn := PackedVector3Array()
+	var su := PackedVector2Array()
+	var su2 := PackedVector2Array()
+	var sc := PackedColorArray()
+	for i: int in tris:
+		for j in 3:
+			sv.append(verts[i + j])
+			sn.append(normals[i + j])
+			su.append(uvs[i + j])
+			su2.append(uv2s[i + j])
+			sc.append(colors[i + j])
 	var arrays: Array = []
 	arrays.resize(Mesh.ARRAY_MAX)
-	arrays[Mesh.ARRAY_VERTEX] = verts
-	arrays[Mesh.ARRAY_NORMAL] = normals
-	arrays[Mesh.ARRAY_TEX_UV] = uvs
-	arrays[Mesh.ARRAY_TEX_UV2] = uv2s
-	arrays[Mesh.ARRAY_COLOR] = colors
+	arrays[Mesh.ARRAY_VERTEX] = sv
+	arrays[Mesh.ARRAY_NORMAL] = sn
+	arrays[Mesh.ARRAY_TEX_UV] = su
+	arrays[Mesh.ARRAY_TEX_UV2] = su2
+	arrays[Mesh.ARRAY_COLOR] = sc
 	var st := SurfaceTool.new()
 	st.create_from_arrays(arrays)
 	st.generate_tangents()   # house_mass.gdshader draws the brick joints as a normal map along UV
-	var m := ArrayMesh.new()
 	m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, st.commit_to_arrays())
-	m.surface_set_material(0, mat)
-	m.surface_set_name(0, "mass")
-	return m
+	var k: int = m.get_surface_count() - 1
+	m.surface_set_material(k, mat)
+	m.surface_set_name(k, name)
