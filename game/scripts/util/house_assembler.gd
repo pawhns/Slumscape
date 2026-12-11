@@ -87,6 +87,7 @@ static func build(spec: Dictionary) -> Node3D:
 		plan = FrontDresser.plan(anchors, {"width": w * stretch, "top_y": top_y, "floor_y": floor_y},
 			spec["district"], int(spec.get("dress_seed", hash(spec))))
 	var covers: Dictionary = plan.get("covers", {})
+	var cornice_top: float = top_y
 	y = 0.0
 	for f in parts.size():
 		var at := Transform3D(Basis.from_scale(Vector3(sx, parts[f][3], 1)), Vector3(0, y, 0))
@@ -95,6 +96,8 @@ static func build(spec: Dictionary) -> Node3D:
 			y += parts[f][2]
 			continue
 		var module: Node3D = (load("%s%s_%s_%s%s.tscn" % [KIT_DIR, kit, parts[f][0], parts[f][1], sfx]) as PackedScene).instantiate()
+		if parts[f][1] == "cornice":
+			cornice_top = y + _top(module) * parts[f][3]
 		_gather(module, module, at, sx < 0.0, float(f), parts[f][1] == "cornice", slots, order, covers)
 		_collide(module, at, body)
 		module.free()
@@ -146,6 +149,12 @@ static func build(spec: Dictionary) -> Node3D:
 	house.set_meta("top_y", top_y)   # where the cornice starts: the building mass behind is this tall
 	house.set_meta("ground_h", ground_h)
 	HouseDoor.hang(house, spec)   # the front door is a real Door, not part of the merged mesh
+	if spec.get("mass", true):    # the body behind: sides, roof, back (HouseMass)
+		var levels: Array = []
+		for f in parts.size():
+			if parts[f][1] in ["ground", "ground_areaway", "upper"]:
+				levels.append(floor_y[f])
+		HouseMass.build(house, body, spec, w * stretch, top_y, cornice_top, levels)
 	return house
 
 
@@ -191,6 +200,17 @@ static func _compact(s: Dictionary, index: PackedInt32Array) -> Dictionary:
 			out.colors.append(s.colors[v])
 		out.index.append(remap[v])
 	return out
+
+
+## Highest point of a module's meshes in its own space (the cornice's top, for HouseMass's return).
+static func _top(n: Node) -> float:
+	var top: float = 0.0
+	if n is MeshInstance3D:
+		var mi: MeshInstance3D = n
+		top = (mi.transform * mi.get_aabb()).end.y
+	for c in n.get_children():
+		top = maxf(top, _top(c))
+	return top
 
 
 ## The kit's exported openings (rowhouse_kit.py), by module name.

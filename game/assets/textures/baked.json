@@ -194,6 +194,11 @@
   "preset": "sidewalk",
   "style": []
  },
+ "house_mass.png": {
+  "md5": "ca55c6cae3d8e60c6d204314fbacf28e",
+  "preset": "default",
+  "style": []
+ },
  "metal_cornice.png": {
   "md5": "5e202994a0a803065e39cade7a5e5276",
   "preset": "default",
