@@ -39,7 +39,8 @@ static var _scene_cache: Dictionary = {}
 ## Dressing: district (String) dresses the front with FrontDresser (coverings on every window, kit
 ## pieces where they fit, by that district's odds); dress_seed (int) picks which. The ground floor's
 ## height comes from its module (rowhouse_anchors.json: 3.5 to 4.0 m by stoop) unless ground_h is given.
-## The built house carries meta "anchors" (its openings in house space) and "dressing" (the plan).
+## The built house carries meta "anchors" (its openings in house space), "dressing" (the plan),
+## "top_y", "ground_h" and "width".
 static func build(spec: Dictionary) -> Node3D:
 	var kit: String = spec.get("kit", "bld_mercer_rowhouse")
 	var v: String = spec["type"]
@@ -145,6 +146,7 @@ static func build(spec: Dictionary) -> Node3D:
 	house.set_meta("dressing", plan)
 	house.set_meta("top_y", top_y)   # where the cornice starts: the building mass behind is this tall
 	house.set_meta("ground_h", ground_h)
+	house.set_meta("width", w * stretch)   # party wall to party wall: InteriorAssembler.build_house fills it
 	return house
 
 

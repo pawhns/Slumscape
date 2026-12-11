@@ -6,14 +6,15 @@ extends RefCounted
 ## split out swaps to facade_glass.gdshader (clear glass, other coverings still drawn) and every
 ## window whose household has blinds gets a real Blind (scripts/interaction/blind.gd) in the room
 ## behind it. When the interior streams out, the glass goes back to the drawn room and the blinds
-## go, after their state is kept in the house's meta for the next time.
+## go, after their state is kept for the next time: in the building record when one is given
+## (BuildingRecord.blind_state, so it saves with the game), else in the house's meta.
 
 const GLASS_SHADER: String = "res://shaders/facade_glass.gdshader"
 const BLIND_KIND: int = 1 ## FrontDressingCatalog cover kinds: 1 is the venetian blind
 const BEHIND_M: float = 0.05 ## the blind hangs this far into the room past the reveal
 
 
-static func set_see_through(house: Node3D, on: bool) -> void:
+static func set_see_through(house: Node3D, on: bool, record: BuildingRecord = null) -> void:
 	var mi: MeshInstance3D = house.get_node_or_null("facade")
 	if mi == null:
 		return
@@ -25,16 +26,28 @@ static func set_see_through(house: Node3D, on: bool) -> void:
 		var m: ShaderMaterial = base.duplicate()
 		m.shader = load(GLASS_SHADER)
 		mi.set_surface_override_material(gi, m)
-		_hang_blinds(house)
+		_hang_blinds(house, record)
 	else:
 		mi.set_surface_override_material(gi, null)
 		var b: Node = house.get_node_or_null("blinds")
 		if b:
-			var kept: Dictionary = {}
-			for bl: Blind in b.get_children():
-				kept[bl.name] = Vector2(bl.tilt, bl.lift)
-			house.set_meta("blind_state", kept)
+			keep_blinds(house, record)
 			b.free()
+
+
+## Copies the hung blinds' tilt and lift into the record (or the house's meta), without taking them
+## down: what a save calls while the interior is still in.
+static func keep_blinds(house: Node3D, record: BuildingRecord = null) -> void:
+	var b: Node = house.get_node_or_null("blinds")
+	if b == null:
+		return
+	var kept: Dictionary = {}
+	for bl: Blind in b.get_children():
+		kept[String(bl.name)] = [bl.tilt, bl.lift]
+	if record:
+		record.blind_state.merge(kept, true)
+	else:
+		house.set_meta("blind_state", kept)
 
 
 static func is_see_through(house: Node3D) -> bool:
@@ -50,12 +63,12 @@ static func _glass_surface(mesh: Mesh) -> int:
 
 ## One Blind per window whose cover is a blind, sized to the opening and hung as the plan drew it:
 ## the shader's "drawn" step (0..7) is how far down it is, and a blind drawn most of the way is shut.
-static func _hang_blinds(house: Node3D) -> void:
+static func _hang_blinds(house: Node3D, record: BuildingRecord) -> void:
 	if house.get_node_or_null("blinds"):
 		return
 	var plan: Dictionary = house.get_meta("dressing", {})
 	var covers: Dictionary = plan.get("covers", {})
-	var kept: Dictionary = house.get_meta("blind_state", {})
+	var kept: Dictionary = record.blind_state if record else house.get_meta("blind_state", {})
 	var root := Node3D.new()
 	root.name = "blinds"
 	house.add_child(root)
@@ -75,9 +88,10 @@ static func _hang_blinds(house: Node3D) -> void:
 		var drawn: float = (float(c.z) + 0.5) / 8.0
 		bl.lift = 1.0 - drawn
 		bl.tilt = 0.0 if drawn > 0.6 else 1.0
-		if kept.has(bl.name):
-			bl.tilt = (kept[bl.name] as Vector2).x
-			bl.lift = (kept[bl.name] as Vector2).y
+		if kept.has(String(bl.name)):
+			var k: Array = kept[String(bl.name)]
+			bl.tilt = float(k[0])
+			bl.lift = float(k[1])
 		var out: Vector3 = a.out
 		var top: Vector3 = (a.o as Vector3) + Vector3.UP * (float(a.h) - 0.05) - out * (float(a.get("depth", 0.16)) + BEHIND_M)
 		bl.transform = Transform3D(Basis(a.right, Vector3.UP, out), top)
