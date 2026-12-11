@@ -159,7 +159,11 @@ static func build(spec: Dictionary) -> Node3D:
 		for f in parts.size():
 			if parts[f][1] in ["ground", "ground_areaway", "upper"]:
 				levels.append(floor_y[f])
-		HouseMass.build(house, body, spec, w * stretch, top_y, cornice_top, levels)
+		var mspec: Dictionary = spec
+		if spec.has("building_id") and not spec.has("roof_hatch"):   # walk-ups have roof access over the stair
+			mspec = spec.duplicate()
+			mspec["roof_hatch"] = RowhouseInterior.hatch_rect
+		HouseMass.build(house, body, mspec, w * stretch, top_y, cornice_top, levels)
 	return house
 
 

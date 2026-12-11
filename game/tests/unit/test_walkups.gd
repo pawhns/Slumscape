@@ -220,3 +220,30 @@ func test_plan_variants_mix_across_a_street() -> void:
 	for v: StringName in [&"railroad", &"split", &"parlor"]:
 		assert_true(seen.has(v), "40 stoop houses show a %s floor" % v)
 	assert_eq(RowhouseInterior.plan_variant(&"house_3", h, levels, 2, t), RowhouseInterior.plan_variant(&"house_3", h, levels, 2, t), "same plan every visit")
+
+
+func test_roof_hatch_ladder_and_body_windows_open_inside() -> void:
+	var t: HouseInteriorTuning = _t()
+	var h: Node3D = HouseAssembler.build({"type": "a", "floors": 4, "building_id": "walkup_test", "fire_escape": true,
+		"side_left": "exposed", "side_right": "party"})
+	add_child_autofree(h)
+	var hatch: Rect2 = h.get_meta("roof_hatch", Rect2())
+	assert_true(hatch.has_area(), "a walk-up has a roof hatch")
+	var root: Node3D = InteriorAssembler.build_house(&"w", h, BuildingRecord.new(), t)
+	var solids: Dictionary = _solids(root)
+	var top_y: float = float(h.get_meta("top_y"))
+	var ladder: Node3D = root.find_child("roof_ladder", true, false) as Node3D
+	assert_not_null(ladder, "a ladder up to it on the top landing")
+	var c := Vector3(hatch.get_center().x, top_y - 0.1, hatch.get_center().y)
+	assert_false(solids.boxes.any(func(b: AABB) -> bool: return b.has_point(c)), "the top ceiling is open under the hatch")
+	# every rear and side window of the body is open through the lining
+	var opened: int = 0
+	for a: Dictionary in h.get_meta("mass_anchors", []):
+		if a.kind != "window":
+			continue
+		var p: Vector3 = (a.o as Vector3) - (a.out as Vector3) * 0.32 + Vector3.UP * float(a.h) * 0.5
+		if solids.boxes.any(func(b: AABB) -> bool: return b.has_point(p)):
+			fail_test("the lining covers body window %s at %s" % [a.key, p])
+			return
+		opened += 1
+	assert_gt(opened, 0, "the body has rear windows to look out of")

@@ -18,7 +18,10 @@ static func build(m: MassMesh, house: Node3D, body: StaticBody3D, spec: Dictiona
 	var deck_y: float = top_y - 0.01   # a hair under the deck the roof clutter modules stand on
 	var cut := Rect2()
 	if spec.has("roof_hatch"):
-		var want: Rect2 = spec["roof_hatch"]
+		# a Callable(house, depth) -> Rect2 places it from the house as built so far (the interior's
+		# stair hall, RowhouseInterior.hatch_rect)
+		var v: Variant = spec["roof_hatch"]
+		var want: Rect2 = (v as Callable).call(house, depth) if v is Callable else v
 		var inner := Rect2(-hx + wall + CURB_W, -depth + wall + CURB_W, hx * 2.0 - (wall + CURB_W) * 2.0, depth - 0.3 - wall - CURB_W * 2.0)
 		cut = want.intersection(inner)
 	# deck: u along x, v along -z, so a hole (x, z) maps to v = -z

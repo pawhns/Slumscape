@@ -15,6 +15,7 @@ const BEHIND_M: float = 0.05 ## the blind hangs this far into the room past the 
 
 
 static func set_see_through(house: Node3D, on: bool, record: BuildingRecord = null) -> void:
+	_mass_glass(house, on)
 	var mi: MeshInstance3D = house.get_node_or_null("facade")
 	if mi == null:
 		return
@@ -96,3 +97,25 @@ static func _hang_blinds(house: Node3D, record: BuildingRecord) -> void:
 		var top: Vector3 = (a.o as Vector3) + Vector3.UP * (float(a.h) - 0.05) - out * (float(a.get("depth", 0.16)) + BEHIND_M)
 		bl.transform = Transform3D(Basis(a.right, Vector3.UP, out), top)
 		root.add_child(bl)
+
+
+static var _clear_glass: StandardMaterial3D
+
+
+## The body's rear and side glass (HouseMass surface "mass_glass") goes clear while the interior is
+## in, both faces drawn, so the rooms show through it and the yard shows from inside.
+static func _mass_glass(house: Node3D, on: bool) -> void:
+	var mi: MeshInstance3D = house.get_node_or_null("mass")
+	if mi == null or mi.mesh == null or mi.mesh.get_surface_count() < 2:
+		return
+	if not on:
+		mi.set_surface_override_material(1, null)
+		return
+	if _clear_glass == null:
+		_clear_glass = StandardMaterial3D.new()
+		_clear_glass.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		_clear_glass.albedo_color = Color(0.62, 0.7, 0.72, 0.22)
+		_clear_glass.roughness = 0.15
+		_clear_glass.cull_mode = BaseMaterial3D.CULL_DISABLED
+		_clear_glass.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
+	mi.set_surface_override_material(1, _clear_glass)

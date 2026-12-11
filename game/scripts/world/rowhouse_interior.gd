@@ -63,11 +63,22 @@ static func build_floor(house_id: StringName, house: Node3D, levels: Array[Dicti
 		f.box(shell, u0, y - sl, ce, u1, y, d_back, InteriorAssembler.FLOOR_COLOR)
 		f.box(shell, cw, y - sl, fz, u1, y, ce, InteriorAssembler.FLOOR_COLOR)
 	if top_floor:   # under the roof deck, which the body draws a hair below top_y
-		f.box(shell, u0, top, d_front, u1, top + sl - ROOF_GAP_M, d_back, InteriorAssembler.CEILING_COLOR)
-	# party walls and back wall (a lining inside a body, full walls without one)
-	f.box(shell, u0, y, d_front, 0, top, d_back, col)
-	f.box(shell, width, y, d_front, u1, top, d_back, col)
-	f.box(shell, 0, y, depth, width, top, d_back, col)
+		var ct: float = top + sl - ROOF_GAP_M
+		var hatch: Rect2 = _hatch_in_plan(house, f)
+		if hatch.has_area():   # open under the roof hatch, with a fixed ladder up to it
+			f.box(shell, u0, top, d_front, u1, ct, hatch.position.y, InteriorAssembler.CEILING_COLOR)
+			f.box(shell, u0, top, hatch.end.y, u1, ct, d_back, InteriorAssembler.CEILING_COLOR)
+			f.box(shell, u0, top, hatch.position.y, hatch.position.x, ct, hatch.end.y, InteriorAssembler.CEILING_COLOR)
+			f.box(shell, hatch.end.x, top, hatch.position.y, u1, ct, hatch.end.y, InteriorAssembler.CEILING_COLOR)
+			_hatch_ladder(shell, unit, f, hatch, y, float(house.get_meta("top_y", ct)) + RoofHatch.CURB_H, t)
+		else:
+			f.box(shell, u0, top, d_front, u1, ct, d_back, InteriorAssembler.CEILING_COLOR)
+	# party walls and back wall (a lining inside a body, full walls without one), open at the body's
+	# rear and side windows on this floor
+	var outer: Dictionary = _body_holes(house, lv.floor)
+	OuterLining.side(shell, f, outer, u0, 0.0, d_front, d_back, y, top, col)
+	OuterLining.side(shell, f, outer, width, u1, d_front, d_back, y, top, col)
+	OuterLining.back(shell, f, outer, 0.0, width, depth, d_back, y, top, col)
 	var x0: float = -float(house.get_meta("width", 7.0)) * 0.5 + side
 	var front_z: float = -t.facade_back_m
 	InteriorAssembler.front_wall(shell, lv.holes, x0, x0 + width, y, top, front_z - t.wall_m * 0.5, t.wall_m, col)
@@ -94,9 +105,9 @@ static func build_floor(house_id: StringName, house: Node3D, levels: Array[Dicti
 	var variant: StringName = plan_variant(house_id, house, levels, i, t)
 	if i > 0:   # the hall bedroom over the entry, its door into the living room
 		hall_doors.append({"at": ls * 0.5, "w": t.door_w_m, "leaf": true})
-		if variant == &"split":   # the front studio is entered through it, from the landing
-			var fd: Array = [{"at": cw * 0.5, "w": t.entry_door_w_m, "leaf": true}]
-			WalkupKit.wall(shell, unit, f, Vector2(0, ls), Vector2(cw, ls), y, top, fd, t.hall_color, t, cw * 0.5)
+		if variant == &"split":   # the front studio is entered through it, from the landing's inner side
+			var fd: Array = [{"at": split_door_u(t), "w": t.entry_door_w_m, "leaf": true}]
+			WalkupKit.wall(shell, unit, f, Vector2(0, ls), Vector2(cw, ls), y, top, fd, t.hall_color, t, split_door_u(t))
 		else:
 			WalkupKit.wall(shell, unit, f, Vector2(0, ls), Vector2(cw, ls), y, top, [], t.hall_color, t)
 		rooms.append({"key": "hall_room", "template": &"bedroom", "rect": Rect2(0, 0, cw, ls - pw * 0.5)})
@@ -136,7 +147,7 @@ static func build_floor(house_id: StringName, house: Node3D, levels: Array[Dicti
 		HallDressing.entry(shell, f, y, flats, ls, t)
 	HallDressing.flat_door(shell, f, cw + pw * 0.5, y, entry_d, t.entry_door_w_m, i * 2 + 1, t)
 	if variant == &"split":
-		HallDressing.mat(shell, f, cw * 0.5 - 0.36, ls + 0.06, cw * 0.5 + 0.36, ls + 0.5, y, i * 2 + 2, t)
+		HallDressing.mat(shell, f, split_door_u(t) - 0.36, ls + 0.06, split_door_u(t) + 0.36, ls + 0.5, y, i * 2 + 2, t)
 	HallDressing.bulb(shell, unit, f, cw * 0.5, (ls + fz) * 0.5 if i > 0 else fz * 0.5, top, t)
 	unit.add_child(shell.commit("shell"))
 	var lamp := OmniLight3D.new()
@@ -151,6 +162,81 @@ static func build_floor(house_id: StringName, house: Node3D, levels: Array[Dicti
 	unit.add_child(lamp)
 	unit.set_meta("plan", {"rooms": rooms, "walls": walls, "fz": fz, "ce": ce, "variant": variant})
 	return unit
+
+
+## Where a split floor's front studio door sits on the landing's front wall: the inner side, so
+## the outer side stays free for the roof ladder on the top floor.
+static func split_door_u(t: HouseInteriorTuning) -> float:
+	return WalkupKit.core_width(t) - t.entry_door_w_m * 0.5 - 0.1
+
+
+## The roof hatch over the top landing's outer side, against the landing's front wall, in house x/z
+## (z0 the most negative z). HouseAssembler hands this to the body (spec roof_hatch) for every
+## house with a building id, before the body sets depth_m: depth comes in as an argument.
+static func hatch_rect(house: Node3D, depth: float) -> Rect2:
+	house.set_meta("depth_m", depth)
+	var t: HouseInteriorTuning = load(InteriorAssembler.TUNING_PATH)
+	var levels: Array[Dictionary] = InteriorAssembler.floor_levels(house, t)
+	if levels.is_empty():
+		return Rect2()
+	var g: Dictionary = geometry(house, levels, t)
+	var f: WalkupKit.Frame = g.frame
+	var ls: float = g.fz - t.floor_landing_m
+	var a: Vector3 = f.p(t.hatch_m.x, 0, ls + t.partition_m * 0.5 + 0.02)
+	var b: Vector3 = f.p(t.hatch_m.x + t.hatch_m.y, 0, ls + t.partition_m * 0.5 + 0.02 + t.hatch_m.y)
+	return Rect2(minf(a.x, b.x), minf(a.z, b.z), absf(b.x - a.x), absf(b.z - a.z))
+
+
+## The hatch the body actually cut (house meta roof_hatch, x/z) in plan u/d.
+static func _hatch_in_plan(house: Node3D, f: WalkupKit.Frame) -> Rect2:
+	var r: Rect2 = house.get_meta("roof_hatch", Rect2())
+	if not r.has_area():
+		return Rect2()
+	var a: Vector3 = Vector3(r.position.x, 0, r.position.y) - f.origin
+	var b: Vector3 = Vector3(r.end.x, 0, r.end.y) - f.origin
+	var ua: float = a.dot(f.u_dir)
+	var ub: float = b.dot(f.u_dir)
+	var da: float = a.dot(f.d_dir)
+	var db: float = b.dot(f.d_dir)
+	return Rect2(minf(ua, ub), minf(da, db), absf(ub - ua), absf(db - da))
+
+
+## A fixed steel ladder up the landing's front wall to the hatch: stiles and rungs drawn, a ladder
+## volume to climb by. y1 is the top of the hatch's curb.
+static func _hatch_ladder(shell: ShellMesh, unit: Node3D, f: WalkupKit.Frame, hatch: Rect2, y: float, y1: float, t: HouseInteriorTuning) -> void:
+	var d: float = hatch.position.y + 0.15
+	var w: float = minf(0.45, hatch.size.x - 0.2)
+	var uc: float = hatch.get_center().x
+	var iron := Color(0.22, 0.22, 0.24)
+	for s: float in [-1.0, 1.0]:
+		var su: float = uc + s * w * 0.5
+		f.box(shell, su - 0.01, y, d - 0.03, su + 0.01, y1 + 0.9, d + 0.03, iron, false)
+		f.box(shell, su - 0.01, y + 1.4, hatch.position.y - 0.05, su + 0.01, y + 1.43, d, iron, false)   # wall bracket
+	var r: float = y + 0.3
+	while r < y1 - 0.05:
+		f.box(shell, uc - w * 0.5, r - 0.012, d - 0.012, uc + w * 0.5, r + 0.012, d + 0.012, iron, false)
+		r += 0.3
+	var area := VolumeArea.new()
+	area.kind = &"ladder"
+	area.name = "roof_ladder"
+	var cs := CollisionShape3D.new()
+	var sh := BoxShape3D.new()
+	sh.size = Vector3(w + 0.1, y1 - y + 0.6, 0.7)
+	cs.shape = sh
+	area.add_child(cs)
+	area.position = f.p(uc, (y + y1) * 0.5 + 0.3, d + 0.25)
+	unit.add_child(area)
+
+
+## The body's rear and side openings on facade floor fl (house meta mass_anchors), each as
+## {o, w, h, kind}: what the lining has to leave open.
+static func _body_holes(house: Node3D, fl: int) -> Dictionary:
+	var out: Dictionary = {"rear": [], "side": []}
+	for a: Dictionary in house.get_meta("mass_anchors", []):
+		if int(a.floor) != fl:
+			continue
+		out[a.level].append(a)
+	return out
 
 
 ## How storey i is cut up, the same every time for this house: a stoop house's parlor floor may

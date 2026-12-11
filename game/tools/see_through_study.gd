@@ -63,7 +63,8 @@ func _run() -> void:
 	var plan: Dictionary = FrontDresser.plan(probe.get_meta("anchors"), {"width": 7.0,
 		"top_y": float(probe.get_meta("top_y"))}, "MERCER FLATS", 11, cat)
 	probe.free()
-	var h: Node3D = HouseAssembler.build({"type": "a", "floors": 3, "plan": plan})
+	var h: Node3D = HouseAssembler.build({"type": "a", "floors": 3, "plan": plan, "fire_escape": true,
+		"roof_hatch": RowhouseInterior.hatch_rect, "side_right": "exposed"})
 	world.add_child(h)
 	# the real interior, brought in the way the street does it: the streamer sees the player near the windows
 	var fig := Node3D.new()
@@ -135,6 +136,21 @@ func _run() -> void:
 	cam.look_at(f.p(1.0, fl[1] + 1.2, g.fz))
 	await _shot(rig, "flat_back", ["day"])
 	var tn: HouseInteriorTuning = load(InteriorAssembler.TUNING_PATH)
+	# the body's openings from inside: rear windows from the top-floor bedroom, the roof ladder
+	cam.position = f.p(g.width * 0.5, fl[-1] + 1.65, g.depth - 2.6)
+	cam.look_at(f.p(g.width * 0.5, fl[-1] + 1.4, g.depth + 1.0))
+	await _shot(rig, "rear_from_bedroom", ["day", "night"])
+	var lsd: float = g.fz - tn.floor_landing_m
+	cam.position = f.p(1.4, fl[-1] + 1.5, g.fz - 0.15)
+	cam.look_at(f.p(0.5, fl[-1] + 2.6, lsd + 0.3))
+	await _shot(rig, "roof_ladder", ["day"])
+	# the back of the house from the yard, rooms showing through the rear glass
+	var dm: float = float(h.get_meta("depth_m"))
+	cam.fov = 60.0
+	cam.position = Vector3(-1.5, 1.65, -dm - 9.0)
+	cam.look_at(Vector3(0.0, 4.0, -dm))
+	await _shot(rig, "rear_yard", ["day", "night"])
+	cam.fov = 70.0
 	# plan variants: this house has a double parlor on the parlor floor and floor 1 split in two
 	var cw: float = WalkupKit.core_width(tn)
 	var off: float = cw + tn.partition_m
