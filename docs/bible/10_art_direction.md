@@ -389,6 +389,7 @@ The style carries information. Every rule here must stay readable.
 | Lighting | Real-time sun with shadows to 90 m; streetlights as downward spots with shadows near the player; Lambert diffuse, no specular | Day and night presets (Godot implementation) |
 | Ambient occlusion | SSAO, radius 0.8, intensity 1.2 | `Environment` |
 | Fog | Close depth fog in the preset colour, sky included; light volumetric fog at dusk and night for halos | `Environment` depth and volumetric fog |
+| Landmark haze (decided 2026-12-12) | Tall landmarks (port cranes, the Carver Woolen Mill stack, the Carver Trust Building, the Seaborne crane) follow the city fog up to its end, then hold at a ceiling (0.8 by default) so they stay pale silhouettes on the sky from anywhere in the city; their red obstruction lamps keep a minimum screen size at night. Everything else fogs out as normal | `landmark_mass.gdshader` writes `FOG` from `LightPreset.landmark_haze`; `CityLandmarks` builds them unstreamed |
 | Ink lines, grade, misregistration, paper, grain | As in "Godot implementation" | `print_run_post.gdshader` on a camera quad |
 | Skin | No ink inside faces and hands | `skin.gdshader` (roughness tag 0.13) |
 | Frame rate | 60 fps target; animations at 30 fps | |
