@@ -34,6 +34,16 @@
   "preset": "clothing",
   "style": []
  },
+ "furn_stove_a_enamel.png": {
+  "md5": "2a6f1c0a55a25d96470a66e4bdd0a0a0",
+  "preset": "default",
+  "style": []
+ },
+ "furn_stove_a_metal.png": {
+  "md5": "90b42f5c2915d58d9fbfa43efb5e04a3",
+  "preset": "default",
+  "style": []
+ },
  "prop_ac_unit_a.png": {
   "md5": "b719db0e89d38b9433cdda1ffd6b690f",
   "preset": "default",

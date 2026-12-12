@@ -1,0 +1,297 @@
+{
+ "asset": "furn_stove_a",
+ "budget": "200-800 (Medium prop)",
+ "tris": 740,
+ "parts": 22,
+ "loose_parts": [],
+ "intersections": [],
+ "open_parts": [],
+ "topology_clean": {
+  "hidden_faces_dropped": 0,
+  "t_junctions_split": 0
+ },
+ "aabb_min": [
+  -0.385,
+  -0.383,
+  0.0
+ ],
+ "aabb_max": [
+  0.385,
+  0.33,
+  1.12
+ ],
+ "size_m": [
+  0.77,
+  0.713,
+  1.12
+ ],
+ "px_per_m": {
+  "enamel": {
+   "min": 107.6,
+   "max": 128.0,
+   "worst_at": [
+    0.385,
+    -0.3,
+    0.903
+   ],
+   "area_over_130": 0.0
+  },
+  "metal": {
+   "min": 84.7,
+   "max": 128.0,
+   "worst_at": [
+    0.127,
+    -0.297,
+    0.78
+   ],
+   "area_over_130": 0.0
+  }
+ },
+ "tris_by_slot": {
+  "enamel": 96,
+  "metal": 644
+ },
+ "joints_mm": {
+  "cooktop_underside_on_body": 0.0,
+  "backguard_on_cooktop": 0.0,
+  "grates_on_cooktop": 0.0,
+  "burner_caps_on_cooktop": 0.0,
+  "panel_back_on_frame": 0.0,
+  "panel_top_under_cooktop": 0.0,
+  "knob_backs_on_panel": 0.0,
+  "door_back_on_frame": 0.0,
+  "drawer_back_on_frame": 0.0,
+  "window_on_door": 0.0,
+  "handle_feet_on_door": 0.0,
+  "pull_feet_on_drawer": 0.0
+ },
+ "colliders": {
+  "kick": {
+   "size": [
+    0.76,
+    0.07,
+    0.58
+   ],
+   "centre": [
+    0.0,
+    0.035,
+    -0.04
+   ]
+  },
+  "oven": {
+   "size": [
+    0.76,
+    0.695,
+    0.66
+   ],
+   "centre": [
+    0.0,
+    0.4175,
+    -0.0
+   ]
+  },
+  "top": {
+   "size": [
+    0.77,
+    0.145,
+    0.635
+   ],
+   "centre": [
+    0.0,
+    0.8375,
+    -0.0125
+   ]
+  },
+  "grates_l": {
+   "size": [
+    0.24,
+    0.022,
+    0.505
+   ],
+   "centre": [
+    -0.19,
+    0.921,
+    0.0325
+   ]
+  },
+  "grates_r": {
+   "size": [
+    0.24,
+    0.022,
+    0.505
+   ],
+   "centre": [
+    0.19,
+    0.921,
+    0.0325
+   ]
+  },
+  "guard_low": {
+   "size": [
+    0.76,
+    0.075,
+    0.075
+   ],
+   "centre": [
+    0.0,
+    0.9475,
+    -0.2925
+   ]
+  },
+  "guard_high": {
+   "size": [
+    0.76,
+    0.135,
+    0.05
+   ],
+   "centre": [
+    0.0,
+    1.0525,
+    -0.305
+   ]
+  },
+  "handle": {
+   "size": [
+    0.616,
+    0.016,
+    0.053
+   ],
+   "centre": [
+    0.0,
+    0.725,
+    0.3565
+   ]
+  },
+  "pull": {
+   "size": [
+    0.212,
+    0.012,
+    0.028
+   ],
+   "centre": [
+    0.0,
+    0.205,
+    0.344
+   ]
+  }
+ },
+ "mesh_aabb_godot": {
+  "size": [
+   0.77,
+   1.12,
+   0.713
+  ],
+  "centre": [
+   0.0,
+   0.56,
+   0.0265
+  ]
+ },
+ "lods": {
+  "lod1": {
+   "tris": 308,
+   "parts": 18,
+   "loose_parts": [],
+   "intersections": [],
+   "open_parts": [],
+   "topology_clean": {
+    "hidden_faces_dropped": 0,
+    "t_junctions_split": 0
+   },
+   "aabb_min": [
+    -0.385,
+    -0.383,
+    0.0
+   ],
+   "aabb_max": [
+    0.385,
+    0.33,
+    1.12
+   ],
+   "size_m": [
+    0.77,
+    0.713,
+    1.12
+   ],
+   "px_per_m": {
+    "enamel": {
+     "min": 128.0,
+     "max": 128.0,
+     "worst_at": [
+      0.385,
+      0.118,
+      0.902
+     ],
+     "area_over_130": 0.0
+    },
+    "metal": {
+     "min": 84.7,
+     "max": 128.0,
+     "worst_at": [
+      0.308,
+      -0.365,
+      0.728
+     ],
+     "area_over_130": 0.0
+    }
+   },
+   "tris_by_slot": {
+    "enamel": 72,
+    "metal": 236
+   }
+  },
+  "lod2": {
+   "tris": 132,
+   "parts": 10,
+   "loose_parts": [],
+   "intersections": [],
+   "open_parts": [],
+   "topology_clean": {
+    "hidden_faces_dropped": 0,
+    "t_junctions_split": 0
+   },
+   "aabb_min": [
+    -0.385,
+    -0.383,
+    0.0
+   ],
+   "aabb_max": [
+    0.385,
+    0.33,
+    1.12
+   ],
+   "size_m": [
+    0.77,
+    0.713,
+    1.12
+   ],
+   "px_per_m": {
+    "enamel": {
+     "min": 128.0,
+     "max": 128.0,
+     "worst_at": [
+      0.385,
+      0.118,
+      0.902
+     ],
+     "area_over_130": 0.0
+    },
+    "metal": {
+     "min": 84.7,
+     "max": 128.0,
+     "worst_at": [
+      0.308,
+      -0.365,
+      0.728
+     ],
+     "area_over_130": 0.0
+    }
+   },
+   "tris_by_slot": {
+    "enamel": 72,
+    "metal": 60
+   }
+  }
+ },
+ "glb": "game/assets/models/furniture/furn_stove_a.glb"
+}
