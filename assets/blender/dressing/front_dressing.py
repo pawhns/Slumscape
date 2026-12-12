@@ -372,33 +372,66 @@ def sign(k):
 # slat stays a single crowned strip (4 tris) because a window holds about 40 of them.
 
 def blind_rail():
-    """Head rail: a shallow box with a valance strip on the room side, origin at its top centre."""
+    """Head rail: a 1 in. steel channel, 60 mm deep, with end caps and the tilter housing at the wand
+    end; its underside is baked dark so it reads as a box, not a strip. Origin at its top centre."""
     p = Piece('dress_blind_rail')
-    p.box(-0.5, 0.5, -0.03, 0.03, -0.035, 0.0, 'paint_flat', True)
-    p.box(-0.5, 0.5, 0.03, 0.036, -0.05, 0.0, 'paint_flat', True)
+    p.box(-0.5, 0.5, -0.03, 0.03, -0.028, 0.0, 'paint_flat', True, skip=('-z',))
+    p.face([(-0.5, -0.03, -0.028), (0.5, -0.03, -0.028), (0.5, 0.03, -0.028), (-0.5, 0.03, -0.028)],
+           'paint_flat', (0, 0, -1), True, shade=0.55)
+    for x0, x1 in ((-0.5, -0.49), (0.49, 0.5)):                                    # end caps
+        p.box(x0, x1, -0.033, 0.033, -0.031, 0.003, 'paint_flat', True, )
     return p, 'blind_part'
 
 
 def blind_slat():
-    """One slat, 50 mm deep, crowned 4 mm, centred on its own tilt axis."""
+    """One slat, 50 mm deep and 1 mm thick, crowned 5 mm, centred on its own tilt axis. The top is
+    lit and the underside baked dark, so a hanging blind reads as a stack of curved slats with a
+    shadow line under each, not a flat striped card."""
     p = Piece('dress_blind_slat')
-    w, d, c = 0.5, 0.025, 0.004
+    w, d, c, t = 0.5, 0.025, 0.005, 0.0012
     p.face([(-w, -d, 0.0), (w, -d, 0.0), (w, 0.0, c), (-w, 0.0, c)], 'paint_flat', (0, 0, 1), True)
     p.face([(-w, 0.0, c), (w, 0.0, c), (w, d, 0.0), (-w, d, 0.0)], 'paint_flat', (0, 0, 1), True)
+    p.face([(-w, -d, -t), (w, -d, -t), (w, 0.0, c - t), (-w, 0.0, c - t)], 'paint_flat', (0, 0, -1), True, shade=0.62)
+    p.face([(-w, 0.0, c - t), (w, 0.0, c - t), (w, d, -t), (-w, d, -t)], 'paint_flat', (0, 0, -1), True, shade=0.62)
+    p.face([(-w, -d, -t), (w, -d, -t), (w, -d, 0.0), (-w, -d, 0.0)], 'paint_flat', (0, -1, 0), True, shade=0.8)
+    p.face([(-w, d, -t), (w, d, -t), (w, d, 0.0), (-w, d, 0.0)], 'paint_flat', (0, 1, 0), True, shade=0.8)
     return p, 'blind_part'
 
 
 def blind_bottom():
-    """Bottom rail: heavier than a slat so it hangs straight, origin at its centre."""
+    """Bottom rail: a heavier rolled channel than a slat so it hangs straight, with end caps.
+    Origin at its centre."""
     p = Piece('dress_blind_bottom')
-    p.box(-0.5, 0.5, -0.028, 0.028, -0.009, 0.009, 'paint_flat', True)
+    p.box(-0.5, 0.5, -0.028, 0.028, -0.01, 0.01, 'paint_flat', True, skip=('-z',))
+    p.face([(-0.5, -0.028, -0.01), (0.5, -0.028, -0.01), (0.5, 0.028, -0.01), (-0.5, 0.028, -0.01)],
+           'paint_flat', (0, 0, -1), True, shade=0.6)
+    for x0, x1 in ((-0.5, -0.492), (0.492, 0.5)):
+        p.box(x0, x1, -0.03, 0.03, -0.012, 0.012, 'paint_flat', True)
     return p, 'blind_part'
 
 
 def blind_wand():
-    """Tilt wand hanging from the rail's right end, 0.6 m, origin at its top."""
+    """Tilt wand hanging from the rail's right end, 0.6 m, with a hook at the top. Origin at its top."""
     p = Piece('dress_blind_wand')
-    p.box(-0.005, 0.005, -0.005, 0.005, -0.6, 0.0, 'paint_flat', True)
+    p.box(-0.005, 0.005, -0.005, 0.005, -0.6, -0.03, 'paint_flat', True)
+    p.box(-0.003, 0.003, -0.003, 0.003, -0.03, 0.0, 'paint_flat', True, )
+    return p, 'blind_part'
+
+
+def blind_cord():
+    """A ladder or lift cord: 3 mm square, 1 m down from its origin; the blind stretches it to the
+    bottom rail. Four of them hold the slats, at the slats' front and back edges."""
+    p = Piece('dress_blind_cord')
+    p.box(-0.0015, 0.0015, -0.0015, 0.0015, -1.0, 0.0, 'paint_flat', True, skip=('+z', '-z'))
+    return p, 'blind_part'
+
+
+def blind_pull():
+    """The lift cord's pull at the rail's left end: a doubled cord 0.5 m down to a plastic tassel."""
+    p = Piece('dress_blind_pull')
+    for x in (-0.004, 0.004):
+        p.box(x - 0.0012, x + 0.0012, -0.0012, 0.0012, -0.5, 0.0, 'paint_flat', True, skip=('+z', '-z'))
+    p.box(-0.009, 0.009, -0.009, 0.009, -0.545, -0.5, 'paint_flat', True, )
     return p, 'blind_part'
 
 
@@ -406,7 +439,7 @@ PIECES = [awning_alu, awning_canvas, planter, grille, board_up, box_fan, sat_dis
           lambda: numbers(0), lambda: numbers(1), lambda: numbers(2), lambda: numbers(3),
           lambda: mailbox(1), lambda: mailbox(2), lambda: mailbox(3), buzzer,
           lambda: sign(0), lambda: sign(1), lambda: sign(2), lambda: sign(3),
-          blind_rail, blind_slat, blind_bottom, blind_wand]
+          blind_rail, blind_slat, blind_bottom, blind_wand, blind_cord, blind_pull]
 
 
 def write_scene(name):

@@ -6,7 +6,7 @@
    2.13,
    0.045
   ],
-  "tris": 154
+  "tris": 210
  },
  "door_boarded": {
   "build": "hollow",
@@ -24,7 +24,7 @@
    2.13,
    0.045
   ],
-  "tris": 422
+  "tris": 640
  },
  "door_flush": {
   "build": "hollow",
@@ -33,7 +33,7 @@
    2.13,
    0.045
   ],
-  "tris": 114
+  "tris": 278
  },
  "door_panel4": {
   "build": "solid",
@@ -42,7 +42,7 @@
    2.13,
    0.045
   ],
-  "tris": 170
+  "tris": 386
  },
  "door_steel": {
   "build": "steel",
@@ -51,6 +51,6 @@
    2.13,
    0.045
   ],
-  "tris": 144
+  "tris": 364
  }
 }

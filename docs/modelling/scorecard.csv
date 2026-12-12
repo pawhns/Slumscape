@@ -21,3 +21,6 @@ date,asset,class,round,verdict,tris,budget,tris_ok,texel_max,texel_ok,style_ok,n
 2026-12-12,landmarks,Building facade chunk,2,approved,33330,500-3000,no,,,,"approved ('looks good'); hero landmarks run 9k-33k tris, over the facade-chunk row: the bible has no hero-landmark budget yet"
 2026-12-12,billboards,Building facade chunk,1,revise,2062,500-3000,yes,,,,"developer: increase the quality; bare panel backs, no bracing or base hardware"
 2026-12-12,billboards,Building facade chunk,2,approved,2062,500-3000,yes,,,,approved ('looks good'); placed 16 along the main roads
+2026-12-12,fire_escape,Building facade chunk,1,approved,0,500-3000,yes,,,,"approved ('ladders look great'); procedural with the house body, tris not counted"
+2026-12-12,door_kit,Medium prop,1,revise,422,200-800,yes,,,,developer: door knobs must be 3D objects; NO ENTRY must be legible and fit the door. Knobs were boxes; ENTRY was 10 px tall in 3x5 small print with dropout dots (first_pass lines 1 and 10)
+2026-12-12,blind_venetian,Small prop,1,revise,52,50-300,yes,,,,"developer: a tad more depth. Slats were zero-thickness cards with vertex colour off, so a hanging blind read as flat stripes"

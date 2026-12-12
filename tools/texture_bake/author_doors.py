@@ -7,7 +7,7 @@ and neutral and the house's door paint multiplies in; the rest keep their own co
     1 flush       hollow-core flush paint, scuffs at the kick line
     2 steel       security door steel, pressed ribs, rust bloom at the foot
     3 aluminium   anodised bronze storefront stile, unpainted
-    4 plywood     weathered sheet over a dead door, stencil
+    4 plywood     weathered sheet over a dead door, NO ENTRY sprayed on
     5 glass       door glass: dark, a reflection stroke, lace behind the top half
     6 hardware    rows of 32 px: brass, black steel, brushed kick plate, mail slot
     7 trim        flat light paint for muntins and beads (painted)
@@ -41,7 +41,7 @@ def wood(rng):
     grain = _wrap_noise(rng, 128, 6)[:, :CW]
     r -= (np.floor(((np.sin(xx * 0.9 + grain * 9.0) + 1) * 1.5))[..., None] * 4)   # vertical grain bands
     r[(rng.random((CH, CW)) > 0.985)] -= 18                                         # brush pits
-    wear = (np.hypot(xx - 54, yy - 64) < 9) & (rng.random((CH, CW)) > 0.45)          # hands at the knob
+    wear = (np.hypot(xx - 57, yy - 70) < 9) & (rng.random((CH, CW)) > 0.45)          # hands at the knob
     r[wear] = r[wear] * 0.86
     return r
 
@@ -51,7 +51,7 @@ def flush(rng):
     yy, xx = np.mgrid[0:CH, 0:CW]
     scuff = (yy > 112) & (rng.random((CH, CW)) > 0.8)
     r[scuff] = r[scuff] * 0.78
-    r[(abs(yy - 64) < 6) & (xx > 50) & (rng.random((CH, CW)) > 0.6)] *= 0.88
+    r[(abs(yy - 70) < 6) & (xx > 50) & (rng.random((CH, CW)) > 0.6)] *= 0.88
     return r
 
 
@@ -75,18 +75,43 @@ def aluminium(rng):
 
 
 def plywood(rng):
-    r = _cell((166, 148, 118), rng, 5)
+    """One 4 x 8 sheet screwed over the door, its grain running up the sheet, and NO ENTRY sprayed
+    on by whoever boarded it: black, freehand, letters 14 to 21 px tall (0.23 to 0.35 m at this
+    cell's 60 px/m) so it reads from the sidewalk, with overspray and a few drips."""
+    r = _cell((170, 152, 120), rng, 4)
     yy, xx = np.mgrid[0:CH, 0:CW]
-    r[(_wrap_noise(rng, 128, 4)[:, :CW] > 0.55) & ((xx * 3 + yy) % 9 < 2)] = (144, 124, 92)
-    r *= (1.0 - np.clip((yy - 60) / 68.0, 0, 1) * 0.22)[..., None]
-    r[yy % 64 == 0] = (120, 102, 76)
-    for ry in (10, 118):
-        r[(abs(yy - ry) < 1) & (xx % 10 == 4)] = (78, 74, 70)
-    small = np.zeros((64, 32, 3))
-    pixel_font.draw_centered(small, 'NO', (0, 0, 32, 64), 18, (1, 1, 1), size=5)
-    pixel_font.draw_centered(small, 'ENTRY', (0, 0, 32, 64), 28, (1, 1, 1), size=3)
-    ink = (small.repeat(2, 0).repeat(2, 1)[..., 0] > 0.5) & ((xx + yy * 3) % 11 != 0)
-    r[ink] = (56, 54, 52)
+    streak = _wrap_noise(rng, 128, 3)[:, :CW]
+    r -= ((streak > 0.62) * 9)[..., None]                                          # long grain streaks
+    r *= (1.0 - np.clip((yy - 70) / 58.0, 0, 1) * 0.18)[..., None]                 # rain darkens the foot
+    for ry in (6, 64, 121):                                                         # screw rows
+        r[(yy == ry) & (xx % 12 == 6)] = (78, 74, 70)
+    for rx in (3, 60):
+        r[(xx == rx) & (yy % 16 == 8)] = (78, 74, 70)
+    ink = np.zeros((CH, CW), bool)
+
+    def word(text, top, k, wobble):
+        w = pixel_font.text_width(text, 5) * k
+        x = (CW - w) // 2
+        for i, ch in enumerate(text):
+            g = np.zeros((7, 5, 3))
+            pixel_font.draw(g, ch, 0, 0, (1, 1, 1), size=5)
+            m = g[..., 0].repeat(k, 0).repeat(k, 1) > 0.5
+            y0 = top + wobble[i]
+            x0 = x + i * 6 * k
+            ink[y0:y0 + m.shape[0], x0:x0 + m.shape[1]] |= m
+    word('NO', 30, 3, (0, 1))
+    word('ENTRY', 56, 2, (0, 1, 0, -1, 1))
+    halo = np.zeros_like(ink)
+    for dy in (-1, 0, 1):
+        for dx in (-1, 0, 1):
+            halo |= np.roll(np.roll(ink, dy, 0), dx, 1)
+    spray = np.array([34, 32, 30], float)
+    over = halo & ~ink & (rng.random((CH, CW)) > 0.8)
+    r[over] = r[over] * 0.75 + spray * 0.25
+    r[ink] = spray
+    for x0, y0, n in ((19, 51, 4), (37, 51, 3), (13, 70, 5), (41, 70, 3)):        # drips under strokes
+        if ink[y0 - 1, x0]:
+            r[y0:y0 + n, x0] = spray
     return r
 
 
