@@ -1,0 +1,64 @@
+{
+ "px_per_m": 128,
+ "paint": {
+  "texture": "furn_counter_a_paint.png",
+  "size_px": [
+   128,
+   128
+  ]
+ },
+ "laminate": {
+  "texture": "furn_counter_a_laminate.png",
+  "size_px": [
+   256,
+   128
+  ]
+ },
+ "metal": {
+  "texture": "furn_counter_a_metal.png",
+  "size_px": [
+   128,
+   128
+  ],
+  "drain_v": [
+   0.625,
+   1.0
+  ],
+  "drain_at": [
+   0.25,
+   0.8125
+  ],
+  "steel_v": [
+   0.25,
+   0.625
+  ],
+  "chrome_v": [
+   0.125,
+   0.25
+  ],
+  "brass_v": [
+   0.0,
+   0.125
+  ]
+ },
+ "verdicts": {
+  "furn_counter_a_paint.png": {
+   "preset": "default",
+   "style_check": "pass",
+   "texel_px_per_m": 122.0,
+   "texel_ok": true
+  },
+  "furn_counter_a_laminate.png": {
+   "preset": "default",
+   "style_check": "pass",
+   "texel_px_per_m": 128.0,
+   "texel_ok": true
+  },
+  "furn_counter_a_metal.png": {
+   "preset": "default",
+   "style_check": "pass",
+   "texel_px_per_m": 128.0,
+   "texel_ok": true
+  }
+ }
+}

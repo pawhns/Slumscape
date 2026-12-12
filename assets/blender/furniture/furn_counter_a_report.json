@@ -1,0 +1,266 @@
+{
+ "asset": "furn_counter_a",
+ "budget": "200-800 (Medium prop)",
+ "paint_slot": "paint",
+ "tris": 692,
+ "parts": 20,
+ "loose_parts": [],
+ "intersections": [],
+ "open_parts": [],
+ "topology_clean": {
+  "hidden_faces_dropped": 0,
+  "t_junctions_split": 0
+ },
+ "aabb_min": [
+  -1.1,
+  -0.328,
+  0.0
+ ],
+ "aabb_max": [
+  1.1,
+  0.31,
+  1.051
+ ],
+ "size_m": [
+  2.2,
+  0.638,
+  1.051
+ ],
+ "px_per_m": {
+  "paint": {
+   "min": 107.6,
+   "max": 128.0,
+   "worst_at": [
+    0.105,
+    -0.293,
+    0.697
+   ],
+   "area_over_130": 0.0
+  },
+  "laminate": {
+   "min": 122.0,
+   "max": 128.0,
+   "worst_at": [
+    1.1,
+    -0.302,
+    0.887
+   ],
+   "area_over_130": 0.0
+  },
+  "metal": {
+   "min": 101.2,
+   "max": 128.0,
+   "worst_at": [
+    0.795,
+    -0.31,
+    0.774
+   ],
+   "area_over_130": 0.0
+  }
+ },
+ "tris_by_slot": {
+  "paint": 208,
+  "laminate": 128,
+  "metal": 356
+ },
+ "joints_mm": {
+  "worktop_underside_on_carcass": 0.0,
+  "fronts_backs_on_frame": 0.0,
+  "pull_feet_on_fronts": 0.0,
+  "sink_rim_underside_on_deck": 0.0,
+  "faucet_base_on_rim": 0.0,
+  "spout_on_base": 0.0,
+  "handles_on_base": 0.0
+ },
+ "colliders": {
+  "kick": {
+   "size": [
+    2.18,
+    0.1,
+    0.52
+   ],
+   "centre": [
+    0.0,
+    0.05,
+    -0.05
+   ]
+  },
+  "body": {
+   "size": [
+    2.2,
+    0.81,
+    0.62
+   ],
+   "centre": [
+    0.0,
+    0.505,
+    -0.0
+   ]
+  },
+  "splash": {
+   "size": [
+    2.2,
+    0.102,
+    0.02
+   ],
+   "centre": [
+    0.0,
+    0.961,
+    -0.3
+   ]
+  },
+  "faucet": {
+   "size": [
+    0.17,
+    0.141,
+    0.05
+   ],
+   "centre": [
+    -0.04,
+    0.9805,
+    -0.19
+   ]
+  }
+ },
+ "mesh_aabb_godot": {
+  "size": [
+   2.2,
+   1.051,
+   0.638
+  ],
+  "centre": [
+   0.0,
+   0.5255,
+   0.009
+  ]
+ },
+ "lods": {
+  "lod1": {
+   "tris": 296,
+   "parts": 18,
+   "loose_parts": [],
+   "intersections": [],
+   "open_parts": [],
+   "topology_clean": {
+    "hidden_faces_dropped": 0,
+    "t_junctions_split": 0
+   },
+   "aabb_min": [
+    -1.1,
+    -0.328,
+    0.0
+   ],
+   "aabb_max": [
+    1.1,
+    0.31,
+    1.041
+   ],
+   "size_m": [
+    2.2,
+    0.638,
+    1.041
+   ],
+   "px_per_m": {
+    "paint": {
+     "min": 128.0,
+     "max": 128.0,
+     "worst_at": [
+      0.253,
+      -0.29,
+      0.682
+     ],
+     "area_over_130": 0.0
+    },
+    "laminate": {
+     "min": 122.0,
+     "max": 128.0,
+     "worst_at": [
+      1.1,
+      -0.305,
+      0.887
+     ],
+     "area_over_130": 0.0
+    },
+    "metal": {
+     "min": 101.2,
+     "max": 128.0,
+     "worst_at": [
+      -0.031,
+      0.135,
+      1.035
+     ],
+     "area_over_130": 0.0
+    }
+   },
+   "tris_by_slot": {
+    "paint": 104,
+    "laminate": 28,
+    "metal": 164
+   }
+  },
+  "lod2": {
+   "tris": 96,
+   "parts": 6,
+   "loose_parts": [],
+   "intersections": [],
+   "open_parts": [],
+   "topology_clean": {
+    "hidden_faces_dropped": 0,
+    "t_junctions_split": 0
+   },
+   "aabb_min": [
+    -1.1,
+    -0.31,
+    0.0
+   ],
+   "aabb_max": [
+    1.1,
+    0.31,
+    1.012
+   ],
+   "size_m": [
+    2.2,
+    0.62,
+    1.012
+   ],
+   "px_per_m": {
+    "paint": {
+     "min": 128.0,
+     "max": 128.0,
+     "worst_at": [
+      0.105,
+      -0.29,
+      0.847
+     ],
+     "area_over_130": 0.0
+    },
+    "laminate": {
+     "min": 122.0,
+     "max": 128.0,
+     "worst_at": [
+      1.1,
+      -0.305,
+      0.887
+     ],
+     "area_over_130": 0.0
+    },
+    "metal": {
+     "min": 110.7,
+     "max": 128.0,
+     "worst_at": [
+      0.26,
+      -0.092,
+      0.915
+     ],
+     "area_over_130": 0.0
+    }
+   },
+   "tris_by_slot": {
+    "paint": 56,
+    "laminate": 28,
+    "metal": 12
+   }
+  }
+ },
+ "glb": "game/assets/models/furniture/furn_counter_a.glb"
+}
