@@ -1,6 +1,6 @@
 # Placing the row house kit in the city (plan, waiting for a decision)
 
-Status: **written 2026-12-11, waiting for the developer's decision.** Nothing in `build_world.gd`, the chunks or the lots changes until then (CLAUDE.md: big refactors need a plan and a "go").
+Status: **approved 2026-12-11 ("Go, shallow lots stay boxes"). Steps 1 to 6 built 2026-12-12; step 7 partly (kit fronts skip the box's AC, graffiti, paper and back-route offers: the kit brings its own dressing, fire escapes and pipes); step 8 in progress.** Built in one pass, measured in the cloud: 102 s world build, kit-house meshes about 250 MB on disk (chunks are not in git). Kit fronts are split by `RowhousePicker.split_run` in all three places that split fronts (occupancy, route pre-pass, chunk build).
 
 ## What changes
 

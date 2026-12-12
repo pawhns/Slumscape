@@ -100,6 +100,13 @@ extends Resource
 	],
 }
 @export var rowhouse_width_m: float = 7.0
+## Kit houses (HouseAssembler: facade, body, see-through glass, walk-up interiors) replace the boxes
+## on anonymous rowhouse-district lots at least this deep; shallower lots keep the box until a
+## shallow house type exists (docs/plans/rowhouse_placement.md, approved 2026-12-11).
+@export var kit_houses: bool = true
+@export var kit_min_depth_m: float = 9.5
+@export var kit_near_m: float = 60.0 ## a kit house draws inside this; past it, its old box does
+@export var kit_fade_m: float = 6.0 ## crossfade between the two
 @export var rowhouse_parapet_jitter_m: float = 0.6
 @export var rowhouse_color_jitter: float = 0.06
 @export var building_color_jitter: float = 0.12

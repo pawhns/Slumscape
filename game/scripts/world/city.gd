@@ -13,6 +13,7 @@ var player: Player
 var streamer: ChunkStreamer
 var fly_cam: Camera3D
 var materializer: Materializer
+var interiors: HouseInteriorStreamer ## kit houses' walk-up interiors, streamed in behind their windows
 
 
 func _ready() -> void:
@@ -36,6 +37,11 @@ func _ready() -> void:
 	# Frozen until the ground under it has streamed in, or it falls through the world.
 	player.process_mode = Node.PROCESS_MODE_DISABLED
 	add_child(player)
+
+	# before the chunks: it registers every kit house (group "rowhouse") as its chunk enters the tree
+	interiors = HouseInteriorStreamer.new()
+	interiors.target = player
+	add_child(interiors)
 
 	streamer = ChunkStreamer.new()
 	streamer.target = player
@@ -75,12 +81,14 @@ func set_flying(on: bool) -> void:
 		fly_cam.current = true
 		player.process_mode = Node.PROCESS_MODE_DISABLED
 		streamer.target = fly_cam
+		interiors.target = fly_cam
 		materializer.target = fly_cam
 		materializer.camera = fly_cam
 	elif fly_cam:
 		player.global_position = fly_cam.global_position
 		player.process_mode = Node.PROCESS_MODE_INHERIT
 		streamer.target = player
+		interiors.target = player
 		materializer.target = player
 		materializer.camera = player.find_children("*", "Camera3D", true, false)[0]
 		(player.find_children("*", "Camera3D", true, false)[0] as Camera3D).current = true
