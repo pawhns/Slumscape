@@ -172,11 +172,13 @@ static func furnish(shell: ShellMesh, rooms_node: Node3D, f: Frame, unit_id: Str
 				continue
 			var c3: Color = fp["color"]
 			if fp.has("scene"):   # a modelled piece: its back to the nearer wall, tinted for the household
-				var snapped: Vector2 = _snap_to_wall(r, u, d, sx, sz, inset, taken)
+				# a sofa backs onto a wall along its long side; a bed (head_to_wall) puts its short head end there
+				var face_d: bool = (sx >= sz) != bool(fp.get("head_to_wall", false))
+				var snapped: Vector2 = _snap_to_wall(r, u, d, sx, sz, inset, taken, face_d)
 				u = snapped.x
 				d = snapped.y
 				var tint: Color = c3 if overrides.has(room.key) else household_fabric(unit_id, t, c3)
-				rooms_node.add_child(_piece(fp, f, r, u, y, d, sx >= sz, tint, "%s__%s__%s" % [unit_id, room.key, fp["name"]]))
+				rooms_node.add_child(_piece(fp, f, r, u, y, d, face_d, tint, "%s__%s__%s" % [unit_id, room.key, fp["name"]]))
 			elif fp.get("movable", false):
 				var body := RigidBody3D.new()
 				body.name = "%s__%s__%s" % [unit_id, room.key, fp["name"]]
@@ -188,11 +190,11 @@ static func furnish(shell: ShellMesh, rooms_node: Node3D, f: Frame, unit_id: Str
 				f.box(shell, u - sx * 0.5, y, d - sz * 0.5, u + sx * 0.5, y + size.y, d + sz * 0.5, c3)
 
 
-## Moves a placed footprint (the last one in taken) back against the nearer wall across its short
-## side, if nothing else is in the way there. Returns the new plan centre.
-static func _snap_to_wall(r: Rect2, u: float, d: float, sx: float, sz: float, inset: float, taken: Array[Rect2]) -> Vector2:
+## Moves a placed footprint (the last one in taken) back against the nearer wall across d when
+## face_d (else across u), if nothing else is in the way there. Returns the new plan centre.
+static func _snap_to_wall(r: Rect2, u: float, d: float, sx: float, sz: float, inset: float, taken: Array[Rect2], face_d: bool) -> Vector2:
 	var to := Vector2(u, d)
-	if sx >= sz:
+	if face_d:
 		to.y = r.position.y + inset + sz * 0.5 if d - r.position.y < r.end.y - d else r.end.y - inset - sz * 0.5
 	else:
 		to.x = r.position.x + inset + sx * 0.5 if u - r.position.x < r.end.x - u else r.end.x - inset - sx * 0.5
@@ -212,12 +214,12 @@ static func household_fabric(unit_id: StringName, t: HouseInteriorTuning, fallba
 
 
 ## A modelled piece (fp.scene, a FurniturePiece with its front on +Z) at plan (u, d) on the floor at
-## y in room r: long side along u when along_u, its back against the nearer wall of the room.
-static func _piece(fp: Dictionary, f: Frame, r: Rect2, u: float, y: float, d: float, along_u: bool, tint: Color, node_name: String) -> Node3D:
+## y in room r: facing along d when face_d (else along u), its back against the nearer wall of the room.
+static func _piece(fp: Dictionary, f: Frame, r: Rect2, u: float, y: float, d: float, face_d: bool, tint: Color, node_name: String) -> Node3D:
 	var n: Node3D = (load(String(fp["scene"])) as PackedScene).instantiate()
 	n.name = node_name
 	var front: Vector3
-	if along_u:
+	if face_d:
 		front = f.d_dir if d - r.position.y < r.end.y - d else -f.d_dir
 	else:
 		front = f.u_dir if u - r.position.x < r.end.x - u else -f.u_dir

@@ -140,6 +140,14 @@ func _run() -> void:
 	cam.position = f.p(g.width * 0.5, fl[-1] + 1.65, g.depth - 2.6)
 	cam.look_at(f.p(g.width * 0.5, fl[-1] + 1.4, g.depth + 1.0))
 	await _shot(rig, "rear_from_bedroom", ["day", "night"])
+	# the modelled beds: each one's head on a wall, seen from its foot
+	var beds: Array[Node] = root.find_children("*__bed", "", true, false)
+	for bi in mini(beds.size(), 2):
+		var bed: Node3D = beds[bi] as Node3D
+		var foot: Vector3 = bed.global_basis.z
+		cam.global_position = bed.global_position + foot * 2.3 + Vector3.UP * 1.65 + bed.global_basis.x * 0.6
+		cam.look_at(bed.global_position + Vector3.UP * 0.4)
+		await _shot(rig, "bed_%d" % bi, ["day"])
 	var lsd: float = g.fz - tn.floor_landing_m
 	cam.position = f.p(1.4, fl[-1] + 1.5, g.fz - 0.15)
 	cam.look_at(f.p(0.5, fl[-1] + 2.6, lsd + 0.3))
