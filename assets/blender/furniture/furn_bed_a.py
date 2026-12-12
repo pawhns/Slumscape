@@ -48,6 +48,7 @@ FOOT = -0.965                # mattress foot face
 HEAD = 0.94                  # mattress head face (1.905 m long)
 CH = 0.03                    # round on the mattress's top edges (the spread drapes over this radius)
 CH_V = 0.045                 # chamfer on its vertical corners: deeper, so the spread's corner clears it
+CH_V_HEAD = 0.0              # ... at the head end none: the corners sit square into the headboard posts
 BOX_Z0, BOX_Z1 = 0.15, 0.35  # box spring on the frame
 MAT_Z1 = 0.55                # mattress top
 GROOVE = 0.012               # where the mattress sits on the box spring, the sides pull in
@@ -70,7 +71,10 @@ LEG = 0.025
 EPS = 0.002
 FOLD_Y = 0.40                # where the spread is turned back at the head
 TURN = 0.22                  # the turned-back sheet's depth
-ROLL_R = 0.016               # half the fold's thickness
+ROLL_R = 0.005               # half the fold's thickness: the turned sheet lies 2*ROLL_R over the spread
+STAND = 0.002                # hang: how far the cloth stands off the bed's side at the top of the hang
+FLARE = 0.008                # ... and how much more per metre of hang (kept small: the cloth hugs the bed)
+PLEAT = 0.010                # pleat depth, outward only
 HANG_L, HANG_R, HANG_F = 0.20, 0.26, 0.22   # hang below the round: left, right, foot (pulled left)
 HEM = 0.012                  # hem band: visible thickness of the spread's edge
 CONTACT = 0.0025
@@ -151,9 +155,12 @@ def set_uv(bm, fn, slot):
             l[uv].uv = (u / tw, v / th)
 
 
-def obj_from(bm, name, shade=None):
-    """Material index per face is already set (0 fabric, 1 linen, 2 metal). shade: face -> vertex grey."""
+def obj_from(bm, name, shade=None, flip=None):
+    """Material index per face is already set (0 fabric, 1 linen, 2 metal). shade: face -> vertex grey.
+    flip: face -> bool, faces to turn over after the normals are made consistent."""
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    if flip:
+        bmesh.ops.reverse_faces(bm, faces=[f for f in bm.faces if flip(f)])
     bm.normal_update()
     col = bm.loops.layers.color.new('Col')
     for f in bm.faces:
@@ -265,8 +272,14 @@ def mattress(top_round=True, groove=True):
     meeting line are box spring ticking, above it the fitted sheet."""
     bm = box_bm(-MW, FOOT, BOX_Z0, MW, HEAD, MAT_Z1, 'linen')
     vert_edges = [e for e in bm.edges if abs(e.verts[0].co.z - e.verts[1].co.z) > 0.1]
-    bmesh.ops.bevel(bm, geom=vert_edges, offset=CH_V, offset_type='OFFSET', segments=1, profile=0.5,
-                    affect='EDGES', clamp_overlap=True)
+    # the foot corners are chamfered deep so the spread's corner clears them; the head corners only a
+    # little, so the block sits square into the headboard posts with no daylight between
+    for edges, off in (([e for e in vert_edges if e.verts[0].co.y < 0], CH_V),
+                       ([e for e in vert_edges if e.verts[0].co.y > 0], CH_V_HEAD)):
+        if off <= 0.0:
+            continue
+        bmesh.ops.bevel(bm, geom=edges, offset=off, offset_type='OFFSET', segments=1, profile=0.5,
+                        affect='EDGES', clamp_overlap=True)
     if groove:
         res = bmesh.ops.bisect_plane(bm, geom=bm.verts[:] + bm.edges[:] + bm.faces[:], dist=1e-6,
                                      plane_co=(0, 0, BOX_Z1), plane_no=(0, 0, 1))
@@ -274,7 +287,7 @@ def mattress(top_round=True, groove=True):
         for v in cut:   # pull the meeting line in, toward the block's centre line, along its own side
             d = Vector((v.co.x, v.co.y - (FOOT + HEAD) / 2, 0))
             # move inward perpendicular to the face it sits on: by the larger coordinate
-            if abs(abs(v.co.x) - MW) < 1e-4 and abs(v.co.y - FOOT) > CH_V - 1e-4 and abs(v.co.y - HEAD) > CH_V - 1e-4:
+            if abs(abs(v.co.x) - MW) < 1e-4 and abs(v.co.y - FOOT) > CH_V - 1e-4 and abs(v.co.y - HEAD) > CH_V_HEAD - 1e-4:
                 v.co.x -= math.copysign(GROOVE, v.co.x)
             elif abs(v.co.y - FOOT) < 1e-4 or abs(v.co.y - HEAD) < 1e-4:
                 v.co.y -= math.copysign(GROOVE, d.y)
@@ -287,6 +300,8 @@ def mattress(top_round=True, groove=True):
                         affect='EDGES', clamp_overlap=True)
     bm.normal_update()
     bm.faces.ensure_lookup_table()
+    for f in bm.faces:   # bevel faces come out as slot 0 (the spread's fabric): the whole block is linen
+        f.material_index = SLOTS.index('linen')
     ticking = bmesh.new()   # UV the two zones separately: ticking band below, percale above
     lo = [f for f in bm.faces if f.calc_center_median().z < BOX_Z1]
     hi = [f for f in bm.faces if f.calc_center_median().z >= BOX_Z1]
@@ -344,8 +359,8 @@ def drape(a, b, core, rumple=None):
         return Vector((p.x, p.y, core['zt'] - r * (1 - math.cos(th)))), Vector((n.x * math.sin(th), n.y * math.sin(th), math.cos(th))), 0.0
     hl = L - arc
     s = q.y * abs(n.x) + q.x * abs(n.y)              # position along the edge, for the pleats
-    pleat = 0.018 * min(1.0, hl / 0.22) * (0.5 + 0.5 * math.sin(s * 2 * math.pi / 0.42 + 1.3))
-    out = r + 0.004 * min(1.0, hl / 0.05) + 0.02 * hl + pleat
+    pleat = PLEAT * min(1.0, hl / 0.22) * (0.5 + 0.5 * math.sin(s * 2 * math.pi / 0.42 + 1.3))
+    out = r + STAND * min(1.0, hl / 0.05) + FLARE * hl + pleat
     p = q + n * out
     return Vector((p.x, p.y, core['zt'] - r - hl)), Vector((n.x, n.y, 0.0)), hl
 
@@ -355,7 +370,7 @@ def rumple(x, y):
     was kicked down, faded to nothing at the edges of the top and near the turn-down. Always up."""
     xr = MW - CH
     fade_x = max(0.0, min(1.0, (xr - abs(x)) / 0.18))
-    fade_y = max(0.0, min(1.0, (FOLD_Y - 0.12 - y) / 0.25)) * max(0.0, min(1.0, (y - (FOOT + CH)) / 0.15))
+    fade_y = max(0.0, min(1.0, (FOLD_Y - TURN - 0.05 - y) / 0.25))   # flat under the turned sheet, so it lies on it * max(0.0, min(1.0, (y - (FOOT + CH)) / 0.15))
     h = 0.018 * max(0.0, math.sin(4.1 * x + 2.7 * y + 0.4)) + 0.012 * max(0.0, math.sin(-3.3 * x + 4.6 * y + 2.2))
     ridge = 0.03 * max(0.0, 1.0 - abs((x * 0.8 - y * 0.6) - 0.05) / 0.16)
     return (h + ridge) * fade_x * fade_y
@@ -367,14 +382,18 @@ def spread(cols, rows_top, roll_steps, hems):
     rolls over (roll_steps segments) and comes back TURN metres on an inflated core (the sheet lying on
     the spread). hems: add the hem bands (visible thickness) round the free edges."""
     core = dict(zt=MAT_Z1 + EPS, x=MW + EPS, yf=FOOT - EPS, r=CH + EPS)
-    up = dict(zt=core['zt'] + 2 * ROLL_R, x=core['x'] + 2 * ROLL_R, yf=core['yf'] - 2 * ROLL_R, r=core['r'] + 2 * ROLL_R)
     bm = bmesh.new()
     grid = []      # rows of (vert, normal, hang, u_m, v_m, slot)
     for b in rows_top:
         grid.append([(*drape(a, b, core, rumple), a, b, 0) for a in cols])
     # the roll: between the last lower row and the first upper row, bulging toward the head
     low = [drape(a, FOLD_Y, core) for a in cols]
-    upp = [drape(a, FOLD_Y, up) for a in cols]
+    def over(a, b):
+        # the turned sheet: the spread's own surface pushed out along its normal, so the two layers
+        # stay 2*ROLL_R apart everywhere (pleats included) and the spread never pokes through
+        p, n, hl = drape(a, b, core)
+        return p + n * (2 * ROLL_R), n, hl
+    upp = [over(a, FOLD_Y) for a in cols]
     turn_len = math.pi * ROLL_R + TURN
     for k in range(1, roll_steps):
         ph = math.pi * k / roll_steps
@@ -386,7 +405,7 @@ def spread(cols, rows_top, roll_steps, hems):
         grid.append(row)
     for k, b in enumerate((FOLD_Y, FOLD_Y - TURN)):
         dist = turn_len - math.pi * ROLL_R - (FOLD_Y - b)
-        grid.append([(*drape(a, b, up), a, dist, 1) for a in cols])
+        grid.append([(*over(a, b), a, dist, 1) for a in cols])
     vs = [[bm.verts.new(c[0]) for c in row] for row in grid]
     uvl = bm.loops.layers.uv.verify()
     hem_faces = set()
@@ -445,11 +464,11 @@ def spread(cols, rows_top, roll_steps, hems):
         def inward_hang(c):
             n = c[1]
             hl = c[2]
-            if hl > 0:     # hanging: in toward the bed (never past the box spring) and up
-                room = drape_room(c)
-                w = min(HEM, room)
+            if hl > 0:     # hanging: in to the layer under it (bed side, or the spread under the turned
+                # sheet), so the edge closes against it with no daylight under the hem, and up
+                w = 2 * ROLL_R if c[5] == 1 else drape_room(c)   # the sheet's hem lands on the spread
                 return Vector((-n.x * w, -n.y * w, HEM * 0.55))
-            return Vector((0, 0, -HEM * 0.8))     # lying on the top: down toward the layer under it
+            return Vector((0, 0, -min(HEM * 0.8, 2 * ROLL_R - EPS)))     # lying on top: down to the layer under it
 
         def drape_room(c):
             # distance from the cloth to the bed's side under it, less a millimetre
@@ -467,9 +486,12 @@ def spread(cols, rows_top, roll_steps, hems):
         band([(vs[i][0], grid[i][0]) for i in reversed(range(nr))], inward_hang, same, (-HEM, 0))
         # the turned-back edge: down onto the spread under it
         band([(vs[-1][j], grid[-1][j]) for j in reversed(range(len(cols)))],
-             lambda c: Vector((-c[1].x * HEM * 0.6, -c[1].y * HEM * 0.6, 0)) - c[1] * (HEM * 0.9) + Vector((0, -0.004, 0)),
+             lambda c: -c[1] * (2 * ROLL_R - EPS) + Vector((0, -0.004, 0)),   # onto the spread, never through it
              same, (0, -HEM))
-    return obj_from(bm, 'spread', shade=lambda f: WELT if f in hem_faces else 1.0)
+    # Folded back over itself the sheet shows its other side: wound consistently, the roll and the turned
+    # sheet would face into the fold and be culled, leaving the spread showing through. Turn them over.
+    return obj_from(bm, 'spread', shade=lambda f: WELT if f in hem_faces else 1.0,
+                    flip=lambda f: f.material_index == SLOTS.index('linen'))
 
 
 XR = MW + EPS - (CH + EPS)      # the spread's flat top ends here (|x|) ...
@@ -493,7 +515,7 @@ def corner_uv(a, b, side):
     dx, dy = max(0.0, abs(a) - XR), max(0.0, YR - b)
     L = math.hypot(dx, dy)
     phi = math.atan2(dy, dx)
-    out = r * math.sin(L / r) if L <= arc else r + 0.004 * min(1.0, (L - arc) / 0.05) + 0.02 * (L - arc)
+    out = r * math.sin(L / r) if L <= arc else r + STAND * min(1.0, (L - arc) / 0.05) + FLARE * (L - arc)
     if side:
         return sx * (XR + squeeze(L)), YR - phi * out
     return sx * (XR + (math.pi / 2 - phi) * out), YR - squeeze(L)
@@ -604,7 +626,7 @@ def build_lod1():
     parts += frame(cross=False)
     inner = HB_W - POST
     parts += headboard([-inner, -0.23, 0.23, inner], [-0.4575, 0.0, 0.4575], knobs=False)
-    parts.append(spread(spread_cols(3, 1), spread_rows(3, 1), 2, hems=False))
+    parts.append(spread(spread_cols(3, 1), spread_rows(3, 1), 2, hems=True))   # hems close the layers' edges here too
     parts.append(pillow(-0.335, 0.70, math.radians(-2.0), 0.64, 0.44, 0.14, [0.0, 0.5, 1.0], 0.0))
     parts.append(pillow(0.33, 0.67, math.radians(5.0), 0.62, 0.42, 0.13, [0.0, 0.5, 1.0], 0.0))
     return parts

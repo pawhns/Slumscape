@@ -152,6 +152,10 @@ func _run() -> void:
 	await _shot(rig, cam, "side", Vector3(-3.8, 0.7, 0.0), c, 40.0, ["day"])
 	await _shot(rig, cam, "back", Vector3(-1.6, 1.4, -3.4), c, 45.0, ["day"])
 	await _shot(rig, cam, "top", Vector3(0, 5.0, 0.01), Vector3(0, 0, 0), 40.0, ["day"])
+	# joints at arm's length: where the turned sheet meets the spread, the foot corner, the headboard on the frame
+	await _shot(rig, cam, "joint_fold", Vector3(-1.4, 0.75, -0.1), Vector3(-0.7, 0.42, -0.3), 45.0, ["day"])
+	await _shot(rig, cam, "joint_foot", Vector3(-1.2, 0.6, 1.6), Vector3(-0.68, 0.32, 0.97), 45.0, ["day"])
+	await _shot(rig, cam, "joint_head", Vector3(-1.3, 0.45, -0.4), Vector3(-0.7, 0.3, -0.95), 45.0, ["day"])
 	wall.visible = true
 	await _shot(rig, cam, "dist_10m", Vector3(1.5, 1.6, 10.0), c, 75.0, both)
 	await _shot(rig, cam, "dist_20m", Vector3(3.0, 1.6, 20.0), c, 75.0, ["day"])
