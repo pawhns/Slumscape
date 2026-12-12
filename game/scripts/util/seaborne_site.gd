@@ -1,0 +1,122 @@
+class_name SeaborneSite
+extends RefCounted
+## The Seaborne Casino and Residences site in the container port (01_world.md: the countdown, Grand
+## Opening in 212 Days): a hammerhead tower crane over the dig, the tallest thing on the east side
+## of the city, and the giant countdown board over the site's hoarding facing the road (developer
+## 2026-12-12: tall landmarks to steer by, billboards for height). The board's day count follows
+## the sim through Billboard.set_days. Local space: the road is at +z, origin at the lot's centre.
+
+const CELL: Dictionary = HouseMass.CELL
+const MAST_H: float = 58.0
+const JIB_M: float = 50.0
+const COUNTER_JIB_M: float = 16.0
+const MAST_W: float = 2.2
+const YELLOW: Color = Color(1.25, 1.0, 0.32)
+
+
+## spec: slew (jib heading in degrees, default by seed), days, front_m (the hoarding's distance in
+## front of the origin, default 38), seed. Returns "seaborne_site" with children crane, board.
+static func build(spec: Dictionary = {}) -> Node3D:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = int(spec.get("seed", 212))
+	var root := Node3D.new()
+	root.name = "seaborne_site"
+	var body := StaticBody3D.new()
+	body.name = "StaticBody3D"
+	root.add_child(body)
+	var crane := _crane(body, deg_to_rad(float(spec.get("slew", rng.randf_range(0.0, 360.0)))), rng)
+	root.add_child(crane)
+	var front: float = float(spec.get("front_m", 38.0))
+	var board: Node3D = Billboard.build({"kind": "spectacular", "face": "seaborne", "foot_m": 4.0,
+		"days": int(spec.get("days", 212)), "seed": 3})
+	board.name = "board"
+	board.position = Vector3(-12.0, 0, front - 1.5)
+	root.add_child(board)
+	# the hoarding: painted plywood on posts along the road, a gate in it for the trucks
+	var m := MassMesh.new()
+	m.tint = Color(0.36, 0.42, 0.62)
+	for seg: Vector2 in [Vector2(-60.0, -4.0), Vector2(6.0, 60.0)]:
+		m.box(Vector3(seg.x, 0, front - 0.05), Vector3(seg.y, 2.44, front + 0.05), CELL.trim)
+		HouseMass._box(body, Vector3(seg.y - seg.x, 2.44, 0.1), Vector3((seg.x + seg.y) * 0.5, 1.22, front))
+	m.tint = Color.WHITE
+	var x: float = -60.0
+	while x <= 60.0:
+		if x < -4.0 or x > 6.0:
+			m.box(Vector3(x - 0.05, 0, front - 0.15), Vector3(x + 0.05, 2.5, front - 0.05), CELL.trim, [], 0.8)
+		x += 2.44
+	var mi := MeshInstance3D.new()
+	mi.name = "hoarding"
+	mi.mesh = m.commit(HouseMass._material())
+	root.add_child(mi)
+	root.set_meta("height_m", MAST_H + 9.0)
+	return root
+
+
+## The hammerhead tower crane, slewed to heading yaw.
+static func _crane(body: StaticBody3D, yaw: float, rng: RandomNumberGenerator) -> Node3D:
+	var node := Node3D.new()
+	node.name = "crane"
+	var m := MassMesh.new()
+	m.box(Vector3(-3.0, 0, -3.0), Vector3(3.0, 1.0, 3.0), CELL.coping, ["-y"])   # the foundation
+	HouseMass._box(body, Vector3(MAST_W, MAST_H, MAST_W), Vector3(0, MAST_H * 0.5, 0))
+	m.tint = YELLOW
+	LandmarkKit.lattice(m, Vector3(0, 1.0, 0), Vector3(0, MAST_H, 0), MAST_W, MAST_W, Vector3.BACK, 0.18, 2.4, CELL.flashing)
+	var base := MeshInstance3D.new()
+	base.name = "mast"
+	base.mesh = m.commit(HouseMass._material())
+	node.add_child(base)
+	# everything above the slewing ring turns with the jib: built along +z, then the node is slewed
+	var upper := Node3D.new()
+	upper.name = "slewing"
+	upper.rotation.y = yaw
+	node.add_child(upper)
+	m = MassMesh.new()
+	m.tint = YELLOW
+	var dir := Vector3.BACK
+	var side: Vector3 = Vector3.RIGHT
+	var top := Vector3(0, MAST_H, 0)
+	m.box(Vector3(-1.4, MAST_H, -1.4), Vector3(1.4, MAST_H + 1.0, 1.4), CELL.flashing, [], 0.9)   # slewing unit
+	var jy: float = MAST_H + 1.6
+	LandmarkKit.lattice(m, Vector3(0, jy, 0) - dir * 1.2, Vector3(0, jy, 0) + dir * JIB_M, 1.5, 1.5, Vector3.UP, 0.14, 2.5, CELL.flashing)
+	LandmarkKit.lattice(m, Vector3(0, jy, 0) + dir * 1.2, Vector3(0, jy, 0) - dir * COUNTER_JIB_M, 1.8, 1.0, Vector3.UP, 0.16, 2.5, CELL.flashing)
+	# the cat head over the slew, and its pendant ties out to the jib and back to the counter-jib
+	var head := Vector3(0, jy + 9.0, 0)
+	for s: float in [-0.6, 0.6]:
+		LandmarkKit.member(m, Vector3(0, jy + 0.8, 0) + side * s + dir * 0.8, head, 0.25, CELL.flashing)
+		LandmarkKit.member(m, Vector3(0, jy + 0.8, 0) + side * s - dir * 0.8, head, 0.25, CELL.flashing)
+	m.tint = Color(0.5, 0.5, 0.5)
+	LandmarkKit.member(m, head, Vector3(0, jy + 0.75, 0) + dir * JIB_M * 0.62, 0.06, CELL.iron)
+	LandmarkKit.member(m, head, Vector3(0, jy + 0.5, 0) - dir * (COUNTER_JIB_M - 1.0), 0.06, CELL.iron)
+	# counterweights: concrete slabs stacked at the counter-jib's end
+	for k in 4:
+		# each slab 0.6 m thick across the counter-jib, hung below its deck (axis-aligned boxes, so
+		# their footprint is the slab's bounding box at this heading)
+		var c: Vector3 = Vector3(0, jy - 2.4, 0) - dir * (COUNTER_JIB_M - 2.0 - k * 0.7)
+		var a: Vector3 = c - side * 1.4 - dir * 0.3
+		var b: Vector3 = c + side * 1.4 + dir * 0.3
+		m.box(Vector3(minf(a.x, b.x), c.y, minf(a.z, b.z)), Vector3(maxf(a.x, b.x), c.y + 2.0, maxf(a.z, b.z)), CELL.coping, [], 0.9)
+	# the cab beside the slew, glazed toward the jib
+	m.tint = Color(1.15, 1.15, 1.1)
+	var cab: Vector3 = Vector3(0, MAST_H + 1.0, 0) + side * 2.0 + dir * 0.6
+	m.box(cab + Vector3(-1.0, 0, -1.0), cab + Vector3(1.0, 2.4, 1.0), CELL.flashing)
+	m.tint = Color.WHITE
+	# trolley out on the jib, ropes down to the hook block
+	var r: float = rng.randf_range(14.0, JIB_M - 4.0)
+	var tr: Vector3 = Vector3(0, jy - 0.9, 0) + dir * r
+	m.tint = YELLOW
+	m.box(tr - Vector3(0.9, 0.5, 0.9), tr + Vector3(0.9, 0.0, 0.9), CELL.flashing)
+	var hook_y: float = rng.randf_range(12.0, 40.0)
+	m.tint = Color(0.45, 0.45, 0.45)
+	for o: float in [-0.3, 0.3]:
+		LandmarkKit.member(m, tr + side * o, Vector3(tr.x, hook_y + 1.2, tr.z) + side * o, 0.05, CELL.iron)
+	m.tint = YELLOW
+	m.box(Vector3(tr.x - 0.5, hook_y, tr.z - 0.35), Vector3(tr.x + 0.5, hook_y + 1.2, tr.z + 0.35), CELL.flashing)
+	m.tint = Color.WHITE
+	m.pipe(Vector3(tr.x, hook_y, tr.z), Vector3(tr.x, hook_y - 0.6, tr.z), 0.08, CELL.iron, true)
+	var mi := MeshInstance3D.new()
+	mi.name = "jib"
+	mi.mesh = m.commit(HouseMass._material())
+	upper.add_child(mi)
+	LandmarkKit.beacons(upper, [head + Vector3.UP * 0.6, Vector3(0, jy + 1.0, 0) + dir * JIB_M,
+		Vector3(0, jy + 0.8, 0) - dir * COUNTER_JIB_M], 0.6)
+	return node

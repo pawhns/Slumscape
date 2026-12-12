@@ -64,6 +64,11 @@ func _run() -> void:
 			c.position = Vector3(-40.0 + i * 40.0, 0, 0)
 			world.add_child(c)
 		height = 72.0
+	elif _what == "casino":
+		var site: Node3D = SeaborneSite.build({"slew": 200.0, "front_m": -30.0})
+		site.rotation.y = PI
+		world.add_child(site)
+		height = 66.0
 	elif _what == "mill":
 		var mill: Node3D = CarverMill.build()
 		mill.rotation.y = PI   # its front toward the cameras, which stand at -z
@@ -80,4 +85,8 @@ func _run() -> void:
 	cam.position = Vector3(-120.0, 1.65, -280.0)
 	cam.look_at(Vector3(0.0, height * 0.3, 0.0))
 	await _shot(rig, "300m", ["day"])
+	if _what == "casino":   # the countdown board over the hoarding, from across the road
+		cam.position = Vector3(10.0, 1.65, -62.0)
+		cam.look_at(Vector3(12.0, 7.0, 0.0))
+		await _shot(rig, "board", ["day", "night"])
 	quit()

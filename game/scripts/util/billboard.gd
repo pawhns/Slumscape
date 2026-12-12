@@ -8,6 +8,8 @@ extends RefCounted
 ##           along the bottom and gooseneck lamps lighting the face at night.
 ##   "pole": a monopole 8 to 12 m tall carrying two panels back to back, catwalks on both sides and
 ##           a ladder up the pole (a VolumeArea ladder: a way up for the view, bible 13 pass 9).
+##   "spectacular": a 16 x 8 m panel on a ground trestle (foot_m), for one-offs like the Seaborne
+##           countdown over the casino site's hoarding.
 ## Faces come from billboard_atlas.png (tools/texture_bake/author_billboards.py). The Seaborne
 ## face's days are three digits laid on its panel, so set_days() can follow the countdown.
 ## Local space: the face looks down +z, y up from the foot, x centred.
@@ -16,7 +18,11 @@ const INDEX_PATH: String = "res://assets/textures/billboard_index.json"
 const ATLAS_PATH: String = "res://assets/textures/billboard_atlas.png"
 const SHADER: String = "res://shaders/billboard.gdshader"
 const CELL: Dictionary = HouseMass.CELL
-const PANEL: Vector2 = Vector2(6.1, 3.05)   ## a 30-sheet poster, 20 x 10 ft
+const POSTER: Vector2 = Vector2(6.1, 3.05)   ## a 30-sheet poster, 20 x 10 ft
+const SPECTACULAR: Vector2 = Vector2(16.0, 8.0)   ## the one-off giant board on a site hoarding
+
+## The panel being built (POSTER, or SPECTACULAR for kind "spectacular"); set from the node's meta.
+static var PANEL: Vector2 = POSTER
 const CATWALK_W: float = 0.75
 const LADDER_W: float = 0.42
 const RUNG_M: float = 0.3
@@ -33,6 +39,7 @@ static func build(spec: Dictionary) -> Node3D:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = int(spec.get("seed", 1)) ^ 0xB111
 	var kind: String = spec.get("kind", "roof")
+	PANEL = SPECTACULAR if kind == "spectacular" else POSTER
 	var root := Node3D.new()
 	root.name = "billboard"
 	var body := StaticBody3D.new()
@@ -51,7 +58,7 @@ static func build(spec: Dictionary) -> Node3D:
 			faces.append([_pick(spec.get("face" if s > 0.0 else "back", ""), rng), o, s])
 		top = foot + PANEL.y
 	else:
-		var foot: float = float(spec.get("foot_m", rng.randf_range(2.5, 4.0)))   # high enough to clear the cornice from the street
+		var foot: float = float(spec.get("foot_m", rng.randf_range(2.5, 4.0)))   # roof: high enough to clear the cornice from the street
 		var o := Vector3(0, foot, 0)
 		_trestle(m, body, foot)
 		_panel(m, body, o, 1.0)
@@ -70,12 +77,14 @@ static func build(spec: Dictionary) -> Node3D:
 	root.set_meta("faces", faces.map(func(f: Array) -> String: return f[0]))
 	root.set_meta("face_frames", faces)
 	root.set_meta("panel_top_m", top)
+	root.set_meta("panel", PANEL)
 	set_days(root, int(spec.get("days", 212)))
 	return root
 
 
 ## Redraws the faces, the Seaborne's with days left on its panel (0 to 999).
 static func set_days(root: Node3D, days: int) -> void:
+	PANEL = root.get_meta("panel", POSTER)
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var idx: Dictionary = index()
@@ -103,7 +112,7 @@ static func set_days(root: Node3D, days: int) -> void:
 					cx = -(x0 + dw * (i + 1))
 				_quad(st, o + Vector3(0, 0, lift + 0.004 * s), s, Rect2(cx, r.position.y, dw, r.size.y), dpx, Color(1, 0, 0))
 		# the lamps' lenses, glowing at night (COLOR.g)
-		for lx: float in [-2.0, 0.0, 2.0]:
+		for lx: float in _lamps():
 			var c: Vector3 = o + Vector3(lx, -0.02, s * 1.18)
 			var lens: Array = [float(idx.digits.origin[0]) + 490.0, float(idx.digits.origin[1]) + 100.0, 8.0, 8.0]
 			_flat(st, c, s, Vector2(0.24, 0.12), lens)
@@ -170,7 +179,7 @@ static func _catwalk(m: MassMesh, body: StaticBody3D, o: Vector3, s: float) -> v
 	m.pipe(Vector3(-hx, y + 0.5, rz), Vector3(hx, y + 0.5, rz), 0.018, CELL.iron, true)
 	_collide(body, Vector3(hx * 2.0, 1.05, 0.08), Vector3(0, y + 0.52, rz))
 	# gooseneck lamps: an arm out and up from the rail, a hood over a lens shining back at the face
-	for lx: float in [-2.0, 0.0, 2.0]:
+	for lx: float in _lamps():
 		var a := Vector3(lx, y + 1.0, rz)
 		var tip := Vector3(lx, o.y - 0.02, o.z + 1.18 * s)
 		m.tube([a, Vector3(lx, y + 1.3, rz + 0.1 * s), tip + Vector3(0, 0.12, 0)], [0.022, 0.022, 0.022], CELL.iron)
@@ -180,7 +189,9 @@ static func _catwalk(m: MassMesh, body: StaticBody3D, o: Vector3, s: float) -> v
 ## Rooftop trestle: three I-beam uprights behind the panel, each braced back to a sleeper on the deck.
 static func _trestle(m: MassMesh, body: StaticBody3D, foot: float) -> void:
 	var top: float = foot + PANEL.y
-	for x: float in [-2.6, 0.0, 2.6]:
+	var n: int = 3 if PANEL.x < 10.0 else 5
+	for i in n:
+		var x: float = lerpf(-PANEL.x * 0.43, PANEL.x * 0.43, float(i) / (n - 1))
 		_ibeam(m, Vector3(x, 0, -0.18), top)
 		var reach: float = 1.0 + top * 0.45   # the brace's foot, back on the deck
 		m.tube([Vector3(x, top - 0.6, -0.26), Vector3(x, 0.05, -reach)], [0.05, 0.05], CELL.iron, true)
@@ -188,7 +199,7 @@ static func _trestle(m: MassMesh, body: StaticBody3D, foot: float) -> void:
 		_collide(body, Vector3(0.2, top, 0.2), Vector3(x, top * 0.5, -0.18))
 	# stringers tying the uprights, behind the panel
 	for y: float in [0.6, foot * 0.5 + 0.3, foot + 1.0, top - 0.4]:
-		m.box(Vector3(-2.7, y - 0.05, -0.32), Vector3(2.7, y + 0.05, -0.26), CELL.iron, [], 0.9)
+		m.box(Vector3(-PANEL.x * 0.45, y - 0.05, -0.32), Vector3(PANEL.x * 0.45, y + 0.05, -0.26), CELL.iron, [], 0.9)
 
 
 ## An I-beam standing at base, flanges across x, up to top.
@@ -262,6 +273,15 @@ static func _flat(st: SurfaceTool, c: Vector3, s: float, size: Vector2, px: Arra
 		st.set_normal(Vector3.DOWN)
 		st.set_uv(uv)
 		st.add_vertex(q[k])
+
+
+## Lamp positions along the panel: one per 2 m.
+static func _lamps() -> Array:
+	var n: int = maxi(int(PANEL.x / 2.0) - 1, 3)
+	var out: Array = []
+	for i in n:
+		out.append(lerpf(-PANEL.x * 0.33, PANEL.x * 0.33, float(i) / (n - 1)))
+	return out
 
 
 static func _atlas_size() -> Vector2:
