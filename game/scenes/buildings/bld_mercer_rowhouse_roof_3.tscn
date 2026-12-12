@@ -1,0 +1,21 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/buildings/bld_mercer_rowhouse_roof_3.glb" id="glb"]
+[ext_resource type="Texture2D" path="res://assets/textures/rusted_steel.png" id="t_metal"]
+
+[sub_resource type="StandardMaterial3D" id="m_metal"]
+resource_name = "metal"
+albedo_texture = ExtResource("t_metal")
+texture_filter = 2
+roughness = 1.0
+metallic_specular = 0.0
+diffuse_mode = 1
+
+[node name="bld_mercer_rowhouse_roof_3" type="Node3D"]
+
+[node name="model" parent="." instance=ExtResource("glb")]
+
+[node name="bld_mercer_rowhouse_roof_3" parent="model" index="0"]
+surface_material_override/0 = SubResource("m_metal")
+
+[node name="StaticBody3D" type="StaticBody3D" parent="."]

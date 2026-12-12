@@ -15,3 +15,7 @@ var vacant_since_day: int = -1
 ## minor interior unloads, read back when it loads again. 11_technical_architecture.md,
 ## World streaming. JSON-safe: positions are arrays, never Vector3.
 var interior_state: Dictionary = {}
+## blind name -> [tilt, lift] for every real blind behind this building's windows, kept when its
+## interior streams out (HouseWindows). 11, "Seeing in through windows": blind tilt and lift are
+## building state, like broken windows. JSON-safe: arrays, never Vector2.
+var blind_state: Dictionary = {}

@@ -12,6 +12,11 @@ extends Resource
 @export var fog_begin: float = 35.0
 @export var fog_end: float = 160.0
 @export var fog_curve: float = 1.4
+## Landmarks (cranes, the mill stack, the Trust Building) hold at this much fog past fog_end, so
+## they stay silhouettes on the sky from anywhere in the city (developer 2026-12-12).
+@export_range(0.0, 1.0) var landmark_haze: float = 0.8
+## Distance (m) where the landmark haze has thickened to nearly full fog.
+@export var landmark_haze_far: float = 1400.0
 @export var ssao_radius: float = 0.8
 @export var ssao_intensity: float = 1.2
 @export var glow_enabled: bool = false

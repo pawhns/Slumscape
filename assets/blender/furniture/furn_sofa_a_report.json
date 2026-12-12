@@ -1,0 +1,28 @@
+{
+ "asset": "furn_sofa_a",
+ "tris": 572,
+ "budget": "200-800 (Medium prop)",
+ "parts": 16,
+ "loose_parts": [],
+ "intersections": [],
+ "aabb_min": [
+  -1.0,
+  -0.41,
+  0.0
+ ],
+ "aabb_max": [
+  1.0,
+  0.4,
+  0.8
+ ],
+ "size_m": [
+  2.0,
+  0.81,
+  0.8
+ ],
+ "tris_by_slot": {
+  "fabric": 524,
+  "wood": 48
+ },
+ "review_glb": "/tmp/furn_sofa_a_r1.glb"
+}
