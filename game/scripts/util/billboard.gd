@@ -114,7 +114,7 @@ static func set_days(root: Node3D, days: int) -> void:
 		# the lamps' lenses, glowing at night (COLOR.g)
 		for lx: float in _lamps():
 			var c: Vector3 = o + Vector3(lx, -0.02, s * 1.18)
-			var lens: Array = [float(idx.digits.origin[0]) + 490.0, float(idx.digits.origin[1]) + 100.0, 8.0, 8.0]
+			var lens: Array = [float(idx.digits.origin[0]) + 488.0, float(idx.digits.origin[1]) + 8.0, 8.0, 8.0]   # plain white past the 9
 			_flat(st, c, s, Vector2(0.24, 0.12), lens)
 	root.set_meta("days", days)
 	(root.get_node("faces") as MeshInstance3D).mesh = st.commit()

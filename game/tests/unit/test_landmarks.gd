@@ -36,3 +36,14 @@ func test_seaborne_site_has_its_crane_and_a_live_countdown() -> void:
 	Billboard.set_days(board, 45)
 	assert_eq(int(board.get_meta("days")), 45)
 	assert_almost_eq((site.get_node("crane/slewing") as Node3D).rotation.y, deg_to_rad(90.0), 0.001)
+
+
+func test_carver_trust_fits_its_lot_and_shows_its_name() -> void:
+	var tw: Node3D = CarverTrust.build()
+	add_child_autofree(tw)
+	assert_gte(float(tw.get_meta("height_m")), 60.0, "fourteen floors and a mast")
+	var aabb: AABB = (tw.get_node("tower") as MeshInstance3D).get_aabb()
+	assert_lte(aabb.size.x, 52.0, "fits its lot's width")
+	assert_lte(aabb.size.z, 29.0, "fits its lot's depth")
+	var sign_aabb: AABB = (tw.get_node("roof_sign") as MeshInstance3D).get_aabb()
+	assert_gte(sign_aabb.position.y, aabb.end.y - 12.0 - 1.0, "the sign stands clear of the crown")

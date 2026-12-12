@@ -69,6 +69,11 @@ func _run() -> void:
 		site.rotation.y = PI
 		world.add_child(site)
 		height = 66.0
+	elif _what == "tower":
+		var tw: Node3D = CarverTrust.build()
+		tw.rotation.y = PI
+		world.add_child(tw)
+		height = 65.0
 	elif _what == "mill":
 		var mill: Node3D = CarverMill.build()
 		mill.rotation.y = PI   # its front toward the cameras, which stand at -z
@@ -89,4 +94,9 @@ func _run() -> void:
 		cam.position = Vector3(10.0, 1.65, -62.0)
 		cam.look_at(Vector3(12.0, 7.0, 0.0))
 		await _shot(rig, "board", ["day", "night"])
+	if _what == "tower":   # the crown sign, from a long lens two blocks off
+		cam.position = Vector3(-20.0, 1.65, -90.0)
+		cam.fov = 14.0
+		cam.look_at(Vector3(0.0, height - 8.0, 0.0))
+		await _shot(rig, "crown", ["day", "night"])
 	quit()

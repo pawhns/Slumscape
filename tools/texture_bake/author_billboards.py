@@ -11,7 +11,8 @@ on it, so the number can follow the sim.
 billboard_atlas.png, 512 x 640 RGB, a face 256 x 128 (a 6 x 3 m poster panel, about 43 px/m: it is
 read from across a street or a block away, never up close):
     rows 0 to 3: eight faces, two per row
-    row 4: digits 0 to 9, 48 x 64 px each, dark on white (the countdown's)
+    row 4: digits 0 to 9, 48 x 64 px each, dark on white (the countdown's); under them, 512 x 64,
+           the Carver Trust Building's rooftop sign
 Lettering is drawn large and hard-edged like the wall signs (author_wall_signs.py). Every line is
 at least 12 px tall so it reads in game.
 
@@ -222,6 +223,12 @@ def main():
         sheet[y:y + FACE[1], x:x + FACE[0]] = fn()
         index['faces'].append({'name': name, 'px': [x, y, FACE[0], FACE[1]]})
     sheet[512:640] = digits()
+    # the Carver Trust Building's rooftop sign: a lit strip under the digits (lit at night like a face)
+    sign = np.tile(np.array([26.0, 30, 44]), (64, 512, 1))
+    words = text_mask((512, 64), [item('CARVER TRUST', 'serif', 48, 256, 32, 470)])
+    sign[words] = (240, 206, 120)
+    sheet[576:640] = sign
+    index['signs'] = {'carver_trust': [0, 576, 512, 64]}
     os.makedirs(out, exist_ok=True)
     Image.fromarray(np.clip(sheet, 0, 255).astype(np.uint8), 'RGB').save(os.path.join(out, 'billboard_atlas.png'))
     dst = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'game', 'assets', 'textures', 'billboard_index.json')
