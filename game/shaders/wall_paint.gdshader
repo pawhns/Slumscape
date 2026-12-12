@@ -46,7 +46,7 @@ void fragment() {
 	float a = g.a * keep * mix(1.0, max_fade, age);
 	// buff (the atlas's bottom-left cell) is rollered on thick and fills the joints; signs and tags
 	// are brushed or sprayed and skip into them
-	bool buff = UV.x < 0.25 && UV.y > 0.75;
+	bool buff = UV.x < 0.25 && UV.y > 0.6 && UV.y < 0.8;   // px 0-128 x 384-512 of 512 x 640
 	if (buff) {
 		keep = 1.0;
 		a = g.a * mix(1.0, max_fade, age);

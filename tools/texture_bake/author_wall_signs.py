@@ -7,9 +7,10 @@ busy street or a vacant lot. They are Port Carver brands (docs/bible/01_world.md
 the old ones (cola, cigarettes, baby powder, a bank, a storage firm) and one newer rent-to-own job
 from the docks' decline. Brand jokes live on signs, so the taglines are the bible's.
 
-wall_sign_atlas.png, 512 x 512 RGBA, at 64 px/m like the walls:
+wall_sign_atlas.png, 512 x 640 RGBA, at 64 px/m like the walls:
     six signs, 256 x 128 (4 x 2 m): rows 0 to 2, two per row
     row 3 (128 px cells, 2 x 2 m): a buff patch, then three tags (graffiti_letters, kept legible)
+    row 4: white painted letters, 64 x 96 each, for names lettered down a mill chimney (LETTERS)
 Lettering is drawn large and solid (bible 10, Text in the world), its edges hard-thresholded so it
 stays crisp under nearest filtering. Wear and fading are the shader's (shaders/wall_paint.gdshader),
 by each piece's age; mortar joints are cut into the paint there too, so the paint sits on the bricks.
@@ -27,7 +28,8 @@ from PIL import Image, ImageDraw, ImageFont
 
 from author_base import OUT
 
-W = H = 512
+W, H = 512, 640
+LETTERS = "CARVEMIL"   # enough for CARVER and MILL down a stack
 SIGN = (256, 128)
 BG = (128.0, 128.0, 128.0)   # neutral grey under alpha 0, so the empty atlas adds no saturation
 SS = 4                       # lettering is drawn at 4x and thresholded down
@@ -224,6 +226,13 @@ def main():
         sheet[384:512, x:x + 128, :3] = rgb
         sheet[384:512, x:x + 128, 3] = np.clip(a * 255, 0, 255)
         index['tags'].append({'text': word, 'px': [x, 384, 128, 128]})
+    index['letters'] = {}
+    for k, ch in enumerate(LETTERS):
+        m = text_mask((64, 96), [item(ch, 'block', 84, 32, 48)])
+        x = 64 * k
+        sheet[512:608, x:x + 64, :3][m] = (232, 228, 214)
+        sheet[512:608, x:x + 64, 3][m] = 255
+        index['letters'][ch] = [x, 512, 64, 96]
     os.makedirs(out, exist_ok=True)
     Image.fromarray(np.clip(sheet, 0, 255).astype(np.uint8), 'RGBA').save(os.path.join(out, 'wall_sign_atlas.png'))
     dst = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'game', 'assets', 'textures', 'wall_sign_index.json')

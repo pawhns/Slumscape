@@ -13,3 +13,14 @@ func test_gantry_crane_stands_tall_with_lamps_on_top() -> void:
 		assert_not_null(c.get_node_or_null("beacons"), "red lamps for the night sky")
 		var legs: int = (c.get_node("StaticBody3D") as StaticBody3D).get_child_count()
 		assert_gte(legs, 8, "legs and bogies collide")
+
+
+func test_mill_stack_is_the_tallest_thing_and_carries_its_name() -> void:
+	var mill: Node3D = CarverMill.build()
+	add_child_autofree(mill)
+	var aabb: AABB = (mill.get_node("mill") as MeshInstance3D).get_aabb()
+	assert_gte(aabb.end.y, 55.0, "the chimney stands 56 m")
+	assert_lte(aabb.size.x, 166.0, "fits its lot's length")
+	assert_lte(aabb.size.z, 55.0, "fits its lot's depth")
+	var paint: ArrayMesh = (mill.get_node("mill_paint") as MeshInstance3D).mesh
+	assert_eq((paint.surface_get_arrays(0)[Mesh.ARRAY_VERTEX] as PackedVector3Array).size(), 2 * 6 * 6, "CARVER down two faces")

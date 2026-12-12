@@ -86,3 +86,25 @@ static func beacon_material() -> ShaderMaterial:
 	_beacon_mat = ShaderMaterial.new()
 	_beacon_mat.shader = load(BEACON_SHADER)
 	return _beacon_mat
+
+
+## A painted piece on a flat face (wall_paint.gdshader on wall_sign_atlas.png): r in the face's own
+## metres (x along right, y along up from o), px its atlas rect. right is the viewer's right, so it
+## reads the right way round. UV2 carries the face metres so mortar shows through the paint.
+static func paint_quad(st: SurfaceTool, o: Vector3, right: Vector3, up: Vector3, n: Vector3, r: Rect2, px: Array,
+		c: Color, lift: float = 0.02, atlas: Vector2 = SideDetail.ATLAS_PX) -> void:
+	var a0 := Vector2(float(px[0]), float(px[1])) / atlas
+	var a1 := Vector2(float(px[0]) + float(px[2]), float(px[1]) + float(px[3])) / atlas
+	var q: Array = []
+	for k: Vector2 in [Vector2(0, 0), Vector2(0, 1), Vector2(1, 1), Vector2(1, 0)]:
+		var x: float = r.position.x + r.size.x * k.x
+		var y: float = r.position.y + r.size.y * k.y
+		q.append([o + right * x + up * y + n * lift, Vector2(lerpf(a0.x, a1.x, k.x), lerpf(a1.y, a0.y, k.y)), Vector2(x, y)])
+	if (q[1][0] - q[0][0]).cross(q[3][0] - q[0][0]).dot(n) > 0.0:
+		q.reverse()   # clockwise seen from the front
+	for k: Array in [q[0], q[1], q[2], q[0], q[2], q[3]]:
+		st.set_color(c)
+		st.set_normal(n)
+		st.set_uv(k[1])
+		st.set_uv2(k[2])
+		st.add_vertex(k[0])

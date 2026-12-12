@@ -64,6 +64,11 @@ func _run() -> void:
 			c.position = Vector3(-40.0 + i * 40.0, 0, 0)
 			world.add_child(c)
 		height = 72.0
+	elif _what == "mill":
+		var mill: Node3D = CarverMill.build()
+		mill.rotation.y = PI   # its front toward the cameras, which stand at -z
+		world.add_child(mill)
+		height = 56.0
 	_box(world, Vector3(0.42, 1.8, 0.24), Vector3(6.0, 0.9, -24.0), Color(0.95, 0.45, 0.1))
 	await create_timer(1.0).timeout
 	cam.position = Vector3(14.0, 1.65, -36.0)
