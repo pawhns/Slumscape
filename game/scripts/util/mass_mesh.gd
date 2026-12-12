@@ -233,7 +233,7 @@ func _tri_smooth(ps: Array, cell: int, shade: float) -> void:
 		uvs.append(c[2])
 		uv2s.append(Vector2(cell, 0.0))
 		var s: float = shade * (0.8 + 0.2 * maxf(c[1].y, 0.0))
-		colors.append(Color(s, s, s))
+		colors.append(Color(s * tint.r, s * tint.g, s * tint.b))
 
 
 ## A quad from four corners (in order round it) with a UV rectangle, wound to face n.
