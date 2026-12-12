@@ -160,6 +160,20 @@ static func _panel(m: MassMesh, body: StaticBody3D, o: Vector3, s: float) -> voi
 	m.box(Vector3(-hx - 0.1, o.y, lo), Vector3(-hx, o.y + PANEL.y, hi), CELL.trim)
 	m.box(Vector3(hx, o.y, lo), Vector3(hx + 0.1, o.y + PANEL.y, hi), CELL.trim)
 	_collide(body, Vector3(PANEL.x + 0.2, PANEL.y + 0.2, 0.1), Vector3(0, o.y + PANEL.y * 0.5, o.z + 0.05 * s))
+	# the back: channel girts across it and stiffeners up it, so the panel reads as a built thing
+	# from behind and from the roofs around it (a pole's two panels share one frame between them)
+	if PANEL == SPECTACULAR or absf(o.z) < 0.01:
+		var b0: float = o.z
+		var b1: float = o.z - 0.14 * s
+		var gl := minf(b0, b1)
+		var gh := maxf(b0, b1)
+		for k in 4:
+			var gy: float = o.y + 0.25 + (PANEL.y - 0.5) * k / 3.0
+			m.box(Vector3(-hx, gy - 0.07, gl), Vector3(hx, gy + 0.07, gh), CELL.iron, [], 0.85)
+		var sxn: int = int(PANEL.x / 1.5)
+		for k in sxn + 1:
+			var sx: float = -hx + 0.1 + (PANEL.x - 0.2) * k / sxn
+			m.box(Vector3(sx - 0.04, o.y, minf(b0, o.z - 0.08 * s)), Vector3(sx + 0.04, o.y + PANEL.y, maxf(b0, o.z - 0.08 * s)), CELL.iron, [], 0.8)
 
 
 ## Catwalk: steel grating along the panel's foot, a guard rail on posts, the lamps' arms off its edge.
@@ -197,9 +211,21 @@ static func _trestle(m: MassMesh, body: StaticBody3D, foot: float) -> void:
 		m.tube([Vector3(x, top - 0.6, -0.26), Vector3(x, 0.05, -reach)], [0.05, 0.05], CELL.iron, true)
 		m.box(Vector3(x - 0.15, 0, -reach - 0.2), Vector3(x + 0.15, 0.12, 0.1), CELL.iron, ["-y"], 0.8)   # sleeper
 		_collide(body, Vector3(0.2, top, 0.2), Vector3(x, top * 0.5, -0.18))
-	# stringers tying the uprights, behind the panel
+	# stringers tying the uprights, behind the panel, and X-bracing in the bays below the panel
 	for y: float in [0.6, foot * 0.5 + 0.3, foot + 1.0, top - 0.4]:
 		m.box(Vector3(-PANEL.x * 0.45, y - 0.05, -0.32), Vector3(PANEL.x * 0.45, y + 0.05, -0.26), CELL.iron, [], 0.9)
+	for i in n - 1:
+		var xa: float = lerpf(-PANEL.x * 0.43, PANEL.x * 0.43, float(i) / (n - 1))
+		var xb: float = lerpf(-PANEL.x * 0.43, PANEL.x * 0.43, float(i + 1) / (n - 1))
+		LandmarkKit.member(m, Vector3(xa, 0.65, -0.36), Vector3(xb, foot + 0.95, -0.36), 0.05, CELL.iron)
+		LandmarkKit.member(m, Vector3(xb, 0.65, -0.36), Vector3(xa, foot + 0.95, -0.36), 0.05, CELL.iron)
+	# the sign company's plate on the middle upright, and its lamp contactor box with conduit up
+	m.tint = Color(0.3, 0.42, 0.34)
+	m.box(Vector3(-0.3, 1.1, 0.0), Vector3(0.3, 1.5, 0.03), CELL.sheet_metal, [], 0.95)
+	m.tint = Color(0.6, 0.6, 0.58)
+	m.box(Vector3(PANEL.x * 0.43 - 0.22, 0.8, -0.5), Vector3(PANEL.x * 0.43 + 0.22, 1.4, -0.3), CELL.sheet_metal, [], 0.9)
+	m.tint = Color.WHITE
+	m.pipe(Vector3(PANEL.x * 0.43, 1.4, -0.4), Vector3(PANEL.x * 0.43, foot - 0.2, -0.4), 0.02, CELL.conduit, true)
 
 
 ## An I-beam standing at base, flanges across x, up to top.
@@ -213,8 +239,18 @@ static func _ibeam(m: MassMesh, base: Vector3, top: float) -> void:
 ## The monopole: a steel column on a footing, a head frame under the panels, a ladder up the pole.
 static func _pole(m: MassMesh, body: StaticBody3D, root: Node3D, foot: float) -> void:
 	m.box(Vector3(-0.7, 0, -0.7), Vector3(0.7, 0.3, 0.7), CELL.coping, ["-y"])          # footing
-	m.tube([Vector3(0, 0.3, 0), Vector3(0, foot - 0.25, 0)], [0.42, 0.36], CELL.iron, false)
-	m.ring_cap(Vector3(0, 0.3, 0), Vector3.UP, 0.0, 0.42, CELL.iron, 0.7)
+	m.box(Vector3(-0.55, 0.3, -0.55), Vector3(0.55, 0.36, 0.55), CELL.iron, [], 0.85)   # base plate
+	for bx: float in [-0.45, 0.45]:
+		for bz: float in [-0.45, 0.45]:
+			m.pipe(Vector3(bx, 0.36, bz), Vector3(bx, 0.46, bz), 0.035, CELL.iron, true)   # anchor bolts
+	m.tube([Vector3(0, 0.36, 0), Vector3(0, 1.2, 0), Vector3(0, foot - 0.25, 0)], [0.46, 0.42, 0.36], CELL.iron, false, 1.0, 12)
+	m.ring_cap(Vector3(0, 0.36, 0), Vector3.UP, 0.0, 0.46, CELL.iron, 0.7)
+	for cy: float in [foot * 0.5, foot - 0.6]:   # the sections' bolted flanges
+		PipeKit.collar(m, Vector3(0, cy - 0.06, 0), Vector3(0, cy + 0.06, 0), 0.4, 0.47, CELL.iron, 0.85)
+	m.tint = Color(0.6, 0.6, 0.58)
+	m.box(Vector3(-0.2, 1.3, -0.62), Vector3(0.2, 1.9, -0.4), CELL.sheet_metal, [], 0.9)   # the meter and contactor box
+	m.tint = Color.WHITE
+	m.pipe(Vector3(0, 1.9, -0.47), Vector3(0, foot - 0.3, -0.47), 0.025, CELL.conduit, true)
 	m.box(Vector3(-PANEL.x * 0.5, foot - 0.3, -0.45), Vector3(PANEL.x * 0.5, foot - 0.15, 0.45), CELL.iron)   # head beam
 	for x: float in [-2.4, 2.4]:   # kickers from the column to the beam's ends
 		m.tube([Vector3(0, foot - 2.2, 0), Vector3(x, foot - 0.3, 0)], [0.05, 0.05], CELL.iron, true)

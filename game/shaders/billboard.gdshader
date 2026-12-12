@@ -12,6 +12,9 @@ uniform float face_glow = 1.0;
 uniform float lens_glow = 6.0;
 uniform float sign_glow = 2.5;
 global uniform float practical_glow;
+uniform bool haze = false;   // on landmarks (the Trust Building's roof sign): the landmark haze, not the city fog
+
+#include "res://shaders/landmark_fog.gdshaderinc"
 
 float hash(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
 
@@ -36,5 +39,6 @@ void fragment() {
 		float lift = 1.0 - fromtop;   // the lamps sit at the foot: bottom rows brightest
 		EMISSION = c * face_glow * practical_glow * mix(0.35, 1.0, lift * lift);
 	}
+	FOG = haze ? landmark_haze(VERTEX) : city_fog(VERTEX);
 	ROUGHNESS = 0.9;
 }

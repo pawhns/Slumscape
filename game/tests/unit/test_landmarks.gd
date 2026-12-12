@@ -44,6 +44,20 @@ func test_carver_trust_fits_its_lot_and_shows_its_name() -> void:
 	assert_gte(float(tw.get_meta("height_m")), 60.0, "fourteen floors and a mast")
 	var aabb: AABB = (tw.get_node("tower") as MeshInstance3D).get_aabb()
 	assert_lte(aabb.size.x, 52.0, "fits its lot's width")
-	assert_lte(aabb.size.z, 29.0, "fits its lot's depth")
+	assert_lte(aabb.size.z, 29.0 + 3.5, "fits its lot's depth, with the canopy and flags out over the sidewalk")
 	var sign_aabb: AABB = (tw.get_node("roof_sign") as MeshInstance3D).get_aabb()
 	assert_gte(sign_aabb.position.y, aabb.end.y - 12.0 - 1.0, "the sign stands clear of the crown")
+
+
+func test_landmarks_show_through_the_fog_and_carry_work_lights() -> void:
+	var c: Node3D = GantryCrane.build({"seed": 1, "boom": "down"})
+	var mill: Node3D = CarverMill.build()
+	var tw: Node3D = CarverTrust.build()
+	for n: Node3D in [c, mill, tw]:
+		add_child_autofree(n)
+	for mi: MeshInstance3D in [c.get_node("crane"), mill.get_node("mill"), tw.get_node("tower")]:
+		var mat: ShaderMaterial = mi.mesh.surface_get_material(0)
+		assert_eq(mat.shader.resource_path, LandmarkKit.MASS_SHADER, "%s keeps its silhouette past the fog" % mi.name)
+	assert_gte((c.get_node("floods") as MeshInstance3D).mesh.get_faces().size() / 6, 10, "floods under the girders")
+	assert_not_null(mill.get_node_or_null("wall_packs"))
+	assert_not_null(tw.get_node_or_null("crown_floods"))

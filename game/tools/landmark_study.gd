@@ -48,11 +48,11 @@ func _run() -> void:
 	root.add_child(world)
 	var rig := LightRig.new()
 	world.add_child(rig)
-	_box(world, Vector3(900, 0.1, 900), Vector3(0, -0.05, -300), Color(0.42, 0.41, 0.4))
+	_box(world, Vector3(1400, 0.1, 1400), Vector3(0, -0.05, -500), Color(0.42, 0.41, 0.4))
 	var cam := Camera3D.new()
 	cam.current = true
 	cam.fov = 55.0
-	cam.far = 2000.0
+	cam.far = 4000.0
 	world.add_child(cam)
 	cam.add_child((load("res://scenes/render/print_post.tscn") as PackedScene).instantiate())
 	var target := Vector3.ZERO
@@ -90,6 +90,9 @@ func _run() -> void:
 	cam.position = Vector3(-120.0, 1.65, -280.0)
 	cam.look_at(Vector3(0.0, height * 0.3, 0.0))
 	await _shot(rig, "300m", ["day"])
+	cam.position = Vector3(-200.0, 1.65, -560.0)   # Mercer Flats to the mill or the port: the landmark haze
+	cam.look_at(Vector3(0.0, height * 0.3, 0.0))
+	await _shot(rig, "600m", ["day", "night"])
 	if _what == "casino":   # the countdown board over the hoarding, from across the road
 		cam.position = Vector3(10.0, 1.65, -62.0)
 		cam.look_at(Vector3(12.0, 7.0, 0.0))

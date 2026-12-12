@@ -50,6 +50,15 @@ scaling_3d/scale=0.5
 
 [shader_globals]
 
+landmark_fog={
+"type": "vec4",
+"value": Vector4(35, 160, 1.4, 0.8)
+}
+landmark_fog_color={
+"type": "vec4",
+"value": Vector4(0.79, 0.71, 0.6, 1400)
+}
+
 clock_hour={
 "type": "float",
 "value": 21.0
