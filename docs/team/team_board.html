@@ -195,6 +195,8 @@ const CREW = [
    now:"Window coverings and a front dressing kit placed by fit and district; scale checked against the player", next:"Your notes on the dressing, then door variants", models:true}
 ];
 const MODELS = [ // one print per model, rounds oldest first; img paths are this page's own files (docs/team/models/)
+  {id:"row_ends", name:"Row end side walls", kind:"Exposed side walls of every rowhouse: SideDetail, ghost sign atlas", tris:0, state:"Round 1, in review", rounds:[
+    {img:"models/row_ends/1.jpg", date:"2026-12-12", note:"Each row end rolls its own mix: chimney breast, bricked-up windows, tie-rod plates, window bars, a demolished neighbour's rooms in faded paint, a ghost sign high up (six Port Carver ads), buff paint and tags at street level. Eight seeds shown. Lesson L-031."}]},
   {id:"mesh_quality", name:"Mesh quality pass", kind:"Every house mesh: facade kit, doors, dressing, body, pipes, fire escape", tris:0, state:"Round 1, in review", rounds:[
     {img:"models/mesh_quality/1.jpg", date:"2026-12-11", note:"New mesh audit (tools/modelling/mesh_audit.py) and a shared Blender cleanup (assets/blender/topology.py). Facade kit cracks 6,788 to 62, flickering faces 85 to 0, slivers 0. Body: window frames and sills closed, reveals and corners share the wall's vertices, canopy closed; pipe collars and straps capped, open pipe ends sealed; fire escape grating closed. Lesson L-030."}]},
   {id:"fire_escape", name:"Rear fire escape", kind:"Procedural, built with the house body", tris:0, state:"Round 1, in review", rounds:[

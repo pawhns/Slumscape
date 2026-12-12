@@ -80,7 +80,7 @@ static func rear(m: MassMesh, t: HouseMassTuning, rng: RandomNumberGenerator, hx
 
 
 static func side(m: MassMesh, t: HouseMassTuning, rng: RandomNumberGenerator, sd: int, kind: String, hx: float,
-		depth: float, par: float, top_y: float, brick: int) -> Array:
+		depth: float, par: float, top_y: float, brick: int, plan: Dictionary = {}) -> Array:
 	if kind != "exposed":
 		return []
 	var x: float = sd * hx
@@ -89,14 +89,15 @@ static func side(m: MassMesh, t: HouseMassTuning, rng: RandomNumberGenerator, sd
 	var lo: float = minf(x, x + out * 0.05)
 	var hi: float = maxf(x, x + out * 0.05)
 	m.box(Vector3(lo, par - 0.25, -depth), Vector3(hi, par - 0.15, 0.0), brick, ["-x" if sd > 0 else "+x"], 0.95)
-	# conduit: up from a meter box near the back, along under the corbel to the front third
+	# conduit: up from a meter box near the back, along under the corbel to the front third; the
+	# side's plan (SideDetail) chose where, clear of its other features
 	var o := Vector3(out, 0, 0)
-	var cz: float = -depth + rng.randf_range(1.0, 2.5)
+	var c: Vector2 = plan.get("conduit", Vector2(depth - rng.randf_range(1.0, 2.5), rng.randf_range(2.0, depth * 0.5)))
+	var cz: float = -c.x
 	m.box(Vector3(minf(x, x + out * 0.12), 1.0, cz - 0.15), Vector3(maxf(x, x + out * 0.12), 1.4, cz + 0.15), CELL.conduit)
-	var cz1: float = -rng.randf_range(2.0, depth * 0.5)
-	PipeKit.conduit(m, Vector3(x, 0, cz), o, Vector3.BACK, 1.4, par - 0.4, cz1 - cz)
+	PipeKit.conduit(m, Vector3(x, 0, cz), o, Vector3.BACK, 1.4, par - 0.4, -c.y - cz)
 	# an old stove flue, bracketed to the wall, from the second floor up past the coping
-	if rng.randf() < 0.5:
-		var fz: float = -rng.randf_range(depth * 0.35, depth * 0.75)
-		return [PipeKit.flue(m, Vector3(x, 0, fz), o, Vector3.BACK, 3.4, par)]
+	var fu: float = float(plan.get("flue_u", -1.0))
+	if fu > 0.0:
+		return [PipeKit.flue(m, Vector3(x, 0, -fu), o, Vector3.BACK, 3.4, par)]
 	return []

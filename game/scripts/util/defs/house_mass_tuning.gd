@@ -18,6 +18,10 @@ extends Resource
 ## Exposed row ends: the plaster and tar outline a demolished neighbour left behind, and lot-line
 ## windows punched in later.
 @export var ghost_chance: float = 0.45
+## The paint left on that neighbour's rooms, multiplied into the plaster: faded kitchen green,
+## bedroom pink, nursery blue, hallway cream, a brown that was wallpaper.
+@export var ghost_room_tints: Array[Color] = [Color(0.78, 0.92, 0.8), Color(1.0, 0.82, 0.82), Color(0.8, 0.88, 1.0),
+	Color(1.05, 0.98, 0.8), Color(0.86, 0.76, 0.64), Color(0.9, 0.9, 0.9)]
 @export var lot_window_chance: float = 0.5
 @export var lot_window_m: Vector2 = Vector2(0.7, 1.2)
 ## Rear wall: one window per this much width on each floor, a steel back door at grade.
@@ -32,3 +36,27 @@ extends Resource
 ## Walk-ups of 3+ floors get a rear fire escape this often when the spec doesn't say (spec
 ## "fire_escape": true or false). Its numbers are the route kit's (FireEscape).
 @export var fire_escape_chance: float = 0.5
+## Exposed row ends (SideDetail): what fills the big blank walls (developer, 2026-12-11: too blank,
+## fill them naturally without it feeling generic). Each house rolls its own mix.
+## A chimney breast stepping out of the wall and up past the coping: width range, how far proud,
+## how high the stack stands above the coping.
+@export var breast_chance: float = 0.4
+@export var breast_w_m: Vector2 = Vector2(1.0, 1.5)
+@export var breast_out_m: float = 0.3
+@export var stack_m: float = 1.1
+## Windows from when the end faced a street, bricked up later; their sills and lintels stay.
+@export var bricked_chance: float = 0.5
+@export var bricked_recess_m: float = 0.05
+## Cast-iron tie-rod plates at the floor lines, where the joists were tied back to the wall.
+@export var tie_rod_chance: float = 0.5
+@export var tie_rod_every_m: float = 2.2
+## A hand-painted ad from wall_sign_atlas.png, high on the wall (above a demolished neighbour's outline).
+@export var sign_chance: float = 0.7
+@export var sign_scale: Vector2 = Vector2(1.0, 1.4) ## 64 to 46 px/m: big enough to read across a lot
+## Street level: rollered buff paint over old graffiti, and tags (some on the buff).
+@export var buff_patches: Vector2i = Vector2i(0, 2)
+@export var buff_tints: Array[Color] = [Color(0.5, 0.49, 0.46), Color(0.42, 0.41, 0.4), Color(0.54, 0.47, 0.4),
+	Color(0.46, 0.3, 0.26), Color(0.4, 0.42, 0.4)]
+@export var tags: Vector2i = Vector2i(0, 3)
+## Iron bars over lot-line windows.
+@export var bars_chance: float = 0.4

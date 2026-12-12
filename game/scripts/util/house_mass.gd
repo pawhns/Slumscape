@@ -42,9 +42,10 @@ static func build(house: Node3D, body: StaticBody3D, spec: Dictionary, w: float,
 		var fy: float = float(floor_y[f])
 		m.shared_vs.append_array([fy + t.rear_sill_m, fy + t.rear_sill_m + t.rear_window_m.y])
 	m.shared_vs.append(t.back_door_m.y)
+	var plans: Dictionary = {}   # side -> SideDetail plan, with the side's lot windows under "lots"
 	for side: int in [-1, 1]:
 		var kind: String = spec.get("side_left" if side < 0 else "side_right", "exposed")
-		win_id = _side(m, t, rng, side, kind, hx, depth, top_y, par, cornice_top, floor_y, brick, win_id, anchors)
+		win_id = _side(m, t, rng, side, kind, hx, depth, top_y, par, cornice_top, floor_y, brick, win_id, anchors, plans)
 	var rear: Dictionary = _rear(m, t, rng, hx, depth, par, floor_y, top_y, brick, win_id, anchors)
 	# a fire escape over one rear bay when the spec asks (or by chance on walk-ups of 3+ floors);
 	# the pipes keep clear of its bay
@@ -57,8 +58,17 @@ static func build(house: Node3D, body: StaticBody3D, spec: Dictionary, w: float,
 	if want_fe and not fe_bay.is_empty():
 		FireEscape.build(m, house, body, float(fe_bay.x), hx, depth, par, t.coping_h_m, t.rear_sill_m, anchors)
 	_rear_windows(m, t, rear, (house.get_meta("fire_escape") as Dictionary).window_keys if house.has_meta("fire_escape") else [])
+	var paint := SurfaceTool.new()
+	paint.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var painted: bool = false
 	for side: int in [-1, 1]:
-		runs += MassDetail.side(m, t, rng, side, spec.get("side_left" if side < 0 else "side_right", "exposed"), hx, depth, par, top_y, brick)
+		var kind: String = spec.get("side_left" if side < 0 else "side_right", "exposed")
+		var plan: Dictionary = plans[side]
+		runs += MassDetail.side(m, t, rng, side, kind, hx, depth, par, top_y, brick, plan)
+		if kind == "exposed":
+			SideDetail.build(m, paint, body, t, rng, side, hx, par, floor_y, brick, plan.lots, plan)
+			painted = painted or not (plan.sign as Dictionary).is_empty() or not (plan.buffs as Array).is_empty() \
+				or not (plan.tags as Array).is_empty()
 	RoofHatch.build(m, house, body, spec, hx, depth, top_y, t.wall_m)   # the deck, with a hatch if asked
 	# coping along the sides and the back, overhanging both faces
 	var c: float = t.coping_over_m
@@ -72,6 +82,13 @@ static func build(house: Node3D, body: StaticBody3D, spec: Dictionary, w: float,
 	mi.name = "mass"
 	mi.mesh = m.commit(_material(), [CELL.glass])
 	house.add_child(mi)
+	if painted:   # ghost signs, buff and tags on the row ends: one more draw call, blended
+		var pm := MeshInstance3D.new()
+		pm.name = "mass_paint"
+		pm.mesh = paint.commit()
+		pm.material_override = SideDetail.material()
+		pm.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		house.add_child(pm)
 	_collide(body, hx, depth, top_y, par, t.wall_m, house, anchors)
 	PipeKit.add_climbs(house, body, runs, t.pipe_volume_m)
 	house.set_meta("depth_m", depth)
@@ -83,7 +100,7 @@ static func build(house: Node3D, body: StaticBody3D, spec: Dictionary, w: float,
 ## return that rises under the cornice's end, then its detail. Returns the next window id.
 static func _side(m: MassMesh, t: HouseMassTuning, rng: RandomNumberGenerator, side: int, kind: String, hx: float,
 		depth: float, top_y: float, par: float, cornice_top: float, floor_y: Array, brick: int, wid: float,
-		anchors: Array) -> float:
+		anchors: Array, plans: Dictionary) -> float:
 	var x: float = side * hx
 	var n := Vector3(side, 0, 0)
 	# u runs back from the front face (so bricks keep their courses), v up
@@ -100,7 +117,16 @@ static func _side(m: MassMesh, t: HouseMassTuning, rng: RandomNumberGenerator, s
 			holes.append(r)
 			lots.append([r, f])
 			m.shared_vs.append_array([r.position.y, r.end.y])
+	# what else fills a row end (SideDetail); its bricked-up windows are holes in the wall too
+	var plan: Dictionary = SideDetail.plan(t, rng, kind, depth, par, top_y, floor_y, holes)
+	plan.lots = holes.duplicate()
+	plans[side] = plan
+	for r: Rect2 in plan.bricked:
+		holes.append(r)
+		m.shared_vs.append_array([r.position.y, r.end.y])
 	m.wall(Vector3(x, 0, 0), u, Vector3.UP, n, 0.0, depth, 0.0, par, brick, holes, 1.0, par)
+	plan.grid_u = m.last_us.duplicate()
+	plan.grid_v = m.last_vs.duplicate()
 	# the return: brick up to the cornice's top for the first 0.45 m, behind its end console, so the
 	# side's silhouette steps up to meet the front instead of stopping under it
 	if cornice_top > par + t.coping_h_m + 0.05:
@@ -113,20 +139,28 @@ static func _side(m: MassMesh, t: HouseMassTuning, rng: RandomNumberGenerator, s
 		_window(m, t, Vector3(x, 0, 0), u, n, lf[0], wid)
 		anchors.append(_anchor(Vector3(x, 0, 0), u, n, lf[0], t.reveal_m, int(lf[1]), "side%+d:%d" % [side, anchors.size()], "window", wid))
 	# parging on every side: patches of cement where the brick was repointed or a flue was closed
-	for k in rng.randi_range(t.parging_patches.x, t.parging_patches.y):   # each a skim thicker, never coplanar
-		var pw: float = rng.randf_range(0.8, 3.2)
-		var ph: float = rng.randf_range(0.6, 2.6)
-		var pz: float = rng.randf_range(0.3, maxf(depth - pw - 0.3, 0.4))
-		var py: float = rng.randf_range(0.0, maxf(top_y - ph, 0.1))
-		m.rect(Vector3(x, 0, 0), u, Vector3.UP, n, pz, pz + pw, py, py + ph, CELL.parging, 1.0, 0.0, 0.004 + k * 0.0015)
-	if kind == "exposed" and rng.randf() < t.ghost_chance:
-		_ghost(m, rng, x, n, u, depth, top_y)
+	# (each a skim thicker, never coplanar; never over an opening, a sign or the breast)
+	var occ: Array = plan.occ.duplicate()
+	for h: Rect2 in holes:
+		occ.append(h.grow(0.1))
+	for k in rng.randi_range(t.parging_patches.x, t.parging_patches.y):
+		for tries in 6:
+			var pw: float = rng.randf_range(0.8, 3.2)
+			var ph: float = rng.randf_range(0.6, 2.6)
+			var pz: float = rng.randf_range(0.3, maxf(depth - pw - 0.3, 0.4))
+			var py: float = rng.randf_range(0.0, maxf(top_y - ph, 0.1))
+			if SideDetail._free(occ, Rect2(pz, py, pw, ph)):
+				m.rect(Vector3(x, 0, 0), u, Vector3.UP, n, pz, pz + pw, py, py + ph, CELL.parging, 1.0, 0.0, 0.004 + k * 0.0015)
+				break
+	if float(plan.ghost_h) > 0.0:
+		_ghost(m, t, rng, x, n, u, depth, float(plan.ghost_h), holes)
 	return wid
 
 
 ## The neighbour that was pulled down: its rooms' plaster left on the wall in patches.
-static func _ghost(m: MassMesh, rng: RandomNumberGenerator, x: float, n: Vector3, u: Vector3, depth: float, top_y: float) -> void:
-	var gh: float = rng.randf_range(minf(5.5, top_y - 1.0), maxf(top_y - 1.0, 5.6))
+## gh is how tall it stood; holes are the wall's openings, which the plaster stops at.
+static func _ghost(m: MassMesh, t: HouseMassTuning, rng: RandomNumberGenerator, x: float, n: Vector3, u: Vector3, depth: float, gh: float,
+		holes: Array) -> void:
 	var z0: float = 0.15
 	var z1: float = depth * rng.randf_range(0.7, 0.95)
 	var o := Vector3(x, 0, 0)
@@ -137,7 +171,11 @@ static func _ghost(m: MassMesh, rng: RandomNumberGenerator, x: float, n: Vector3
 			var pw: float = rng.randf_range(1.5, (z1 - z0) * 0.5)
 			var pz: float = rng.randf_range(z0, z1 - pw)
 			var top: float = minf(fy + rng.randf_range(1.6, 2.9), gh)
-			m.rect(o, u, Vector3.UP, n, pz, pz + pw, fy + 0.1, top, CELL.parging, 0.95, 0.0, 0.011 + (fy / 3.1 * 2.0 + k) * 0.0015)
+			# most rooms still show their paint or paper: faded colours, one per room, so the wall
+			# reads as the rooms of a house that stood there, not as cement
+			m.tint = t.ghost_room_tints[rng.randi_range(0, t.ghost_room_tints.size() - 1)] if rng.randf() < 0.75 else Color.WHITE
+			m.wall(o, u, Vector3.UP, n, pz, pz + pw, fy + 0.1, top, CELL.parging, holes, 0.95, 0.0, 0.011 + (fy / 3.1 * 2.0 + k) * 0.0015)
+			m.tint = Color.WHITE
 		fy += 3.1
 	# No tar lines for its floors, roof or stair: drawn on the brick they read as the house's own
 	# floors and stair poking through the wall (developer, 2026-12-11), so only the plaster stays.

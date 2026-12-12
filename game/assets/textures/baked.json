@@ -334,6 +334,11 @@
   "preset": "default",
   "style": []
  },
+ "wall_sign_atlas.png": {
+  "md5": "2961cd9551be02d89c07000104b2463e",
+  "preset": "default",
+  "style": []
+ },
  "window_coverings.png": {
   "md5": "c444cfe8ea9fa7597b89cc78f83ad49f",
   "preset": "default",

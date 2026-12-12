@@ -1,0 +1,103 @@
+{
+ "atlas": "wall_sign_atlas.png",
+ "buff": {
+  "px": [
+   0,
+   384,
+   128,
+   128
+  ]
+ },
+ "px_per_m": 64,
+ "signs": [
+  {
+   "era": "old",
+   "name": "choke_a_cola",
+   "px": [
+    0,
+    0,
+    256,
+    128
+   ]
+  },
+  {
+   "era": "old",
+   "name": "coughin_nails",
+   "px": [
+    256,
+    0,
+    256,
+    128
+   ]
+  },
+  {
+   "era": "old",
+   "name": "mama_pearls",
+   "px": [
+    0,
+    128,
+    256,
+    128
+   ]
+  },
+  {
+   "era": "old",
+   "name": "fleece_bank",
+   "px": [
+    256,
+    128,
+    256,
+    128
+   ]
+  },
+  {
+   "era": "new",
+   "name": "own_it_never",
+   "px": [
+    0,
+    256,
+    256,
+    128
+   ]
+  },
+  {
+   "era": "old",
+   "name": "carver_storage",
+   "px": [
+    256,
+    256,
+    256,
+    128
+   ]
+  }
+ ],
+ "tags": [
+  {
+   "px": [
+    128,
+    384,
+    128,
+    128
+   ],
+   "text": "MOSS"
+  },
+  {
+   "px": [
+    256,
+    384,
+    128,
+    128
+   ],
+   "text": "KADE"
+  },
+  {
+   "px": [
+    384,
+    384,
+    128,
+    128
+   ],
+   "text": "TOXE"
+  }
+ ]
+}

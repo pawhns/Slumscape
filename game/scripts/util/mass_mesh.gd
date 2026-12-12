@@ -16,6 +16,8 @@ var last_vs: Array[float] = []
 ## Heights every wall() splits at as well as its own: the walls that meet at a building's corners
 ## then share their corner vertices.
 var shared_vs: Array[float] = []
+## Multiplied into every vertex colour drawn while set (a demolished neighbour's room paint).
+var tint: Color = Color.WHITE
 
 
 ## A rectangle on a plane: origin o, axes u (along) and v (up the face), outward normal n, from
@@ -37,22 +39,26 @@ func rect(o: Vector3, u: Vector3, v: Vector3, n: Vector3, u0: float, u1: float, 
 		normals.append(n)
 		uvs.append(k[1])
 		uv2s.append(Vector2(cell, wid))
-		colors.append(Color(shade, shade, shade))
+		colors.append(Color(shade * tint.r, shade * tint.g, shade * tint.b))
 
 
 ## A wall rectangle with rectangular holes (windows, doors) cut out: the face is split on the holes'
 ## edges and only the pieces outside every hole are kept. Holes are Rect2(u0, v0, w, h). top is the
 ## wall's top (m), which the shader runs rain streaks down from.
 func wall(o: Vector3, u: Vector3, v: Vector3, n: Vector3, u0: float, u1: float, v0: float, v1: float,
-		cell: int, holes: Array = [], shade: float = 1.0, top: float = 0.0) -> void:
+		cell: int, holes: Array = [], shade: float = 1.0, top: float = 0.0, lift: float = 0.0) -> void:
 	var us: Array[float] = [u0, u1]
 	var vs: Array[float] = [v0, v1]
 	for c: float in shared_vs:
 		if c > v0 + 0.001 and c < v1 - 0.001:
 			vs.append(c)
-	for h: Rect2 in holes:
-		us.append_array([h.position.x, h.end.x])
-		vs.append_array([h.position.y, h.end.y])
+	for h: Rect2 in holes:   # (a hole may reach past this rectangle: only its edges inside it split it)
+		for c: float in [h.position.x, h.end.x]:
+			if c > u0 and c < u1:
+				us.append(c)
+		for c: float in [h.position.y, h.end.y]:
+			if c > v0 and c < v1:
+				vs.append(c)
 	us = _unique(us)
 	vs = _unique(vs)
 	last_us = us
@@ -66,7 +72,7 @@ func wall(o: Vector3, u: Vector3, v: Vector3, n: Vector3, u0: float, u1: float, 
 			for h: Rect2 in holes:
 				inside = inside or h.has_point(mid)
 			if not inside:
-				rect(o, u, v, n, us[i], us[i + 1], vs[j], vs[j + 1], cell, shade, top)
+				rect(o, u, v, n, us[i], us[i + 1], vs[j], vs[j + 1], cell, shade, top, lift)
 
 
 ## An axis-aligned box's visible faces (all but those in skip: "-x", "+x", "-y", "+y", "-z", "+z").
@@ -240,7 +246,7 @@ func _tri4(p0: Vector3, p1: Vector3, p2: Vector3, p3: Vector3, n: Vector3, uv0: 
 		normals.append(n)
 		uvs.append(k[1])
 		uv2s.append(Vector2(cell, 0.0))
-		colors.append(Color(shade, shade, shade))
+		colors.append(Color(shade * tint.r, shade * tint.g, shade * tint.b))
 
 
 func _tri(p0: Vector3, p1: Vector3, p2: Vector3, n: Vector3, cell: int, shade: float) -> void:
@@ -252,7 +258,7 @@ func _tri(p0: Vector3, p1: Vector3, p2: Vector3, n: Vector3, cell: int, shade: f
 		normals.append(n)
 		uvs.append(Vector2(p.x + p.z, p.y))
 		uv2s.append(Vector2(cell, 0.0))
-		colors.append(Color(shade, shade, shade))
+		colors.append(Color(shade * tint.r, shade * tint.g, shade * tint.b))
 
 
 func is_empty() -> bool:
