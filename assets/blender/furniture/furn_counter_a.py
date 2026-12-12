@@ -1,13 +1,18 @@
-"""furn_counter_a: the walk-up kitchen's base-cabinet run with a sink, round 1 (textured first pass, R6).
+"""furn_counter_a: the walk-up kitchen's base-cabinet run with a sink, round 2 (quality pass on round 1).
 
 Reference: a builder-grade 1970s-80s kitchen run as a Port Carver landlord fitted it and left it: three
 face-frame base cabinets (a 0.60 m drawer base, a 0.90 m sink base, a 0.68 m drawer base) on a recessed
-toe kick (0.10 m high, 75 mm deep), lipped plywood doors and drawer fronts (the lip's back seats on the
-face frame, the face stands 16 mm proud with a rolled edge), many coats of off-white enamel, chipped;
-the sink base has a false front over two doors. Worktop: a post-formed laminate top in one piece, 38 mm
-thick, rolled no-drip front edge, a coved 100 mm backsplash with a rolled top. A self-rimming single-
-bowl stainless sink (0.60 x 0.475 m rim, 165 mm deep) with a two-handle centreset faucet on its back
-deck; antique brass U pulls on every door and drawer.
+toe kick (0.10 m high, 75 mm deep, painted black), lipped plywood doors and drawer fronts (the lip's back
+seats on the face frame, the face stands 16 mm proud) with a recessed panel (a 50 / 34 mm stile round a
+panel sunk 5 mm down a 7 mm slope), surface-mount semi-concealed hinges (painted on), polished brass wire
+pulls on 102 mm centres standing 18 mm off the face on two posts, many coats of cream enamel, chipped where
+hands and feet hit; the sink base has a false front over two doors. Worktop: a self-edged laminate top,
+38 mm thick, with an aluminium band on its square nose (flush with the deck) and a square 100 mm
+backsplash with an aluminium cap. A self-rimming single-bowl stainless sink (0.60 x 0.475 m rim, 165 mm
+deep) with a 4 in two-handle centreset on its back deck: chamfered deck plate, 24 mm gooseneck, two
+handle bodies with blade levers. Measurements shared with the texture painter live in
+furn_counter_a_layout.py: the paint texture carries a painted elevation of the whole front (panel shadow
+lines, hinges, pull contact shadows, chips), so geometry and paint have to agree.
 
 Run with Blender 5.1 or the bpy 5.1 wheel (paths are relative to this file); run furn_counter_a_tex.py
 first:
@@ -19,12 +24,14 @@ Prints tris and QC counts as JSON, writes furn_counter_a_report.json next to its
 
 Conventions (game/assets/models/README.md, R2): front faces Blender -Y (Godot +Z), the back (+Y, Godot -Z)
 goes against the wall, lowest point at z = 0, centred on the 2.2 x 0.62 m footprint (worktop nose to
-backsplash back; the pulls stand 18 mm past the nose), metres. Material slots: 0 'paint' (or 'fabric'),
+backsplash back; the pulls stand 19 mm past the nose), metres. Material slots: 0 'paint' (or 'fabric'),
 1 'laminate', 2 'metal'. Every LOD carries all three slots in that order. Every surface is UV'd at
 128 px/m or less (measured again below).
 Joints (L-035): every part sits on or into what holds it; the gaps between fronts show the face frame,
-never daylight; the worktop's underside lies on the carcass top; the backsplash is the worktop itself;
-the sink rim's underside lies on the deck and covers the cut-out; material slots set after every bevel.
+never daylight; the worktop's underside lies on the carcass top; the backsplash and the aluminium band are
+the worktop itself; the sink rim's underside lies on the deck and covers the cut-out; pull feet seat on
+the face (doors) or the recessed panel (drawers); levers rest on the handle bodies; material slots set
+after every bevel or inset.
 Mesh quality: each LOD goes through assets/blender/topology.py clean() before export (L-033).
 """
 import json
@@ -40,33 +47,28 @@ from mathutils.bvhtree import BVHTree
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, '..'))
 import topology  # noqa: E402  assets/blender/topology.py
+sys.path.insert(0, HERE)
+import furn_counter_a_layout as LY  # noqa: E402
 
 NAME = 'furn_counter_a'
 TEX = json.load(open(os.path.join(HERE, 'furn_counter_a_tex.json')))
 PX_M = TEX['px_per_m']
 CONTACT = 0.0025
 
-# ---- measurements (m). x = length, y = depth (front at -y), z = up
-L_TOP = 1.10                 # worktop half length (2.2 m)
-L_CAB = 1.09                 # carcass half length: the top overhangs each end by 10 mm
-Y_NOSE, Y_BACK = -0.31, 0.31  # worktop nose, backsplash back (0.62 m deep)
-Z_DECK, Z_UNDER = 0.91, 0.872  # deck, worktop underside (38 mm)
-Z_SPLASH = 1.012             # backsplash top
-Y_SPLASH = 0.29              # backsplash front face
-Y_FRAME = -0.285             # face frame (carcass front)
-Y_KICK, Z_KICK = -0.21, 0.10  # toe kick face and height
-LIP = 0.016                  # door and drawer face proud of the frame
-ROLL = 0.004                 # rolled edge on the fronts
-SHADE_KICK = 0.42            # vertex grey on the toe kick (black-painted kick board)
-SHADE_FRAME = 0.84           # vertex grey on the face frame's front: the gaps between fronts read as lines
+# ---- measurements (m), shared with the texture painter (furn_counter_a_layout.py). x = length,
+# y = depth (front at -y), z = up
+L_TOP, L_CAB = LY.L_TOP, LY.L_CAB
+Y_NOSE, Y_BACK = LY.Y_NOSE, LY.Y_BACK
+Z_DECK, Z_UNDER = LY.Z_DECK, LY.Z_UNDER
+Z_SPLASH, Y_SPLASH = LY.Z_SPLASH, LY.Y_SPLASH
+Y_FRAME, Y_KICK, Z_KICK = LY.Y_FRAME, LY.Y_KICK, LY.Z_KICK
+LIP, LIP_OVER, Y_FACE = LY.LIP, LY.LIP_OVER, LY.Y_FACE
+CABS = LY.CABS
+Z_RAIL_B, Z_DOOR1, Z_DRAW0, Z_DRAW1 = LY.Z_RAIL_B, LY.Z_DOOR1, LY.Z_DRAW0, LY.Z_DRAW1
+NOSE_CH = 0.003              # the band's eased top edge
+SHADE_UNDER = 0.42           # vertex grey under the face frame's bottom rail (over the black kick)
 U_FIT = 2.0 / 2.2            # laminate u: the run's 2.2 m on the sheet's 2 m
-
-# cabinets: (x0, x1) of each box along the run; openings sit inside 40 mm end stiles and 25 mm half-stiles
-CABS = [(-L_CAB, -0.49), (-0.49, 0.41), (0.41, L_CAB)]
-Z_RAIL_B = Z_KICK + 0.035                # bottom rail top
-Z_DOOR1 = 0.672                          # door opening top
-Z_DRAW0, Z_DRAW1 = 0.707, 0.837          # drawer opening
-LIP_OVER = 0.010                         # the lip overlaps the frame by 10 mm each side
+TILE_V = TEX['paint']['tile_v']   # the paint's plain enamel tile (m of texture), under the elevation
 
 # sink: 8-gon rings (half x, y0, y1, chamfer, z) round the bowl centre
 XS, YB = -0.04, -0.035
@@ -188,18 +190,20 @@ def set_slot(bm, slot):
 
 def sweep_x(bm, profile, xs, skip=()):
     """Profile (y, z) swept along x through stations xs, capped at both ends. skip: (section, segment)
-    quads left out (holes, filled by the caller). Returns rings[station][profile index]."""
+    quads left out (holes, filled by the caller). Returns rings[station][profile index] and
+    {face: profile segment index} for the swept quads."""
     rings = [[bm.verts.new((x, y, z)) for (y, z) in profile] for x in xs]
     n = len(profile)
+    seg_of = {}
     for s in range(len(xs) - 1):
         for i in range(n):
             if (s, i) in skip:
                 continue
             j = (i + 1) % n
-            bm.faces.new((rings[s][i], rings[s][j], rings[s + 1][j], rings[s + 1][i]))
+            seg_of[bm.faces.new((rings[s][i], rings[s][j], rings[s + 1][j], rings[s + 1][i]))] = i
     bm.faces.new(rings[0])
     bm.faces.new(list(reversed(rings[-1])))
-    return rings
+    return rings, seg_of
 
 
 def sweep_path(bm, pts, up, hw, hh):
@@ -226,19 +230,16 @@ def sweep_path(bm, pts, up, hw, hh):
     return rings
 
 
-# ---- worktop: post-formed laminate, one piece with its backsplash
+# ---- worktop: self-edged laminate, one piece with its backsplash, aluminium band on the nose
 def worktop_profile(hole=True, fine=True):
-    """(y, z) round the section, starting at the back of the underside, going up the back. Collinear
-    points on the deck and the underside mark the sink cut-out (hole) so every station shares them."""
-    p = [(Y_BACK, Z_UNDER), (Y_BACK, Z_SPLASH - 0.006)]
-    p += [(Y_BACK - 0.01, Z_SPLASH), (Y_SPLASH, Z_SPLASH - 0.006)] if fine else [(Y_SPLASH, Z_SPLASH)]
-    p += [(Y_SPLASH, Z_DECK + 0.015), (Y_SPLASH - 0.005, Z_DECK + 0.004), (Y_SPLASH - 0.015, Z_DECK)] if fine \
-        else [(Y_SPLASH, Z_DECK)]
+    """(y, z) round the section, from the back of the underside up the back. Collinear points on the
+    deck and the underside mark the sink cut-out (hole) so every station shares them. Square self-edged
+    nose (the aluminium band, eased NOSE_CH at the top), square backsplash with an aluminium cap."""
+    p = [(Y_BACK, Z_UNDER), (Y_BACK, Z_SPLASH), (Y_SPLASH, Z_SPLASH), (Y_SPLASH, Z_DECK)]
     if hole:
         p += [(HOLE[3], Z_DECK), (HOLE[2], Z_DECK)]
-    p += [(Y_NOSE + 0.02, Z_DECK), (Y_NOSE + 0.007, Z_DECK - 0.005), (Y_NOSE, Z_DECK - 0.017)] if fine \
-        else [(Y_NOSE + 0.01, Z_DECK), (Y_NOSE, Z_DECK - 0.01)]
-    p += [(Y_NOSE, Z_UNDER + 0.008), (Y_NOSE + 0.004, Z_UNDER)]
+    p += [(Y_NOSE + NOSE_CH, Z_DECK), (Y_NOSE, Z_DECK - NOSE_CH)] if fine else [(Y_NOSE, Z_DECK)]
+    p += [(Y_NOSE, Z_UNDER)]
     if hole:
         p += [(HOLE[2], Z_UNDER), (HOLE[3], Z_UNDER)]
     return p
@@ -246,6 +247,7 @@ def worktop_profile(hole=True, fine=True):
 
 def worktop(hole=True, fine=True):
     prof = worktop_profile(hole, fine)
+    n = len(prof)
     bm = bmesh.new()
     xs = [-L_TOP, HOLE[0], HOLE[1], L_TOP] if hole else [-L_TOP, L_TOP]
     skip = ()
@@ -253,7 +255,8 @@ def worktop(hole=True, fine=True):
         a = prof.index((HOLE[3], Z_DECK))
         c = prof.index((HOLE[2], Z_UNDER))
         skip = ((1, a), (1, c))
-    rings = sweep_x(bm, prof, xs, skip)
+    rings, seg_of = sweep_x(bm, prof, xs, skip)
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
     walls = []
     if hole:   # the cut-out's four walls, from the deck down to the underside
         b, d = a + 1, c + 1
@@ -262,14 +265,16 @@ def worktop(hole=True, fine=True):
         for q in ((A1, B1, C1, D1), (A2, B2, C2, D2), (A1, A2, D2, D1), (B1, B2, C2, C1)):
             walls.append(bm.faces.new(q))
     set_slot(bm, 'laminate')
+    nose0 = prof.index((Y_NOSE + NOSE_CH, Z_DECK) if fine else (Y_NOSE, Z_DECK))
+    nose1 = prof.index((Y_NOSE, Z_UNDER))
+    cap = prof.index((Y_BACK, Z_SPLASH))
+    for f, i in seg_of.items():
+        if nose0 <= i < nose1 or i == cap:
+            f.material_index = 2   # metal
     bm.normal_update()
-    # UVs: u along the run, the 2.2 m fitted to the sheet's 2 m (U_FIT: 116 px/m, under the cap) so the
-    # wrap, where the bake's grime does not tile, never lands on the deck; v round the profile by arc length from the nose's underside, so
-    # front edge, deck and splash run on without a seam; the end caps by (y, z); the cut-out walls boxed
     arc = [0.0]
-    for i in range(1, len(prof) + 1):
-        arc.append(arc[-1] + (Vector(prof[i % len(prof)]) - Vector(prof[i - 1])).length)
-    start = arc[prof.index((Y_NOSE + 0.004, Z_UNDER))]
+    for i in range(1, n + 1):
+        arc.append(arc[-1] + (Vector(prof[i % n]) - Vector(prof[i - 1])).length)
     total = arc[-1]
     vidx = {}
     for ring in rings:
@@ -277,6 +282,10 @@ def worktop(hole=True, fine=True):
             vidx[v] = i
     uvl = bm.loops.layers.uv.verify()
     tw, th = tex_m('laminate')
+    mw, mh = tex_m('metal')
+    edge, capv = TEX['metal']['edge_v'], TEX['metal']['cap_v']
+    band_len = arc[nose1] - arc[nose0]
+    k_band = min(1.0, (edge[1] - edge[0] - 0.002) / band_len)
     for f in bm.faces:
         if f in walls:
             continue
@@ -284,15 +293,36 @@ def worktop(hole=True, fine=True):
             for l in f.loops:   # end cap: a plain patch of the sheet, clear of the burn ring and worn patch
                 l[uvl].uv = ((1.45 + l.vert.co.y) / tw, (l.vert.co.z - 0.35) / th)
             continue
+        i = seg_of.get(f)
+        if f.material_index == 2 and i == cap:   # aluminium cap on the splash, 20 mm across
+            for l in f.loops:
+                l[uvl].uv = ((l.vert.co.x + L_TOP) / mw, (capv[0] + 0.004 + (Y_BACK - l.vert.co.y)) / mh)
+            continue
+        if f.material_index == 2:   # the band: its top row is the bright lip, its bottom the grimy foot
+            for l in f.loops:
+                dd = arc[vidx[l.vert]] - arc[nose0]
+                l[uvl].uv = ((l.vert.co.x + L_TOP) / mw, (edge[1] - 0.001 - dd * k_band) / mh)
+            continue
+        # laminate: u along the run (the 2.2 m on the sheet's 2 m, U_FIT: 116 px/m), v by arc length
+        # from the nose's top edge back across the deck, up the splash and round (the band and cap are
+        # metal, so the laminate's own seam hides at the band's top edge)
         ids = [vidx[l.vert] for l in f.loops]
-        ss = [(arc[i] - start) % total for i in ids]
-        if max(ss) - min(ss) > total / 2:   # the face across the start of v: keep it in one piece
+        ss = [(arc[nose0] - arc[j]) % total for j in ids]
+        if max(ss) - min(ss) > total / 2:
             ss = [x + total if x < total / 2 else x for x in ss]
         for l, s in zip(f.loops, ss):
-            l[uvl].uv = ((l.vert.co.x + L_TOP) * U_FIT / tw, (0.02 + s) / th)
+            l[uvl].uv = ((l.vert.co.x + L_TOP) * U_FIT / tw, s / th)
     if walls:
         uv_box(bm, 'laminate', faces=walls)
     return obj_from(bm, 'worktop')
+
+
+def uv_elev(bm, faces):
+    """Front-facing paint faces: the painted elevation of the whole run (furn_counter_a_layout)."""
+    uvl = bm.loops.layers.uv.verify()
+    for f in faces:
+        for l in f.loops:
+            l[uvl].uv = LY.elev_uv(l.vert.co.x, l.vert.co.z)
 
 
 # ---- carcass: the three boxes as one closed shell (end panels, face frame, toe kick)
@@ -307,7 +337,7 @@ def carcass(pocket=True):
     if pocket:
         a = prof.index((POCKET[2], Z_UNDER))
         skip = ((1, a),)
-    rings = sweep_x(bm, prof, xs, skip)
+    rings, _seg = sweep_x(bm, prof, xs, skip)
     if pocket:   # the sink base is hollow under the bowl: four walls and a floor
         P1, Q1, P2, Q2 = rings[1][a], rings[1][a + 1], rings[2][a], rings[2][a + 1]
         low = {v: bm.verts.new((v.co.x, v.co.y, POCKET[4])) for v in (P1, Q1, P2, Q2)}
@@ -315,90 +345,78 @@ def carcass(pocket=True):
             bm.faces.new((q[0], q[1], low[q[1]], low[q[0]]))
         bm.faces.new((low[P1], low[P2], low[Q2], low[Q1]))
     set_slot(bm, 'paint')
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)   # the sweep winds inward: face out before picking by normal
     bm.normal_update()
-    uv_box(bm, 'paint')
+    # face frame and kick board: the painted elevation (frame a step darker, the black kick, the
+    # reveals under each front); every other face the plain enamel tile
+    elev = [f for f in bm.faces if f.normal.y < -0.9 and (abs(f.calc_center_median().y - Y_FRAME) < 1e-4
+                                                          or abs(f.calc_center_median().y - Y_KICK) < 1e-4)]
+    uv_elev(bm, elev)
+    uv_box(bm, 'paint', TILE_V, faces=[f for f in bm.faces if f not in elev])
+
     def shade(f):
-        c = f.calc_center_median()
-        if c.z < Z_KICK - 1e-4 and (f.normal.y < -0.5 or f.normal.z < -0.5):
-            return SHADE_KICK
-        if f.normal.y < -0.9 and abs(c.y - Y_FRAME) < 1e-4:
-            return SHADE_FRAME
+        if f.normal.z < -0.9 and abs(f.calc_center_median().z - Z_KICK) < 1e-4:
+            return SHADE_UNDER
         return 1.0
     return obj_from(bm, 'carcass', shade=shade)
 
 
 # ---- fronts
-def openings():
-    """(x0, x1, z0, z1, kind, pull) per front, in frame openings; kind 'drawer', 'false', 'door'.
-    pull: where the pull sits ('mid' centred, 'l'/'r' at that edge's top)."""
-    out = []
-    for k, (c0, c1) in enumerate(CABS):
-        x0 = c0 + (0.04 if k == 0 else 0.025)
-        x1 = c1 - (0.04 if k == len(CABS) - 1 else 0.025)
-        if k == 1:   # sink base: a false front, two doors on a 40 mm centre stile
-            out.append((x0, x1, Z_DRAW0, Z_DRAW1, 'false', None))
-            xm = (x0 + x1) / 2
-            out.append((x0, xm - 0.02, Z_RAIL_B, Z_DOOR1, 'door', 'r'))
-            out.append((xm + 0.02, x1, Z_RAIL_B, Z_DOOR1, 'door', 'l'))
-        else:
-            out.append((x0, x1, Z_DRAW0, Z_DRAW1, 'drawer', 'mid'))
-            out.append((x0, x1, Z_RAIL_B, Z_DOOR1, 'door', 'r' if k == 0 else 'l'))
-    return out
-
-
-def front(x0, x1, z0, z1, rolled=True):
-    """A lipped front: its back seats on the face frame, LIP_OVER past the opening all round."""
-    bm = box_bm(x0 - LIP_OVER, Y_FRAME - LIP, z0 - LIP_OVER, x1 + LIP_OVER, Y_FRAME, z1 + LIP_OVER, 'paint')
-    if rolled:
-        edges = [e for e in bm.edges if all(v.co.y < Y_FRAME - LIP + 1e-5 for v in e.verts)]
-        bmesh.ops.bevel(bm, geom=edges, offset=ROLL, offset_type='OFFSET', segments=1, profile=0.5,
-                        affect='EDGES', clamp_overlap=True)
-        set_slot(bm, 'paint')   # L-035: bevel faces come out in slot 0; set it explicitly every time
+def front(o, recess=True):
+    """A lipped front: its back seats on the face frame, LIP_OVER past the opening all round. recess: a
+    flat stile round a panel sunk PANEL_D behind the face down a PANEL_S slope (two insets)."""
+    fx0, fx1, fz0, fz1 = LY.front_rect(o)
+    bm = box_bm(fx0, Y_FACE, fz0, fx1, Y_FRAME, fz1, 'paint')
     bm.normal_update()
-    uv_box(bm, 'paint', offset=x0)
+    if recess:
+        face = [f for f in bm.faces if f.normal.y < -0.9][0]
+        bmesh.ops.inset_individual(bm, faces=[face], thickness=LY.stile(o), depth=0.0)
+        bm.normal_update()
+        bmesh.ops.inset_individual(bm, faces=[face], thickness=LY.PANEL_S, depth=-LY.PANEL_D)
+        set_slot(bm, 'paint')   # L-035: set the slot again after every topology op
+    bm.normal_update()
+    elev = [f for f in bm.faces if f.normal.y < -0.1]
+    uv_elev(bm, elev)
+    uv_box(bm, 'paint', TILE_V, offset=fx0, faces=[f for f in bm.faces if f not in elev])
     return obj_from(bm, 'front')
 
 
-PULL_C = 0.096     # pull centres (3 3/4 in)
-PULL_OUT = 0.022   # standoff from the front
-PULL_T = 0.005     # half section of the bar
+PULL_C, PULL_OUT, PULL_H, PULL_W = LY.PULL_C, LY.PULL_OUT, LY.PULL_H, LY.PULL_W
 
 
-def pull(cx, cz, vertical, simple=False):
-    """Antique brass U pull, its two feet seated on the front's face (y = Y_FRAME - LIP)."""
-    yf = Y_FRAME - LIP
-    bm = bmesh.new()
+def pull(o, simple=False):
+    """Polished brass wire pull, 102 mm centres: a 13 x 10 mm bar on two standoffs whose feet seat on
+    the front (drawers: on the recessed panel; doors: on the hinge-free stile)."""
+    cx, cz, vertical, yf = LY.pull_at(o)
+    if simple:
+        yf = Y_FACE   # LOD1 fronts are flat
     h = PULL_C / 2
+    yb = yf - PULL_OUT - PULL_W   # the bar's centre line
     if simple:   # LOD1: the bar alone, standing on the face
         if vertical:
-            bm = box_bm(cx - PULL_T, yf - PULL_OUT - PULL_T, cz - h - PULL_T, cx + PULL_T, yf, cz + h + PULL_T, 'metal')
+            bm = box_bm(cx - PULL_H, yb - PULL_W, cz - h - PULL_W, cx + PULL_H, yf, cz + h + PULL_W, 'metal')
         else:
-            bm = box_bm(cx - h - PULL_T, yf - PULL_OUT - PULL_T, cz - PULL_T, cx + h + PULL_T, yf, cz + PULL_T, 'metal')
-    elif vertical:
-        pts = [Vector((cx, yf, cz - h)), Vector((cx, yf - PULL_OUT, cz - h)),
-               Vector((cx, yf - PULL_OUT, cz + h)), Vector((cx, yf, cz + h))]
-        sweep_path(bm, pts, (1, 0, 0), PULL_T, PULL_T)
+            bm = box_bm(cx - h - PULL_W, yb - PULL_W, cz - PULL_H, cx + h + PULL_W, yf, cz + PULL_H, 'metal')
     else:
-        pts = [Vector((cx - h, yf, cz)), Vector((cx - h, yf - PULL_OUT, cz)),
-               Vector((cx + h, yf - PULL_OUT, cz)), Vector((cx + h, yf, cz))]
-        sweep_path(bm, pts, (0, 0, 1), PULL_T, PULL_T)
+        bm = bmesh.new()
+        if vertical:
+            pts = [Vector((cx, yf, cz - h)), Vector((cx, yb, cz - h)), Vector((cx, yb, cz + h)), Vector((cx, yf, cz + h))]
+            sweep_path(bm, pts, (1, 0, 0), PULL_W, PULL_H)
+        else:
+            pts = [Vector((cx - h, yf, cz)), Vector((cx - h, yb, cz)), Vector((cx + h, yb, cz)), Vector((cx + h, yf, cz))]
+            sweep_path(bm, pts, (0, 0, 1), PULL_W, PULL_H)
     set_slot(bm, 'metal')
     bm.normal_update()
     uv_box(bm, 'metal', TEX['metal']['brass_v'], offset=cx)
     return obj_from(bm, 'pull')
 
 
-def fronts(rolled=True, pulls=True, simple_pulls=False):
+def fronts(recess=True, pulls=True, simple_pulls=False):
     parts = []
-    for x0, x1, z0, z1, kind, where in openings():
-        parts.append(front(x0, x1, z0, z1, rolled))
-        if not pulls or where is None:
-            continue
-        if where == 'mid':
-            parts.append(pull((x0 + x1) / 2, (z0 + z1) / 2, False, simple_pulls))
-        else:   # door: vertical pull near the top of the edge away from the hinge
-            px = x1 - 0.04 if where == 'r' else x0 + 0.04
-            parts.append(pull(px, z1 - 0.10, True, simple_pulls))
+    for o in LY.openings():
+        parts.append(front(o, recess))
+        if pulls and LY.pull_at(o) is not None:
+            parts.append(pull(o, simple_pulls))
     return parts
 
 
@@ -409,68 +427,102 @@ def ring_pts(r):
             (XS + hx - c, y1, z), (XS - hx + c, y1, z), (XS - hx, y1 - c, z), (XS - hx, y0 + c, z)]
 
 
-def sink(rings=RINGS, name='sink'):
+SINK_BANDS = ['wall_v', 'lip_v', 'rim_v', 'lip_v', 'rim_v', 'wall_v']   # between RINGS k and k+1
+
+
+def sink(rings=RINGS, bands=SINK_BANDS, name='sink'):
     """Rings joined in order into one closed stainless shell: inside of the bowl, rolled lip, rim, the
-    rim's underside lying on the deck, the outside of the bowl through the cut-out. First and last ring
-    are capped (the bowl bottom inside, with the drain, and outside)."""
+    rim's rolled outer edge, the rim's underside lying on the deck, the outside of the bowl through the
+    cut-out. First and last ring are capped (the bowl bottom inside, with the strainer, and outside).
+    UVs per band of the metal sheet: bowl walls darker brushed steel (water line at the foot), the
+    rolled lips bright, the rim warm brushed; the bottom the darkest, the strainer at its centre."""
     bm = bmesh.new()
     vs = [[bm.verts.new(p) for p in ring_pts(r)] for r in rings]
-    for a, b in zip(vs, vs[1:]):
+    strips = []
+    for k, (a, b) in enumerate(zip(vs, vs[1:])):
+        row = []
         for i in range(8):
             j = (i + 1) % 8
-            bm.faces.new((a[i], a[j], b[j], b[i]))
+            row.append(bm.faces.new((a[i], a[j], b[j], b[i])))
+        strips.append(row)
     bottom = bm.faces.new(vs[0])
-    bm.faces.new(list(reversed(vs[-1])))
+    under = bm.faces.new(list(reversed(vs[-1])))
     set_slot(bm, 'metal')
     bm.normal_update()
-    uv_box(bm, 'metal', TEX['metal']['steel_v'], offset=0.1, faces=[f for f in bm.faces if f is not bottom])
     uvl = bm.loops.layers.uv.verify()
     tw, th = tex_m('metal')
+    for k, row in enumerate(strips):
+        band = TEX['metal'][bands[k]]
+        a = vs[k]
+        arc = [0.0]
+        for i in range(1, 9):
+            arc.append(arc[-1] + (a[i % 8].co - a[i - 1].co).length)
+        width = max((a[i].co - vs[k + 1][i].co).length for i in range(8))
+        kv = min(1.0, (band[1] - band[0] - 0.004) / width)
+        for i, f in enumerate(row):
+            # each strip face is its own island, laid flat in its plane: u along the ring's edge, v across
+            # the strip, so a trapezoid between two rings of different size keeps 128 px/m exactly
+            o = a[i].co
+            t = (a[(i + 1) % 8].co - o).normalized()
+            w = f.normal.cross(t).normalized()
+            for l in f.loops:
+                p = l.vert.co - o
+                l[uvl].uv = ((arc[i] + 0.1 * k + p.dot(t)) / tw, (band[0] + 0.002 + abs(p.dot(w)) * kv) / th)
     du, dv = TEX['metal']['drain_at']
-    for l in bottom.loops:   # drain at the bowl's centre, a little toward the back as real bowls have it
-        l[uvl].uv = ((du + l.vert.co.x - XS) / tw, (dv + (l.vert.co.y - YB) * 0.9 - 0.02) / th)
+    for cap in (bottom, under):   # the strainer at the bowl bottom's centre
+        for l in cap.loops:
+            l[uvl].uv = ((du + l.vert.co.x - XS) / tw, (dv + l.vert.co.y - YB) / th)
     return obj_from(bm, name)
 
 
+def frustum(x0, y0, x1, y1, z0, z1, inset, slot='metal'):
+    bm = box_bm(x0, y0, z0, x1, y1, z1, slot)
+    for v in bm.verts:
+        if v.co.z > z0 + 1e-6:
+            v.co.x += inset if v.co.x < (x0 + x1) / 2 else -inset
+            v.co.y += inset if v.co.y < (y0 + y1) / 2 else -inset
+    return bm
+
+
+FAUCET_BASE = (0.10, 0.0275, 0.030, 0.006)   # half length, half depth, height, top inset
+SPOUT_T = 0.012                              # half section of the riser and spout (24 mm)
+
+
 def faucet(fine=True):
-    """Two-handle centreset on the sink's back deck: chrome base plate, gooseneck-less swing spout,
-    two frustum handles."""
+    """Two-handle 4 in centreset on the sink's back deck, chunky enough to read at 2 m: a chamfered
+    chrome deck plate, a 24 mm square-section gooseneck riser and spout reaching over the bowl, two
+    frustum handle bodies with blade levers pointing forward."""
     parts = []
     z0 = Z_RIM
-    bh = 0.024
-    bm = box_bm(XS - 0.085, FAUCET_Y - 0.025, z0, XS + 0.085, FAUCET_Y + 0.025, z0 + bh, 'metal')
-    if fine:
-        top = [e for e in bm.edges if all(v.co.z > z0 + bh - 1e-5 for v in e.verts)]
-        bmesh.ops.bevel(bm, geom=top, offset=0.006, offset_type='OFFSET', segments=1, profile=0.5,
-                        affect='EDGES', clamp_overlap=True)
-        set_slot(bm, 'metal')
+    hx, hy, bh, ins = FAUCET_BASE
+    bm = frustum(XS - hx, FAUCET_Y - hy, XS + hx, FAUCET_Y + hy, z0, z0 + bh, ins if fine else 0.0)
     bm.normal_update()
     uv_box(bm, 'metal', TEX['metal']['chrome_v'])
     parts.append(obj_from(bm, 'faucet_base'))
     zt = z0 + bh
     bm = bmesh.new()
     if fine:
-        path = [(FAUCET_Y, zt), (FAUCET_Y, zt + 0.075), (FAUCET_Y - 0.035, zt + 0.10),
-                (YB + 0.07, zt + 0.10), (YB + 0.05, zt + 0.075)]
+        path = [(FAUCET_Y, zt), (FAUCET_Y, zt + 0.10), (FAUCET_Y - 0.03, zt + 0.13),
+                (YB + 0.07, zt + 0.13), (YB + 0.05, zt + 0.10)]
     else:
-        path = [(FAUCET_Y, zt), (FAUCET_Y, zt + 0.09), (YB + 0.06, zt + 0.09)]
-    sweep_path(bm, [Vector((XS, y, z)) for y, z in path], (1, 0, 0), 0.009, 0.009)
+        path = [(FAUCET_Y, zt), (FAUCET_Y, zt + 0.13), (YB + 0.06, zt + 0.13)]
+    sweep_path(bm, [Vector((XS, y, z)) for y, z in path], (1, 0, 0), SPOUT_T, SPOUT_T)
     set_slot(bm, 'metal')
     bm.normal_update()
     uv_box(bm, 'metal', TEX['metal']['chrome_v'], offset=0.3)
     parts.append(obj_from(bm, 'spout'))
     if fine:
         for s in (-1, 1):
-            bm = box_bm(-0.017, -0.017, zt, 0.017, 0.017, zt + 0.032, 'metal')
-            for v in bm.verts:
-                if v.co.z > zt + 1e-4:
-                    v.co.x *= 0.6
-                    v.co.y *= 0.6
-                v.co.x += XS + s * 0.06
-                v.co.y += FAUCET_Y
+            hxh = XS + s * 0.07
+            hz = zt + 0.034
+            bm = frustum(hxh - 0.019, FAUCET_Y - 0.019, hxh + 0.019, FAUCET_Y + 0.019, zt, hz, 0.005)
             bm.normal_update()
             uv_box(bm, 'metal', TEX['metal']['chrome_v'], offset=0.6 + s * 0.1)
             parts.append(obj_from(bm, 'handle'))
+            bm = box_bm(hxh - 0.006, FAUCET_Y - 0.038, hz, hxh + 0.006, FAUCET_Y + 0.014, hz + 0.012, 'metal')
+            bm.normal_update()
+            uv_box(bm, 'metal', TEX['metal']['chrome_v'], offset=0.8 + s * 0.1)
+            parts.append(obj_from(bm, 'lever'))
     return parts
 
 
@@ -484,31 +536,34 @@ def build():
 
 
 def build_lod1():
-    """10 to 20 m: square fronts, bar pulls, no cut-out (the sink is a shallow tray on the deck: from
-    eye height at 10 m the bowl is never seen), a plainer profile, the spout in two runs, no handles."""
+    """10 to 20 m: flat fronts (the panels, hinges and shadows are in the paint), bar pulls, no cut-out
+    (the sink is a shallow tray on the deck: from eye height at 10 m the bowl is never seen), a plain
+    nose, the spout in two runs, no handles."""
     parts = [carcass(pocket=False), worktop(hole=False, fine=False)]
-    parts += fronts(rolled=False, simple_pulls=True)
+    parts += fronts(recess=False, simple_pulls=True)
     tray = [(0.240, YB - 0.170, YB + 0.170, 0.045, Z_RIM - 0.004), RINGS[2], RINGS[3], RINGS[4]]
-    parts.append(sink(tray, 'sink'))
+    parts.append(sink(tray, ['lip_v', 'rim_v', 'lip_v'], 'sink'))
     parts += faucet(fine=False)
     return parts
 
 
 def build_lod2():
-    """20 m and beyond: the silhouette. Carcass with its kick, a plain top, one slab per cabinet front,
-    the sink rim as a slab."""
+    """20 m and beyond: the silhouette. Carcass with its kick, a plain top, one slab per cabinet front
+    carrying the painted elevation, the sink rim as a slab."""
     parts = [carcass(pocket=False), worktop(hole=False, fine=False)]
     for k, (c0, c1) in enumerate(CABS):
         x0 = c0 + (0.04 if k == 0 else 0.025) - LIP_OVER
         x1 = c1 - (0.04 if k == len(CABS) - 1 else 0.025) + LIP_OVER
-        bm = box_bm(x0, Y_FRAME - LIP, Z_RAIL_B - LIP_OVER, x1, Y_FRAME, Z_DRAW1 + LIP_OVER, 'paint')
+        bm = box_bm(x0, Y_FACE, Z_RAIL_B - LIP_OVER, x1, Y_FRAME, Z_DRAW1 + LIP_OVER, 'paint')
         bm.normal_update()
-        uv_box(bm, 'paint', offset=x0)
+        elev = [f for f in bm.faces if f.normal.y < -0.9]
+        uv_elev(bm, elev)
+        uv_box(bm, 'paint', TILE_V, offset=x0, faces=[f for f in bm.faces if f not in elev])
         parts.append(obj_from(bm, 'front'))
     hx, y0, y1 = RINGS[4][0], RINGS[4][1], RINGS[4][2]
     bm = box_bm(XS - hx, y0, Z_DECK, XS + hx, y1, Z_RIM, 'metal')
     bm.normal_update()
-    uv_box(bm, 'metal', TEX['metal']['steel_v'])
+    uv_box(bm, 'metal', TEX['metal']['rim_v'])
     parts.append(obj_from(bm, 'sink'))
     return parts
 
@@ -626,6 +681,8 @@ def joint_report(parts):
         'faucet_base_on_rim': worst('faucet_base', lowest, ['sink']),
         'spout_on_base': worst('spout', lowest, ['faucet_base']),
         'handles_on_base': worst('handle', lowest, ['faucet_base']),
+        # a blade lever overhangs its handle: measure the middle of its underside, which rests on the top
+        'levers_on_handles': worst('lever', lambda vs: [sum(lowest(vs), Vector()) / len(lowest(vs))], ['handle']),
     }
     return out
 
@@ -730,7 +787,8 @@ def main(argv):
         'splash': (Vector((-L_TOP, Y_SPLASH, Z_DECK)), Vector((L_TOP, Y_BACK, Z_SPLASH))),
         # the faucet's riser and base only: the spout arm over the bowl stays open (a box round it would
         # be mostly air over the sink); the AABB union still covers it
-        'faucet': (Vector((XS - 0.085, FAUCET_Y - 0.025, Z_DECK)), Vector((XS + 0.085, FAUCET_Y + 0.025, fh.z))),
+        'faucet': (Vector((XS - FAUCET_BASE[0], FAUCET_Y - FAUCET_BASE[1], Z_DECK)),
+                   Vector((XS + FAUCET_BASE[0], FAUCET_Y + FAUCET_BASE[1], fh.z))),
     }
     report['colliders'] = {k: godot_box(a, b) for k, (a, b) in boxes.items()}
     report['mesh_aabb_godot'] = godot_box(lo, hi)

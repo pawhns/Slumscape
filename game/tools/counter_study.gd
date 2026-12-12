@@ -3,7 +3,7 @@ extends SceneTree
 ## bed_study.gd does for the bed: wood floor, the wall the counter's back stands against, the orange
 ## 1.8 m stand-in (lessons L-023), print post on, the game's 75 degree FOV for eye and distance shots.
 ## Shoots front, three-quarter, a 1 m close-up of the sink and faucet, player eye (1.6 m, 2.5 m off),
-## side, back (wall hidden), top, a scale shot with the stand-in at the counter's end, joints at arm's
+## a doorway shot (3.5 m off, eye 1.65 m), side, back (wall hidden), top, a scale shot with the stand-in at the counter's end, joints at arm's
 ## length (L-035: sink rim on the deck, worktop nose and end over the carcass, the gaps between the
 ## fronts, the toe kick, the faucet on the rim), 10 m and 20 m, a forced-LOD sheet and a household tint
 ## lineup through set_tint, plus a study-only preview of the paint taking the tint, by day and night.
@@ -162,6 +162,8 @@ func _run() -> void:
 	var close_at := Vector3(-0.04, 0.88, 0.0)
 	await _shot(rig, cam, "closeup_1m", close_at + Vector3(0.35, 0.8, 0.5).normalized() * 1.0, close_at, 75.0, both)
 	await _shot(rig, cam, "player_eye", Vector3(2.5 * sin(deg_to_rad(20.0)), 1.6, 2.5 * cos(deg_to_rad(20.0))), c, 75.0, both)
+	# from a doorway: 3.5 m off, eye 1.65 m, the game's FOV (it must read as a kitchen fixture from here)
+	await _shot(rig, cam, "doorway_3m5", Vector3(3.5 * sin(deg_to_rad(20.0)), 1.65, 3.5 * cos(deg_to_rad(20.0))), Vector3(0, 0.7, 0), 75.0, both)
 	await _shot(rig, cam, "scale_standin", Vector3(-3.0, 1.5, 3.2), Vector3(-0.6, 0.75, 0.0), 55.0, both)
 	wall.visible = false
 	stand.visible = false

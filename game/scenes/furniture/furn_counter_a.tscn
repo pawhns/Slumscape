@@ -43,7 +43,7 @@ size = Vector3(2.2, 0.81, 0.62)
 size = Vector3(2.2, 0.102, 0.02)
 
 [sub_resource type="BoxShape3D" id="col_faucet"]
-size = Vector3(0.17, 0.141, 0.05)
+size = Vector3(0.2, 0.18, 0.055)
 
 [node name="furn_counter_a" type="Node3D"]
 script = ExtResource("1")
@@ -84,5 +84,5 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.961, -0.3)
 shape = SubResource("col_splash")
 
 [node name="faucet" type="CollisionShape3D" parent="StaticBody3D"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.04, 0.9805, -0.19)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.04, 1.0, -0.19)
 shape = SubResource("col_faucet")
