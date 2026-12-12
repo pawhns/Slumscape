@@ -9,6 +9,11 @@
   "preset": "asphalt",
   "style": []
  },
+ "billboard_atlas.png": {
+  "md5": "ec3d21fa952597381ed1415c7933e5d8",
+  "preset": "default",
+  "style": []
+ },
  "block_painted.png": {
   "md5": "93fb468112c1c581fe48b4d1f1e5daf3",
   "preset": "default",

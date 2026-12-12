@@ -1,0 +1,97 @@
+{
+ "atlas": "billboard_atlas.png",
+ "countdown_panel": [
+  30,
+  78,
+  80,
+  28
+ ],
+ "digits": {
+  "origin": [
+   0,
+   512
+  ],
+  "size": [
+   48,
+   64
+  ]
+ },
+ "face_px": [
+  256,
+  128
+ ],
+ "faces": [
+  {
+   "name": "seaborne",
+   "px": [
+    0,
+    0,
+    256,
+    128
+   ]
+  },
+  {
+   "name": "cash_hustle",
+   "px": [
+    256,
+    0,
+    256,
+    128
+   ]
+  },
+  {
+   "name": "own_it_never",
+   "px": [
+    0,
+    128,
+    256,
+    128
+   ]
+  },
+  {
+   "name": "choke_a_cola",
+   "px": [
+    256,
+    128,
+    256,
+    128
+   ]
+  },
+  {
+   "name": "coughin_nails",
+   "px": [
+    0,
+    256,
+    256,
+    128
+   ]
+  },
+  {
+   "name": "fleece_bank",
+   "px": [
+    256,
+    256,
+    256,
+    128
+   ]
+  },
+  {
+   "name": "mama_pearls",
+   "px": [
+    0,
+    384,
+    256,
+    128
+   ]
+  },
+  {
+   "name": "sudz_light",
+   "px": [
+    256,
+    384,
+    256,
+    128
+   ]
+  }
+ ]
+}

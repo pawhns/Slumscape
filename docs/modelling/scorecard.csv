@@ -16,3 +16,4 @@ date,asset,class,round,verdict,tris,budget,tris_ok,texel_max,texel_ok,style_ok,n
 2026-12-11,front_dressing_kit,Small prop,1,revise,220,50-300,yes,,,,"developer asked for a scale check against the player, then to enhance the quality of it all: flat canvas awning, unreadable flag folds, blocky planters, polka-dot sheets, bare panes read as black voids (L-023, L-025)"
 2026-12-11,front_dressing_kit,Small prop,2,approved,220,50-300,yes,,,,"approved ('fronts look good'); next: real see-through glass onto the interior and blinds as physical, openable objects"
 2026-12-12,row_ends,Building facade chunk,1,revise,1200,500-3000,yes,64,yes,,"developer: make every sign and tag free of grammatical errors and readable; small print garbled, flaking holed letters, tags were scribbles (L-031)"
+2026-12-12,row_ends,Building facade chunk,2,approved,1200,500-3000,yes,64,yes,,"approved ('looks good'); next: billboards from the sign set, tall landmarks for wayfinding"
