@@ -24,31 +24,31 @@ metallic_specular = 0.0
 diffuse_mode = 1
 
 [sub_resource type="BoxShape3D" id="col_kick"]
-size = Vector3(0.76, 0.07, 0.58)
+size = Vector3(0.77, 0.07, 0.58)
 
 [sub_resource type="BoxShape3D" id="col_oven"]
-size = Vector3(0.76, 0.695, 0.66)
+size = Vector3(0.77, 0.695, 0.66)
 
 [sub_resource type="BoxShape3D" id="col_top"]
 size = Vector3(0.77, 0.145, 0.635)
 
 [sub_resource type="BoxShape3D" id="col_grates_l"]
-size = Vector3(0.24, 0.022, 0.505)
+size = Vector3(0.24, 0.038, 0.505)
 
 [sub_resource type="BoxShape3D" id="col_grates_r"]
-size = Vector3(0.24, 0.022, 0.505)
+size = Vector3(0.24, 0.038, 0.505)
 
 [sub_resource type="BoxShape3D" id="col_guard_low"]
 size = Vector3(0.76, 0.075, 0.075)
 
 [sub_resource type="BoxShape3D" id="col_guard_high"]
-size = Vector3(0.76, 0.135, 0.05)
+size = Vector3(0.76, 0.147, 0.05)
 
 [sub_resource type="BoxShape3D" id="col_handle"]
-size = Vector3(0.616, 0.016, 0.053)
+size = Vector3(0.622, 0.022, 0.061)
 
 [sub_resource type="BoxShape3D" id="col_pull"]
-size = Vector3(0.212, 0.012, 0.028)
+size = Vector3(0.22, 0.016, 0.012)
 
 [node name="furn_stove_a" type="Node3D"]
 script = ExtResource("1")
@@ -86,11 +86,11 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8375, -0.0125)
 shape = SubResource("col_top")
 
 [node name="grates_l" type="CollisionShape3D" parent="StaticBody3D"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.19, 0.921, 0.0325)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.19, 0.929, 0.0325)
 shape = SubResource("col_grates_l")
 
 [node name="grates_r" type="CollisionShape3D" parent="StaticBody3D"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.19, 0.921, 0.0325)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.19, 0.929, 0.0325)
 shape = SubResource("col_grates_r")
 
 [node name="guard_low" type="CollisionShape3D" parent="StaticBody3D"]
@@ -98,13 +98,13 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9475, -0.2925)
 shape = SubResource("col_guard_low")
 
 [node name="guard_high" type="CollisionShape3D" parent="StaticBody3D"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.0525, -0.305)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.0585, -0.305)
 shape = SubResource("col_guard_high")
 
 [node name="handle" type="CollisionShape3D" parent="StaticBody3D"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.725, 0.3565)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.725, 0.3605)
 shape = SubResource("col_handle")
 
 [node name="pull" type="CollisionShape3D" parent="StaticBody3D"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.205, 0.344)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.208, 0.336)
 shape = SubResource("col_pull")

@@ -45,13 +45,13 @@
   "style": []
  },
  "furn_stove_a_enamel.png": {
-  "md5": "2a6f1c0a55a25d96470a66e4bdd0a0a0",
-  "preset": "default",
+  "md5": "2442be72f5f6e419026d41c8282850b1",
+  "preset": "interior",
   "style": []
  },
  "furn_stove_a_metal.png": {
-  "md5": "90b42f5c2915d58d9fbfa43efb5e04a3",
-  "preset": "default",
+  "md5": "a9dc0132bfdf393ca1ab6ebcd2a36f9c",
+  "preset": "interior",
   "style": []
  },
  "prop_ac_unit_a.png": {

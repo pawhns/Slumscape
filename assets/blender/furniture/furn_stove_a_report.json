@@ -1,8 +1,8 @@
 {
  "asset": "furn_stove_a",
  "budget": "200-800 (Medium prop)",
- "tris": 740,
- "parts": 22,
+ "tris": 788,
+ "parts": 21,
  "loose_parts": [],
  "intersections": [],
  "open_parts": [],
@@ -12,63 +12,62 @@
  },
  "aabb_min": [
   -0.385,
-  -0.383,
+  -0.391,
   0.0
  ],
  "aabb_max": [
   0.385,
   0.33,
-  1.12
+  1.132
  ],
  "size_m": [
   0.77,
-  0.713,
-  1.12
+  0.721,
+  1.132
  ],
  "px_per_m": {
   "enamel": {
    "min": 107.6,
    "max": 128.0,
    "worst_at": [
-    0.385,
-    -0.3,
-    0.903
+    -0.385,
+    -0.298,
+    0.888
    ],
    "area_over_130": 0.0
   },
   "metal": {
-   "min": 84.7,
+   "min": 67.1,
    "max": 128.0,
    "worst_at": [
-    0.127,
-    -0.297,
-    0.78
+    0.092,
+    -0.336,
+    0.425
    ],
    "area_over_130": 0.0
   }
  },
  "tris_by_slot": {
-  "enamel": 96,
-  "metal": 644
+  "enamel": 88,
+  "metal": 700
  },
  "joints_mm": {
-  "cooktop_underside_on_body": 0.0,
-  "backguard_on_cooktop": 0.0,
-  "grates_on_cooktop": 0.0,
-  "burner_caps_on_cooktop": 0.0,
+  "backguard_on_deck": 0.0,
+  "grate_feet_on_deck": 0.0,
+  "burners_on_deck": 0.0,
   "panel_back_on_frame": 0.0,
-  "panel_top_under_cooktop": 0.0,
+  "panel_top_under_nose": 0.0,
   "knob_backs_on_panel": 0.0,
   "door_back_on_frame": 0.0,
   "drawer_back_on_frame": 0.0,
   "window_on_door": 0.0,
   "handle_feet_on_door": 0.0,
-  "pull_feet_on_drawer": 0.0
+  "pull_on_drawer": 0.0
  },
  "colliders": {
   "kick": {
    "size": [
-    0.76,
+    0.77,
     0.07,
     0.58
    ],
@@ -80,7 +79,7 @@
   },
   "oven": {
    "size": [
-    0.76,
+    0.77,
     0.695,
     0.66
    ],
@@ -105,24 +104,24 @@
   "grates_l": {
    "size": [
     0.24,
-    0.022,
+    0.038,
     0.505
    ],
    "centre": [
     -0.19,
-    0.921,
+    0.929,
     0.0325
    ]
   },
   "grates_r": {
    "size": [
     0.24,
-    0.022,
+    0.038,
     0.505
    ],
    "centre": [
     0.19,
-    0.921,
+    0.929,
     0.0325
    ]
   },
@@ -141,56 +140,56 @@
   "guard_high": {
    "size": [
     0.76,
-    0.135,
+    0.147,
     0.05
    ],
    "centre": [
     0.0,
-    1.0525,
+    1.0585,
     -0.305
    ]
   },
   "handle": {
    "size": [
-    0.616,
-    0.016,
-    0.053
+    0.622,
+    0.022,
+    0.061
    ],
    "centre": [
     0.0,
     0.725,
-    0.3565
+    0.3605
    ]
   },
   "pull": {
    "size": [
-    0.212,
-    0.012,
-    0.028
+    0.22,
+    0.016,
+    0.012
    ],
    "centre": [
     0.0,
-    0.205,
-    0.344
+    0.208,
+    0.336
    ]
   }
  },
  "mesh_aabb_godot": {
   "size": [
    0.77,
-   1.12,
-   0.713
+   1.132,
+   0.721
   ],
   "centre": [
    0.0,
-   0.56,
-   0.0265
+   0.566,
+   0.0305
   ]
  },
  "lods": {
   "lod1": {
-   "tris": 308,
-   "parts": 18,
+   "tris": 312,
+   "parts": 17,
    "loose_parts": [],
    "intersections": [],
    "open_parts": [],
@@ -200,18 +199,18 @@
    },
    "aabb_min": [
     -0.385,
-    -0.383,
+    -0.391,
     0.0
    ],
    "aabb_max": [
     0.385,
     0.33,
-    1.12
+    1.132
    ],
    "size_m": [
     0.77,
-    0.713,
-    1.12
+    0.721,
+    1.132
    ],
    "px_per_m": {
     "enamel": {
@@ -219,30 +218,30 @@
      "max": 128.0,
      "worst_at": [
       0.385,
-      0.118,
+      -0.088,
       0.902
      ],
      "area_over_130": 0.0
     },
     "metal": {
-     "min": 84.7,
+     "min": 87.2,
      "max": 128.0,
      "worst_at": [
-      0.308,
-      -0.365,
-      0.728
+      0.084,
+      -0.331,
+      0.673
      ],
      "area_over_130": 0.0
     }
    },
    "tris_by_slot": {
-    "enamel": 72,
-    "metal": 236
+    "enamel": 68,
+    "metal": 244
    }
   },
   "lod2": {
-   "tris": 132,
-   "parts": 10,
+   "tris": 136,
+   "parts": 9,
    "loose_parts": [],
    "intersections": [],
    "open_parts": [],
@@ -252,18 +251,18 @@
    },
    "aabb_min": [
     -0.385,
-    -0.383,
+    -0.391,
     0.0
    ],
    "aabb_max": [
     0.385,
     0.33,
-    1.12
+    1.132
    ],
    "size_m": [
     0.77,
-    0.713,
-    1.12
+    0.721,
+    1.132
    ],
    "px_per_m": {
     "enamel": {
@@ -271,25 +270,25 @@
      "max": 128.0,
      "worst_at": [
       0.385,
-      0.118,
+      -0.088,
       0.902
      ],
      "area_over_130": 0.0
     },
     "metal": {
-     "min": 84.7,
+     "min": 87.2,
      "max": 128.0,
      "worst_at": [
-      0.308,
-      -0.365,
-      0.728
+      0.084,
+      -0.331,
+      0.673
      ],
      "area_over_130": 0.0
     }
    },
    "tris_by_slot": {
-    "enamel": 72,
-    "metal": 60
+    "enamel": 68,
+    "metal": 68
    }
   }
  },

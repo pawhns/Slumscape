@@ -4,87 +4,27 @@
   "texture": "furn_stove_a_enamel.png",
   "size_px": [
    256,
-   128
-  ],
-  "tile_u": [
-   0.0,
-   1.0
-  ],
-  "cook_uv0": [
-   1.01,
-   0.01
-  ],
-  "cook_xy0": [
-   -0.385,
-   -0.305
-  ],
-  "guard_v0": 0.66
+   256
+  ]
  },
  "metal": {
   "texture": "furn_stove_a_metal.png",
   "size_px": [
    128,
    128
-  ],
-  "iron_v": [
-   0.0,
-   0.25
-  ],
-  "chrome_v": [
-   0.25,
-   0.375
-  ],
-  "knob_v": [
-   0.375,
-   0.5
-  ],
-  "knob_mark_u": 0.5,
-  "panel_v": [
-   0.5,
-   0.625
-  ],
-  "panel_u0": 0.005,
-  "glass_v": [
-   0.625,
-   0.875
   ]
  },
- "burners": [
-  [
-   -0.19,
-   -0.165
-  ],
-  [
-   0.19,
-   -0.165
-  ],
-  [
-   -0.19,
-   0.1
-  ],
-  [
-   0.19,
-   0.1
-  ]
- ],
- "knob_x": [
-  -0.27,
-  -0.15,
-  0.0,
-  0.15,
-  0.27
- ],
  "verdicts": {
   "furn_stove_a_enamel.png": {
-   "preset": "default",
+   "preset": "interior",
    "style_check": "pass",
-   "texel_px_per_m": 110.0,
+   "texel_px_per_m": 69.0,
    "texel_ok": true
   },
   "furn_stove_a_metal.png": {
-   "preset": "default",
+   "preset": "interior",
    "style_check": "pass",
-   "texel_px_per_m": 128.0,
+   "texel_px_per_m": 120.0,
    "texel_ok": true
   }
  }

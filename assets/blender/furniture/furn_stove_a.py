@@ -1,14 +1,22 @@
-"""furn_stove_a: the walk-up kitchen's freestanding 30-inch gas range, round 1 (textured first pass, R6).
+"""furn_stove_a: the walk-up kitchen's freestanding 30-inch gas range, round 2 (quality pass, L-036).
 
 Reference: a builder-grade 1970s-80s 30-inch freestanding gas range as a Port Carver landlord bought it
-and left it (Magic Chef / Tappan class, no brand shown): 0.76 m wide, 0.66 m deep over the door, cooktop
-at 0.91 m to line up with the counter, a 0.21 m backguard with a sloped clock panel. White porcelain
-enamel gone ivory, chipped to black steel at the edges, grease round the burners. Four burners under
-square cast-iron grates with four fingers each, chrome drip pans (painted on the top), a cast burner
-cap in each. Front-mounted controls: a brushed steel manifold panel tucked under the cooktop's rolled
-nose with four burner knobs and the oven knob in the middle. A lift-down oven door with a smoked glass
-window and a chrome bar handle on standoffs, a broiler drawer under it with a short bar pull, a black
-recessed kick plate.
+and left it (Magic Chef / Tappan class, no brand shown): 0.77 m wide, 0.66 m deep over the door, deck at
+0.91 m to line up with the counter, a backguard with a sloped clock panel under a chrome cap. White
+porcelain enamel, clean but for crisp chips at the edges and grease where hands and pots go. Four
+burners, each a cast head with a ring of ports under a black cap, in a chrome drip pan, under a square
+cast-iron grate raised on four corner feet with a finger from each inner corner. Front-mounted controls
+on a brushed steel manifold panel with chrome trim, tucked under the cooktop's chrome nose strip: four
+skirted burner knobs and the oven knob, each over a printed dial ring. A lift-down oven door with a
+chrome-bezelled window (smoked glass, the inner door and racks seen through it), a chunky chrome bar
+handle on standoffs, a broiler drawer with a chrome lip pull, a black recessed kick plate.
+
+Round 2 (developer: "Increase the quality of these"; the lead's eight points): textures baked with the
+'interior' preset and painted per face (furn_stove_a_tex.py, shared measurements in
+furn_stove_a_layout.py); grates lifted 26 mm on corner feet with diagonal fingers; modelled burners with
+a chamfered cap; drip pans painted as chrome bowls; skirted knobs; a window tray with the glass sunk in a
+sloped chrome bezel; a chunkier handle; a chrome cap on the backguard and a chrome strip on the nose. The
+body and cooktop are one sweep now (no hidden faces between them).
 
 Run with Blender 5.1 or the bpy 5.1 wheel (paths are relative to this file); run furn_stove_a_tex.py
 first:
@@ -18,17 +26,12 @@ materials carry the textures) with LOD0 and the hand-built furn_stove_a_lod1 / _
 Prints tris and QC counts as JSON, writes furn_stove_a_report.json next to itself.
 
 Conventions (game/assets/models/README.md, R2): front faces Blender -Y (Godot +Z), the back (+Y, Godot -Z)
-goes against the wall, lowest point at z = 0, centred on the 0.76 x 0.66 m footprint (body back to the
-door's face; the handle, drawer pull and knobs stand past it), metres. Material slots: 0 'enamel', 1
-'metal'; every LOD carries both in that order. Neither is named 'fabric': a landlord appliance takes no
-household tint. Every surface is UV'd at 128 px/m or less (measured again below).
-Lining up with furn_counter_a (both backs on the wall): the body's front frame stands 0.62 m off the
-wall, on the counter's worktop nose; the cooktop's nose 0.635 m, the door's face 0.66 m. Deck 0.91 m.
-Joints (L-035): every part sits on or into what holds it, measured in joints_mm: the cooktop's underside
-on the body, the backguard on the cooktop, grates and burner caps on the cooktop, the manifold panel's
-back on the frame and its top under the cooktop's nose, door and drawer backs on the frame, the window
-on the door, handle and pull feet on their fronts, knob backs on the panel. Material slots are set again
-after every bevel. Mesh quality: each LOD goes through assets/blender/topology.py clean() (L-033).
+goes against the wall, lowest point at z = 0, centred on the 0.77 x 0.66 m footprint (body back to the
+door's face; the handle stands past it), metres. Material slots: 0 'enamel', 1 'metal'; every LOD
+carries both in that order. Every surface is UV'd at 128 px/m or less (measured again below).
+Joints (L-035): every part sits on or into what holds it, measured in joints_mm. Material slots are set
+again after every bevel. Mesh quality: each LOD goes through assets/blender/topology.py clean() (L-033)
+and is triangulated with beauty before export.
 """
 import json
 import math
@@ -41,46 +44,22 @@ from mathutils import Vector
 from mathutils.bvhtree import BVHTree
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
 sys.path.insert(0, os.path.join(HERE, '..'))
 import topology  # noqa: E402  assets/blender/topology.py
+import furn_stove_a_layout as L  # noqa: E402
 
 NAME = 'furn_stove_a'
 TEX = json.load(open(os.path.join(HERE, 'furn_stove_a_tex.json')))
 PX_M = TEX['px_per_m']
 CONTACT = 0.0025
-
-# ---- measurements (m). x = width, y = depth (front at -y), z = up
-HW = 0.38                     # body half width (0.76 m)
-TOP_HW = 0.385                # cooktop and backguard: a 5 mm lip past the sides
-Y_BACK = 0.33                 # body back (on the wall)
-Y_FRAME = -0.29               # body front frame: 0.62 m off the wall, the counter's nose line
-Y_FACE = -0.33                # door and drawer faces (40 mm thick)
-Y_NOSE = -0.305               # cooktop's rolled nose
-Y_KICK, Z_KICK = -0.25, 0.07  # recessed kick plate
-Z_BODY, Z_DECK = 0.885, 0.91  # body top = cooktop underside, cooktop deck
-# backguard (y, z) profile: upright back, flat top, sloped clock panel, a short upright foot
-GUARD = [(Y_BACK, Z_DECK), (Y_BACK, 1.12), (0.305, 1.12), (0.255, 0.985), (0.255, Z_DECK)]
-# manifold panel under the nose
-PANEL = (-HW, Y_NOSE + 0.005, 0.78, HW, Y_FRAME, Z_BODY)   # x0, y0 (front), z0, x1, y1 (back), z1
-# fronts: (x half, z0, z1)
-DOOR = (0.365, 0.265, 0.765)
-DRAWER = (0.365, 0.085, 0.245)
-ROLL = 0.006
-WINDOW = (0.26, 0.44, 0.68, 0.004)   # half width, z0, z1, proud of the door
-HANDLE = (0.30, 0.725, 0.045, 0.008)  # half span, z, standoff, half section
-PULL = (0.10, 0.205, 0.022, 0.006)
-KNOB_Z = (PANEL[2] + PANEL[5]) / 2
-KNOB = (0.022, 0.019, 0.028)          # base radius, face radius, length
-# burners and grates (TEX layout: the drip pans are painted where these sit)
-BURNERS = [tuple(b) for b in TEX['burners']]
-KNOB_X = TEX['knob_x']
-G_HALF, G_BAR, G_H = 0.12, 0.018, 0.022     # grate half size, bar width, height
-PRONG_W, PRONG_L = 0.008, 0.05              # finger half width, length from the inner edge
-CAP = (0.036, 0.031, 0.016)                 # burner cap base radius, top radius, height
 SHADE_KICK = 0.42
 SHADE_FRAME = 0.84
-
+SHADE_UNDER = 0.7      # the nose's underside and the panel's bottom
 SLOTS = ['enamel', 'metal']
+HW, Y_BACK, Y_FRAME, Y_FACE, Y_NOSE = L.HW, L.Y_BACK, L.Y_FRAME, L.Y_FACE, L.Y_NOSE
+Z_BODY, Z_DECK = L.Z_BODY, L.Z_DECK
+GUARD_HW = HW - 0.005   # the backguard stands 5 mm in from the body's ends
 
 
 def clean_scene():
@@ -101,8 +80,8 @@ def mat(name, image):
     return m
 
 
-def tex_m(key):
-    w, h = TEX[key]['size_px']
+def sheet_m(slot):
+    w, h = TEX[slot]['size_px']
     return w / PX_M, h / PX_M
 
 
@@ -116,36 +95,46 @@ def planar(co, axis):
     return {0: (co.y, co.z), 1: (co.x, co.z), 2: (co.x, co.y)}[axis]
 
 
-def uv_box(bm, key, band=None, offset=0.0, faces=None):
-    """Box-project each face by its dominant axis, one island per axis and side, 1 m of texture per
-    metre. band (v range in metres): the island's short side is squeezed into it when it does not fit
-    (lower density, never higher). No band: the enamel tile (u 0..1 m of its sheet) wraps in v; offset
-    is kept so the island stays inside the tile's metre in u."""
+def uv_band(bm, faces, slot, band, u0=0.01, u1=None):
+    """Box-project faces by their dominant axis, one island per axis and side, at most 1 m of texture per
+    metre, into a v band (metres) of the slot's sheet: an island taller than the band is squeezed into it,
+    one longer than the sheet is squeezed along u (lower density, never higher)."""
     uv = bm.loops.layers.uv.verify()
-    tw, th = tex_m(key)
+    tw, th = sheet_m(slot)
+    u1 = tw - 0.01 if u1 is None else u1
     groups = {}
-    for f in (faces if faces is not None else bm.faces):
+    for f in faces:
         ax = dominant(f.normal)
         groups.setdefault((ax, f.normal[ax] > 0), []).append(f)
-    for (axis, _s), fs in groups.items():
-        pts = [planar(l.vert.co, axis) for f in fs for l in f.loops]
+    for fs in groups.values():
+        ax = dominant(fs[0].normal)
+        pts = [planar(l.vert.co, ax) for f in fs for l in f.loops]
         a0, a1 = min(p[0] for p in pts), max(p[0] for p in pts)
         b0, b1 = min(p[1] for p in pts), max(p[1] for p in pts)
         swap = (b1 - b0) > (a1 - a0)
-        long_side = (b1 - b0) if swap else (a1 - a0)
-        if band is None:
-            k, v_lo = 1.0, 0.0
-            off = offset % max(1e-6, 0.995 - long_side) if long_side < 0.99 else 0.0
-        else:
-            short = (a1 - a0) if swap else (b1 - b0)
-            k = min(1.0, (band[1] - band[0] - 0.02) / max(short, 1e-6))
-            v_lo = band[0] + 0.01
-            off = offset
+        long_side, short = ((b1 - b0), (a1 - a0)) if swap else ((a1 - a0), (b1 - b0))
+        kv = min(1.0, (band[1] - band[0] - 0.02) / max(short, 1e-6))
+        ku = min(1.0, (u1 - u0) / max(long_side, 1e-6))
         for f in fs:
             for l in f.loops:
-                a, b = planar(l.vert.co, axis)
-                u, v = (b - b0 + off, (a - a0) * k + v_lo) if swap else (a - a0 + off, (b - b0) * k + v_lo)
-                l[uv].uv = (u / tw, v / th)
+                a, b = planar(l.vert.co, ax)
+                s, t = (b - b0, a - a0) if swap else (a - a0, b - b0)
+                l[uv].uv = ((u0 + s * ku) / tw, (band[0] + 0.01 + t * kv) / th)
+
+
+def uv_tile(bm, faces):
+    """The clean enamel tile (u 0..1, v 0..1 m of the enamel sheet)."""
+    uv_band(bm, faces, 'enamel', (L.TILE[1], L.TILE[3]), u0=0.01, u1=L.TILE[2] - 0.01)
+
+
+def uv_plane(bm, faces, slot, axis, origin, uv0, scale=(1.0, 1.0)):
+    """Planar map onto a fixed island: planar(co, axis) - origin, in metres, lands at uv0 (metres)."""
+    uv = bm.loops.layers.uv.verify()
+    tw, th = sheet_m(slot)
+    for f in faces:
+        for l in f.loops:
+            a, b = planar(l.vert.co, axis)
+            l[uv].uv = ((uv0[0] + (a - origin[0]) * scale[0]) / tw, (uv0[1] + (b - origin[1]) * scale[1]) / th)
 
 
 def obj_from(bm, name, shade=None):
@@ -167,10 +156,16 @@ def obj_from(bm, name, shade=None):
     return o
 
 
-def set_slot(bm, slot):
-    """Every face to one slot. Called again after every bevel: bevel faces come out in slot 0 (L-035)."""
-    for f in bm.faces:
-        f.material_index = SLOTS.index(slot) if isinstance(slot, str) else slot
+def set_slot(bm, slot, faces=None):
+    """Faces to one slot. Called again after every bevel: bevel faces come out in slot 0 (L-035)."""
+    for f in (faces if faces is not None else bm.faces):
+        f.material_index = SLOTS.index(slot)
+
+
+def finish_normals(bm):
+    """Outward normals before any selection by normal (L-036: a sweep can wind inward)."""
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    bm.normal_update()
 
 
 def box_bm(x0, y0, z0, x1, y1, z1, slot):
@@ -179,19 +174,47 @@ def box_bm(x0, y0, z0, x1, y1, z1, slot):
     for v in bm.verts:
         v.co = Vector((x0 if v.co.x < 0 else x1, y0 if v.co.y < 0 else y1, z0 if v.co.z < 0 else z1))
     set_slot(bm, slot)
+    finish_normals(bm)
     return bm
 
 
 def sweep_x(bm, profile, x0, x1):
-    """Profile (y, z) swept along x from x0 to x1, capped at both ends. Returns the two rings."""
+    """Profile (y, z) swept along x from x0 to x1, capped at both ends. Returns the side faces in profile
+    order (segment i -> i+1) and the two caps."""
     rings = [[bm.verts.new((x, y, z)) for (y, z) in profile] for x in (x0, x1)]
     n = len(profile)
+    sides = []
     for i in range(n):
         j = (i + 1) % n
-        bm.faces.new((rings[0][i], rings[0][j], rings[1][j], rings[1][i]))
-    bm.faces.new(rings[0])
-    bm.faces.new(list(reversed(rings[1])))
-    return rings
+        sides.append(bm.faces.new((rings[0][i], rings[0][j], rings[1][j], rings[1][i])))
+    caps = [bm.faces.new(rings[0]), bm.faces.new(list(reversed(rings[1])))]
+    return sides, caps
+
+
+def lathe_y(bm, cx, cz, y0, prof, n, phase):
+    """A closed lathe about a line along -y from (cx, y0, cz): prof is (radius, distance out)."""
+    rings = []
+    for r, d in prof:
+        rings.append([bm.verts.new((cx + r * math.cos(phase + 2 * math.pi * i / n), y0 - d,
+                                    cz + r * math.sin(phase + 2 * math.pi * i / n))) for i in range(n)])
+    walls = []
+    for a, b in zip(rings, rings[1:]):
+        walls.append([bm.faces.new((a[i], a[(i + 1) % n], b[(i + 1) % n], b[i])) for i in range(n)])
+    back, front = bm.faces.new(rings[0]), bm.faces.new(list(reversed(rings[-1])))
+    return walls, back, front
+
+
+def lathe_z(bm, cx, cy, z0, prof, n, phase):
+    """A closed lathe about a vertical line through (cx, cy) from z0: prof is (radius, height)."""
+    rings = []
+    for r, h in prof:
+        rings.append([bm.verts.new((cx + r * math.cos(phase + 2 * math.pi * i / n),
+                                    cy + r * math.sin(phase + 2 * math.pi * i / n), z0 + h)) for i in range(n)])
+    walls = []
+    for a, b in zip(rings, rings[1:]):
+        walls.append([bm.faces.new((a[i], a[(i + 1) % n], b[(i + 1) % n], b[i])) for i in range(n)])
+    bottom, top = bm.faces.new(list(reversed(rings[0]))), bm.faces.new(rings[-1])
+    return walls, bottom, top
 
 
 def sweep_path(bm, pts, up, hw, hh):
@@ -215,172 +238,172 @@ def sweep_path(bm, pts, up, hw, hh):
             bm.faces.new((a[i], a[j], b[j], b[i]))
     bm.faces.new(rings[0])
     bm.faces.new(list(reversed(rings[-1])))
-    return rings
 
 
-def roll_front(bm, y_front):
-    """Rolled edge round a front's face (its four edges at y_front), one segment; slots set again."""
-    edges = [e for e in bm.edges if all(abs(v.co.y - y_front) < 1e-5 for v in e.verts)]
-    bmesh.ops.bevel(bm, geom=edges, offset=ROLL, offset_type='OFFSET', segments=1, profile=0.5,
-                    affect='EDGES', clamp_overlap=True)
-
-
-# ---- body: one closed shell with the recessed kick
-def body():
-    prof = [(Y_BACK, 0.0), (Y_KICK, 0.0), (Y_KICK, Z_KICK), (Y_FRAME, Z_KICK), (Y_FRAME, Z_BODY), (Y_BACK, Z_BODY)]
+# ---- body and cooktop: one closed sweep from the floor to the deck
+def body(fine=True):
+    yn = Y_NOSE
+    if fine:
+        prof = [(Y_BACK, 0.0), (L.Y_KICK, 0.0), (L.Y_KICK, L.Z_KICK), (Y_FRAME, L.Z_KICK), (Y_FRAME, Z_BODY),
+                (yn + 0.005, Z_BODY), (yn, Z_DECK - 0.016), (yn + 0.002, Z_DECK - 0.006), (L.NOSE_TOP, Z_DECK),
+                (Y_BACK, Z_DECK)]
+        chrome = {5, 6, 7}
+    else:
+        prof = [(Y_BACK, 0.0), (L.Y_KICK, 0.0), (L.Y_KICK, L.Z_KICK), (Y_FRAME, L.Z_KICK), (Y_FRAME, Z_BODY),
+                (yn, Z_BODY), (yn, Z_DECK), (Y_BACK, Z_DECK)]
+        chrome = {5}
     bm = bmesh.new()
-    sweep_x(bm, prof, -HW, HW)
+    sides, caps = sweep_x(bm, prof, -HW, HW)
+    finish_normals(bm)
     set_slot(bm, 'enamel')
-    bm.normal_update()
-    uv_box(bm, 'enamel', offset=0.12)
+    nose = [sides[i] for i in sorted(chrome)]
+    set_slot(bm, 'metal', nose)
+    deck = sides[len(prof) - 2]
+    uv_band(bm, nose, 'metal', L.CHROME_V)
+    uv_plane(bm, [deck], 'enamel', 2, L.COOK_XY0, L.COOK_UV0)
+    uv_plane(bm, caps, 'enamel', 0, (Y_NOSE, 0.0), L.SIDE_UV0)
+    uv_tile(bm, [f for f in bm.faces if f not in nose and f is not deck and f not in caps])
 
     def shade(f):
         c = f.calc_center_median()
-        if c.z < Z_KICK - 1e-4 and (f.normal.y < -0.5 or f.normal.z < -0.5):
-            return SHADE_KICK
-        if abs(c.z - Z_KICK) < 1e-4 and f.normal.z < -0.5:
+        if c.z < L.Z_KICK + 1e-4 and (f.normal.y < -0.5 or f.normal.z < -0.5) and f not in caps:
             return SHADE_KICK
         if f.normal.y < -0.9 and abs(c.y - Y_FRAME) < 1e-4:
             return SHADE_FRAME
+        if f.normal.z < -0.9 and c.z > 0.5:
+            return SHADE_UNDER
         return 1.0
     return obj_from(bm, 'body', shade=shade)
 
 
-# ---- cooktop: rolled nose, the top face on the sheet's one-off half
-def cooktop(fine=True):
-    if fine:
-        prof = [(Y_BACK, Z_BODY), (Y_BACK, Z_DECK), (Y_NOSE + 0.013, Z_DECK), (Y_NOSE + 0.002, Z_DECK - 0.006),
-                (Y_NOSE, Z_DECK - 0.016), (Y_NOSE + 0.005, Z_BODY)]
-    else:
-        prof = [(Y_BACK, Z_BODY), (Y_BACK, Z_DECK), (Y_NOSE, Z_DECK), (Y_NOSE, Z_BODY)]
-    bm = bmesh.new()
-    sweep_x(bm, prof, -TOP_HW, TOP_HW)
-    set_slot(bm, 'enamel')
-    bm.normal_update()
-    top = [f for f in bm.faces if f.normal.z > 0.99 and abs(f.calc_center_median().z - Z_DECK) < 1e-5]
-    uv_box(bm, 'enamel', offset=0.31, faces=[f for f in bm.faces if f not in top])
-    uvl = bm.loops.layers.uv.verify()
-    tw, th = tex_m('enamel')
-    u0, v0 = TEX['enamel']['cook_uv0']
-    x0, y0 = TEX['enamel']['cook_xy0']
-    for f in top:
-        for l in f.loops:
-            l[uvl].uv = ((u0 + l.vert.co.x - x0) / tw, (v0 + l.vert.co.y - y0) / th)
-    return obj_from(bm, 'cooktop')
-
-
 def backguard():
     bm = bmesh.new()
-    sweep_x(bm, GUARD, -HW, HW)
+    sides, caps = sweep_x(bm, L.GUARD, -GUARD_HW, GUARD_HW)
+    finish_normals(bm)
     set_slot(bm, 'enamel')
-    bm.normal_update()
-    front = [f for f in bm.faces if f.normal.y < -0.3]
-    uv_box(bm, 'enamel', offset=0.5, faces=[f for f in bm.faces if f not in front])
-    # the front by arc length up from the cooktop: the foot, then the slope
-    arc = {GUARD[4]: 0.0}
-    arc[GUARD[3]] = (Vector(GUARD[3]) - Vector(GUARD[4])).length
-    arc[GUARD[2]] = arc[GUARD[3]] + (Vector(GUARD[2]) - Vector(GUARD[3])).length
+    cap = [sides[i] for i in L.GUARD_CAP]
+    set_slot(bm, 'metal', cap)
+    front = [sides[i] for i in L.GUARD_FRONT]
+    uv_band(bm, cap, 'metal', L.CHROME_V)
+    uv_tile(bm, [f for f in bm.faces if f not in cap and f not in front])
+    # the clock panel by arc length up from the deck: the foot, then the slope
+    p4, p5, p6 = (Vector(L.GUARD[i]) for i in (4, 5, 6))
+    arc = {6: 0.0, 5: (p5 - p6).length}
+    arc[4] = arc[5] + (p4 - p5).length
     uvl = bm.loops.layers.uv.verify()
-    tw, th = tex_m('enamel')
-    u0 = TEX['enamel']['cook_uv0'][0]
-    gv0 = TEX['enamel']['guard_v0']
+    tw, th = sheet_m('enamel')
+    gu, gv = L.GUARD_UV0
     for f in front:
         for l in f.loops:
-            key = (round(l.vert.co.y, 4), round(l.vert.co.z, 4))
-            s = next(v for k, v in arc.items() if abs(k[0] - key[0]) < 1e-4 and abs(k[1] - key[1]) < 1e-4)
-            l[uvl].uv = ((u0 + l.vert.co.x + TOP_HW) / tw, (gv0 + s) / th)
+            co = l.vert.co
+            k = next(i for i in (4, 5, 6) if abs(L.GUARD[i][0] - co.y) < 1e-5 and abs(L.GUARD[i][1] - co.z) < 1e-5)
+            l[uvl].uv = ((gu + co.x + HW) / tw, (gv + arc[k]) / th)
     return obj_from(bm, 'backguard')
 
 
 def panel():
-    x0, y0, z0, x1, y1, z1 = PANEL
+    x0, y0, z0, x1, y1, z1 = L.PANEL
     bm = box_bm(x0, y0, z0, x1, y1, z1, 'metal')
-    bm.normal_update()
     front = [f for f in bm.faces if f.normal.y < -0.9]
-    band = TEX['metal']['panel_v']
-    uv_box(bm, 'metal', band, faces=[f for f in bm.faces if f not in front])
-    uvl = bm.loops.layers.uv.verify()
-    tw, th = tex_m('metal')
-    pu = TEX['metal']['panel_u0']
-    for f in front:
-        for l in f.loops:
-            l[uvl].uv = ((pu + l.vert.co.x - x0) / tw, (band[0] + 0.01 + l.vert.co.z - z0) / th)
-    return obj_from(bm, 'panel')
+    uv_plane(bm, front, 'metal', 1, (x0, z0), (L.PANEL_U0, L.PANEL_V[0] + 0.01))
+    uv_band(bm, [f for f in bm.faces if f not in front], 'metal', L.CHROME_V)
+
+    def shade(f):
+        return SHADE_UNDER if f.normal.z < -0.9 else 1.0
+    return obj_from(bm, 'panel', shade=shade)
 
 
 def knob(kx, fine=True):
-    """Black Bakelite knob, its back seated on the panel's face, a pointer on its face."""
-    r0, r1, ln = KNOB
-    yb = PANEL[1]
-    bm = bmesh.new()
+    """Skirted Bakelite knob, its back seated on the panel's face: a chrome skirt flaring onto the panel,
+    the fluted black grip, the face with a white pointer (up: off)."""
+    yb = L.PANEL[1]
+    kz = L.KNOB_Z
     if fine:
-        n = 6
-        ring = lambda r, y: [bm.verts.new((kx + r * math.cos(math.pi / 2 + 2 * math.pi * i / n), y,
-                                           KNOB_Z + r * math.sin(math.pi / 2 + 2 * math.pi * i / n)))
-                             for i in range(n)]
-        back, face = ring(r0, yb), ring(r1, yb - ln)
-        for i in range(n):
-            j = (i + 1) % n
-            bm.faces.new((back[i], back[j], face[j], face[i]))
-        bm.faces.new(back)
-        bm.faces.new(list(reversed(face)))
+        bm = bmesh.new()
+        walls, back, face = lathe_y(bm, kx, kz, yb, L.KNOB, 6, math.pi / 2 + math.pi / 6)
+        finish_normals(bm)
+        set_slot(bm, 'metal')
+        uv_band(bm, walls[0] + [back], 'metal', L.CHROME_V, u0=0.05 + 0.15 * L.KNOB_X.index(kx), u1=0.99)
+        uv_band(bm, walls[1], 'metal', L.KNOB_V, u0=0.02 + 0.08 * L.KNOB_X.index(kx), u1=0.49)
+        uv_plane(bm, [face], 'metal', 1, (kx, kz), L.KNOB_FACE_C)
     else:
-        bm = box_bm(kx - r1, yb - ln, KNOB_Z - r1, kx + r1, yb, KNOB_Z + r1, 'metal')
-    set_slot(bm, 'metal')
-    bm.normal_update()
-    front = [f for f in bm.faces if f.normal.y < -0.99]
-    band = TEX['metal']['knob_v']
-    uv_box(bm, 'metal', band, offset=0.08 + 0.06 * KNOB_X.index(kx), faces=[f for f in bm.faces if f not in front])
-    uvl = bm.loops.layers.uv.verify()
-    tw, th = tex_m('metal')
-    mu, mv = TEX['metal']['knob_mark_u'], (band[0] + band[1]) / 2
-    for f in front:
-        for l in f.loops:
-            l[uvl].uv = ((mu + l.vert.co.x - kx + 0.004) / tw, (mv + l.vert.co.z - KNOB_Z - 0.004) / th)
+        r = L.KNOB[2][0]
+        bm = box_bm(kx - r, yb - L.KNOB[2][1], kz - r, kx + r, yb, kz + r, 'metal')
+        face = [f for f in bm.faces if f.normal.y < -0.9]
+        uv_band(bm, [f for f in bm.faces if f not in face], 'metal', L.KNOB_V, u1=0.49)
+        uv_plane(bm, face, 'metal', 1, (kx, kz), L.KNOB_FACE_C)
     return obj_from(bm, 'knob')
 
 
-def front(half, z0, z1, name, rolled=True, offset=0.0):
+def front(spec, name, uv0, rolled=True):
+    half, z0, z1 = spec
     bm = box_bm(-half, Y_FACE, z0, half, Y_FRAME, z1, 'enamel')
     if rolled:
-        roll_front(bm, Y_FACE)
-        set_slot(bm, 'enamel')   # L-035: bevel faces come out in slot 0; set it explicitly every time
-    bm.normal_update()
-    uv_box(bm, 'enamel', offset=offset)
+        edges = [e for e in bm.edges if all(abs(v.co.y - Y_FACE) < 1e-5 for v in e.verts)]
+        bmesh.ops.bevel(bm, geom=edges, offset=L.ROLL, offset_type='OFFSET', segments=1, profile=0.5,
+                        affect='EDGES', clamp_overlap=True)
+        finish_normals(bm)
+    set_slot(bm, 'enamel')   # L-035: bevel faces come out in slot 0; set it explicitly every time
+    face = [f for f in bm.faces if f.normal.y < -0.3]
+    uv_plane(bm, face, 'enamel', 1, (-half, z0), uv0)
+    uv_tile(bm, [f for f in bm.faces if f not in face])
     return obj_from(bm, name)
 
 
-def window():
-    hw, z0, z1, proud = WINDOW
-    bm = box_bm(-hw, Y_FACE - proud, z0, hw, Y_FACE, z1, 'metal')
-    bm.normal_update()
-    front_f = [f for f in bm.faces if f.normal.y < -0.9]
-    uv_box(bm, 'metal', TEX['metal']['chrome_v'], faces=[f for f in bm.faces if f not in front_f])
-    uvl = bm.loops.layers.uv.verify()
-    tw, th = tex_m('metal')
-    g0, g1 = TEX['metal']['glass_v']
-    # the painted glass sits in rows 17..46 of the sheet (bezel included): v 0.6328..0.8672
-    vb, vt = (128 - 47) / 128, (128 - 17) / 128
-    for f in front_f:
-        for l in f.loops:
-            l[uvl].uv = ((0.0017 + l.vert.co.x + hw) / tw, (vb + (l.vert.co.z - z0) * (vt - vb) / (z1 - z0)) / th)
+def window(fine=True):
+    """Chrome bezel tray on the door's face with the smoked glass sunk inside it: outer walls, a flat
+    bezel face, a sloped inner wall down to the glass."""
+    hw, z0, z1 = L.WIN_HW, L.WIN_Z0, L.WIN_Z1
+    gh, gz0, gz1 = L.GLASS
+    bm = bmesh.new()
+    if fine:
+        def rect(h, a, b, y):
+            return [bm.verts.new(p) for p in ((-h, y, a), (h, y, a), (h, y, b), (-h, y, b))]
+        bez = L.WIN_BEZ
+        B = rect(hw, z0, z1, Y_FACE)
+        F = rect(hw, z0, z1, Y_FACE - L.WIN_OUT)
+        I = rect(hw - bez, z0 + bez, z1 - bez, Y_FACE - L.WIN_OUT)
+        G = rect(gh, gz0, gz1, Y_FACE - L.WIN_GLASS)
+        bm.faces.new(B)
+        for a, b in ((B, F), (F, I), (I, G)):
+            for i in range(4):
+                j = (i + 1) % 4
+                bm.faces.new((a[i], a[j], b[j], b[i]))
+        glass = bm.faces.new(list(reversed(G)))
+        finish_normals(bm)
+        set_slot(bm, 'metal')
+        trim = [f for f in bm.faces if f is not glass]
+    else:
+        bm.free()
+        bm = box_bm(-gh, Y_FACE - L.WIN_GLASS, gz0, gh, Y_FACE, gz1, 'metal')
+        glass = next(f for f in bm.faces if f.normal.y < -0.9)
+        trim = [f for f in bm.faces if f is not glass]
+    uv_band(bm, trim, 'metal', L.CHROME_V)
+    uv_plane(bm, [glass], 'metal', 1, (-gh, gz0), L.GLASS_UV0)
     return obj_from(bm, 'window')
 
 
-def bar(spec, z_front_face, name, simple=False):
-    """Chrome bar on two standoffs, its feet seated on a front's face (y = Y_FACE)."""
-    half, z, out, t = spec
-    yf = Y_FACE
+def handle(simple=False):
+    """Chunky chrome bar on two standoffs, its feet seated on the door's face."""
+    half, z, out, t = L.HANDLE
     if simple:
-        bm = box_bm(-half - t, yf - out - t, z - t, half + t, yf, z + t, 'metal')
+        bm = box_bm(-half - t, Y_FACE - out - t, z - t, half + t, Y_FACE, z + t, 'metal')
     else:
         bm = bmesh.new()
-        pts = [Vector((-half, yf, z)), Vector((-half, yf - out, z)), Vector((half, yf - out, z)), Vector((half, yf, z))]
+        pts = [Vector((-half, Y_FACE, z)), Vector((-half, Y_FACE - out, z)), Vector((half, Y_FACE - out, z)),
+               Vector((half, Y_FACE, z))]
         sweep_path(bm, pts, (0, 0, 1), t, t)
+        finish_normals(bm)
     set_slot(bm, 'metal')
-    bm.normal_update()
-    uv_box(bm, 'metal', TEX['metal']['chrome_v'], offset=0.05)
-    return obj_from(bm, name)
+    uv_band(bm, list(bm.faces), 'metal', L.CHROME_V)
+    return obj_from(bm, 'handle')
+
+
+def pull():
+    half, z, d, t = L.PULL
+    bm = box_bm(-half, Y_FACE - d, z - t, half, Y_FACE, z + t, 'metal')
+    uv_band(bm, list(bm.faces), 'metal', L.CHROME_V)
+    return obj_from(bm, 'pull')
 
 
 # ---- grates and burners
@@ -391,109 +414,134 @@ def rot(p, k):
     return x, y
 
 
-def grate(cx, cy, prongs=True):
-    """Square cast-iron grate as one closed solid: a frame of G_BAR bars with a finger pointing in from
-    the middle of each side, its whole underside lying on the cooktop (z = Z_DECK)."""
-    O, I = G_HALF, G_HALF - G_BAR
+def grate(cx, cy):
+    """Square cast-iron grate as one closed solid (genus 1): the frame's top at G_TOP, its underside at
+    G_BOT (lifted clear of the burner), a foot under each corner tapering from the bars down to a point
+    on the deck, and a finger from each inner corner reaching diagonally towards the burner."""
+    O, I = L.G_O, L.G_O - L.G_BAR
+    e, t, f = L.G_FIN_E, L.G_FIN_T, L.G_FOOT
+    zt, zb, zd = Z_DECK + L.G_TOP, Z_DECK + L.G_BOT, Z_DECK
     bm = bmesh.new()
-    cache = {}
+
+    def V(p, z):
+        return bm.verts.new((cx + p[0], cy + p[1], z))
+    # per corner k (corner 0 at (-O, -O)): outer corner C, A on the outgoing side, B on the incoming side,
+    # the finger's base E1 (outgoing side of the hole), tip T, base E2 (incoming side)
+    C_t, C_d, A_b, B_b, E1_t, T_t, E2_t, E1_b, T_b, E2_b = ([] for _ in range(10))
+    for k in range(4):
+        C_t.append(V(rot((-O, -O), k), zt))
+        C_d.append(V(rot((-O, -O), k), zd))
+        A_b.append(V(rot((-O + f, -O), k), zb))
+        B_b.append(V(rot((-O, -O + f), k), zb))
+        for lst_t, lst_b, p in ((E1_t, E1_b, (-I + e, -I)), (T_t, T_b, (-I + t, -I + t)), (E2_t, E2_b, (-I, -I + e))):
+            lst_t.append(V(rot(p, k), zt))
+            lst_b.append(V(rot(p, k), zb))
+    for k in range(4):
+        n = (k + 1) % 4
+        # top: the corner's kite (corner, finger) and the bar to the next corner
+        bm.faces.new((C_t[k], E1_t[k], T_t[k], E2_t[k]))
+        bm.faces.new((C_t[k], C_t[n], E2_t[n], E1_t[k]))
+        # underside: the foot's sloped face, the flat underside round the finger, the bar's underside
+        bm.faces.new((C_d[k], B_b[k], A_b[k]))
+        bm.faces.new((A_b[k], B_b[k], E2_b[k], T_b[k], E1_b[k]))
+        bm.faces.new((A_b[k], E1_b[k], E2_b[n], B_b[n]))
+        # outer wall of side k: down the corner's edge to the foot, along the bar's underside, down again
+        bm.faces.new((C_t[k], C_d[k], A_b[k]))
+        bm.faces.new((C_t[k], A_b[k], B_b[n], C_t[n]))
+        bm.faces.new((C_t[n], B_b[n], C_d[n]))
+        # inner walls: round the finger and along the hole's edge to the next finger
+        for (at, ab), (bt, bb) in (((E1_t[k], E1_b[k]), (T_t[k], T_b[k])), ((T_t[k], T_b[k]), (E2_t[k], E2_b[k])),
+                                    ((E1_t[k], E1_b[k]), (E2_t[n], E2_b[n]))):
+            bm.faces.new((at, ab, bb, bt))
+    bmesh.ops.triangulate(bm, faces=[fc for fc in bm.faces if len(fc.verts) > 3], quad_method='BEAUTY',
+                          ngon_method='BEAUTY')
+    finish_normals(bm)
+    set_slot(bm, 'metal')
+    uv_band(bm, list(bm.faces), 'metal', L.IRON_V, u0=0.02 + 0.2 * (0 if cx < 0 else 1) + 0.4 * (0 if cy < 0 else 1),
+            u1=0.98)
+    return obj_from(bm, 'grate')
+
+
+def grate_flat(cx, cy):
+    """LOD1: the frame lying on the deck, no fingers or feet (from 10 m the lift does not show)."""
+    O, I = L.G_O, L.G_O - L.G_BAR
+    bm = bmesh.new()
+    vt = {}
 
     def V(p, top):
-        key = (round(p[0], 5), round(p[1], 5), top)
-        if key not in cache:
-            cache[key] = bm.verts.new((cx + p[0], cy + p[1], Z_DECK + (G_H if top else 0.0)))
-        return cache[key]
+        key = (p, top)
+        if key not in vt:
+            vt[key] = bm.verts.new((cx + p[0], cy + p[1], Z_DECK + (L.G_TOP if top else 0.0)))
+        return vt[key]
     for k in range(4):
-        Oa, Ob = rot((-O, -O), k), rot((O, -O), k)
-        Ia, Ib = rot((-I, -I), k), rot((I, -I), k)
-        inner = [Ib]
-        if prongs:
-            pb1, pb2 = rot((-PRONG_W, -I), k), rot((PRONG_W, -I), k)
-            pt1, pt2 = rot((-PRONG_W, -I + PRONG_L), k), rot((PRONG_W, -I + PRONG_L), k)
-            for top in (True, False):
-                fs = [(Oa, pb1, Ia), (Oa, Ob, pb2, pb1), (Ob, Ib, pb2), (pb1, pb2, pt2, pt1)]
-                for q in fs:
-                    vs = [V(p, top) for p in q]
-                    bm.faces.new(vs if top else list(reversed(vs)))
-            inner += [pb2, pt2, pt1, pb1]
-        else:
-            for top in (True, False):
-                vs = [V(p, top) for p in (Oa, Ob, Ib, Ia)]
-                bm.faces.new(vs if top else list(reversed(vs)))
-        inner.append(Ia)
+        Oa, Ob, Ia, Ib = rot((-O, -O), k), rot((O, -O), k), rot((-I, -I), k), rot((I, -I), k)
+        bm.faces.new([V(p, True) for p in (Oa, Ob, Ib, Ia)])
+        bm.faces.new([V(p, False) for p in (Ia, Ib, Ob, Oa)])
         bm.faces.new((V(Oa, False), V(Ob, False), V(Ob, True), V(Oa, True)))
-        for p, q in zip(inner, inner[1:]):
-            bm.faces.new((V(p, False), V(q, False), V(q, True), V(p, True)))
+        bm.faces.new((V(Ib, False), V(Ia, False), V(Ia, True), V(Ib, True)))
+    finish_normals(bm)
     set_slot(bm, 'metal')
-    bm.normal_update()
-    uv_box(bm, 'metal', TEX['metal']['iron_v'], offset=0.3 + cx)
+    uv_band(bm, list(bm.faces), 'metal', L.IRON_V)
     return obj_from(bm, 'grate')
 
 
 def grate_slab(side):
     """LOD2: one iron slab over each pair of burners."""
-    xs = [b[0] for b in BURNERS if (b[0] > 0) == (side > 0)]
-    ys = [b[1] for b in BURNERS]
-    bm = box_bm(xs[0] - G_HALF, min(ys) - G_HALF, Z_DECK, xs[0] + G_HALF, max(ys) + G_HALF, Z_DECK + G_H, 'metal')
-    bm.normal_update()
-    uv_box(bm, 'metal', TEX['metal']['iron_v'])
+    xs = [b[0] for b in L.BURNERS if (b[0] > 0) == (side > 0)]
+    ys = [b[1] for b in L.BURNERS]
+    bm = box_bm(xs[0] - L.G_O, min(ys) - L.G_O, Z_DECK, xs[0] + L.G_O, max(ys) + L.G_O, Z_DECK + L.G_TOP, 'metal')
+    uv_band(bm, list(bm.faces), 'metal', L.IRON_V)
     return obj_from(bm, 'grate')
 
 
-def burner_cap(cx, cy):
-    r0, r1, h = CAP
+def burner(cx, cy):
+    """Cast burner on the deck: the head's ported side, the cap's chamfer and top (both seen from above in
+    the burner cell: the silver port ring round the black cap)."""
     bm = bmesh.new()
-    n = 6
-    ring = lambda r, z: [bm.verts.new((cx + r * math.cos(2 * math.pi * i / n), cy + r * math.sin(2 * math.pi * i / n), z))
-                         for i in range(n)]
-    lo, hi = ring(r0, Z_DECK), ring(r1, Z_DECK + h)
-    for i in range(n):
-        j = (i + 1) % n
-        bm.faces.new((lo[i], lo[j], hi[j], hi[i]))
-    bm.faces.new(list(reversed(lo)))
-    bm.faces.new(hi)
+    walls, bottom, top = lathe_z(bm, cx, cy, Z_DECK, L.BURNER, 6, 0.0)
+    finish_normals(bm)
     set_slot(bm, 'metal')
-    bm.normal_update()
-    uv_box(bm, 'metal', TEX['metal']['iron_v'], offset=0.6)
-    return obj_from(bm, 'burner_cap')
+    uv_band(bm, walls[0] + [bottom], 'metal', L.BURNER_V, u0=L.BURNER_SIDE_U[0], u1=L.BURNER_SIDE_U[1])
+    uv_plane(bm, walls[1] + [top], 'metal', 2, (cx, cy), L.BURNER_C)
+    return obj_from(bm, 'burner')
 
 
 # ---- builds
 def build():
-    parts = [body(), cooktop(), backguard(), panel()]
-    parts += [knob(kx) for kx in KNOB_X]
-    parts.append(front(DOOR[0], DOOR[1], DOOR[2], 'door', offset=0.05))
+    parts = [body(), backguard(), panel()]
+    parts += [knob(kx) for kx in L.KNOB_X]
+    parts.append(front(L.DOOR, 'door', L.DOOR_UV0))
     parts.append(window())
-    parts.append(bar(HANDLE, Y_FACE, 'handle'))
-    parts.append(front(DRAWER[0], DRAWER[1], DRAWER[2], 'drawer', offset=0.2))
-    parts.append(bar(PULL, Y_FACE, 'pull'))
-    parts += [grate(bx, by) for bx, by in BURNERS]
-    parts += [burner_cap(bx, by) for bx, by in BURNERS]
+    parts.append(handle())
+    parts.append(front(L.DRAWER, 'drawer', L.DRAWER_UV0))
+    parts.append(pull())
+    parts += [grate(bx, by) for bx, by in L.BURNERS]
+    parts += [burner(bx, by) for bx, by in L.BURNERS]
     return parts
 
 
 def build_lod1():
-    """10 to 20 m: square fronts, box knobs and bars, grates without fingers, no burner caps (from eye
-    height at 10 m the grates hide them), a square cooktop edge."""
-    parts = [body(), cooktop(fine=False), backguard(), panel()]
-    parts += [knob(kx, fine=False) for kx in KNOB_X]
-    parts.append(front(DOOR[0], DOOR[1], DOOR[2], 'door', rolled=False, offset=0.05))
-    parts.append(window())
-    parts.append(bar(HANDLE, Y_FACE, 'handle', simple=True))
-    parts.append(front(DRAWER[0], DRAWER[1], DRAWER[2], 'drawer', rolled=False, offset=0.2))
-    parts.append(bar(PULL, Y_FACE, 'pull', simple=True))
-    parts += [grate(bx, by, prongs=False) for bx, by in BURNERS]
+    """10 to 20 m: square nose and fronts, box knobs and handle, the glass on a plain plate, grates lying
+    flat without fingers or feet, no burners (from eye height at 10 m the grates hide them)."""
+    parts = [body(fine=False), backguard(), panel()]
+    parts += [knob(kx, fine=False) for kx in L.KNOB_X]
+    parts.append(front(L.DOOR, 'door', L.DOOR_UV0, rolled=False))
+    parts.append(window(fine=False))
+    parts.append(handle(simple=True))
+    parts.append(front(L.DRAWER, 'drawer', L.DRAWER_UV0, rolled=False))
+    parts.append(pull())
+    parts += [grate_flat(bx, by) for bx, by in L.BURNERS]
     return parts
 
 
 def build_lod2():
-    """20 m and beyond: the silhouette. Body, cooktop, backguard, panel, door with its window and
-    handle, drawer, one iron slab per side."""
-    parts = [body(), cooktop(fine=False), backguard(), panel()]
-    parts.append(front(DOOR[0], DOOR[1], DOOR[2], 'door', rolled=False, offset=0.05))
-    parts.append(window())
-    parts.append(bar(HANDLE, Y_FACE, 'handle', simple=True))
-    parts.append(front(DRAWER[0], DRAWER[1], DRAWER[2], 'drawer', rolled=False, offset=0.2))
+    """20 m and beyond: the silhouette. Body, backguard, panel, door with its window and handle, drawer,
+    one iron slab per side."""
+    parts = [body(fine=False), backguard(), panel()]
+    parts.append(front(L.DOOR, 'door', L.DOOR_UV0, rolled=False))
+    parts.append(window(fine=False))
+    parts.append(handle(simple=True))
+    parts.append(front(L.DRAWER, 'drawer', L.DRAWER_UV0, rolled=False))
     parts += [grate_slab(-1), grate_slab(1)]
     return parts
 
@@ -599,21 +647,17 @@ def joint_report(parts):
         y = max(v.y for v in vs)
         return [v for v in vs if v.y > y - 1e-5]
     return {
-        # the underside over the body (not the 5 mm side lips or the nose over the panel, which stand
-        # free by design)
-        'cooktop_underside_on_body': worst('cooktop', lambda vs: [v for v in lowest(vs) if abs(v.x) <= HW + 1e-4
-                                                                   and v.y >= Y_FRAME - 1e-4], ['body']),
-        'backguard_on_cooktop': worst('backguard', lowest, ['cooktop']),
-        'grates_on_cooktop': worst('grate', lowest, ['cooktop']),
-        'burner_caps_on_cooktop': worst('burner_cap', lowest, ['cooktop']),
+        'backguard_on_deck': worst('backguard', lowest, ['body']),
+        'grate_feet_on_deck': worst('grate', lowest, ['body']),
+        'burners_on_deck': worst('burner', lowest, ['body']),
         'panel_back_on_frame': worst('panel', rearmost, ['body']),
-        'panel_top_under_cooktop': worst('panel', highest, ['cooktop']),
+        'panel_top_under_nose': worst('panel', highest, ['body']),
         'knob_backs_on_panel': worst('knob', rearmost, ['panel']),
         'door_back_on_frame': worst('door', rearmost, ['body']),
         'drawer_back_on_frame': worst('drawer', rearmost, ['body']),
         'window_on_door': worst('window', rearmost, ['door']),
         'handle_feet_on_door': worst('handle', rearmost, ['door']),
-        'pull_feet_on_drawer': worst('pull', rearmost, ['drawer']),
+        'pull_on_drawer': worst('pull', rearmost, ['drawer']),
     }
 
 
@@ -665,6 +709,9 @@ def finish_lod(parts, name, with_joints=False):
     o = join(parts, name)
     bm = _bm_of(o)
     clean = topology.clean(bm)
+    # L-033: triangulate with beauty here, so the exporter never fans an n-gon (the body's ends are
+    # concave ten-gons)
+    bmesh.ops.triangulate(bm, faces=bm.faces, quad_method='BEAUTY', ngon_method='BEAUTY')
     bm.to_mesh(o.data)
     bm.free()
     o.data.color_attributes.active_color = o.data.color_attributes[0]
@@ -705,23 +752,24 @@ def main(argv):
     stove, report = finish_lod(parts, NAME, with_joints=True)
     report = {'asset': NAME, 'budget': '200-800 (Medium prop)', **report}
     # colliders (R3: none bigger than what you see): the kick, the oven up to the door's top (front at
-    # the door's face), the top band from the door to the deck (front at the cooktop's nose), the two
-    # grate pairs, the backguard in two steps under its slope, the door handle and the drawer pull.
-    # The knobs (23 mm past the panel) stay open: a box across them would be mostly air.
-    gx = [b[0] for b in BURNERS]
-    gy = [b[1] for b in BURNERS]
+    # the door's face), the top band from the door to the deck (front at the nose), the two grate pairs,
+    # the backguard in two steps under its slope, the door handle and the drawer pull. The knobs (32 mm
+    # past the panel, 2 mm past the door's face) stay open: a box across them would be mostly air.
+    gx = [b[0] for b in L.BURNERS]
+    gy = [b[1] for b in L.BURNERS]
+    G, D = L.G_O, L.DOOR
+    hh, hz, ho, ht = L.HANDLE
+    ph, pz, pd, pt = L.PULL
     boxes = {
-        'kick': (Vector((-HW, Y_KICK, 0.0)), Vector((HW, Y_BACK, Z_KICK))),
-        'oven': (Vector((-HW, Y_FACE, Z_KICK)), Vector((HW, Y_BACK, DOOR[2]))),
-        'top': (Vector((-TOP_HW, Y_NOSE, DOOR[2])), Vector((TOP_HW, Y_BACK, Z_DECK))),
-        'grates_l': (Vector((min(gx) - G_HALF, min(gy) - G_HALF, Z_DECK)), Vector((min(gx) + G_HALF, max(gy) + G_HALF, Z_DECK + G_H))),
-        'grates_r': (Vector((max(gx) - G_HALF, min(gy) - G_HALF, Z_DECK)), Vector((max(gx) + G_HALF, max(gy) + G_HALF, Z_DECK + G_H))),
-        'guard_low': (Vector((-HW, GUARD[4][0], Z_DECK)), Vector((HW, Y_BACK, GUARD[3][1]))),
-        'guard_high': (Vector((-HW, 0.28, GUARD[3][1])), Vector((HW, Y_BACK, GUARD[1][1]))),
-        'handle': (Vector((-HANDLE[0] - HANDLE[3], Y_FACE - HANDLE[2] - HANDLE[3], HANDLE[1] - HANDLE[3])),
-                   Vector((HANDLE[0] + HANDLE[3], Y_FACE, HANDLE[1] + HANDLE[3]))),
-        'pull': (Vector((-PULL[0] - PULL[3], Y_FACE - PULL[2] - PULL[3], PULL[1] - PULL[3])),
-                 Vector((PULL[0] + PULL[3], Y_FACE, PULL[1] + PULL[3]))),
+        'kick': (Vector((-HW, L.Y_KICK, 0.0)), Vector((HW, Y_BACK, L.Z_KICK))),
+        'oven': (Vector((-HW, Y_FACE, L.Z_KICK)), Vector((HW, Y_BACK, D[2]))),
+        'top': (Vector((-HW, Y_NOSE, D[2])), Vector((HW, Y_BACK, Z_DECK))),
+        'grates_l': (Vector((min(gx) - G, min(gy) - G, Z_DECK)), Vector((min(gx) + G, max(gy) + G, Z_DECK + L.G_TOP))),
+        'grates_r': (Vector((max(gx) - G, min(gy) - G, Z_DECK)), Vector((max(gx) + G, max(gy) + G, Z_DECK + L.G_TOP))),
+        'guard_low': (Vector((-GUARD_HW, L.GUARD[6][0], Z_DECK)), Vector((GUARD_HW, Y_BACK, L.GUARD[5][1]))),
+        'guard_high': (Vector((-GUARD_HW, 0.28, L.GUARD[5][1])), Vector((GUARD_HW, Y_BACK, L.GUARD[1][1]))),
+        'handle': (Vector((-hh - ht, Y_FACE - ho - ht, hz - ht)), Vector((hh + ht, Y_FACE, hz + ht))),
+        'pull': (Vector((-ph, Y_FACE - pd, pz - pt)), Vector((ph, Y_FACE, pz + pt))),
     }
     report['colliders'] = {k: godot_box(a, b) for k, (a, b) in boxes.items()}
     report['mesh_aabb_godot'] = godot_box(lo, hi)

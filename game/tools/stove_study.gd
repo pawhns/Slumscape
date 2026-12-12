@@ -3,9 +3,10 @@ extends SceneTree
 ## counter: wood floor, the wall the stove's back stands against, the orange 1.8 m stand-in (lessons
 ## L-023), print post on, the game's 75 degree FOV for eye and distance shots.
 ## Shoots front, three-quarter, a 1 m close-up of the cooktop and controls, player eye (1.6 m, 2.5 m
-## off), side, back (wall hidden), top, a scale shot with the stand-in beside it, joints at arm's length
-## (L-035: grates and burner caps on the cooktop, knobs on the manifold panel under the nose, the oven
-## door and broiler drawer in the frame, the backguard on the cooktop), the stove beside furn_counter_a
+## off), a doorway shot (3.5 m off, eye 1.65 m: it must read as a stove from there, L-036), side, back
+## (wall hidden), top, a scale shot with the stand-in beside it, joints at arm's length (L-035: grate feet
+## and burners on the deck, the grates' lift seen low across the cooktop, knobs on the manifold panel under
+## the nose, the oven door, window and drawer in the frame, the backguard on the deck), the stove beside furn_counter_a
 ## (both backs on the wall: deck heights and the front line), 10 m and 20 m, and a forced-LOD sheet.
 ## The stove is a landlord appliance: no household tint, so no tint sheet.
 ## Prints the mesh AABB against the colliders' union (R3, 2 cm) and each LOD's material flags (L-032).
@@ -153,6 +154,8 @@ func _run() -> void:
 	await _shot(rig, cam, "closeup_1m", close_at + Vector3(0.3, 0.75, 0.6).normalized() * 1.0, close_at, 75.0, both)
 	stand.visible = true
 	await _shot(rig, cam, "player_eye", Vector3(2.5 * sin(deg_to_rad(20.0)), 1.6, 2.5 * cos(deg_to_rad(20.0))), c, 75.0, both)
+	# from a doorway: 3.5 m off, eye 1.65 m, the game's FOV (L-036)
+	await _shot(rig, cam, "doorway_3m5", Vector3(3.5 * sin(deg_to_rad(20.0)), 1.65, 3.5 * cos(deg_to_rad(20.0))), Vector3(0, 0.7, 0), 75.0, both)
 	await _shot(rig, cam, "scale_standin", Vector3(-1.4, 1.5, 2.6), Vector3(-0.35, 0.8, 0.0), 55.0, both)
 	wall.visible = false
 	stand.visible = false
@@ -162,9 +165,11 @@ func _run() -> void:
 	wall.visible = true
 	# joints at arm's length (L-035)
 	await _shot(rig, cam, "joint_grates", Vector3(0.5, 1.12, 0.5), Vector3(0.19, 0.92, -0.03), 45.0, ["day"])
-	await _shot(rig, cam, "joint_grates_low", Vector3(-0.75, 0.99, 0.2), Vector3(-0.19, 0.92, -0.03), 45.0, ["day"])
+	await _shot(rig, cam, "joint_grates_low", Vector3(-0.75, 0.97, 0.2), Vector3(-0.19, 0.93, -0.03), 45.0, ["day"])
+	await _shot(rig, cam, "joint_grate_lift", Vector3(-0.62, 0.955, 0.55), Vector3(-0.19, 0.93, 0.165), 40.0, ["day"])
 	await _shot(rig, cam, "joint_knobs", Vector3(0.32, 0.95, 0.62), Vector3(0.0, 0.83, 0.3), 45.0, ["day"])
 	await _shot(rig, cam, "joint_door_frame", Vector3(0.8, 0.62, 0.78), Vector3(0.33, 0.48, 0.3), 45.0, ["day"])
+	await _shot(rig, cam, "joint_window", Vector3(0.35, 1.05, 0.9), Vector3(0.0, 0.56, 0.33), 45.0, ["day"])
 	await _shot(rig, cam, "joint_backguard", Vector3(0.62, 1.2, 0.25), Vector3(0.3, 0.97, -0.27), 45.0, ["day"])
 	stand.visible = true
 	await _shot(rig, cam, "dist_10m", Vector3(1.0, 1.6, 10.0), c, 75.0, both)
