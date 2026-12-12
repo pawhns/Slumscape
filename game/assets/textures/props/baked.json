@@ -29,6 +29,16 @@
   "preset": "default",
   "style": []
  },
+ "furn_fridge_a_enamel.png": {
+  "md5": "5fec13c52fe3c346280ede295dc191a9",
+  "preset": "default",
+  "style": []
+ },
+ "furn_fridge_a_metal.png": {
+  "md5": "14e15aceeb7370eb579ae6f1655bcee8",
+  "preset": "default",
+  "style": []
+ },
  "furn_sofa_a_cloth.png": {
   "md5": "211b79f321db2617bf0e4c7c912bcd25",
   "preset": "clothing",
