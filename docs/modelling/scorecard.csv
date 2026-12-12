@@ -17,3 +17,7 @@ date,asset,class,round,verdict,tris,budget,tris_ok,texel_max,texel_ok,style_ok,n
 2026-12-11,front_dressing_kit,Small prop,2,approved,220,50-300,yes,,,,"approved ('fronts look good'); next: real see-through glass onto the interior and blinds as physical, openable objects"
 2026-12-12,row_ends,Building facade chunk,1,revise,1200,500-3000,yes,64,yes,,"developer: make every sign and tag free of grammatical errors and readable; small print garbled, flaking holed letters, tags were scribbles (L-031)"
 2026-12-12,row_ends,Building facade chunk,2,approved,1200,500-3000,yes,64,yes,,"approved ('looks good'); next: billboards from the sign set, tall landmarks for wayfinding"
+2026-12-12,landmarks,Building facade chunk,1,revise,33330,500-3000,no,,,,"developer: increase the quality on all of these models; flat boxes, dead windows, no work lights, invisible past the fog"
+2026-12-12,landmarks,Building facade chunk,2,approved,33330,500-3000,no,,,,"approved ('looks good'); hero landmarks run 9k-33k tris, over the facade-chunk row: the bible has no hero-landmark budget yet"
+2026-12-12,billboards,Building facade chunk,1,revise,2062,500-3000,yes,,,,"developer: increase the quality; bare panel backs, no bracing or base hardware"
+2026-12-12,billboards,Building facade chunk,2,approved,2062,500-3000,yes,,,,approved ('looks good'); placed 16 along the main roads
