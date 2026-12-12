@@ -55,6 +55,7 @@ const FIRE_ESCAPE_CHECK_DEPTH_M: float = 1.6
 const HERO_SOLID_M: float = 0.6 ## hero parts taller than this block paths in the chunks around it
 const HERO_LIFT_M: float = 0.04 ## heroes sit a hair above the yard so their slabs and the yard never z-fight
 const HERO_REACH_M: float = 80.0 ## a hero scene reaches at most this far from its origin
+const AUTHORED_REACH_M: float = 12.0 ## a lot this close to a starter block's route point keeps its box
 const STOOP_CLAIM_M: float = 2.2 ## a kit house's stoop reaches this far onto the sidewalk
 
 const MAP_DIR_DEFAULT: String = "C:/slumscape/design/map/"
@@ -87,6 +88,7 @@ var _material: ShaderMaterial
 var _walls: TextureLayered ## the wall materials, shared by the world, graffiti and paper materials
 var _nav_heroes: Array = [] ## heroes with nav_walls, all of them: one can spill into the chunks around its own
 var _place_centres: Dictionary = {} ## place name -> lot centre in map px, for heroes that face a place
+var _authored_lots: Dictionary = {} ## lot id -> true: under a starter block's hand-placed routes, kept a box
 
 
 func _initialize() -> void:
@@ -184,6 +186,23 @@ func _build() -> void:
 		max_x = maxf(max_x, wx)
 		min_z = minf(min_z, wz)
 		max_z = maxf(max_z, wz)
+
+	# The starter blocks' roof routes and hand-placed kit pieces were authored against the boxes'
+	# fronts and heights: lots under them stay boxes until those routes are re-authored for the kit.
+	var authored_pts: Array[Vector2] = []
+	for block: BlockRoutes in BlockRoutesLoader.load_all():
+		for piece: Dictionary in block.kit_pieces:
+			var pp: Vector3 = piece.get("pos", Vector3.ZERO)
+			authored_pts.append(Vector2(pp.x, pp.z))
+		for route: Dictionary in block.routes:
+			for wp: Dictionary in route.get("waypoints", []):
+				var wpp: Vector3 = wp.get("pos", Vector3.ZERO)
+				authored_pts.append(Vector2(wpp.x, wpp.z))
+	for f: Dictionary in _footprints:
+		var grown: Rect2 = (f.rect as Rect2).grow(AUTHORED_REACH_M)
+		if authored_pts.any(func(q: Vector2) -> bool: return grown.has_point(q)):
+			_authored_lots[String(f.id)] = true
+	print("lots kept as boxes under starter-block routes: ", _authored_lots.size())
 
 	var cs: float = tuning.chunk_size_m
 	var offset_x: float = floor(min_x / cs) * cs - cs
@@ -1128,7 +1147,7 @@ func _front_offset(lengths: Array[float], k: int, length_m: float) -> float:
 
 
 func _is_kit_lot(lot: Dictionary, district_name: String, tuning: WorldBuildTuning) -> bool:
-	return tuning.kit_houses and lot.kind == "building" and not lot.has("place") \
+	return tuning.kit_houses and lot.kind == "building" and not lot.has("place") and not _authored_lots.has(String(lot.id)) \
 		and district_name in tuning.rowhouse_districts and float(lot.width_m) >= tuning.kit_min_depth_m
 
 
