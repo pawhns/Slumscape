@@ -76,8 +76,11 @@ static func beacons(parent: Node3D, points: Array, size: float = 0.5) -> void:
 			Vector3(-h, 0, -h), Vector3(h, 0, -h), Vector3(h, 0, h), Vector3(-h, 0, h)]
 		for f in 3:
 			for k: int in [0, 1, 2, 0, 2, 3]:
+				var off: Vector3 = q[f * 4 + k]
 				st.set_color(phase)
-				st.add_vertex(p + q[f * 4 + k])
+				st.set_uv(Vector2(off.x, off.y))
+				st.set_uv2(Vector2(off.z, 0.0))
+				st.add_vertex(p + off)
 		i += 1
 	var mi := MeshInstance3D.new()
 	mi.name = "beacons"
@@ -220,8 +223,11 @@ static func lamps(parent: Node3D, points: Array, normals: Array, size: float, c:
 		var h: float = size * 0.5
 		var q: Array = [p - rt * h - up * h * 0.7, p + rt * h - up * h * 0.7, p + rt * h + up * h * 0.7, p - rt * h + up * h * 0.7]
 		for k: int in [0, 2, 1, 0, 3, 2]:
+			var off: Vector3 = (q[k] as Vector3) - p
 			st.set_color(Color(0, 1, 0))
 			st.set_normal(n)
+			st.set_uv(Vector2(off.x, off.y))
+			st.set_uv2(Vector2(off.z, 0.0))
 			st.add_vertex(q[k])
 	var mi := MeshInstance3D.new()
 	mi.name = name

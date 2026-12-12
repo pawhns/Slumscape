@@ -12,6 +12,16 @@ global uniform float practical_glow;
 
 #include "res://shaders/landmark_fog.gdshaderinc"
 
+uniform float hold_size_from_m = 120.0;   // past this a lamp stops shrinking on screen, like a real point of light
+
+void vertex() {
+	// UV and UV2.x carry the vertex's offset from the lamp's centre (LandmarkKit.beacons and lamps)
+	vec3 q = vec3(UV, UV2.x);
+	vec3 c = VERTEX - q;
+	float d = length((MODELVIEW_MATRIX * vec4(c, 1.0)).xyz);
+	VERTEX = c + q * max(1.0, d / hold_size_from_m);
+}
+
 void fragment() {
 	float pulse = COLOR.g > 0.5 ? 1.0 : 0.35 + 0.65 * step(0.5, fract(TIME / period_s + COLOR.r));
 	ALBEDO = lamp_color * 0.4;

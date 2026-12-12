@@ -62,11 +62,12 @@ static func _crane(body: StaticBody3D, yaw: float, rng: RandomNumberGenerator) -
 	m.tint = YELLOW
 	LandmarkKit.lattice(m, Vector3(0, 1.0, 0), Vector3(0, MAST_H, 0), MAST_W, MAST_W, Vector3.BACK, 0.18, 2.4, CELL.flashing)
 	# the climbing ladder inside the mast, and a rest platform with a rail at every section joint
-	m.tint = Color(0.6, 0.6, 0.6)
+	m.tint = YELLOW
 	LandmarkKit.ladder(m, Vector3(0, 1.0, -MAST_W * 0.5 + 0.1), MAST_H - 1.0, Vector3.BACK, 0.45, false)
 	var py: float = 12.0
 	while py < MAST_H - 4.0:
-		m.box(Vector3(-MAST_W * 0.5 + 0.1, py - 0.05, -MAST_W * 0.5 + 0.1), Vector3(MAST_W * 0.5 - 0.1, py, -MAST_W * 0.5 + 0.9), CELL.iron, [], 1.4)
+		m.box(Vector3(-MAST_W * 0.5 + 0.1, py - 0.05, -MAST_W * 0.5 + 0.1), Vector3(MAST_W * 0.5 - 0.1, py, -MAST_W * 0.5 + 0.9), CELL.flashing, ["-y"], 1.0)
+		LandmarkKit.member(m, Vector3(-MAST_W * 0.5 + 0.1, py - 0.08, -MAST_W * 0.5 + 0.9), Vector3(MAST_W * 0.5 - 0.1, py - 0.08, -MAST_W * 0.5 + 0.9), 0.1, CELL.flashing)
 		py += 12.0
 	# the ballast blocks round the foot, and the site's two floods on the mast aimed at the dig
 	m.tint = Color.WHITE
