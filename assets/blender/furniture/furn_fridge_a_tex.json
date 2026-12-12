@@ -4,21 +4,7 @@
   "texture": "furn_fridge_a_enamel.png",
   "size_px": [
    256,
-   128
-  ],
-  "tile_u": [
-   0.0,
-   1.0
-  ],
-  "front_u0": 1.005,
-  "front_x0": -0.38,
-  "front_z": [
-   0.105,
-   1.68
-  ],
-  "front_v": [
-   0.005,
-   0.995
+   256
   ]
  },
  "metal": {
@@ -26,32 +12,19 @@
   "size_px": [
    128,
    128
-  ],
-  "grille_v": [
-   0.0,
-   0.25
-  ],
-  "gasket_v": [
-   0.75,
-   1.0
-  ],
-  "chrome_v": [
-   0.25,
-   0.5
   ]
  },
- "handle_x": -0.31,
  "verdicts": {
   "furn_fridge_a_enamel.png": {
-   "preset": "default",
+   "preset": "interior",
    "style_check": "pass",
-   "texel_px_per_m": 100.0,
+   "texel_px_per_m": 60.5,
    "texel_ok": true
   },
   "furn_fridge_a_metal.png": {
-   "preset": "default",
+   "preset": "interior",
    "style_check": "pass",
-   "texel_px_per_m": 128.0,
+   "texel_px_per_m": 53.0,
    "texel_ok": true
   }
  }

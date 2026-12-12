@@ -3,9 +3,11 @@ extends SceneTree
 ## stove: wood floor, the wall the fridge's back stands against, the orange 1.8 m stand-in (lessons
 ## L-023), print post on, the game's 75 degree FOV for eye and distance shots.
 ## Shoots front, three-quarter, a 1 m close-up of the doors and handles, player eye (1.6 m, 2.5 m off),
-## side, back (wall hidden), top, a scale shot with the stand-in beside it, joints at arm's length
-## (L-035: the door-to-cabinet gasket on the hinge side and along the top, the handle feet, the door
-## split with the centre hinge, the kick grille), the fridge, furn_counter_a and furn_stove_a in a row
+## a doorway shot (3.5 m off, eye 1.65 m: it must read as a fridge from there, L-036), side, back (wall
+## hidden), top, a scale shot with the stand-in beside it, joints at arm's length (L-035: the
+## door-to-cabinet gasket on the hinge side, the cap over the freezer door, the handle end caps, the door
+## split with the centre hinge, the kick grille's louvres, the menu card's curl seen low across the door,
+## the magnets and the nameplate), the fridge, furn_counter_a and furn_stove_a in a row
 ## (all backs on the wall: one kitchen, and the front line from above), 10 m and 20 m, and a forced-LOD
 ## sheet. The fridge is a landlord appliance: no household tint, so no tint sheet.
 ## Prints the mesh AABB against the colliders' union (R3, 2 cm) and each LOD's material flags (L-032).
@@ -154,6 +156,8 @@ func _run() -> void:
 	await _shot(rig, cam, "closeup_1m", close_at + Vector3(0.35, 0.25, 0.9).normalized() * 1.0, close_at, 75.0, both)
 	stand.visible = true
 	await _shot(rig, cam, "player_eye", Vector3(2.5 * sin(deg_to_rad(20.0)), 1.6, 2.5 * cos(deg_to_rad(20.0))), c, 75.0, both)
+	# from a doorway: 3.5 m off, eye 1.65 m, the game's FOV (L-036)
+	await _shot(rig, cam, "doorway_3m5", Vector3(3.5 * sin(deg_to_rad(20.0)), 1.65, 3.5 * cos(deg_to_rad(20.0))), Vector3(0, 0.9, 0), 75.0, both)
 	await _shot(rig, cam, "scale_standin", Vector3(-1.2, 1.5, 3.2), Vector3(-0.4, 0.9, 0.0), 55.0, both)
 	wall.visible = false
 	stand.visible = false
@@ -167,6 +171,9 @@ func _run() -> void:
 	await _shot(rig, cam, "joint_handle_feet", Vector3(0.05, 1.3, 0.85), Vector3(-0.31, 1.2, 0.38), 45.0, ["day"])
 	await _shot(rig, cam, "joint_door_split", Vector3(0.8, 1.3, 0.8), Vector3(0.32, 1.207, 0.34), 45.0, ["day"])
 	await _shot(rig, cam, "joint_kick_grille", Vector3(0.45, 0.4, 0.95), Vector3(0.05, 0.06, 0.3), 45.0, ["day"])
+	await _shot(rig, cam, "joint_menu_curl", Vector3(0.62, 0.95, 0.62), Vector3(0.0, 1.03, 0.365), 40.0, ["day"])
+	await _shot(rig, cam, "joint_magnets", Vector3(-0.25, 1.2, 0.95), Vector3(0.05, 1.08, 0.36), 50.0, ["day"])
+	await _shot(rig, cam, "joint_badge", Vector3(0.35, 1.75, 0.7), Vector3(0.0, 1.55, 0.36), 40.0, ["day"])
 	stand.visible = true
 	await _shot(rig, cam, "dist_10m", Vector3(1.0, 1.6, 10.0), c, 75.0, both)
 	await _shot(rig, cam, "dist_20m", Vector3(2.0, 1.6, 20.0), c, 75.0, ["day"])

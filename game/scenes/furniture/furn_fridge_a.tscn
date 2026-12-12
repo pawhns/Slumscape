@@ -24,19 +24,19 @@ metallic_specular = 0.0
 diffuse_mode = 1
 
 [sub_resource type="BoxShape3D" id="col_cabinet"]
-size = Vector3(0.76, 1.575, 0.675)
+size = Vector3(0.76, 1.572, 0.675)
 
 [sub_resource type="BoxShape3D" id="col_toe"]
-size = Vector3(0.76, 0.1, 0.655)
+size = Vector3(0.76, 0.1, 0.67)
 
 [sub_resource type="BoxShape3D" id="col_doors"]
-size = Vector3(0.76, 1.57, 0.045)
+size = Vector3(0.76, 1.567, 0.049)
 
 [sub_resource type="BoxShape3D" id="col_handle_fresh"]
-size = Vector3(0.016, 0.328, 0.049)
+size = Vector3(0.034, 0.39, 0.0511)
 
 [sub_resource type="BoxShape3D" id="col_handle_freezer"]
-size = Vector3(0.016, 0.248, 0.049)
+size = Vector3(0.034, 0.29, 0.0511)
 
 [node name="furn_fridge_a" type="Node3D"]
 script = ExtResource("1")
@@ -62,21 +62,21 @@ visibility_range_begin = 20.0
 [node name="StaticBody3D" type="StaticBody3D" parent="."]
 
 [node name="cabinet" type="CollisionShape3D" parent="StaticBody3D"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8875, -0.0225)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0, 0.886, -0.0225)
 shape = SubResource("col_cabinet")
 
 [node name="toe" type="CollisionShape3D" parent="StaticBody3D"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, -0.0325)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0, 0.05, -0.025)
 shape = SubResource("col_toe")
 
 [node name="doors" type="CollisionShape3D" parent="StaticBody3D"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.89, 0.3375)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0, 0.8885, 0.3395)
 shape = SubResource("col_doors")
 
 [node name="handle_fresh" type="CollisionShape3D" parent="StaticBody3D"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.31, 1.015, 0.3845)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.3, 0.965, 0.3856)
 shape = SubResource("col_handle_fresh")
 
 [node name="handle_freezer" type="CollisionShape3D" parent="StaticBody3D"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.31, 1.355, 0.3845)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.3, 1.385, 0.3856)
 shape = SubResource("col_handle_freezer")

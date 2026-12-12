@@ -1,14 +1,23 @@
-"""furn_fridge_a: the walk-up kitchen's top-freezer refrigerator, round 1 (textured first pass, R6).
+"""furn_fridge_a: the walk-up kitchen's top-freezer refrigerator, round 2 (quality pass, L-036, L-037).
 
-Reference: a cheap 1980s-90s 18 cu ft top-freezer as a Port Carver landlord bought it and left it
-(Hotpoint / Kenmore class, no brand shown): 0.76 m (30 in) wide, 1.68 m (66 in) tall, 0.72 m deep from
-the wall to the door faces. Almond baked enamel, untinted. Parts, listed from the reference before the
-block-out (L-008, L-018): a plain cabinet with a recessed toe space, a freezer door over a fresh-food door
-with a 15 mm split between them, each door seated on a dark vinyl gasket that lies on the cabinet front
-(the gasket line all round, no daylight), slightly rolled door edges, long vertical chrome handles on
-standoffs on the latch side (left), a hinge cover on the top right and a centre hinge in the split, a
-black plastic kick grille with louvres in the toe space. A takeout menu and magnets are painted on the
-fresh-food door (flat, R4).
+Reference: a cheap 1980s top-freezer as a Port Carver landlord bought it and left it (Kenmore / Hotpoint
+class, no brand shown): 0.76 m (30 in) wide, 1.67 m (66 in) tall, 0.72 m deep from the wall to the door
+faces. Almond baked enamel. Parts, listed from the reference before the block-out (L-008, L-018): a
+cabinet with rounded front vertical edges and a recessed toe space, a trim cap on the top with a rolled
+nose; a freezer door over a fresh-food door with a 12 mm split, each a pressed skin with a rolled edge
+all round and a slightly crowned face, seated on a dark vinyl gasket on the cabinet front (the dark line
+in the split and down the sides); long vertical moulded handles (dark brown plastic with a chrome face
+strip) on two end caps each, on the latch side (left); a small chrome nameplate with a plain script
+mark on the freezer door; hinge covers on the cap and in the split; a black kick grille with five
+slanted louvres. On the fresh-food door: a takeout menu card under a magnet, its lower corner curling,
+and three more magnets, each a thin piece seated on the door (L-035) and coloured from the door's
+elevation under it.
+
+Round 2 (developer: "Increase the quality of these"; the lead's eight points): textures baked with the
+'interior' preset and painted per face (furn_fridge_a_tex.py, shared measurements in
+furn_fridge_a_layout.py); rolled door edges in three segments with smooth normals and a crowned face;
+moulded handles on end caps; cap and rounded cabinet edges; louvred grille; nameplate; modelled magnets
+and menu card. Round 1 was 228 tris (28% of the budget) and read as a slab.
 
 Run with Blender 5.1 or the bpy 5.1 wheel (paths are relative to this file); run furn_fridge_a_tex.py
 first:
@@ -19,17 +28,16 @@ Prints tris and QC counts as JSON, writes furn_fridge_a_report.json next to itse
 
 Conventions (game/assets/models/README.md, R2): front faces Blender -Y (Godot +Z), the back (+Y, Godot -Z)
 goes against the wall, lowest point at z = 0, centred on the 0.76 x 0.72 m footprint (cabinet back to
-the door faces; the handles stand 49 mm past them), metres. Material slots: 0 'enamel', 1 'metal'; every
-LOD carries both in that order. Neither is named 'fabric': a landlord appliance takes no household tint.
-Every surface is UV'd at 128 px/m or less (measured again below).
-Lining up with furn_counter_a and furn_stove_a (all backs on the wall): the counter's worktop nose is
-0.62 m off the wall, the stove's door face 0.66 m; the fridge's cabinet front is 0.675 m and its door
-faces 0.72 m, so the doors stand 10 cm past the worktop nose and 6 cm past the stove's door.
-Joints (L-035): every part sits on or into what holds it, measured in joints_mm: gasket backs on the
-cabinet front, door backs on the gaskets, handle feet on the door faces, the grille's back on the toe
-space and its top under the cabinet, louvres on the grille, the centre hinge on the cabinet and between
-the doors, the top hinge on the cabinet top and the freezer door. Material slots are set again after
-every bevel. Mesh quality: each LOD goes through assets/blender/topology.py clean() (L-033).
+the door faces' edges; the crown adds 4 mm and the handles stand 51 mm past it), metres. Material
+slots: 0 'enamel', 1 'metal'; every LOD carries both in that order. Every surface is UV'd at 128 px/m
+or less (measured again below). Lining up with furn_counter_a and furn_stove_a (all backs on the wall):
+the counter's worktop nose is 0.62 m off the wall, the stove's door face 0.66 m; the fridge's cabinet
+front is 0.675 m and its door faces 0.72 m.
+Joints (L-035): every part sits on or into what holds it, measured in joints_mm. Material slots are set
+again after every bevel. Normals: flat everywhere except the rolled and rounded faces (door rolls, the
+crowned door face, the cabinet's rounded edges, the cap's nose, the handle grips), which are smooth
+inside their own group and split from their neighbours by sharp edges. Mesh quality: each LOD goes
+through assets/blender/topology.py clean() (L-033) and is triangulated with beauty before export.
 """
 import json
 import math
@@ -42,38 +50,20 @@ from mathutils import Vector
 from mathutils.bvhtree import BVHTree
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
 sys.path.insert(0, os.path.join(HERE, '..'))
 import topology  # noqa: E402  assets/blender/topology.py
+import furn_fridge_a_layout as L  # noqa: E402
 
 NAME = 'furn_fridge_a'
 TEX = json.load(open(os.path.join(HERE, 'furn_fridge_a_tex.json')))
 PX_M = TEX['px_per_m']
 CONTACT = 0.0025
-
-# ---- measurements (m). x = width, y = depth (front at -y), z = up
-HW = 0.38                       # cabinet and door half width (0.76 m): doors share the cabinet's sides (L-004)
-Y_BACK = 0.36                   # cabinet back (on the wall)
-Y_CAB = -0.315                  # cabinet front: 0.675 m off the wall
-Y_DOOR = -0.325                 # door backs = gasket fronts (10 mm gasket)
-Y_FACE = -0.36                  # door faces: 0.72 m off the wall
-Y_KICK, Z_KICK = -0.27, 0.10    # toe space: 45 mm deep, 0.10 m high
-Z_TOP = 1.675                   # cabinet top and freezer door top (the top hinge adds 7 mm)
-FRESH = (0.105, 1.20)           # fresh-food door z range
-FREEZER = (1.215, Z_TOP)        # freezer door z range: a 15 mm split
-GASKET_IN = 0.008               # gasket inset from the door's edges
-ROLL, ROLL_SEG = 0.008, 2       # rolled door edges
-HANDLE_X = TEX['handle_x']
-HANDLES = {'handle_fresh': (0.86, 1.17), 'handle_freezer': (1.24, 1.47)}
-H_OUT, H_DEEP, H_WIDE = 0.04, 0.009, 0.008   # standoff (foot to grip centre), grip half depth, half width
-GRILLE = (0.37, Y_KICK, 0.012, -0.295, Z_KICK)  # half width, back y, z0, front y, z1
-SLATS = [0.032, 0.056, 0.080]   # louvre centres (z), 12 mm tall, 10 mm proud of the grille
-SLAT_HW, SLAT_H, SLAT_OUT = 0.355, 0.006, 0.010
-HINGE_MID = (0.32, HW, Y_CAB, Y_FACE + ROLL, FRESH[1], FREEZER[0])   # x0, x1, y back, y front, z0, z1
-HINGE_TOP = (0.29, 0.375, -0.265, Y_FACE + 0.012, Z_TOP, Z_TOP + 0.007)
 SHADE_KICK = 0.42
-SHADE_FRONT = 0.62              # cabinet front: shows only in the split and the strip over the toe space
-
+SHADE_FRONT = 0.5      # cabinet front and its rounded edges: show only in the split and the gaps round the doors
+SHADE_UNDER = 0.55     # the cap's underside over the freezer door (the slit)
 SLOTS = ['enamel', 'metal']
+HW, Y_BACK, Y_CAB, Y_DOOR, Y_FACE = L.HW, L.Y_BACK, L.Y_CAB, L.Y_DOOR, L.Y_FACE
 
 
 def clean_scene():
@@ -94,8 +84,8 @@ def mat(name, image):
     return m
 
 
-def tex_m(key):
-    w, h = TEX[key]['size_px']
+def sheet_m(slot):
+    w, h = TEX[slot]['size_px']
     return w / PX_M, h / PX_M
 
 
@@ -109,36 +99,54 @@ def planar(co, axis):
     return {0: (co.y, co.z), 1: (co.x, co.z), 2: (co.x, co.y)}[axis]
 
 
-def uv_box(bm, key, band=None, offset=0.0, faces=None):
-    """Box-project each face by its dominant axis, one island per axis and side, 1 m of texture per
-    metre. band (v range in metres): the island's short side is squeezed into it when it does not fit
-    (lower density, never higher). No band: the enamel tile (u 0..1 m of its sheet) wraps in v; offset
-    is kept so the island stays inside the tile's metre in u."""
+def uv_band(bm, faces, slot, band, u0=0.01, u1=None):
+    """Box-project faces by their dominant axis, one island per axis and side, at most 1 m of texture per
+    metre, into a v band (metres) of the slot's sheet: an island taller than the band is squeezed into it,
+    one longer than the band's width is squeezed along u (lower density, never higher)."""
     uv = bm.loops.layers.uv.verify()
-    tw, th = tex_m(key)
+    tw, th = sheet_m(slot)
+    u1 = tw - 0.01 if u1 is None else u1
     groups = {}
-    for f in (faces if faces is not None else bm.faces):
+    for f in faces:
         ax = dominant(f.normal)
         groups.setdefault((ax, f.normal[ax] > 0), []).append(f)
-    for (axis, _s), fs in groups.items():
-        pts = [planar(l.vert.co, axis) for f in fs for l in f.loops]
+    for fs in groups.values():
+        ax = dominant(fs[0].normal)
+        pts = [planar(l.vert.co, ax) for f in fs for l in f.loops]
         a0, a1 = min(p[0] for p in pts), max(p[0] for p in pts)
         b0, b1 = min(p[1] for p in pts), max(p[1] for p in pts)
         swap = (b1 - b0) > (a1 - a0)
-        long_side = (b1 - b0) if swap else (a1 - a0)
-        if band is None:
-            k, v_lo = 1.0, 0.0
-            off = offset % max(1e-6, 0.995 - long_side) if long_side < 0.99 else 0.0
-        else:
-            short = (a1 - a0) if swap else (b1 - b0)
-            k = min(1.0, (band[1] - band[0] - 0.02) / max(short, 1e-6))
-            v_lo = band[0] + 0.01
-            off = offset
+        long_side, short = ((b1 - b0), (a1 - a0)) if swap else ((a1 - a0), (b1 - b0))
+        kv = min(1.0, (band[1] - band[0] - 0.02) / max(short, 1e-6))
+        ku = min(1.0, (u1 - u0) / max(long_side, 1e-6))
         for f in fs:
             for l in f.loops:
-                a, b = planar(l.vert.co, axis)
-                u, v = (b - b0 + off, (a - a0) * k + v_lo) if swap else (a - a0 + off, (b - b0) * k + v_lo)
-                l[uv].uv = (u / tw, v / th)
+                a, b = planar(l.vert.co, ax)
+                s, t = (b - b0, a - a0) if swap else (a - a0, b - b0)
+                l[uv].uv = ((u0 + s * ku) / tw, (band[0] + 0.01 + t * kv) / th)
+
+
+def uv_tile(bm, faces):
+    """The clean enamel tile (L.TILE, metres on the enamel sheet)."""
+    u0, v0, u1, v1 = L.TILE
+    uv_band(bm, faces, 'enamel', (v0, v1), u0=u0, u1=u1)
+
+
+def uv_plane(bm, faces, slot, axis, origin, uv0):
+    """Planar map onto a fixed island: planar(co, axis) - origin, in metres, lands at uv0 (metres)."""
+    uv = bm.loops.layers.uv.verify()
+    tw, th = sheet_m(slot)
+    for f in faces:
+        for l in f.loops:
+            a, b = planar(l.vert.co, axis)
+            l[uv].uv = ((uv0[0] + a - origin[0]) / tw, (uv0[1] + b - origin[1]) / th)
+
+
+def uv_door(bm, faces, door):
+    """A door's elevation (layout FRESH_UV0 / FREEZER_UV0): (x, z) of the face, seen from the front."""
+    z0 = (L.FRESH if door == 'door_fresh' else L.FREEZER)[0]
+    uv0 = L.FRESH_UV0 if door == 'door_fresh' else L.FREEZER_UV0
+    uv_plane(bm, faces, 'enamel', 1, (-HW, z0), uv0)
 
 
 def obj_from(bm, name, shade=None):
@@ -160,10 +168,26 @@ def obj_from(bm, name, shade=None):
     return o
 
 
-def set_slot(bm, slot):
-    """Every face to one slot. Called again after every bevel: bevel faces come out in slot 0 (L-035)."""
-    for f in bm.faces:
-        f.material_index = SLOTS.index(slot) if isinstance(slot, str) else slot
+def set_slot(bm, slot, faces=None):
+    """Faces to one slot. Called again after every bevel: bevel faces come out in slot 0 (L-035)."""
+    for f in (faces if faces is not None else bm.faces):
+        f.material_index = SLOTS.index(slot)
+
+
+def finish_normals(bm):
+    """Outward normals before any selection by normal (L-036: a sweep can wind inward)."""
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    bm.normal_update()
+
+
+def smooth_group(faces):
+    """Smooth normals across these faces, a sharp edge wherever the group meets any other face."""
+    group = set(faces)
+    for f in group:
+        f.smooth = True
+        for e in f.edges:
+            if any(g not in group for g in e.link_faces):
+                e.smooth = False
 
 
 def box_bm(x0, y0, z0, x1, y1, z1, slot):
@@ -172,25 +196,43 @@ def box_bm(x0, y0, z0, x1, y1, z1, slot):
     for v in bm.verts:
         v.co = Vector((x0 if v.co.x < 0 else x1, y0 if v.co.y < 0 else y1, z0 if v.co.z < 0 else z1))
     set_slot(bm, slot)
+    finish_normals(bm)
+    return bm
+
+
+def frustum_bm(back, front, slot):
+    """A closed frustum from two quads of four points each (same order): back and front faces, four
+    sloped sides."""
+    bm = bmesh.new()
+    B = [bm.verts.new(p) for p in back]
+    F = [bm.verts.new(p) for p in front]
+    bm.faces.new(B)
+    bm.faces.new(list(reversed(F)))
+    for i in range(4):
+        j = (i + 1) % 4
+        bm.faces.new((B[i], B[j], F[j], F[i]))
+    set_slot(bm, slot)
+    finish_normals(bm)
     return bm
 
 
 def sweep_x(bm, profile, x0, x1):
-    """Profile (y, z) swept along x from x0 to x1, capped at both ends. Returns the two rings."""
+    """Profile (y, z) swept along x from x0 to x1, capped at both ends. Returns the side faces in profile
+    order (segment i -> i+1) and the two caps."""
     rings = [[bm.verts.new((x, y, z)) for (y, z) in profile] for x in (x0, x1)]
     n = len(profile)
+    sides = []
     for i in range(n):
         j = (i + 1) % n
-        bm.faces.new((rings[0][i], rings[0][j], rings[1][j], rings[1][i]))
-    bm.faces.new(rings[0])
-    bm.faces.new(list(reversed(rings[1])))
-    return rings
+        sides.append(bm.faces.new((rings[0][i], rings[0][j], rings[1][j], rings[1][i])))
+    caps = [bm.faces.new(rings[0]), bm.faces.new(list(reversed(rings[1])))]
+    return sides, caps
 
 
-def sweep_path(bm, pts, up, hw, hh):
-    """A closed tube of square section (hw across, hh along `up`) along a planar path whose plane is
-    perpendicular to `up`, mitred at the bends, capped at both ends. The end caps lie in the planes
-    perpendicular to the first and last segment, so a path that starts square to a surface seats on it."""
+def sweep_section(bm, pts, up, section):
+    """A closed tube along a planar path whose plane is perpendicular to `up`: section is a list of
+    (along side, along up) points, mitred at the bends, capped at both ends (the end caps lie square to
+    the first and last segment). Returns the rings and the wall faces of each segment."""
     up = Vector(up).normalized()
     rings = []
     for i, p in enumerate(pts):
@@ -200,193 +242,316 @@ def sweep_path(bm, pts, up, hw, hh):
         side = t.cross(up).normalized()
         seg = (d_in or d_out).cross(up).normalized()
         k = 1.0 / max(0.3, side.dot(seg))
-        rings.append([bm.verts.new(p + side * (sa * hw * k) + up * (sb * hh))
-                      for sa, sb in ((-1, -1), (1, -1), (1, 1), (-1, 1))])
+        rings.append([bm.verts.new(p + side * (sa * k) + up * sb) for sa, sb in section])
+    n = len(section)
+    walls = []
     for a, b in zip(rings, rings[1:]):
-        for i in range(4):
-            j = (i + 1) % 4
-            bm.faces.new((a[i], a[j], b[j], b[i]))
+        walls.append([bm.faces.new((a[i], a[(i + 1) % n], b[(i + 1) % n], b[i])) for i in range(n)])
     bm.faces.new(rings[0])
     bm.faces.new(list(reversed(rings[-1])))
-    return rings
+    return rings, walls
 
 
-def roll_edges(bm, y_front):
-    """Rolled edge round a door's face (its four edges at y_front), two segments; slots set again by
-    the caller (L-035: bevel faces come out in slot 0)."""
-    edges = [e for e in bm.edges if all(abs(v.co.y - y_front) < 1e-5 for v in e.verts)]
-    bmesh.ops.bevel(bm, geom=edges, offset=ROLL, offset_type='OFFSET', segments=ROLL_SEG, profile=0.5,
-                    affect='EDGES', clamp_overlap=True)
-
-
-# ---- cabinet: one closed shell with the recessed toe space
-def body():
-    prof = [(Y_BACK, 0.0), (Y_KICK, 0.0), (Y_KICK, Z_KICK), (Y_CAB, Z_KICK), (Y_CAB, Z_TOP), (Y_BACK, Z_TOP)]
+# ---- cabinet: one closed sweep with the recessed toe space, its front vertical edges rounded
+def body(fine=True):
+    prof = [(Y_BACK, 0.0), (L.Y_KICK, 0.0), (L.Y_KICK, L.Z_KICK), (Y_CAB, L.Z_KICK), (Y_CAB, L.Z_CAB),
+            (Y_BACK, L.Z_CAB)]
     bm = bmesh.new()
     sweep_x(bm, prof, -HW, HW)
-    set_slot(bm, 'enamel')
-    bm.normal_update()
-    uv_box(bm, 'enamel', offset=0.1)
+    finish_normals(bm)
+    round_faces = []
+    if fine:
+        edges = [e for e in bm.edges if all(abs(v.co.y - Y_CAB) < 1e-5 and abs(abs(v.co.x) - HW) < 1e-5
+                                            for v in e.verts) and abs(e.verts[0].co.z - e.verts[1].co.z) > 0.5]
+        r = bmesh.ops.bevel(bm, geom=edges, offset=L.CAB_R, offset_type='OFFSET', segments=L.CAB_SEG,
+                            profile=0.5, affect='EDGES', clamp_overlap=True)
+        finish_normals(bm)
+        round_faces = list(r['faces'])
+    set_slot(bm, 'enamel')   # L-035: bevel faces come out in slot 0; set it explicitly every time
+    ends = [f for f in bm.faces if abs(f.normal.x) > 0.99]
+    uv_plane(bm, ends, 'enamel', 0, (Y_CAB, 0.0), L.SIDE_UV0)
+    uv_tile(bm, [f for f in bm.faces if f not in ends])
+    if round_faces:
+        smooth_group(round_faces)
 
     def shade(f):
         c = f.calc_center_median()
-        if c.z < Z_KICK - 1e-4 and f.normal.y < -0.5:
+        if c.z < L.Z_KICK + 1e-4 and (f.normal.y < -0.5 or f.normal.z < -0.5) and f not in ends:
             return SHADE_KICK
-        if abs(c.z - Z_KICK) < 1e-4 and f.normal.z < -0.5:
-            return SHADE_KICK
-        if f.normal.y < -0.9 and abs(c.y - Y_CAB) < 1e-4:
+        if (f.normal.y < -0.9 and abs(c.y - Y_CAB) < 1e-4) or f in round_set:
             return SHADE_FRONT
         return 1.0
+    round_set = set(round_faces)    # the rounded edges show only in the gap beside each door: dark there
     return obj_from(bm, 'body', shade=shade)
 
 
+def cap(fine=True):
+    """Trim cap on the cabinet top, its rolled nose flush with the door faces' edges."""
+    z0, z1 = L.CAP
+    r = L.CAP_R
+    if fine:
+        cy = Y_FACE + r
+
+        def arc(cz, a0, a1):
+            n = L.CAP_SEG
+            return [(cy + r * math.cos(math.radians(a0 + (a1 - a0) * i / n)),
+                     cz + r * math.sin(math.radians(a0 + (a1 - a0) * i / n))) for i in range(n + 1)]
+        prof = [(Y_BACK, z0)] + arc(z0 + r, 270, 180) + arc(z1 - r, 180, 90) + [(Y_BACK, z1)]
+        bm = bmesh.new()
+        sides, _caps = sweep_x(bm, prof, -HW, HW)
+        finish_normals(bm)
+        nose = sides[1:1 + 2 * L.CAP_SEG + 1]
+    else:
+        bm = box_bm(-HW, Y_FACE, z0, HW, Y_BACK, z1, 'enamel')
+        nose = []
+    set_slot(bm, 'enamel')
+    uv_tile(bm, list(bm.faces))
+    if nose:
+        smooth_group(nose)
+
+    def shade(f):
+        return SHADE_UNDER if f.normal.z < -0.9 else 1.0
+    return obj_from(bm, 'cap', shade=shade)
+
+
 def gasket(z0, z1):
-    """Dark vinyl gasket ring as a closed slab: back on the cabinet front, front under the door's back."""
-    bm = box_bm(-HW + GASKET_IN, Y_DOOR, z0 + GASKET_IN, HW - GASKET_IN, Y_CAB, z1 - GASKET_IN, 'metal')
-    bm.normal_update()
-    uv_box(bm, 'metal', TEX['metal']['gasket_v'], offset=0.1)
+    """Dark vinyl gasket as a closed slab: back on the flat of the cabinet front, front under the door's
+    back, flush with the door's top and bottom so its dark end shows in the split."""
+    bm = box_bm(-L.GASKET_X, Y_DOOR, z0, L.GASKET_X, Y_CAB, z1, 'metal')
+    uv_band(bm, list(bm.faces), 'metal', L.GASKET_V)
     return obj_from(bm, 'gasket')
 
 
-def door(z0, z1, name, rolled=True, y_back=Y_DOOR, offset=0.0):
-    bm = box_bm(-HW, Y_FACE, z0, HW, y_back, z1, 'enamel')
-    if rolled:
-        roll_edges(bm, Y_FACE)
-    set_slot(bm, 'enamel')   # L-035: set explicitly after every bevel
-    bm.normal_update()
-    face = [f for f in bm.faces if f.normal.y < -0.999 and abs(f.calc_center_median().y - Y_FACE) < 1e-5]
-    uv_box(bm, 'enamel', offset=offset, faces=[f for f in bm.faces if f not in face])
-    uvl = bm.loops.layers.uv.verify()
-    tw, th = tex_m('enamel')
-    e = TEX['enamel']
-    k = (e['front_v'][1] - e['front_v'][0]) / (e['front_z'][1] - e['front_z'][0])
-    for f in face:
-        for l in f.loops:
-            x, z = l.vert.co.x, l.vert.co.z
-            l[uvl].uv = ((e['front_u0'] + x - e['front_x0']) / tw, (e['front_v'][0] + (z - e['front_z'][0]) * k) / th)
-    return obj_from(bm, name)
+def door(spec, name, level=0, y_back=Y_DOOR):
+    """A pressed door skin: flat back on the gasket, square sides, a rolled edge round the face in
+    ROLL_SEG segments, the face crowned (its middle panel CROWN proud). level 1: a single 45 degree
+    chamfer, no crown; level 2: a plain box."""
+    z0, z1 = spec
+    R = L.ROLL
+    if level == 2:
+        bm = box_bm(-HW, Y_FACE, z0, HW, y_back, z1, 'enamel')
+        face = [f for f in bm.faces if f.normal.y < -0.9]
+        uv_door(bm, face, name)
+        uv_tile(bm, [f for f in bm.faces if f not in face])
+        return obj_from(bm, name)
+    bm = bmesh.new()
+    segs = L.ROLL_SEG if level == 0 else 1
+    crown = level == 0
 
+    def ring(theta, y=None):
+        c, s = math.cos(theta), math.sin(theta)
+        xk = HW - R + R * c
+        zb, zt = z0 + R - R * c, z1 - R + R * c
+        yy = Y_FACE + R - R * s if y is None else y
+        lift = L.CROWN * s if (crown and y is None) else 0.0
+        if crown:
+            pts = [(-xk, yy, zb), (-L.XC, yy - lift, zb), (L.XC, yy - lift, zb), (xk, yy, zb),
+                   (xk, yy, zt), (L.XC, yy - lift, zt), (-L.XC, yy - lift, zt), (-xk, yy, zt)]
+        else:
+            pts = [(-xk, yy, zb), (xk, yy, zb), (xk, yy, zt), (-xk, yy, zt)]
+        return [bm.verts.new(p) for p in pts]
+    back = ring(0.0, y_back)
+    rings = [ring(math.pi / 2 * k / segs) for k in range(segs + 1)]
+    n = len(back)
 
-def handle(name, simple=False):
-    """Chrome bar on two standoffs, vertical, its feet seated on the door's face."""
-    z0, z1 = HANDLES[name]
-    x = HANDLE_X
-    if simple:
-        bm = box_bm(x - H_WIDE, Y_FACE - H_OUT - H_DEEP, z0 - H_DEEP, x + H_WIDE, Y_FACE, z1 + H_DEEP, 'metal')
+    def strip(a, b):
+        return [bm.faces.new((a[i], a[(i + 1) % n], b[(i + 1) % n], b[i])) for i in range(n)]
+    strip(back, rings[0])
+    roll = []
+    for a, b in zip(rings, rings[1:]):
+        roll += strip(a, b)
+    bm.faces.new(list(reversed(back)))
+    F = rings[-1]
+    if crown:
+        front = [bm.faces.new((F[0], F[1], F[6], F[7])), bm.faces.new((F[1], F[2], F[5], F[6])),
+                 bm.faces.new((F[2], F[3], F[4], F[5]))]
     else:
-        bm = bmesh.new()
-        pts = [Vector((x, Y_FACE, z0)), Vector((x, Y_FACE - H_OUT, z0)), Vector((x, Y_FACE - H_OUT, z1)),
-               Vector((x, Y_FACE, z1))]
-        sweep_path(bm, pts, (1, 0, 0), H_DEEP, H_WIDE)
-    set_slot(bm, 'metal')
-    bm.normal_update()
-    uv_box(bm, 'metal', TEX['metal']['chrome_v'], offset=0.05 if 'fresh' in name else 0.45)
+        front = [bm.faces.new(F)]
+    finish_normals(bm)
+    set_slot(bm, 'enamel')
+    uv_door(bm, roll + front, name)
+    uv_tile(bm, [f for f in bm.faces if f not in roll and f not in front])
+    if level == 0:
+        smooth_group(roll)
+        smooth_group(front)
     return obj_from(bm, name)
 
 
-def grille():
-    hw, yb, z0, yf, z1 = GRILLE
+def plate_quads(x0, z0, x1, z1, y_off, inset=0.0, out=0.0):
+    """Back and front quads of a frustum seated on the door face (crown followed per vertex): the back at
+    face_y(x) - y_off, the front `out` further and inset."""
+    back = [(x, L.face_y(x) - y_off, z) for x, z in ((x0, z0), (x1, z0), (x1, z1), (x0, z1))]
+    fx0, fz0, fx1, fz1 = x0 + inset, z0 + inset, x1 - inset, z1 - inset
+    front = [(x, L.face_y(x) - y_off - out, z) for x, z in ((fx0, fz0), (fx1, fz0), (fx1, fz1), (fx0, fz1))]
+    return back, front
+
+
+def handle(name, fine=True):
+    """Long vertical moulded handle: two end caps (frustum plates) on the door face, a grip of octagonal
+    section on two standoffs, its chrome face strip forward."""
+    za, zb = L.HANDLES[name]
+    x = L.HANDLE_X
+    pw, ph, pt, pi = L.PLATE
+    w, d, c = L.BAR
+    parts = []
+    tag = name.split('_')[1]
+    if not fine:
+        y0 = Y_FACE
+        bm = box_bm(x - w, y0 - pt - L.BAR_OUT - d, za - ph, x + w, y0, zb + ph, 'metal')
+        front = [f for f in bm.faces if f.normal.y < -0.9]
+        uv_band(bm, front, 'metal', L.CHROME_V)
+        uv_band(bm, [f for f in bm.faces if f not in front], 'metal', L.PLASTIC_V)
+        return [obj_from(bm, 'handle_' + tag)]
+    for zc in (za, zb):
+        back, front = plate_quads(x - pw, zc - ph, x + pw, zc + ph, 0.0, pi, pt)
+        bm = frustum_bm(back, front, 'metal')
+        uv_band(bm, list(bm.faces), 'metal', L.PLASTIC_V)
+        parts.append(obj_from(bm, 'plate_' + tag))
+    yp = L.face_y(x) - pt
+    pts = [Vector((x, yp, za)), Vector((x, yp - L.BAR_OUT, za)), Vector((x, yp - L.BAR_OUT, zb)),
+           Vector((x, yp, zb))]
+    # section (along side, along up): side is the depth (y) on the grip, up is x
+    sec = [(-d, -w + c), (-d + c, -w), (d - c, -w), (d, -w + c), (d, w - c), (d - c, w), (-d + c, w), (-d, w - c)]
+    bm = bmesh.new()
+    rings, walls = sweep_section(bm, pts, (1, 0, 0), sec)
+    for v in rings[0] + rings[-1]:      # the feet follow the end cap's sloped face exactly (crown)
+        v.co.y = L.face_y(v.co.x) - pt
+    finish_normals(bm)
+    set_slot(bm, 'metal')
+    chrome = [f for f in walls[1] if f.normal.y < -0.9]
+    uv_band(bm, chrome, 'metal', L.CHROME_V)
+    uv_band(bm, [f for f in bm.faces if f not in chrome], 'metal', L.PLASTIC_V)
+    for wl in walls:
+        smooth_group(wl)
+    parts.append(obj_from(bm, 'handle_' + tag))
+    return parts
+
+
+def badge():
+    x0, z0, x1, z1, t, i = L.BADGE
+    back, front = plate_quads(x0, z0, x1, z1, 0.0, i, t)
+    bm = frustum_bm(back, front, 'enamel')
+    uv_door(bm, list(bm.faces), 'door_freezer')
+    return obj_from(bm, 'badge')
+
+
+def magnet(spec):
+    name, door_name, x0, z0, x1, z1 = spec
+    on_card = L.CARD[0] <= x0 and x1 <= L.CARD[2] and L.CARD[1] <= z0 and z1 <= L.CARD[3]
+    back, front = plate_quads(x0, z0, x1, z1, L.CARD[4] if on_card else 0.0, L.MAG_IN, L.MAG_T)
+    bm = frustum_bm(back, front, 'enamel')
+    uv_door(bm, list(bm.faces), door_name)
+    return obj_from(bm, 'magnet_' + name)
+
+
+def card():
+    """The takeout menu: a 1.5 mm card flat on the door's middle panel, its lower right corner curled
+    out CARD_LIFT (the corner's own vertex only, front and back)."""
+    x0, z0, x1, z1, t = L.CARD
+    xs = [x0, x1 - L.CARD_CURL, x1]
+    zs = [z0, z0 + L.CARD_CURL, z1]
+    bm = bmesh.new()
+
+    def layer(off):
+        g = {}
+        for i, x in enumerate(xs):
+            for j, z in enumerate(zs):
+                lift = L.CARD_LIFT if (i == 2 and j == 0) else 0.0
+                g[i, j] = bm.verts.new((x, L.face_y(x) - off - lift, z))
+        return g
+    B, F = layer(0.0), layer(t)
+    for i in range(2):
+        for j in range(2):
+            bm.faces.new((B[i, j], B[i, j + 1], B[i + 1, j + 1], B[i + 1, j]))
+            bm.faces.new((F[i, j], F[i + 1, j], F[i + 1, j + 1], F[i, j + 1]))
+    rim = [(i, 0) for i in range(3)] + [(2, j) for j in range(1, 3)] + [(i, 2) for i in (1, 0)] + [(0, 1)]
+    for a, b in zip(rim, rim[1:] + rim[:1]):
+        bm.faces.new((B[a], B[b], F[b], F[a]))
+    bmesh.ops.triangulate(bm, faces=list(bm.faces), quad_method='BEAUTY', ngon_method='BEAUTY')
+    finish_normals(bm)
+    set_slot(bm, 'enamel')
+    uv_door(bm, list(bm.faces), 'door_fresh')
+    return obj_from(bm, 'card')
+
+
+def grille(fine=True):
+    hw, yb, z0, yf, z1 = L.GRILLE
     bm = box_bm(-hw, yf, z0, hw, yb, z1, 'metal')
-    bm.normal_update()
-    uv_box(bm, 'metal', TEX['metal']['grille_v'], offset=0.0)
+    if fine:
+        uv_band(bm, list(bm.faces), 'metal', L.GRILLE_V)
+    else:
+        face = [f for f in bm.faces if f.normal.y < -0.9]
+        uv_plane(bm, face, 'metal', 1, (-hw, z0), L.GRILLE_PAINT_UV0)
+        uv_band(bm, [f for f in bm.faces if f not in face], 'metal', L.GRILLE_V)
     return obj_from(bm, 'grille')
 
 
-def slat(zc):
-    yf = GRILLE[3]
-    bm = box_bm(-SLAT_HW, yf - SLAT_OUT, zc - SLAT_H, SLAT_HW, yf, zc + SLAT_H, 'metal')
-    bm.normal_update()
-    # the gasket's dark grey, a step lighter than the grille behind, so the louvres read
-    uv_box(bm, 'metal', TEX['metal']['gasket_v'], offset=0.2)
-    return obj_from(bm, 'slat')
+def louvre(zt):
+    yf = L.GRILLE[3]
+    bm = bmesh.new()
+    sweep_x(bm, [(yf + dy, zt + dz) for dy, dz in L.LOUVRE], -L.LOUVRE_HW, L.LOUVRE_HW)
+    finish_normals(bm)
+    set_slot(bm, 'metal')
+    uv_band(bm, list(bm.faces), 'metal', L.LOUVRE_V)
+
+    def shade(f):
+        if f.normal.z < -0.3:
+            return 0.45        # underside
+        return 1.0 if f.normal.z > 0.3 else 0.8   # lit top, the front lip a step down
+    return obj_from(bm, 'louvre', shade=shade)
 
 
-def hinge(spec, name):
-    """Hinge cover, painted steel to match (the enamel tile)."""
-    if name == 'hinge_mid':
-        x0, x1, yb, yf, z0, z1 = spec
-        bm = box_bm(x0, yf, z0, x1, yb, z1, 'enamel')
-    else:
-        x0, x1, yb, yf, z0, z1 = spec
-        bm = box_bm(x0, yf, z0, x1, yb, z1, 'enamel')
-    bm.normal_update()
-    uv_box(bm, 'enamel', offset=0.6)
-    return obj_from(bm, name, shade=lambda f: 0.86)
+def hinge_mid():
+    x0, x1, yb, yf, z0, z1 = L.HINGE_MID
+    bm = box_bm(x0, yf, z0, x1, yb, z1, 'enamel')
+    uv_tile(bm, list(bm.faces))
+    return obj_from(bm, 'hinge_mid', shade=lambda f: 0.8)
+
+
+def hinge_top():
+    """Moulded hinge cover on the cap: a frustum, its top inset 6 mm."""
+    x0, x1, y0, y1, z0, z1 = L.HINGE_TOP
+    i = 0.006
+    back = [(x0, y0, z0), (x1, y0, z0), (x1, y1, z0), (x0, y1, z0)]
+    front = [(x0 + i, y0 + i, z1), (x1 - i, y0 + i, z1), (x1 - i, y1 - i, z1), (x0 + i, y1 - i, z1)]
+    bm = frustum_bm(back, front, 'enamel')
+    uv_tile(bm, list(bm.faces))
+    return obj_from(bm, 'hinge_top', shade=lambda f: 0.88)
 
 
 # ---- builds
 def build():
-    parts = [body()]
-    parts += [gasket(*FRESH), gasket(*FREEZER)]
-    parts += [door(*FRESH, 'door_fresh', offset=0.1), door(*FREEZER, 'door_freezer', offset=0.4)]
-    parts += [handle('handle_fresh'), handle('handle_freezer')]
+    parts = [body(), cap(), gasket(*L.FRESH), gasket(*L.FREEZER)]
+    parts += [door(L.FRESH, 'door_fresh'), door(L.FREEZER, 'door_freezer')]
+    parts += handle('handle_fresh') + handle('handle_freezer')
+    parts += [badge(), card()] + [magnet(m) for m in L.MAGNETS]
     parts.append(grille())
-    parts += [slat(z) for z in SLATS]
-    parts += [hinge(HINGE_MID, 'hinge_mid'), hinge(HINGE_TOP, 'hinge_top')]
+    parts += [louvre(z) for z in L.LOUVRES]
+    parts += [hinge_mid(), hinge_top()]
     return parts
 
 
 def build_lod1():
-    """10 to 20 m: square door edges, box handles, the grille without louvres (painted slots carry it);
-    gaskets and hinges kept, they are the lines that make it read as a fridge."""
-    parts = [body()]
-    parts += [gasket(*FRESH), gasket(*FREEZER)]
-    parts += [door(*FRESH, 'door_fresh', rolled=False, offset=0.1),
-              door(*FREEZER, 'door_freezer', rolled=False, offset=0.4)]
-    parts += [handle('handle_fresh', simple=True), handle('handle_freezer', simple=True)]
-    parts.append(grille())
-    parts += [hinge(HINGE_MID, 'hinge_mid'), hinge(HINGE_TOP, 'hinge_top')]
+    """10 to 20 m: square cabinet edges and cap, doors with a single chamfer and no crown, box handles,
+    the grille with its louvres painted; the card, magnets and nameplate drop (the door's elevation
+    carries them painted in the same place). Gaskets and hinges kept: they draw the door lines."""
+    parts = [body(fine=False), cap(fine=False), gasket(*L.FRESH), gasket(*L.FREEZER)]
+    parts += [door(L.FRESH, 'door_fresh', level=1), door(L.FREEZER, 'door_freezer', level=1)]
+    parts += handle('handle_fresh', fine=False) + handle('handle_freezer', fine=False)
+    parts.append(grille(fine=False))
+    parts += [hinge_mid(), hinge_top()]
     return parts
 
 
 def build_lod2():
-    """20 m and beyond: the silhouette. Cabinet, two doors seated straight on the cabinet front (no
-    gasket), box handles, the grille."""
-    parts = [body()]
-    parts += [door(*FRESH, 'door_fresh', rolled=False, y_back=Y_CAB, offset=0.1),
-              door(*FREEZER, 'door_freezer', rolled=False, y_back=Y_CAB, offset=0.4)]
-    parts += [handle('handle_fresh', simple=True), handle('handle_freezer', simple=True)]
-    parts.append(grille())
+    """20 m and beyond: the silhouette. Cabinet, cap, two plain doors seated straight on the cabinet front
+    (no gasket), box handles, the painted grille."""
+    parts = [body(fine=False), cap(fine=False)]
+    parts += [door(L.FRESH, 'door_fresh', level=2, y_back=Y_CAB),
+              door(L.FREEZER, 'door_freezer', level=2, y_back=Y_CAB)]
+    parts += handle('handle_fresh', fine=False) + handle('handle_freezer', fine=False)
+    parts.append(grille(fine=False))
     return parts
-
-
-def joint_report(parts):
-    """Each resting face's worst distance to what holds it (L-035), in mm: 0 means seated."""
-    by = {}
-    for o in parts:
-        by.setdefault(o.name.split('.')[0], []).append(o)
-    trees = {k: [bvh(o) for o in v] for k, v in by.items()}
-
-    def worst(name, pick, onto):
-        w = 0.0
-        for o in by.get(name, []):
-            vs = [o.matrix_world @ v.co for v in o.data.vertices]
-            for v in pick(vs):
-                d = min(t[1].find_nearest(v)[3] for k in onto for t in trees.get(k, []))
-                w = max(w, d)
-        return round(w * 1000, 2)
-
-    def ext(axis, hi):
-        def f(vs):
-            m = max(v[axis] for v in vs) if hi else min(v[axis] for v in vs)
-            return [v for v in vs if abs(v[axis] - m) < 1e-5]
-        return f
-    rear, front, low, high = ext(1, True), ext(1, False), ext(2, False), ext(2, True)
-    doors = ['door_fresh', 'door_freezer']
-    return {
-        'gasket_backs_on_cabinet': worst('gasket', rear, ['body']),
-        'gasket_fronts_under_doors': worst('gasket', front, doors),
-        'handle_feet_on_door_fresh': worst('handle_fresh', rear, ['door_fresh']),
-        'handle_feet_on_door_freezer': worst('handle_freezer', rear, ['door_freezer']),
-        'grille_back_on_toe_space': worst('grille', rear, ['body']),
-        'grille_top_under_cabinet': worst('grille', high, ['body']),
-        'louvres_on_grille': worst('slat', rear, ['grille']),
-        'hinge_mid_on_cabinet': worst('hinge_mid', rear, ['body']),
-        # only the corners in front of the door backs: the rear ones stand on the cabinet over the gasket gap
-        'hinge_mid_under_freezer': worst('hinge_mid', lambda vs: [v for v in high(vs) if v.y <= Y_DOOR], ['door_freezer']),
-        'hinge_mid_on_fresh': worst('hinge_mid', lambda vs: [v for v in low(vs) if v.y <= Y_DOOR], ['door_fresh']),
-        'hinge_top_on_cabinet_and_door': worst('hinge_top', low, ['body', 'door_freezer']),
-    }
 
 
 # ---- QC (as furn_stove_a.py)
@@ -462,6 +627,73 @@ def intersections(parts, depth=0.001):
     return bad
 
 
+def joint_report(parts):
+    """Each resting face's worst distance to what holds it (L-035), in mm: 0 means seated."""
+    by = {}
+    for o in parts:
+        by.setdefault(o.name.split('.')[0], []).append(o)
+    trees = {k: [bvh(o) for o in v] for k, v in by.items()}
+
+    def worst(name, pick, onto):
+        w = 0.0
+        for o in by.get(name, []):
+            vs = [o.matrix_world @ v.co for v in o.data.vertices]
+            for v in pick(vs):
+                d = min(t[1].find_nearest(v)[3] for k in onto for t in trees.get(k, []))
+                w = max(w, d)
+        return round(w * 1000, 2)
+
+    def lowest(vs):
+        z = min(v.z for v in vs)
+        return [v for v in vs if v.z < z + 1e-5]
+
+    def highest(vs):
+        z = max(v.z for v in vs)
+        return [v for v in vs if v.z > z - 1e-5]
+
+    def rear(tol=1e-5):
+        """The back: every vertex within tol of the rearmost (tol covers a back that follows the crown)."""
+        def f(vs):
+            y = max(v.y for v in vs)
+            return [v for v in vs if v.y > y - tol]
+        return f
+
+    def front(vs):
+        y = min(v.y for v in vs)
+        return [v for v in vs if v.y < y + 1e-5]
+    doors = ['door_fresh', 'door_freezer']
+    r = {
+        'cap_on_cabinet': worst('cap', lambda vs: [v for v in lowest(vs) if v.y >= Y_CAB - 1e-6], ['body']),
+        'gasket_backs_on_cabinet': worst('gasket', rear(), ['body']),
+        'gasket_fronts_under_doors': worst('gasket', front, doors),
+        'end_caps_on_door_fresh': worst('plate_fresh', rear(0.0012), ['door_fresh']),
+        'end_caps_on_door_freezer': worst('plate_freezer', rear(0.0012), ['door_freezer']),
+        'handle_feet_on_end_caps_fresh': worst('handle_fresh', rear(0.0012), ['plate_fresh']),
+        'handle_feet_on_end_caps_freezer': worst('handle_freezer', rear(0.0012), ['plate_freezer']),
+        'badge_on_freezer_door': worst('badge', rear(0.001), ['door_freezer']),
+        # the card's back except its curled corner (the corner's own vertex, measured below)
+        'card_on_door_fresh': worst('card', rear(0.0007), ['door_fresh']),
+        'grille_back_on_toe_space': worst('grille', rear(), ['body']),
+        'grille_top_under_cabinet': worst('grille', highest, ['body']),
+        'louvres_on_grille': worst('louvre', rear(), ['grille']),
+        'hinge_mid_on_cabinet': worst('hinge_mid', rear(), ['body']),
+        # only the corners in front of the door backs: the rear ones stand on the cabinet over the gasket gap
+        'hinge_mid_under_freezer': worst('hinge_mid', lambda vs: [v for v in highest(vs) if v.y <= Y_DOOR],
+                                         ['door_freezer']),
+        'hinge_mid_on_fresh': worst('hinge_mid', lambda vs: [v for v in lowest(vs) if v.y <= Y_DOOR], ['door_fresh']),
+        'hinge_top_on_cap': worst('hinge_top', lowest, ['cap']),
+    }
+    for name, door_name, x0, z0, x1, z1 in L.MAGNETS:
+        on_card = L.CARD[0] <= x0 and x1 <= L.CARD[2] and L.CARD[1] <= z0 and z1 <= L.CARD[3]
+        r[f'magnet_{name}_on_{"card" if on_card else door_name}'] = worst(
+            f'magnet_{name}', rear(0.0012), ['card'] if on_card else [door_name])
+    # the curl, for the record: the lifted corner's face off the door (5 mm lift + the card's 1.5 mm;
+    # lifted on purpose, the rest of the card is measured above)
+    r['card_corner_curl_mm'] = worst('card', lambda vs: [v for v in vs if v.x > L.CARD[2] - 1e-5 and
+                                                         v.z < L.CARD[1] + 1e-5], ['door_fresh'])
+    return r
+
+
 def tri_count(o):
     return sum(len(p.vertices) - 2 for p in o.data.polygons)
 
@@ -510,6 +742,9 @@ def finish_lod(parts, name, with_joints=False):
     o = join(parts, name)
     bm = _bm_of(o)
     clean = topology.clean(bm)
+    # L-033: triangulate with beauty here, so the exporter never fans an n-gon (the body's ends are
+    # concave ten-gons)
+    bmesh.ops.triangulate(bm, faces=bm.faces, quad_method='BEAUTY', ngon_method='BEAUTY')
     bm.to_mesh(o.data)
     bm.free()
     o.data.color_attributes.active_color = o.data.color_attributes[0]
@@ -549,18 +784,21 @@ def main(argv):
     lo, hi = aabb(parts)
     fridge, report = finish_lod(parts, NAME, with_joints=True)
     report = {'asset': NAME, 'budget': '200-800 (Medium prop)', **report}
-    # colliders (R3: none bigger than what you see): the cabinet over the toe space, the toe space to the
-    # grille's face, the doors from their faces to the cabinet front, each handle. The top hinge (7 mm)
-    # and the louvres (10 mm past the grille) stay open.
-    g = GRILLE
+    # colliders (R3: none bigger than what you see): the cabinet and cap behind the doors, the toe space
+    # to the louvres' face, the doors from the crown to the cabinet front (up to the cap's top, which
+    # overhangs them), each handle from the door to the grip's face. The top hinge (7 mm), the magnets
+    # and the menu card stay open.
+    g = L.GRILLE
+    yl = g[3] + min(dy for dy, _dz in L.LOUVRE)
+    pw, ph, pt, _pi = L.PLATE
     boxes = {
-        'cabinet': (Vector((-HW, Y_CAB, Z_KICK)), Vector((HW, Y_BACK, Z_TOP))),
-        'toe': (Vector((-HW, g[3], 0.0)), Vector((HW, Y_BACK, Z_KICK))),
-        'doors': (Vector((-HW, Y_FACE, FRESH[0])), Vector((HW, Y_CAB, Z_TOP))),
+        'cabinet': (Vector((-HW, Y_CAB, L.Z_KICK)), Vector((HW, Y_BACK, L.CAP[1]))),
+        'toe': (Vector((-HW, yl, 0.0)), Vector((HW, Y_BACK, L.Z_KICK))),
+        'doors': (Vector((-HW, Y_FACE - L.CROWN, L.FRESH[0])), Vector((HW, Y_CAB, L.CAP[1]))),
     }
-    for k, (z0, z1) in HANDLES.items():
-        boxes[k] = (Vector((HANDLE_X - H_WIDE, Y_FACE - H_OUT - H_DEEP, z0 - H_DEEP)),
-                    Vector((HANDLE_X + H_WIDE, Y_FACE, z1 + H_DEEP)))
+    for k, (za, zb) in L.HANDLES.items():
+        yf = L.face_y(L.HANDLE_X) - pt - L.BAR_OUT - L.BAR[1]
+        boxes[k] = (Vector((L.HANDLE_X - pw, yf, za - ph)), Vector((L.HANDLE_X + pw, Y_FACE, zb + ph)))
     report['colliders'] = {k: godot_box(a, b) for k, (a, b) in boxes.items()}
     report['mesh_aabb_godot'] = godot_box(lo, hi)
     report['lods'] = {}
