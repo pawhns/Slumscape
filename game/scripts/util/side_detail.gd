@@ -93,7 +93,7 @@ static func plan(t: HouseMassTuning, rng: RandomNumberGenerator, kind: String, d
 		var vmin: float = maxf(float(floor_y[1]) if floor_y.size() > 1 else 2.6, 2.6)
 		if p.ghost_h > 0.0:
 			vmin = maxf(vmin, float(p.ghost_h) + 0.3)
-		for scale: float in [rng.randf_range(t.sign_scale.x, t.sign_scale.y), 1.0, 0.8]:
+		for scale: float in [rng.randf_range(t.sign_scale.x, t.sign_scale.y), 1.0]:   # never smaller: the small print must read
 			var sw: float = s.px[2] / PX_PER_M * scale
 			var sh: float = s.px[3] / PX_PER_M * scale
 			var vmax: float = par - 0.7 - sh
@@ -103,7 +103,7 @@ static func plan(t: HouseMassTuning, rng: RandomNumberGenerator, kind: String, d
 				var r := Rect2(rng.randf_range(0.8, depth - 0.8 - sw), rng.randf_range(vmin, vmax), sw, sh)
 				if _free(occ, r):
 					p.sign = {"rect": r, "px": s.px,
-						"age": rng.randf_range(0.3, 0.6) if s.era == "old" else rng.randf_range(0.05, 0.25)}
+						"age": rng.randf_range(0.3, 0.5) if s.era == "old" else rng.randf_range(0.05, 0.25)}
 					occ.append(r)
 					break
 			if not (p.sign as Dictionary).is_empty():

@@ -8,8 +8,9 @@ shader_type spatial;
 render_mode blend_mix, depth_draw_never, cull_back, diffuse_lambert_wrap, specular_disabled;
 
 uniform sampler2D atlas : source_color, filter_nearest_mipmap;
-uniform float joint_show = 0.55;   // how much paint the mortar joints lose
+uniform float joint_show = 0.35;   // how much paint the mortar joints lose
 uniform float max_fade = 0.75;     // the oldest paint keeps this share of its alpha at best
+uniform float min_keep = 0.6;      // the most a worn patch takes away
 
 float hash(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
 
@@ -40,7 +41,8 @@ void fragment() {
 	paint = mix(paint, vec3(grey) * 1.1 + 0.05, age * 0.55);
 	paint *= 0.92 + 0.12 * bid;
 	float blotch = vnoise(UV2 * 1.3) * 0.65 + vnoise(UV2 * 5.0) * 0.35;
-	float keep = smoothstep(age * 0.8 - 0.1, age * 0.8 + 0.15, blotch * 0.75 + bid * 0.25);
+	// worn patches thin the paint, never take it off entirely: a gap in a letter makes a word unreadable
+	float keep = mix(min_keep, 1.0, smoothstep(age * 0.8 - 0.1, age * 0.8 + 0.15, blotch * 0.75 + bid * 0.25));
 	float a = g.a * keep * mix(1.0, max_fade, age);
 	// buff (the atlas's bottom-left cell) is rollered on thick and fills the joints; signs and tags
 	// are brushed or sprayed and skip into them

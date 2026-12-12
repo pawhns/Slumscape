@@ -94,6 +94,13 @@ static func build(house: Node3D, body: StaticBody3D, spec: Dictionary, w: float,
 	house.set_meta("depth_m", depth)
 	house.set_meta("pipe_runs", runs)
 	house.set_meta("mass_anchors", anchors)
+	# the painted ads on its row ends, for studies and checks: side, rect (wall u back, v up), atlas px
+	var signs: Array = []
+	for side: int in plans:
+		var sg: Dictionary = plans[side].sign
+		if not sg.is_empty():
+			signs.append({"side": side, "rect": sg.rect, "px": sg.px})
+	house.set_meta("side_signs", signs)
 
 
 ## One side wall: outer face on the party line from the front face back, parapet inner face, the

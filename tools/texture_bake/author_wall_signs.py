@@ -9,7 +9,7 @@ from the docks' decline. Brand jokes live on signs, so the taglines are the bibl
 
 wall_sign_atlas.png, 512 x 512 RGBA, at 64 px/m like the walls:
     six signs, 256 x 128 (4 x 2 m): rows 0 to 2, two per row
-    row 3 (128 px cells, 2 x 2 m): a buff patch, then three tags (author_graffiti's handstyle)
+    row 3 (128 px cells, 2 x 2 m): a buff patch, then three tags (graffiti_letters, kept legible)
 Lettering is drawn large and solid (bible 10, Text in the world), its edges hard-thresholded so it
 stays crisp under nearest filtering. Wear and fading are the shader's (shaders/wall_paint.gdshader),
 by each piece's age; mortar joints are cut into the paint there too, so the paint sits on the bricks.
@@ -26,7 +26,6 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
 from author_base import OUT
-import author_graffiti as ag
 
 W = H = 512
 SIGN = (256, 128)
@@ -98,16 +97,16 @@ def item(t, kind, px, cx, cy, width=None):
 def choke_a_cola():
     field = rect_mask(SIGN, 6, 8, 250, 120)
     border = field & ~rect_mask(SIGN, 10, 12, 246, 116)
-    words = text_mask(SIGN, [item('Choke-a-Cola', 'script', 40, 128, 52, 220),
-                             item('NOW WITH FIZZ ROCKS', 'sans', 12, 128, 92, 170),
-                             item('SWALLOW RESPONSIBLY', 'sans', 8, 128, 107, 120)])
+    words = text_mask(SIGN, [item('Choke-a-Cola', 'script', 38, 128, 46, 220),
+                             item('NOW WITH FIZZ ROCKS.', 'sans', 13, 128, 84, 196),
+                             item('SWALLOW RESPONSIBLY.', 'sans', 12, 128, 103, 176)])
     return paint([(field, (146, 40, 34)), (border, (222, 214, 196)), (words & field, (226, 218, 200))])
 
 
 def coughin_nails():
     field = rect_mask(SIGN, 4, 10, 252, 118)
     words = text_mask(SIGN, [item("COUGHIN' NAILS", 'block', 34, 112, 46, 200),
-                             item('SMOOTH ALL THE WAY DOWN', 'sans', 11, 112, 88, 190)])
+                             item('SMOOTH ALL THE WAY DOWN.', 'sans', 14, 112, 86, 196)])
     # a cigarette laid across the end of the sign, filter and ash
     stick = rect_mask(SIGN, 196, 98, 246, 108)
     filt = rect_mask(SIGN, 196, 98, 212, 108)
@@ -118,29 +117,32 @@ def coughin_nails():
 
 def mama_pearls():
     field = rect_mask(SIGN, 8, 6, 248, 122)
-    band = rect_mask(SIGN, 8, 70, 248, 96)
-    words = text_mask(SIGN, [item("MAMA PEARL'S", 'serif', 28, 128, 30, 214),
-                             item('BABY POWDER', 'serif', 16, 128, 58, 150)])
-    tag = text_mask(SIGN, [item("SO GENTLE YOU'LL FORGET THE LAWSUIT", 'sans', 9, 128, 83, 220),
-                           item('AT ALL DRUGGISTS', 'sans', 8, 128, 109, 110)])
+    band = rect_mask(SIGN, 8, 76, 248, 122)
+    words = text_mask(SIGN, [item("MAMA PEARL'S", 'serif', 26, 128, 26, 214),
+                             item('BABY POWDER', 'serif', 16, 128, 56, 150)])
+    tag = text_mask(SIGN, [item("SO GENTLE YOU'LL", 'sans', 13, 128, 89, 150),
+                           item('FORGET THE LAWSUIT.', 'sans', 13, 128, 108, 176)])
     return paint([(field, (212, 204, 182)), (band, (44, 62, 104)), (words & field, (44, 62, 104)),
                   (tag & band, (212, 204, 182)), (tag & field & ~band, (44, 62, 104))])
 
 
 def fleece_bank():
     # lettered straight onto the brick with a drop shadow, as banks did
-    words = [item('FLEECE', 'serif', 34, 124, 34, 200), item('BANK', 'serif', 34, 124, 74, 120),
-             item('YOUR MONEY. OUR FEES.', 'sans', 11, 124, 108, 180)]
+    words = [item('FLEECE', 'serif', 32, 124, 30, 200), item('BANK', 'serif', 32, 124, 68, 120)]
     shadow = text_mask(SIGN, [(t, k, p, x + 3, y + 3, s) for t, k, p, x, y, s in words])
     face = text_mask(SIGN, words)
-    return paint([(shadow, (34, 30, 30)), (face, (222, 196, 120))])
+    # the tagline on a plain band, no shadow: small type with a shadow muddies into one blur
+    band = rect_mask(SIGN, 14, 92, 234, 122)
+    tag = text_mask(SIGN, [item('YOUR MONEY. OUR FEES.', 'sans', 14, 124, 107, 200)])
+    return paint([(shadow, (34, 30, 30)), (face, (222, 196, 120)), (band, (222, 196, 120)), (tag & band, (34, 30, 30))])
 
 
 def own_it_never():
     field = rect_mask(SIGN, 2, 14, 254, 114)
-    strip = rect_mask(SIGN, 2, 86, 254, 114)
-    words = text_mask(SIGN, [item('OWN-IT-NEVER', 'block', 38, 128, 50, 236)])
-    tag = text_mask(SIGN, [item('PAY 3 TIMES. OWN IT ONCE. MAYBE.', 'sans', 11, 128, 100, 226)])
+    strip = rect_mask(SIGN, 2, 72, 254, 114)
+    words = text_mask(SIGN, [item('OWN-IT-NEVER', 'block', 34, 128, 43, 236)])
+    tag = text_mask(SIGN, [item('PAY FOR IT THREE TIMES.', 'sans', 13, 128, 84, 200),
+                           item('OWN IT ONCE. MAYBE.', 'sans', 13, 128, 103, 166)])
     return paint([(field, (214, 172, 40)), (strip, (30, 28, 28)), (words & field, (30, 28, 28)),
                   (tag & strip, (214, 172, 40))])
 
@@ -150,8 +152,8 @@ def carver_storage():
     rule = rect_mask(SIGN, 24, 74, 232, 77)
     words = text_mask(SIGN, [item('CARVER', 'block', 30, 128, 26, 140),
                              item('FIREPROOF STORAGE', 'block', 20, 128, 56, 212),
-                             item('MOVING  PACKING  SHIPPING', 'sans', 10, 128, 92, 200),
-                             item('DORSEY ST', 'sans', 10, 128, 110, 90)])
+                             item('MOVING, PACKING, SHIPPING', 'sans', 13, 128, 91, 206),
+                             item('DORSEY STREET', 'sans', 13, 128, 110, 120)])
     return paint([(field, (32, 32, 34)), (words & field, (220, 216, 204)), (rule, (220, 216, 204))])
 
 
@@ -178,6 +180,27 @@ def buff_patch(rng):
     return rgb, a.astype(float)
 
 
+# tag colours that read on red, sooty and buff brick alike (red or green tags vanish on red brick)
+TAG_INKS = [(232, 232, 226), (26, 26, 30), (204, 204, 210), (228, 200, 40)]
+
+
+def tag_cell(rng, text, ink):
+    """A street tag kept readable: plain letters with a little slant, no letter overlap, one swoosh."""
+    from graffiti_letters import layout_word, rasterize, quad
+    c = 128
+    yy, xx = np.mgrid[0:c, 0:c].astype(float)
+    mask = np.zeros((c, c), bool)
+    h, w = 34.0, 17.0 * len(text)
+    x0, y0 = (c - w * 1.3) / 2, (c - h) / 2 - 6
+    strokes, xmin, xmax, _ = layout_word(text, x0, y0, w, h, rng, slant=12, wave=1.0, overlap=-0.25, jitter=0.3)
+    rasterize(mask, yy, xx, strokes, 4.0, rng, width_jitter=0.15)
+    swoosh = quad((xmin, y0 + h + 6), ((xmin + xmax) / 2, y0 + h + 11), (xmax + 8, y0 + h + 3), 12)
+    rasterize(mask, yy, xx, [swoosh], 3.0, rng)
+    rgb = np.tile(np.array(BG), (c, c, 1))
+    rgb[mask] = ink
+    return rgb, mask.astype(float) * 0.95
+
+
 def main():
     out = sys.argv[1] if len(sys.argv) > 1 else OUT
     sheet = np.zeros((H, W, 4))
@@ -194,9 +217,9 @@ def main():
     sheet[384:512, 0:128, :3] = rgb
     sheet[384:512, 0:128, 3] = a * 255
     index['buff'] = {'px': [0, 384, 128, 128]}
-    for k, word in enumerate(['MOSS', 'KADE', 'TOXE']):
+    for k, word in enumerate(['REKO', 'KADE', 'TOXE']):
         trng = np.random.default_rng(4400 + k)
-        rgb, a, width_m = ag.handstyle_cell(trng, word)
+        rgb, a = tag_cell(trng, word, TAG_INKS[k])
         x = 128 * (k + 1)
         sheet[384:512, x:x + 128, :3] = rgb
         sheet[384:512, x:x + 128, 3] = np.clip(a * 255, 0, 255)
