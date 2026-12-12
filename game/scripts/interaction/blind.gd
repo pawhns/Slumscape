@@ -61,12 +61,12 @@ func _ready() -> void:
 	_wand = MeshInstance3D.new()
 	_wand.mesh = _part("dress_blind_wand")
 	_wand.material_override = mat
-	_wand.position = Vector3(width_m * 0.5 - 0.06, -0.03, -0.035) # room side, where a hand reaches it
+	_wand.position = Vector3(width_m * 0.5 - 0.06, -0.03, -0.045) # room side, where a hand reaches it
 	add_child(_wand)
 	var pull := MeshInstance3D.new()
 	pull.mesh = _part("dress_blind_pull")
 	pull.material_override = mat
-	pull.position = Vector3(-width_m * 0.5 + 0.05, -0.03, -0.035)
+	pull.position = Vector3(-width_m * 0.5 + 0.05, -0.03, -0.045)
 	add_child(pull)
 	# ladder cords at the slats' front and back edges, two ladders across the width
 	var cord: Mesh = _part("dress_blind_cord")

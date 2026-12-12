@@ -139,11 +139,11 @@ def knob(p, region='brass', lever=False):
               KNOB_Z - 0.011, KNOB_Z + 0.011, region)          # the end turned back toward the door
 
 
-def deadbolt(p, z, region='brass'):
+def deadbolt(p, z, region='brass', x=KNOB_X, r=0.03):
     """Key cylinder on the street face (a ring with the plug set in it), thumb turn on the room face."""
-    lathe(p, KNOB_X, z, -1, [(0.03, 0.0), (0.03, 0.006), (0.019, 0.016), (0.0, 0.016)], region)
-    lathe(p, KNOB_X, z, 1, [(0.032, 0.0), (0.032, 0.008), (0.0, 0.008)], region)
-    p.box(KNOB_X - 0.007, KNOB_X + 0.007, T + 0.008, T + 0.026, z - 0.022, z + 0.022, region)
+    lathe(p, x, z, -1, [(r, 0.0), (r, 0.006), (r * 0.63, 0.016), (0.0, 0.016)], region)
+    lathe(p, x, z, 1, [(r + 0.002, 0.0), (r + 0.002, 0.008), (0.0, 0.008)], region)
+    p.box(x - 0.007, x + 0.007, T + 0.008, T + 0.026, z - 0.022, z + 0.022, region)
 
 
 def peephole(p, z=1.52):
@@ -216,7 +216,7 @@ def door_alu():
         for x in (s + 0.04, W - s - 0.04):
             p.box(x - 0.012, x + 0.012, y0, y1, 1.0, 1.04, 'black')
     kick_plate(p, 0.3)
-    deadbolt(p, 1.2, 'black')
+    deadbolt(p, 1.2, 'black', x=W - s / 2, r=0.022)   # centred in the 0.1 m stile, clear of the glass
     return p, 'hollow'
 
 
@@ -229,7 +229,7 @@ def door_steel():
     deadbolt(p, 1.15, 'black')
     deadbolt(p, 1.55, 'black')
     peephole(p)
-    p.box(W - 0.02, W + 0.01, -0.02, 0.0, 0.8, 1.7, 'black', skip=('+y',))   # anti-pry plate on the frame side
+    p.box(W - 0.03, W, -0.02, 0.0, 0.8, 1.7, 'black', skip=('+y',))   # anti-pry plate over the latch edge, inside the leaf's width
     return p, 'steel'
 
 

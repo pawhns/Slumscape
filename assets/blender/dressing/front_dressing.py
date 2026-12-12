@@ -395,6 +395,9 @@ def blind_slat():
     p.face([(-w, 0.0, c - t), (w, 0.0, c - t), (w, d, -t), (-w, d, -t)], 'paint_flat', (0, 0, -1), True, shade=0.62)
     p.face([(-w, -d, -t), (w, -d, -t), (w, -d, 0.0), (-w, -d, 0.0)], 'paint_flat', (0, -1, 0), True, shade=0.8)
     p.face([(-w, d, -t), (w, d, -t), (w, d, 0.0), (-w, d, 0.0)], 'paint_flat', (0, 1, 0), True, shade=0.8)
+    for x, n in ((-w, -1), (w, 1)):                                                 # closed ends
+        p.face([(x, -d, -t), (x, 0.0, c - t), (x, 0.0, c), (x, -d, 0.0)], 'paint_flat', (n, 0, 0), True, shade=0.8)
+        p.face([(x, 0.0, c - t), (x, d, -t), (x, d, 0.0), (x, 0.0, c)], 'paint_flat', (n, 0, 0), True, shade=0.8)
     return p, 'blind_part'
 
 
@@ -411,7 +414,7 @@ def blind_bottom():
 
 
 def blind_wand():
-    """Tilt wand hanging from the rail's right end, 0.6 m, with a hook at the top. Origin at its top."""
+    """Tilt wand hanging from the rail's +X end, 0.6 m, with a hook at the top. Origin at its top."""
     p = Piece('dress_blind_wand')
     p.box(-0.005, 0.005, -0.005, 0.005, -0.6, -0.03, 'paint_flat', True)
     p.box(-0.003, 0.003, -0.003, 0.003, -0.03, 0.0, 'paint_flat', True, )
