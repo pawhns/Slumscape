@@ -1,0 +1,222 @@
+{
+ "asset": "furn_bed_a",
+ "budget": "200-800 (Medium prop)",
+ "tris": 742,
+ "parts": 20,
+ "loose_parts": [],
+ "intersections": [],
+ "topology_clean": {
+  "hidden_faces_dropped": 0,
+  "t_junctions_split": 0
+ },
+ "aabb_min": [
+  -0.7401,
+  -0.9867,
+  0.0
+ ],
+ "aabb_max": [
+  0.7401,
+  0.9867,
+  0.95
+ ],
+ "size_m": [
+  1.4802,
+  1.9734,
+  0.95
+ ],
+ "px_per_m": {
+  "linen": {
+   "min": 95.0,
+   "max": 153.1,
+   "worst_at": [
+    0.663,
+    0.184,
+    0.572
+   ],
+   "area_over_130": 0.0108
+  },
+  "fabric": {
+   "min": 64.4,
+   "max": 173.1,
+   "worst_at": [
+    -0.699,
+    -0.949,
+    0.289
+   ],
+   "area_over_130": 0.0015
+  },
+  "metal": {
+   "min": 125.9,
+   "max": 128.0,
+   "worst_at": [
+    0.681,
+    -0.913,
+    0.0
+   ],
+   "area_over_130": 0.0
+  }
+ },
+ "tris_by_slot": {
+  "fabric": 262,
+  "linen": 240,
+  "metal": 240
+ },
+ "pivot_shift": [
+  -0.0029,
+  0.0067,
+  -0.0
+ ],
+ "colliders": {
+  "body": {
+   "size": [
+    1.4803,
+    0.6809,
+    1.9333
+   ],
+   "centre": [
+    0.0,
+    0.3404,
+    0.02
+   ]
+  },
+  "headboard": {
+   "size": [
+    1.45,
+    0.95,
+    0.045
+   ],
+   "centre": [
+    -0.0029,
+    0.475,
+    -0.9642
+   ]
+  }
+ },
+ "lods": {
+  "lod1": {
+   "tris": 368,
+   "parts": 15,
+   "loose_parts": [],
+   "intersections": [],
+   "topology_clean": {
+    "hidden_faces_dropped": 0,
+    "t_junctions_split": 0
+   },
+   "aabb_min": [
+    -0.7401,
+    -0.9858,
+    0.0
+   ],
+   "aabb_max": [
+    0.7401,
+    0.9817,
+    0.95
+   ],
+   "size_m": [
+    1.4802,
+    1.9675,
+    0.95
+   ],
+   "px_per_m": {
+    "fabric": {
+     "min": 64.4,
+     "max": 145.0,
+     "worst_at": [
+      -0.669,
+      -0.939,
+      0.531
+     ],
+     "area_over_130": 0.0025
+    },
+    "linen": {
+     "min": 108.3,
+     "max": 148.7,
+     "worst_at": [
+      0.7,
+      0.417,
+      0.449
+     ],
+     "area_over_130": 0.0091
+    },
+    "metal": {
+     "min": 127.7,
+     "max": 128.0,
+     "worst_at": [
+      0.681,
+      -0.913,
+      0.0
+     ],
+     "area_over_130": 0.0
+    }
+   },
+   "tris_by_slot": {
+    "fabric": 94,
+    "linen": 126,
+    "metal": 148
+   }
+  },
+  "lod2": {
+   "tris": 92,
+   "parts": 6,
+   "loose_parts": [],
+   "intersections": [],
+   "topology_clean": {
+    "hidden_faces_dropped": 0,
+    "t_junctions_split": 0
+   },
+   "aabb_min": [
+    -0.7301,
+    -0.9817,
+    0.0
+   ],
+   "aabb_max": [
+    0.7301,
+    0.9817,
+    0.95
+   ],
+   "size_m": [
+    1.4602,
+    1.9634,
+    0.95
+   ],
+   "px_per_m": {
+    "linen": {
+     "min": 70.1,
+     "max": 128.0,
+     "worst_at": [
+      0.73,
+      0.767,
+      0.361
+     ],
+     "area_over_130": 0.0
+    },
+    "fabric": {
+     "min": 128.0,
+     "max": 128.0,
+     "worst_at": [
+      0.73,
+      -0.056,
+      0.361
+     ],
+     "area_over_130": 0.0
+    },
+    "metal": {
+     "min": 128.0,
+     "max": 128.0,
+     "worst_at": [
+      0.705,
+      0.97,
+      0.95
+     ],
+     "area_over_130": 0.0
+    }
+   },
+   "tris_by_slot": {
+    "fabric": 8,
+    "linen": 36,
+    "metal": 48
+   }
+  }
+ },
+ "glb": "game/assets/models/furniture/furn_bed_a.glb"
+}

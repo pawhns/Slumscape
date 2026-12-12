@@ -1,0 +1,74 @@
+[gd_scene load_steps=11 format=3]
+
+[ext_resource type="Script" path="res://scripts/props/furniture_piece.gd" id="1"]
+[ext_resource type="PackedScene" path="res://assets/models/furniture/furn_bed_a.glb" id="2"]
+[ext_resource type="Texture2D" path="res://assets/textures/props/furn_bed_a_cloth.png" id="3"]
+[ext_resource type="Texture2D" path="res://assets/textures/props/furn_bed_a_cloth_linen.png" id="4"]
+[ext_resource type="Texture2D" path="res://assets/textures/props/furn_bed_a_metal.png" id="5"]
+
+[sub_resource type="StandardMaterial3D" id="mat_fabric"]
+resource_name = "fabric"
+vertex_color_use_as_albedo = true
+albedo_texture = ExtResource("3")
+texture_filter = 2
+roughness = 1.0
+metallic_specular = 0.0
+diffuse_mode = 1
+
+[sub_resource type="StandardMaterial3D" id="mat_linen"]
+resource_name = "linen"
+vertex_color_use_as_albedo = true
+albedo_texture = ExtResource("4")
+texture_filter = 2
+roughness = 1.0
+metallic_specular = 0.0
+diffuse_mode = 1
+
+[sub_resource type="StandardMaterial3D" id="mat_metal"]
+resource_name = "metal"
+vertex_color_use_as_albedo = true
+albedo_texture = ExtResource("5")
+texture_filter = 2
+roughness = 1.0
+metallic_specular = 0.0
+diffuse_mode = 1
+
+[sub_resource type="BoxShape3D" id="col_body"]
+size = Vector3(1.4803, 0.6809, 1.9333)
+
+[sub_resource type="BoxShape3D" id="col_headboard"]
+size = Vector3(1.45, 0.95, 0.045)
+
+[node name="furn_bed_a" type="Node3D"]
+script = ExtResource("1")
+
+[node name="model" parent="." instance=ExtResource("2")]
+
+[node name="furn_bed_a" parent="model" index="0"]
+surface_material_override/0 = SubResource("mat_fabric")
+surface_material_override/1 = SubResource("mat_linen")
+surface_material_override/2 = SubResource("mat_metal")
+visibility_range_end = 10.0
+
+[node name="furn_bed_a_lod1" parent="model" index="1"]
+surface_material_override/0 = SubResource("mat_fabric")
+surface_material_override/1 = SubResource("mat_linen")
+surface_material_override/2 = SubResource("mat_metal")
+visibility_range_begin = 10.0
+visibility_range_end = 20.0
+
+[node name="furn_bed_a_lod2" parent="model" index="2"]
+surface_material_override/0 = SubResource("mat_fabric")
+surface_material_override/1 = SubResource("mat_linen")
+surface_material_override/2 = SubResource("mat_metal")
+visibility_range_begin = 20.0
+
+[node name="StaticBody3D" type="StaticBody3D" parent="."]
+
+[node name="body" type="CollisionShape3D" parent="StaticBody3D"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3404, 0.02)
+shape = SubResource("col_body")
+
+[node name="headboard" type="CollisionShape3D" parent="StaticBody3D"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.0029, 0.475, -0.9642)
+shape = SubResource("col_headboard")

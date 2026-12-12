@@ -1,4 +1,19 @@
 {
+ "furn_bed_a_cloth.png": {
+  "md5": "0a7214bc75f6914f0749cdd88416794c",
+  "preset": "clothing",
+  "style": []
+ },
+ "furn_bed_a_cloth_linen.png": {
+  "md5": "0ec0a3c20f77580ba5f69112940af766",
+  "preset": "clothing",
+  "style": []
+ },
+ "furn_bed_a_metal.png": {
+  "md5": "c965b59f9c40a884dfb0d62eb2cea582",
+  "preset": "default",
+  "style": []
+ },
  "furn_sofa_a_cloth.png": {
   "md5": "211b79f321db2617bf0e4c7c912bcd25",
   "preset": "clothing",
