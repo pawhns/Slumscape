@@ -1,7 +1,9 @@
 class_name StBrendansParts
 extends RefCounted
 ## St. Brendan's pieces outside its stonework (StBrendans): the silhouette mesh past 300 m, the two
-## ground floods on the tower, the parish board by the steps, and the colliders.
+## ground floods on the tower, the parish board by the steps, the dated stones, and the colliders.
+
+const PLAQUES: String = "res://assets/textures/church_plaques_sign.png"
 
 
 
@@ -110,3 +112,33 @@ static func colliders(root: Node3D) -> void:
 	for s: float in [-1.0, 1.0]:
 		box.call(Vector3(s * (StBrendans.TW - 0.45) - 0.45, 0, StBrendans.TZ1), Vector3(s * (StBrendans.TW - 0.45) + 0.45, 3.0, StBrendans.TZ1 + 1.0))
 		box.call(Vector3(s * 3.45 - 0.16, 0, StBrendans.TZ1 + 1.09), Vector3(s * 3.45 + 0.16, 3.5, StBrendans.TZ1 + 1.41))
+
+
+## The dated stones (developer 2026-12-13, "part of the town since it was founded"): a date stone
+## over the portal, the foundation stone low on the nave's west wall beside the tower, and the
+## parish war memorial in bronze on the tower's north side. One texture, church_plaques_sign.png,
+## in three bands.
+static func plaques(root: Node3D) -> void:
+	var tex: Texture2D = load(PLAQUES)
+	# [name, centre, size (m), facing yaw, texture band top, band height (of 1)]
+	for p: Array in [["date_stone", Vector3(0.0, 6.35, StBrendans.TZ1 + 0.03), Vector2(1.2, 0.38), 0.0, 0.0, 40.0 / 128.0],
+			["foundation_stone", Vector3(4.0, 0.62, StBrendans.TZ0 + 0.03), Vector2(0.95, 0.3), 0.0, 40.0 / 128.0, 40.0 / 128.0],
+			["war_memorial", Vector3(-StBrendans.TW - 0.03, 1.55, 5.4), Vector2(0.9, 0.34), -PI * 0.5, 80.0 / 128.0, 48.0 / 128.0]]:
+		var mi := MeshInstance3D.new()
+		mi.name = p[0]
+		var q := QuadMesh.new()
+		q.size = p[2]
+		mi.mesh = q
+		mi.position = p[1]
+		mi.rotation.y = p[3]
+		var mat := StandardMaterial3D.new()
+		mat.albedo_texture = tex
+		mat.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
+		mat.uv1_scale = Vector3(1.0, p[5], 1.0)
+		mat.uv1_offset = Vector3(0.0, p[4], 0.0)
+		mat.roughness = 1.0
+		mat.specular_mode = BaseMaterial3D.SPECULAR_DISABLED
+		mi.material_override = mat
+		mi.visibility_range_end = 60.0
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		root.add_child(mi)

@@ -10,6 +10,9 @@
 Flat bases with clustered blotches (R4): grass is two greens in clumps with a few dead tufts, not
 noise; headstones are one hue each with lichen and rain streaks as small flat patches.
 
+Also churchyard_tuft_decal.png (alpha grass cards) and church_plaques_sign.png (date stone,
+foundation stone, war memorial).
+
 Usage: python author_churchyard.py OUT_DIR   (then print_bake.py OUT_DIR BAKED_DIR --preset default)
 """
 import os
@@ -30,14 +33,107 @@ def _clumps(rng, base, other, share, scale):
     return rgb
 
 
+def _chunky(rng, levels, cells, px):
+    """Tiling noise quantised to len(levels) tones in px x px blocks with a 2 x 2 ordered dither
+    at each tone boundary: the chunky, few-colour grass of a PS2 field texture."""
+    n = _wrap_noise(rng, C, cells) * 0.7 + _wrap_noise(rng, C, cells * 3) * 0.3
+    n = n.reshape(C // px, px, C // px, px).mean(axis=(1, 3))
+    n = np.kron(n, np.ones((px, px)))
+    bayer = np.array([[0.0, 0.5], [0.75, 0.25]])
+    d = np.tile(bayer, (C // 2, C // 2)) - 0.375
+    q = np.clip(((n - n.min()) / (n.max() - n.min() + 1e-6)) * len(levels) + d * 0.9, 0, len(levels) - 1e-3)
+    idx = q.astype(int)
+    return np.array(levels, float)[idx] + jitter(rng, (C, C, 1), 3)
+
+
 def grass(rng, worn=False):
-    rgb = _clumps(rng, [70, 92, 52] if not worn else [88, 94, 60], [60, 82, 46], 0.4, 16)
-    tufts = rng.random((C, C)) > 0.985
-    rgb[tufts] = (112, 108, 70)
+    # muted olive, four tones in 2 px clumps; a few straw-coloured blades (Clean PS2: no ink, R4)
+    levels = [[50, 62, 38], [60, 74, 44], [72, 84, 50], [86, 94, 58]]
+    if worn:
+        levels = [[74, 72, 50], [84, 82, 56], [96, 90, 62], [108, 98, 70]]
+    rgb = _chunky(rng, levels, 8, 2)
+    blades = rng.random((C, C)) > 0.975
+    rgb[blades] = (118, 112, 74)
+    rgb[np.roll(blades, 1, axis=0)] *= 0.85
     if worn:
         bare = _wrap_noise(rng, C, 12) > 0.66
-        rgb[bare] = np.array([104, 92, 70], float)
+        rgb[bare] = np.array([102, 90, 68], float) + jitter(rng, (int(bare.sum()), 1), 4)
     return rgb
+
+
+def tufts(rng):
+    """churchyard_tuft_decal.png: 128 x 128 RGBA, four tufts drawn at 32 x 32 and doubled into the
+    2 x 2 quadrants (chunky 2 px blades) for crossed alpha cards: two short mown clumps, a long
+    seeding clump, a dock-leaf clump. Transparent texels carry the mid green so mips stay green."""
+    img = np.zeros((32, 128, 4), float)
+    greens = [(54, 68, 40), (66, 80, 46), (80, 90, 54), (104, 102, 66)]
+    for t in range(4):
+        x0 = t * 32
+        n = [14, 18, 22, 10][t]
+        top = [14, 10, 2, 12][t]
+        for b in range(n):
+            x = x0 + 3 + int(rng.integers(0, 26))
+            h = int(rng.integers(32 - top - 10, 32 - top + 1))
+            lean = rng.uniform(-0.35, 0.35)
+            c = greens[int(rng.integers(0, 3))] if rng.random() > 0.15 else greens[3]
+            for k in range(h):
+                xx = int(round(x + lean * k * (k / max(h, 1))))
+                yy = 31 - k
+                if x0 <= xx < x0 + 32:
+                    img[yy, xx, :3] = np.array(c) * (0.75 + 0.25 * k / h)
+                    img[yy, xx, 3] = 255
+            if t == 2 and rng.random() > 0.5:   # seed heads on the long grass
+                xx = int(round(x + lean * h))
+                for dy in range(3):
+                    if x0 <= xx < x0 + 32 and 31 - h - dy >= 0:
+                        img[31 - h - dy, xx, :3] = (130, 118, 80)
+                        img[31 - h - dy, xx, 3] = 255
+        if t == 3:   # a broad leaf or two
+            for _ in range(3):
+                cx = x0 + int(rng.integers(8, 24))
+                for k in range(10):
+                    w = int(3 - abs(k - 5) * 0.5)
+                    for dx in range(-w, w + 1):
+                        img[31 - k, cx + dx, :3] = (58, 76, 42)
+                        img[31 - k, cx + dx, 3] = 255
+    out = np.zeros((128, 128, 4), float)
+    for t in range(4):
+        q = np.kron(img[:, t * 32:(t + 1) * 32], np.ones((2, 2, 1)))
+        out[(t // 2) * 64:(t // 2) * 64 + 64, (t % 2) * 64:(t % 2) * 64 + 64] = q
+    clear = out[..., 3] < 1
+    out[clear, :3] = (66, 80, 46)
+    return out
+
+
+def plaques():
+    """church_plaques_sign.png: 128 x 128 RGB, three carved or cast panels for StBrendansParts:
+    rows 0-39 the date stone over the portal, 40-79 the foundation stone, 80-127 the bronze war
+    memorial on the tower."""
+    from PIL import ImageDraw
+    img = Image.new('RGB', (128, 128), (150, 148, 140))
+    d = ImageDraw.Draw(img)
+    rng = np.random.default_rng(1847)
+    a = np.asarray(img).astype(float)
+    a[0:80] += (rng.random((80, 128, 1)) - 0.5) * 10
+    a[80:128] = np.array([92, 74, 46], float) + (rng.random((48, 128, 1)) - 0.5) * 8
+    img = Image.fromarray(np.clip(a, 0, 255).astype(np.uint8))
+    d = ImageDraw.Draw(img)
+
+    def carved(xy, text, dark, light):
+        d.text((xy[0] + 1, xy[1] + 1), text, fill=light)
+        d.text(xy, text, fill=dark)
+
+    d.rectangle((1, 1, 126, 38), outline=(118, 116, 108))
+    carved((36, 6), 'A.D. 1847', (70, 68, 64), (184, 182, 174))
+    carved((22, 22), 'ST. BRENDAN', (70, 68, 64), (184, 182, 174))
+    d.rectangle((1, 41, 126, 78), outline=(118, 116, 108))
+    carved((10, 46), 'THIS STONE WAS LAID', (74, 72, 68), (180, 178, 170))
+    carved((30, 60), 'MAY 17 1847', (74, 72, 68), (180, 178, 170))
+    d.rectangle((2, 82, 125, 125), outline=(140, 118, 74))
+    d.rectangle((4, 84, 123, 123), outline=(66, 52, 32))
+    for i, line in enumerate(['IN MEMORY OF THE', 'MEN OF THIS PARISH', '1917 - 1918']):
+        carved((10 if i < 2 else 30, 87 + i * 12), line, (54, 42, 26), (150, 126, 82))
+    return img
 
 
 def gravel(rng):
@@ -112,7 +208,9 @@ def main():
     os.makedirs(out, exist_ok=True)
     rng = np.random.default_rng(1911)
     Image.fromarray(np.clip(atlas(rng), 0, 255).astype(np.uint8), 'RGB').save(os.path.join(out, 'churchyard_atlas.png'))
-    print('wrote churchyard_atlas.png to', out)
+    Image.fromarray(np.clip(tufts(rng), 0, 255).astype(np.uint8), 'RGBA').save(os.path.join(out, 'churchyard_tuft_decal.png'))
+    plaques().save(os.path.join(out, 'church_plaques_sign.png'))
+    print('wrote churchyard_atlas.png, churchyard_tuft_decal.png, church_plaques_sign.png to', out)
 
 
 if __name__ == '__main__':

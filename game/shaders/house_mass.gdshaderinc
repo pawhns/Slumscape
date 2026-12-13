@@ -7,17 +7,25 @@ uniform float lit_window_share = 0.35;
 uniform bool brick_cells = true;
 uniform float lit_by_hour[24];
 uniform float window_glow = 2.2;
+// age: rain streaks down vertical faces, green damp at the foot, moss on up-facing stone, for the
+// cells whose bit is set in weather_cells (St. Brendan's and its churchyard: built in 1847)
+uniform bool stone_weather = false;
+uniform int weather_cells = 65471;   // every cell but 6 (glass)
 global uniform float practical_glow;
 global uniform float clock_hour;
 
 varying flat float cell;
 varying flat float wid;
+varying vec3 w_pos;
+varying vec3 w_nrm;
 
 float hash(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
 
 void vertex() {
 	cell = floor(UV2.x + 0.5);
 	wid = UV2.y;
+	w_pos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	w_nrm = normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz);
 }
 
 void fragment() {
@@ -61,6 +69,23 @@ void fragment() {
 		ALBEDO *= mix(0.8, 1.0, clamp(UV.y / 0.5, 0.0, 1.0));
 	} else if (cell > 1.5 && cell < 3.5) {
 		ALBEDO *= 0.9 + 0.15 * hash(floor(UV * 0.7));
+	}
+	if (stone_weather && ((weather_cells >> int(cell)) & 1) == 1) {
+		vec3 wn = normalize(w_nrm);
+		if (abs(wn.y) < 0.5) {
+			float col = floor(UV.x * 5.0);
+			float per = 3.0 + 4.0 * hash(vec2(col, 1.3));
+			float f = fract((UV.y + hash(vec2(col, 7.7)) * per) / per);
+			ALBEDO *= 1.0 - 0.2 * step(0.6, hash(vec2(col, 2.1))) * smoothstep(0.3, 1.0, f);
+			float damp = 1.0 - clamp((w_pos.y - 0.15) / 0.8, 0.0, 1.0);
+			ALBEDO *= mix(vec3(1.0), vec3(0.74, 0.82, 0.64), damp * 0.7);
+		} else if (wn.y > 0.35) {
+			float mo = hash(floor(w_pos.xz * 1.5));
+			float mo2 = hash(floor(w_pos.xz * 4.0) + vec2(3.1));
+			if (mo > 0.55 && mo2 > 0.3) {
+				ALBEDO = mix(ALBEDO, vec3(0.3, 0.38, 0.2), 0.45);
+			}
+		}
 	}
 #ifdef LANDMARK_HAZE
 	FOG = landmark_haze(VERTEX);

@@ -64,13 +64,23 @@
   "preset": "default",
   "style": []
  },
+ "church_plaques_sign.png": {
+  "md5": "f3def88d230b43ab31a571b7365cfa71",
+  "preset": "default",
+  "style": []
+ },
  "church_sign.png": {
   "md5": "565cb06d5b18a29fbb2879650499f839",
   "preset": "default",
   "style": []
  },
  "churchyard_atlas.png": {
-  "md5": "47c186ee165f5293d644e684519b3662",
+  "md5": "ec39b2b3ace9b7fb2a1f26eb1edf9b01",
+  "preset": "default",
+  "style": []
+ },
+ "churchyard_tuft_decal.png": {
+  "md5": "333e79ee07cd1aae71e59eb356f23800",
   "preset": "default",
   "style": []
  },

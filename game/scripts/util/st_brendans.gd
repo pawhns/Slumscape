@@ -30,6 +30,8 @@ const SLOPE: float = 1.4281      # tan 55 degrees: the slate roofs
 const THRESHOLD: float = 0.85    # five 0.17 m risers
 const STOPPED: Vector2i = Vector2i(3, 47)
 const HEIGHT_M: float = 35.0
+## statue, rubble, sooty rubble, ashlar, slate, lead, steps, iron: what weathers (house_mass.gdshaderinc)
+const WEATHER_CELLS: int = (1 << 1) | (1 << 2) | (1 << 3) | (1 << 4) | (1 << 5) | (1 << 9) | (1 << 10) | (1 << 12)
 const LOD_NEAR_M: float = 120.0
 const LOD_MID_M: float = 300.0
 
@@ -42,6 +44,9 @@ static func material() -> ShaderMaterial:
 	_mat = LandmarkKit.material().duplicate() as ShaderMaterial
 	_mat.set_shader_parameter("atlas", load(ATLAS))
 	_mat.set_shader_parameter("brick_cells", false)
+	# 1847 and 150 years of harbour coal smoke: streaks, damp foot, moss on the stone and slate
+	_mat.set_shader_parameter("stone_weather", true)
+	_mat.set_shader_parameter("weather_cells", WEATHER_CELLS)
 	return _mat
 
 
@@ -59,7 +64,7 @@ static func build(spec: Dictionary = {}) -> Node3D:
 		_nave(m, lod, ls, ln)
 		_chancel(m, lod)
 		_front(m, lod, ls, ln)
-		LandmarkKit.weather(m, 0, 0.0, 2.5)
+		LandmarkKit.weather(m, 0, 0.0, 2.5, 12.0, 70.0)   # soot thickens up the tower
 		_add(root, ["church", "church_mid"][lod], m, 0.0 if lod == 0 else LOD_NEAR_M, LOD_NEAR_M if lod == 0 else LOD_MID_M)
 	var far := MassMesh.new()
 	StBrendansParts.silhouette(far)
@@ -67,6 +72,7 @@ static func build(spec: Dictionary = {}) -> Node3D:
 	LandmarkKit.lamps(root, lamps, lamp_n, 0.26, LandmarkKit.SODIUM, "lanterns")
 	StBrendansParts.floods(root)
 	StBrendansParts.sign_board(root)
+	StBrendansParts.plaques(root)
 	StBrendansParts.colliders(root)
 	if spec.get("yard", false):
 		root.add_child(Churchyard.build(spec))
@@ -393,6 +399,9 @@ static func _chancel(m: MassMesh, lod: int) -> void:
 static func _front(m: MassMesh, lod: int, lamps: Array, lamp_n: Array) -> void:
 	for i in 5:
 		m.box(Vector3(-2.1, 0.0, TZ1), Vector3(2.1, 0.17 * (i + 1), TZ1 + 1.5 - 0.3 * i), C.steps, ["-y"], 1.0 - 0.03 * (i % 2))
+		# worn: a darker, polished hollow down the middle of each tread where 150 years walked
+		var tz: float = TZ1 + 1.5 - 0.3 * i
+		m.rect(Vector3(0, 0.17 * (i + 1) + 0.004, 0), Vector3.RIGHT, Vector3.FORWARD, UP, -0.75, 0.75, -tz + 0.04, -tz + 0.27, C.steps, 0.82)
 	if lod == 0:
 		for s: float in [-1.0, 1.0]:
 			LandmarkKit.rail(m, Vector3(s * 1.85, THRESHOLD, TZ1 + 0.15), Vector3(s * 1.85, 0.0, TZ1 + 1.55), 0.95, 1.0, 0.025, C.iron)
