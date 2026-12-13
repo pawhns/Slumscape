@@ -97,7 +97,7 @@ func _run() -> void:
 			shape = "straight" if fronts[0] == fronts[1] and fronts[1] == fronts[2] else "L"
 		shapes[shape] = shapes.get(shape, 0) + 1
 		print(line, "  [", shape, "]")
-		if shot < 12 or k.ends_with("f0__kitchen") or k.contains("front"):   # from above, inside the room
+		if shot < 12:   # from above, inside the room
 			var c: Vector3 = Vector3.ZERO
 			var fsum: Vector3 = Vector3.ZERO
 			for n: Node3D in ps:

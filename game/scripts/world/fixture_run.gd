@@ -128,7 +128,12 @@ static func _corner(walls: Array, run: Array, taken: Array[Rect2], windows: Arra
 				if w2.along_u == w.along_u or absf(float(w2.line) - corner_s) > 0.001:
 					continue
 				var near_start: bool = absf(float(w.line) - float(w2.s0)) < absf(float(w.line) - float(w2.s1))
-				var side: Dictionary = _straight(w2, [head], not near_start, taken + _rects(res.out), windows, depth + GAP_M)
+				var blocked: Array[Rect2] = taken + _rects(res.out)
+				# the fridge stands in the far corner of the side wall (developer 2026-12-13), so the
+				# counter's end stays open to work at; beside the run only when that corner is taken
+				var side: Dictionary = _straight(w2, [head], near_start, blocked, windows)
+				if side.is_empty() or float(side.slide) > 0.0001:
+					side = _straight(w2, [head], not near_start, blocked, windows, depth + GAP_M)
 				if not side.is_empty():
 					return side.out + res.out
 	return []
