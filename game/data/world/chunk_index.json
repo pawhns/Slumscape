@@ -70,12 +70,13 @@
 				14
 			],
 			"district": "THE DOCKS: CONTAINER PORT",
-			"floors": 1,
+			"floors": 0,
 			"footprint": {
 				"angle_deg": -149.4,
 				"length_m": 163.35,
 				"width_m": 4.85
 			},
+			"landmark": "seaborne_site",
 			"place": "Seaborne casino site"
 		},
 		"B05339": {

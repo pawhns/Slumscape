@@ -46,6 +46,9 @@ func apply(p: LightPreset) -> void:
 	_env.fog_depth_begin = p.fog_begin
 	_env.fog_depth_end = p.fog_end
 	_env.fog_depth_curve = p.fog_curve
+	RenderingServer.global_shader_parameter_set(&"landmark_fog", Vector4(p.fog_begin, p.fog_end, p.fog_curve, p.landmark_haze))
+	var fc: Color = p.fog_color.srgb_to_linear()   # FOG blends in linear, like the environment's own fog
+	RenderingServer.global_shader_parameter_set(&"landmark_fog_color", Vector4(fc.r, fc.g, fc.b, p.landmark_haze_far))
 	_env.ssao_enabled = true
 	_env.ssao_radius = p.ssao_radius
 	_env.ssao_intensity = p.ssao_intensity

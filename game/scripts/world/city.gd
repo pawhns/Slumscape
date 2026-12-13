@@ -24,6 +24,7 @@ func _ready() -> void:
 	dn.rig = rig
 	add_child(dn)
 	add_child(Rain.new())
+	add_child(CityLandmarks.new())   # not streamed: landmarks stand on the skyline from anywhere
 
 	player = Player.new()
 	var b: Dictionary = {}

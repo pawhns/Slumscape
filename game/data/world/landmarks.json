@@ -1,0 +1,375 @@
+{
+	"entries": [
+		{
+			"kind": "gantry_crane",
+			"pad_m": 0.0,
+			"pos": [
+				2650.5,
+				0.15,
+				1204.5
+			],
+			"spec": {
+				"boom": "down",
+				"seed": 1
+			},
+			"yaw": 1.5707963267949
+		},
+		{
+			"kind": "gantry_crane",
+			"pad_m": 0.0,
+			"pos": [
+				2650.5,
+				0.15,
+				1242.0
+			],
+			"spec": {
+				"boom": "up",
+				"seed": 2
+			},
+			"yaw": 1.5707963267949
+		},
+		{
+			"kind": "gantry_crane",
+			"pad_m": 0.0,
+			"pos": [
+				2652.0,
+				0.15,
+				1279.5
+			],
+			"spec": {
+				"boom": "down",
+				"seed": 3
+			},
+			"yaw": 1.5707963267949
+		},
+		{
+			"kind": "seaborne_site",
+			"lot": {
+				"length_m": 163.35,
+				"width_m": 4.85
+			},
+			"pad_m": 0.0,
+			"place": "Seaborne casino site",
+			"pos": [
+				2427.85009765625,
+				0.15,
+				1237.36999511719
+			],
+			"spec": {
+				"front_m": 38.0
+			},
+			"yaw": -0.534070759329262
+		},
+		{
+			"kind": "carver_mill",
+			"lot": {
+				"length_m": 166.2,
+				"width_m": 55.1
+			},
+			"pad_m": 0.0,
+			"place": "Carver Woolen Mill",
+			"pos": [
+				1660.95007324219,
+				0.15,
+				888.0
+			],
+			"spec": {},
+			"yaw": 2.69653369599242
+		},
+		{
+			"kind": "carver_trust",
+			"lot": {
+				"length_m": 52.4,
+				"width_m": 29.3
+			},
+			"pad_m": 0.0,
+			"place": "Carver Trust Building",
+			"pos": [
+				1209.14990234375,
+				0.15,
+				513.150024414062
+			],
+			"spec": {},
+			"yaw": 1.12573736919752
+		},
+		{
+			"kind": "billboard",
+			"pos": [
+				2460.14501953125,
+				13.6836347579956,
+				573.962219238281
+			],
+			"road": "Water Street",
+			"site": "L07965/0",
+			"spec": {
+				"face": "seaborne",
+				"foot_m": 3.44144144144144,
+				"kind": "roof",
+				"seed": 1
+			},
+			"yaw": 2.66686319620749
+		},
+		{
+			"kind": "billboard",
+			"pos": [
+				2597.73266601562,
+				13.6441555023193,
+				1063.18469238281
+			],
+			"road": "Harbor Boulevard",
+			"site": "L16374/1",
+			"spec": {
+				"face": "cash_hustle",
+				"foot_m": 3.28978978978979,
+				"kind": "roof",
+				"seed": 2
+			},
+			"yaw": 1.6685347867709
+		},
+		{
+			"kind": "billboard",
+			"pos": [
+				2167.9443359375,
+				13.5635232925415,
+				508.483459472656
+			],
+			"road": "River road",
+			"site": "L06906/0",
+			"spec": {
+				"face": "own_it_never",
+				"foot_m": 3.55255255255255,
+				"kind": "roof",
+				"seed": 3
+			},
+			"yaw": -2.01288819328588
+		},
+		{
+			"kind": "billboard",
+			"pos": [
+				2574.4111328125,
+				13.3111991882324,
+				839.455627441406
+			],
+			"road": "Harbor Boulevard",
+			"site": "L12451/1",
+			"spec": {
+				"face": "choke_a_cola",
+				"foot_m": 3.6021021021021,
+				"kind": "roof",
+				"seed": 4
+			},
+			"yaw": 1.68424275417542
+		},
+		{
+			"kind": "billboard",
+			"pos": [
+				2075.12524414062,
+				10.4520921707153,
+				695.765502929688
+			],
+			"road": "River road",
+			"site": "L09941/1",
+			"spec": {
+				"face": "coughin_nails",
+				"foot_m": 2.77627627627628,
+				"kind": "roof",
+				"seed": 5
+			},
+			"yaw": -1.96087741508929
+		},
+		{
+			"kind": "billboard",
+			"pos": [
+				2155.6416015625,
+				10.3696708679199,
+				1024.99731445312
+			],
+			"road": "Carver Avenue",
+			"site": "L15868/3",
+			"spec": {
+				"face": "fleece_bank",
+				"foot_m": 2.73873873873874,
+				"kind": "roof",
+				"seed": 6
+			},
+			"yaw": -0.446804187801549
+		},
+		{
+			"kind": "billboard",
+			"pos": [
+				1992.70178222656,
+				10.2487478256226,
+				947.346496582031
+			],
+			"road": "Carver Avenue",
+			"site": "L14390/1",
+			"spec": {
+				"face": "mama_pearls",
+				"foot_m": 2.88738738738739,
+				"kind": "roof",
+				"seed": 7
+			},
+			"yaw": -0.359537758877326
+		},
+		{
+			"kind": "billboard",
+			"pos": [
+				2447.1962890625,
+				10.218918800354,
+				1132.0712890625
+			],
+			"road": "Carver Avenue",
+			"site": "L17579/0",
+			"spec": {
+				"face": "sudz_light",
+				"foot_m": 2.80780780780781,
+				"kind": "roof",
+				"seed": 8
+			},
+			"yaw": -0.563741370412546
+		},
+		{
+			"kind": "billboard",
+			"pos": [
+				2277.95263671875,
+				10.0423698425293,
+				1067.76098632812
+			],
+			"road": "Carver Avenue",
+			"site": "L16397/0",
+			"spec": {
+				"face": "seaborne",
+				"foot_m": 3.5,
+				"kind": "roof",
+				"seed": 9
+			},
+			"yaw": -0.452040336642194
+		},
+		{
+			"kind": "billboard",
+			"pos": [
+				2024.71923828125,
+				9.99970245361328,
+				823.281799316406
+			],
+			"road": "River road",
+			"site": "L12175/2",
+			"spec": {
+				"face": "cash_hustle",
+				"foot_m": 2.8033033033033,
+				"kind": "roof",
+				"seed": 10
+			},
+			"yaw": -1.94708931440547
+		},
+		{
+			"kind": "billboard",
+			"pos": [
+				2502.89990234375,
+				0.15,
+				958.949951171875
+			],
+			"road": "Front Street",
+			"site": "L14269",
+			"spec": {
+				"back": "fleece_bank",
+				"face": "own_it_never",
+				"height_m": 9.08508508508509,
+				"kind": "pole",
+				"seed": 11
+			},
+			"yaw": 0.463647609000806
+		},
+		{
+			"kind": "billboard",
+			"pos": [
+				2513.7001953125,
+				0.15,
+				831.449951171875
+			],
+			"road": "Front Street",
+			"site": "L11679",
+			"spec": {
+				"back": "mama_pearls",
+				"face": "choke_a_cola",
+				"height_m": 11.3993993993994,
+				"kind": "pole",
+				"seed": 12
+			},
+			"yaw": 0.523922062349034
+		},
+		{
+			"kind": "billboard",
+			"pos": [
+				2043.45007324219,
+				0.15,
+				1002.44995117188
+			],
+			"road": "Carver Avenue",
+			"site": "L15493",
+			"spec": {
+				"back": "sudz_light",
+				"face": "coughin_nails",
+				"height_m": 9.91791791791792,
+				"kind": "pole",
+				"seed": 13
+			},
+			"yaw": 1.0404340011682
+		},
+		{
+			"kind": "billboard",
+			"pos": [
+				2514.0,
+				0.15,
+				1158.75
+			],
+			"road": "Carver Avenue",
+			"site": "L18153",
+			"spec": {
+				"back": "seaborne",
+				"face": "fleece_bank",
+				"height_m": 11.5675675675676,
+				"kind": "pole",
+				"seed": 14
+			},
+			"yaw": 1.19028995521668
+		},
+		{
+			"kind": "billboard",
+			"pos": [
+				2529.0,
+				0.15,
+				649.650024414062
+			],
+			"road": "Harbor Boulevard",
+			"site": "L09115",
+			"spec": {
+				"back": "cash_hustle",
+				"face": "mama_pearls",
+				"height_m": 11.1111111111111,
+				"kind": "pole",
+				"seed": 15
+			},
+			"yaw": 0.245314857705987
+		},
+		{
+			"kind": "billboard",
+			"pos": [
+				2370.60009765625,
+				0.15,
+				1099.80004882812
+			],
+			"road": "Carver Avenue",
+			"site": "L17082",
+			"spec": {
+				"back": "own_it_never",
+				"face": "sudz_light",
+				"height_m": 11.8558558558559,
+				"kind": "pole",
+				"seed": 16
+			},
+			"yaw": 1.22479102499245
+		}
+	],
+	"version": 1
+}

@@ -23,6 +23,7 @@ const WorldBuildTuning = preload("res://scripts/util/defs/world_build_tuning.gd"
 const WorldMeshBuilder = preload("res://scripts/util/world_mesh_builder.gd")
 const RouteKitTuning = preload("res://scripts/util/defs/route_kit_tuning.gd")
 const RoutePlacer = preload("res://tools/route_placer.gd")
+const LandmarkPlacer = preload("res://tools/landmark_placer.gd")
 const BlockRoutesLoader = preload("res://tools/block_routes_loader.gd")
 const Occupancy = preload("res://scripts/util/occupancy.gd")
 
@@ -58,8 +59,8 @@ const HERO_REACH_M: float = 80.0 ## a hero scene reaches at most this far from i
 const AUTHORED_REACH_M: float = 12.0 ## a lot this close to a starter block's route point keeps its box
 const STOOP_CLAIM_M: float = 2.2 ## a kit house's stoop reaches this far onto the sidewalk
 
-const MAP_DIR_DEFAULT: String = "C:/slumscape/design/map/"
-var MAP_DIR: String = MAP_DIR_DEFAULT ## -- --map=<dir> builds from another checkout (cloud runs)
+const MAP_DIR: String = "C:/slumscape/design/map/"
+var _map_dir: String = MAP_DIR ## --map=<dir> overrides it (a checkout that is not at C:/slumscape)
 const LAUNCH_DISTRICTS: Array[int] = [0, 1, 2]
 const WATER_COLOR_PX: Color = Color(169.0 / 255.0, 218.0 / 255.0, 254.0 / 255.0)
 const WATER_TOLERANCE: float = 0.08
@@ -89,6 +90,8 @@ var _walls: TextureLayered ## the wall materials, shared by the world, graffiti 
 var _nav_heroes: Array = [] ## heroes with nav_walls, all of them: one can spill into the chunks around its own
 var _place_centres: Dictionary = {} ## place name -> lot centre in map px, for heroes that face a place
 var _authored_lots: Dictionary = {} ## lot id -> true: under a starter block's hand-placed routes, kept a box
+var _landmark_places: Dictionary = {} ## place name -> landmark kind: CityLandmarks builds these lots, not the builder
+var _boards: LandmarkPlacer
 
 
 func _initialize() -> void:
@@ -97,7 +100,9 @@ func _initialize() -> void:
 	await self.process_frame
 	for a: String in OS.get_cmdline_user_args():
 		if a.begins_with("--map="):
-			MAP_DIR = a.substr(6).trim_suffix("/") + "/"
+			_map_dir = a.substr(6)
+			if not _map_dir.ends_with("/"):
+				_map_dir += "/"
 	var t0: int = Time.get_ticks_msec()
 	_build()
 	print("world build total: %.1f s" % ((Time.get_ticks_msec() - t0) / 1000.0))
@@ -106,14 +111,18 @@ func _initialize() -> void:
 
 func _build() -> void:
 	var tuning: WorldBuildTuning = load("res://data/tuning/world_build.tres")
-	var lots_data: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(MAP_DIR + "lots_v2.json"))
+	var lots_data: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(_map_dir + "lots_v2.json"))
 	var m_per_px: float = lots_data.m_per_px
 	var districts: Array = lots_data.districts
 	var all_lots: Array = lots_data.lots
-	var floors_override: Dictionary = _load_places_floors(MAP_DIR + "places_v2.csv")
+	var floors_override: Dictionary = _load_places_floors(_map_dir + "places_v2.csv")
+	_boards = LandmarkPlacer.new(tuning.billboard_plan, m_per_px)
+	for lm: Dictionary in tuning.landmarks:
+		if lm.has("place"):
+			_landmark_places[String(lm.place)] = String(lm.kind)
 
 	var img := Image.new()
-	var err: int = img.load(MAP_DIR + "port_carver_v2_base.webp")
+	var err: int = img.load(_map_dir + "port_carver_v2_base.webp")
 	if err != OK:
 		printerr("could not load base image: %d" % err)
 		return
@@ -124,6 +133,7 @@ func _build() -> void:
 		return
 	var field_meta: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(WORLD_DIR + "street_field.json"))
 	_curbs = CurbMesher.new(field_meta, field)
+	_boards.snap(field_meta.lines)
 	_rail = RailCut.new(field_meta, _curbs, func(x: float, z: float) -> bool: return _is_land(img, int(x / m_per_px), int(z / m_per_px)))
 	# Lots pulled back behind the sidewalk by streets_v2.py replace their drawn rectangles.
 	var fits: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(WORLD_DIR + "lot_fit.json"))
@@ -149,6 +159,8 @@ func _build() -> void:
 				lot.width_m = f.width_m
 				lot.angle_deg = f.angle_deg
 			launch_lots.append(lot)
+			if (lot.kind == "yard" or lot.kind == "open") and not lot.has("place"):
+				_boards.offer_pole(String(lot.id), Vector2(float(lot.cx), float(lot.cy)) * m_per_px, float(lot.length_m) * float(lot.width_m))
 			var is_mass: bool = lot.kind == "building" or (lot.kind == "block" and lot.has("place"))
 			var hero: Dictionary = tuning.hero_scenes.get(String(lot.get("place", "")), {})
 			if is_mass and not hero.get("nav_walls", false):
@@ -224,7 +236,8 @@ func _build() -> void:
 	for lot in launch_lots:
 		var fp_kind: String = lot.kind
 		var fp_has_place: bool = lot.has("place")
-		if not (fp_kind == "building" or (fp_kind == "block" and fp_has_place)) or tuning.hero_scenes.has(String(lot.get("place", ""))):
+		if not (fp_kind == "building" or (fp_kind == "block" and fp_has_place)) or tuning.hero_scenes.has(String(lot.get("place", ""))) \
+				or _landmark_places.has(String(lot.get("place", ""))):
 			continue
 		var fp_d_idx: int = int(lot.district)
 		var fp_d_name: String = districts[fp_d_idx] if fp_d_idx >= 0 and fp_d_idx < districts.size() else ""
@@ -309,6 +322,8 @@ func _build() -> void:
 				var base: Vector3 = center - Vector3.UP * f_h * 0.5 + n * rb_width_m * 0.5
 				if not _street_facing(base + n * 1.5):
 					_route.register_back(String(lot.id), base, n, rb_basis.x.normalized(), rb_lengths[k], f_h, f_floors)
+				else:
+					_boards.offer_roof(String(lot.id), k, base, n, rb_lengths[k], f_h)
 	var block_resolved: Dictionary = BlockRoutesLoader.place_all(_route, tuning) # starter blocks' hand-placed kit pieces, now grounded
 	DirAccess.make_dir_recursive_absolute("res://data/world")
 	var brf := FileAccess.open("res://data/world/block_routes_resolved.json", FileAccess.WRITE)
@@ -351,6 +366,18 @@ func _build() -> void:
 			chunk_infos.append(info)
 
 	_write_index(offset_x, offset_z, cs, chunk_infos, building_index)
+	var entries: Array = _landmark_entries(all_lots, fits, m_per_px, tuning)
+	var board_entries: Array = _boards.choose(func(x: float, z: float) -> float:
+		return _lot_ground(img, m_per_px, x, z, tuning), Billboard.face_names(),
+		func(a: Vector2, b: Vector2) -> bool:
+			var n: int = maxi(int(a.distance_to(b)), 1)
+			for i in n + 1:
+				if _in_other_footprint("", a.lerp(b, float(i) / n)):
+					return true
+			return false)
+	LandmarkPlacer.write(entries + board_entries)
+	print("landmarks: %d, billboards: %d (of %d roof and %d pole sites offered)" %
+		[entries.size(), board_entries.size(), _boards.roofs.size(), _boards.poles.size()])
 	_write_route_index()
 	print("graffiti pieces left unplaced: %d" % _graffiti.remaining())
 	print("wall paper pieces left unplaced: %d" % _paper.remaining())
@@ -565,6 +592,11 @@ func _build_chunk(ix: int, iz: int, chunk_ox: float, chunk_oz: float, cs: float,
 				"floors": 0, "district": district_name, "place": lot.get("place", ""),
 				"hero_origin": [heroes.back().xform.origin.x, heroes.back().xform.origin.y, heroes.back().xform.origin.z],
 				"hero_yaw": heroes.back().xform.basis.get_euler().y}
+		elif _landmark_places.has(String(lot.get("place", ""))):
+			building_ids.append(String(lot.id))   # CityLandmarks builds it; the chunk keeps only its yard
+			building_index[String(lot.id)] = {"chunk": [ix, iz], "center": {"x": wx, "z": wz},
+				"footprint": {"length_m": length_m, "width_m": width_m, "angle_deg": float(lot.angle_deg)},
+				"floors": 0, "district": district_name, "place": lot.get("place", ""), "landmark": _landmark_places[String(lot.place)]}
 		elif kind == "building" or (kind == "block" and has_place):
 			var floors: int = _resolve_floors(lot, floors_override, tuning, district_name)
 			var height: float = tuning.ground_floor_h + maxi(0, floors - 1) * tuning.upper_floor_h
@@ -1242,3 +1274,61 @@ func _write_route_index() -> void:
 	var f := FileAccess.open("res://data/world/route_kit_index.json", FileAccess.WRITE)
 	f.store_string(JSON.stringify(data, "\t"))
 	f.close()
+
+
+## The landmarks in tuning, placed: a lot's centre and axes (its front turned to the street, or to
+## face_px), or a base-map point and heading. For data/world/landmarks.json (CityLandmarks).
+func _landmark_entries(all_lots: Array, fits: Dictionary, m_per_px: float, tuning: WorldBuildTuning) -> Array:
+	var out: Array = []
+	for lm: Dictionary in tuning.landmarks:
+		var e: Dictionary = {"kind": lm.kind, "spec": lm.get("spec", {}), "pad_m": float(lm.get("pad_m", 0.0))}
+		if lm.has("at_px"):
+			e["pos"] = [float(lm.at_px[0]) * m_per_px, tuning.curb_h, float(lm.at_px[1]) * m_per_px]
+			e["yaw"] = deg_to_rad(float(lm.get("yaw_deg", 0.0)))
+			out.append(e)
+			continue
+		var lot: Dictionary = {}
+		for l: Dictionary in all_lots:
+			if String(l.get("place", "")) == String(lm.place):
+				lot = l.duplicate()
+		if lot.is_empty():
+			printerr("landmark place not on the map: ", lm.place)
+			continue
+		if fits.has(lot.id) and not fits[lot.id].get("dropped", false):
+			var f: Dictionary = fits[lot.id]
+			lot.cx = float(f.cx_m) / m_per_px
+			lot.cy = float(f.cz_m) / m_per_px
+			lot.length_m = f.length_m
+			lot.width_m = f.width_m
+			lot.angle_deg = f.angle_deg
+		var a: float = deg_to_rad(float(lot.angle_deg))
+		var x_axis := Vector3(cos(a), 0.0, sin(a))
+		var z_axis: Vector3 = x_axis.cross(Vector3.UP)
+		var c := Vector3(float(lot.cx), 0.0, float(lot.cy)) * m_per_px
+		var flip: bool
+		if lm.has("face_px"):
+			var t := Vector3(float(lm.face_px[0]), 0.0, float(lm.face_px[1])) * m_per_px
+			flip = (t - c).dot(z_axis) < 0.0
+		else:
+			var hw: float = float(lot.width_m) * 0.5
+			flip = _street_distance(c + z_axis * (hw + 3.0), x_axis, float(lot.length_m)) \
+				> _street_distance(c - z_axis * (hw + 3.0), x_axis, float(lot.length_m))
+		if flip:
+			z_axis = -z_axis
+		e["pos"] = [c.x, tuning.curb_h, c.z]
+		e["yaw"] = atan2(z_axis.x, z_axis.z)
+		e["place"] = lm.place
+		e["lot"] = {"length_m": float(lot.length_m), "width_m": float(lot.width_m)}
+		out.append(e)
+	return out
+
+
+## Ground height on a yard or open lot (curb height, like the sidewalk mask that covers them), or
+## NAN on water, in the rail cut, or within 2 m of a road.
+func _lot_ground(img: Image, m_per_px: float, x: float, z: float, tuning: WorldBuildTuning) -> float:
+	if not _is_land(img, int(x / m_per_px), int(z / m_per_px)) or _rail.cuts_ground(Vector2(x, z)):
+		return NAN
+	var dist: float = _curbs.distance_at(int((x - _curbs.origin.x) / _curbs.cell), int((z - _curbs.origin.y) / _curbs.cell))
+	if dist < _curbs.road_m + 2.0 or _lane_edge(Vector2(x, z)) < 1.0:
+		return NAN
+	return tuning.curb_h

@@ -9,6 +9,11 @@
   "preset": "asphalt",
   "style": []
  },
+ "billboard_atlas.png": {
+  "md5": "d50df4faa45c9bd3ed46b30160bb23fe",
+  "preset": "default",
+  "style": []
+ },
  "block_painted.png": {
   "md5": "93fb468112c1c581fe48b4d1f1e5daf3",
   "preset": "default",
@@ -331,6 +336,11 @@
  },
  "trim_white.png": {
   "md5": "fca9160786d19d029000c43331dd6bf3",
+  "preset": "default",
+  "style": []
+ },
+ "wall_sign_atlas.png": {
+  "md5": "87f70cb21b4f158fc9436a3c57c19b84",
   "preset": "default",
   "style": []
  },
