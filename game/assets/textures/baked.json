@@ -59,6 +59,16 @@
   "preset": "default",
   "style": []
  },
+ "church_atlas.png": {
+  "md5": "3a433008dbe2cad1ca51ddb4cc227caf",
+  "preset": "default",
+  "style": []
+ },
+ "church_sign.png": {
+  "md5": "565cb06d5b18a29fbb2879650499f839",
+  "preset": "default",
+  "style": []
+ },
  "clapboard_painted.png": {
   "md5": "8baa86d5af86dc27cf1d057040345d71",
   "preset": "default",

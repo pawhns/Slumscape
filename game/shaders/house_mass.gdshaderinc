@@ -3,6 +3,8 @@
 
 uniform sampler2D atlas : source_color, filter_nearest_mipmap;
 uniform float lit_window_share = 0.35;
+// off for atlases with no common brick in cells 0, 1, 10, 11 (church_atlas.png)
+uniform bool brick_cells = true;
 uniform float lit_by_hour[24];
 uniform float window_glow = 2.2;
 global uniform float practical_glow;
@@ -27,7 +29,7 @@ void fragment() {
 	ALBEDO = tex.rgb * COLOR.rgb;
 	// brick cells: each brick gets its own tone from its place on the wall, so a wall does not repeat
 	// every metre (the cell's own tones tile with it); parging and tar get a slow blotch
-	if (cell < 1.5 || abs(cell - 10.0) < 0.5 || abs(cell - 11.0) < 0.5) {
+	if (brick_cells && (cell < 1.5 || abs(cell - 10.0) < 0.5 || abs(cell - 11.0) < 0.5)) {
 		// the same common bond author_mass.py paints, worked out per texel, so the joints can be cut in:
 		// 4 px courses (the bottom texel row is mortar), stretchers 16 px, a header course every eighth
 		vec2 tp = vec2(fract(UV.x), 1.0 - fract(UV.y)) * 64.0;   // texel in the cell, y down
@@ -57,7 +59,7 @@ void fragment() {
 			ALBEDO *= 1.0 - 0.28 * s;
 		}
 		ALBEDO *= mix(0.8, 1.0, clamp(UV.y / 0.5, 0.0, 1.0));
-	} else if (cell < 3.5) {
+	} else if (cell > 1.5 && cell < 3.5) {
 		ALBEDO *= 0.9 + 0.15 * hash(floor(UV * 0.7));
 	}
 #ifdef LANDMARK_HAZE

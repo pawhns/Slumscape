@@ -1,0 +1,82 @@
+# Modelling queue
+
+The single modelling queue (developer, 2026-12-12). One piece in progress at a time. From
+2026-12-13 each piece runs in its own fresh thread, to keep token use down.
+
+## Rules for every piece
+
+- The Modeller (`.claude/agents/modeller.md`) reads `docs/modelling/first_pass.md` and
+  `docs/modelling/lessons.md` before round 1, and logs every round with `tools/modelling/scorecard.py add`.
+- **Contact-sheet rule (developer, 2026-12-13):** each review round sends ONE compact contact sheet
+  (a single image, about 1600 px wide, tiles labelled), not many full-size shots. The same sheet goes
+  to the crew desk photo desk as `docs/team/models/<asset>/<round>.jpg`.
+- Detail marks importance (bible 11): NPC places and player homes get top-of-budget detail; pieces
+  for ordinary units stay lean.
+- Hero landmark budget (bible 10 "Asset budgets", developer 2026-12-13): 6,000 to 12,000 tris near,
+  about 3,000 mid LOD, about 600 silhouette past 300 m.
+
+## Order
+
+1. **St. Brendan's steeple** (in progress, see below)
+2. Bathroom: toilet, tub, pedestal sink
+3. Armchair, kitchen table and chairs
+4. Radiator
+5. Nightstand
+6. Then the kit list: storefront, roof caps, hero exteriors, parked car shells
+
+Open QA find (older code, not in the queue): the open front door's hinge edge sinks about 45 mm into
+the jamb (`house_door.gd` pivots on the street face; pivot on the room face instead).
+
+## St. Brendan's steeple: plan and state
+
+Bible: a closed church with a usable basement (01_world), funerals held there (04_alife). Lot
+Mercer Flats, 21.8 x 20.3 m (`design/map/places_v2.csv` row 11). New landmark kind for
+`CityLandmarks` / `world_build_tuning.landmarks` (`{"kind": "st_brendans", "place": "St. Brendan's",
+"face_px": <its street>}`), then rebuild the world.
+
+References (developer, 2026-12-13), in the project files at `landmarks/st_brendans_refs/`:
+`ref1_rubble_tower.png` (small rubble-stone Gothic Revival church, square tower, crenellated top with
+corner pinnacles, louvred belfry, blue clock, dressed quoins, leaded diamond-pane windows) and
+`ref2_granite_front.png` (granite front: pointed portal with statue, big tracery window, rose window,
+paired belfry lancets, stepped buttresses rising into spirelet pinnacles, steps with iron rails,
+lantern posts).
+
+Plan sent to the developer (no objection yet): pinnacled tower as in the photos (no spire unless
+asked); closed for mass but kept for funerals (stopped clock, a few boarded lower windows, basement
+door at grade on the side, main doors usable). Local space: front +z, origin lot centre, y up.
+
+- Tower 6 m square, front face z 8.5, back z 2.5. Stages: portal 0 to 8.2 (pointed portal, two
+  receding orders, oak doors, statue niche in the tympanum, threshold 0.85 m), big two-light stained
+  tracery window 8.2 to 15, clock on all four faces 15 to 20.2 (blue enamel, gilt hands, stopped),
+  belfry 20.2 to 27.4 (paired louvred lancets per face, hood mould), crenellated parapet to 29.0,
+  corner pinnacles to 35. String courses at each stage. Front corners: stepped buttresses (depth 1.0,
+  0.7, 0.45) continuing as corner pilasters to the pinnacles.
+- Nave x +-5, z -6.9 to 2.5, eaves 8 m, slate roof at 55 degrees (ridge 15.1), three bays a side with
+  two-light quarry-glass lancets (1 or 2 boarded), stepped buttresses between bays, barred basement
+  windows at grade, basement door on the +x side near the back. Rose window high in the east gable
+  (centre 11.2, r 1.0), stone cross on its apex.
+- Chancel x +-3.4, z -10 to -6.9, eaves 5 m, east lancet in stained glass.
+- Front: five 0.17 m steps (z 8.5 to 10.0) between the buttresses, iron handrails, two lantern posts
+  (lit at night), parish board (`church_sign.png`: ST. BRENDAN'S / PARISH CHURCH / FUNERALS BY
+  ARRANGEMENT, 14 px letters), two ground floods on the tower.
+- LODs: near mesh (full), mid (no tracery, louvres, statue, rails), far silhouette boxes and roof
+  prisms with pinnacle cones; visibility ranges about 120 m and 300 m.
+
+Done so far (round 1 not yet built or shot):
+
+- `tools/texture_bake/author_church.py` -> `game/assets/textures/{src/,}church_atlas.png` (16 cells:
+  plywood, statue stone, rubble, sooty rubble, ashlar, slate, glass, quarry glass, oak, lead, step
+  granite, stained glass, iron, louvre, clock blue, gilt) and `church_sign.png`; baked.json entries
+  merged. `pixel_font.py` gained an apostrophe.
+- `game/shaders/house_mass.gdshaderinc`: `uniform bool brick_cells` (set false on the church's
+  material so cells 0, 1, 10, 11 are not cut as brick).
+- `game/scripts/util/church_kit.gd` (ChurchKit): face frames, pointed arcs, spandrel fill, reveals,
+  opening fill, voussoir bands, surrounds, tracery strips, circles, stepped buttresses, pinnacles.
+  Parses; not yet exercised.
+
+Next: `game/scripts/util/st_brendans.gd` (StBrendans.build(spec) -> Node3D, material =
+`LandmarkKit.material()` duplicated with `atlas` = church_atlas.png and `brick_cells` = false),
+a `--what=church` mode in `tools/landmark_study.gd`, tests in `test_landmarks`, placement, one
+contact sheet for round 1.
+
+Branch: `claude/project-thread-1omjss`, PR pawhns/Slumscape#6 (base `claude/project-thread-1x9224`).

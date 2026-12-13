@@ -407,6 +407,7 @@ The style carries information. Every rule here must stay readable.
 | Plant (by stage) | 300 to 1,200 | 128 px with alpha | Fluoro edge on leaves under grow lamps |
 | Vehicle | 2,000 to 4,000 | 256 px | Damage states: 2 |
 | Building facade chunk | 500 to 3,000 | 128 to 256 px tiling | Modular kit per district |
+| Hero landmark | 6,000 to 12,000 | 256 px atlas, 64 px/m tiling | Seen from across the city (St. Brendan's, mill, Trust Building). Two LODs: about 3,000 mid, about 600 silhouette past 300 m. Decided by the developer 2026-12-13 |
 
 ### Text in the world
 
