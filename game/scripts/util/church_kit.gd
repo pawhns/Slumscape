@@ -197,3 +197,111 @@ static func pinnacle(m: MassMesh, base: Vector3, s: float, y1: float, tip: float
 	m.tube([c, Vector3(c.x, lerpf(c.y, tip, 0.35), c.z), Vector3(c.x, tip - 0.2, c.z)], [h * 0.85, h * 0.5, 0.03], cell, false, 1.0, 8)
 	m.tube([Vector3(c.x, lerpf(c.y, tip, 0.35) - 0.08, c.z), Vector3(c.x, lerpf(c.y, tip, 0.35) + 0.08, c.z)], [h * 0.62, h * 0.62], cell, true, 0.9, 8)
 	m.tube([Vector3(c.x, tip - 0.24, c.z), Vector3(c.x, tip - 0.12, c.z), Vector3(c.x, tip, c.z)], [0.02, 0.09, 0.0], cell, false, 1.0, 6)
+
+
+## The inside faces of an opening along a polyline in the face (jambs and an arch, or a circle),
+## from lift l0 back to l1, each facing toward centre.
+static func soffit(m: MassMesh, f: Dictionary, pts: Array, centre: Vector2, l0: float, l1: float, cell: int,
+		shade: float = 0.75) -> void:
+	for k in pts.size() - 1:
+		var a: Vector2 = pts[k]
+		var b: Vector2 = pts[k + 1]
+		var d: Vector2 = (b - a).normalized()
+		var nn := Vector2(-d.y, d.x)
+		if nn.dot(centre - (a + b) * 0.5) < 0.0:
+			nn = -nn
+		m.quad(p(f, a.x, a.y, l0), p(f, b.x, b.y, l0), p(f, b.x, b.y, l1), p(f, a.x, a.y, l1),
+			(f.r as Vector3) * nn.x + UP * nn.y, cell, shade * (0.7 + 0.3 * maxf(nn.y, 0.0)))
+
+
+## A flat polygon in the face at lift l (a gable), with at most one hole (a rose window or a lancet
+## that rises past the eaves): the hole is joined to the outline by a hairline cut straight down
+## from its lowest point, so one ear-clipped polygon covers the ring.
+static func poly(m: MassMesh, f: Dictionary, outline: Array, hole: Array, l: float, cell: int, shade: float = 1.0) -> void:
+	var out: Array = _wound(outline, true)
+	var pts := PackedVector2Array()
+	if hole.is_empty():
+		for q: Vector2 in out:
+			pts.append(q)
+	else:
+		var h: Array = _wound(hole, false)
+		var lo: int = 0
+		for i in h.size():
+			if h[i].y < h[lo].y - 0.0001 or (absf(h[i].y - h[lo].y) < 0.0001 and h[i].x < h[lo].x):
+				lo = i
+		var hx: float = h[lo].x
+		var e: int = 0   # the outline edge the cut lands on: the bottom edge under the hole
+		for i in out.size():
+			var a: Vector2 = out[i]
+			var b: Vector2 = out[(i + 1) % out.size()]
+			if absf(a.y - b.y) < 0.0001 and hx > minf(a.x, b.x) and hx < maxf(a.x, b.x):
+				e = i
+		for i in e + 1:
+			pts.append(out[i])
+		var foot := Vector2(hx, out[e].y)
+		pts.append(foot)
+		for k in h.size() + 1:
+			pts.append(h[(lo + k) % h.size()])
+		pts.append(foot)
+		for i in range(e + 1, out.size()):
+			pts.append(out[i])
+	var tris: PackedInt32Array = Geometry2D.triangulate_polygon(pts)
+	for i in range(0, tris.size(), 3):
+		m._tri(p(f, pts[tris[i]].x, pts[tris[i]].y, l), p(f, pts[tris[i + 1]].x, pts[tris[i + 1]].y, l),
+			p(f, pts[tris[i + 2]].x, pts[tris[i + 2]].y, l), f.n, cell, shade)
+
+
+static func _wound(pts: Array, ccw: bool) -> Array:
+	var a: float = 0.0
+	for i in pts.size():
+		var q: Vector2 = pts[i]
+		var r: Vector2 = pts[(i + 1) % pts.size()]
+		a += q.x * r.y - r.x * q.y
+	var out: Array = pts.duplicate()
+	if (a > 0.0) != ccw:
+		out.reverse()
+	return out
+
+
+## An arch's outline as a closed hole: sill corners and the arch.
+static func arch_outline(cu: float, span: float, v0: float, vs: float, seg: int = 4) -> Array:
+	var out: Array = [Vector2(cu - span * 0.5, v0)]
+	out.append_array(arc(cu, span, vs, 0.0, seg))
+	out.append(Vector2(cu + span * 0.5, v0))
+	return out
+
+
+## Louvre boards in an opening from v0 to vs, set back between l0 and l1: each board slopes down
+## and out, a lit top and a dark underside so the stack reads as layers (L-041), over a dark back.
+static func louvres(m: MassMesh, f: Dictionary, cu: float, span: float, v0: float, vs: float, l0: float, l1: float,
+		cell: int, pitch: float = 0.34) -> void:
+	var u0: float = cu - span * 0.5
+	var u1: float = cu + span * 0.5
+	var y: float = v0 + 0.1
+	var drop: float = pitch * 0.75
+	var nf: Vector3 = f.n
+	var up_n: Vector3 = (UP * (l0 - l1) + nf * drop).normalized()
+	while y + drop < vs + 0.05:
+		m.quad(p(f, u0, y, l0), p(f, u1, y, l0), p(f, u1, y + drop, l1), p(f, u0, y + drop, l1), up_n, cell, 1.05)
+		m.quad(p(f, u0, y - 0.03, l0), p(f, u1, y - 0.03, l0), p(f, u1, y + drop - 0.03, l1), p(f, u0, y + drop - 0.03, l1),
+			-up_n, cell, 0.45)
+		y += pitch
+
+
+## A clock dial at c (radius rad) standing off the face: enamel disc, a stone ring round it, gilt
+## hour marks and two hands stopped at hh:mm. detail false keeps the disc, ring and hands.
+static func clock(m: MassMesh, f: Dictionary, c: Vector2, rad: float, hh: int, mm: int, enamel: int, ring: int,
+		gilt: int, detail: bool = true) -> void:
+	var n: int = 16 if detail else 8
+	var disc: Array = circle(c, rad, n)
+	for k in n:
+		m._tri(p(f, c.x, c.y, 0.08), p(f, disc[k].x, disc[k].y, 0.08), p(f, disc[k + 1].x, disc[k + 1].y, 0.08), f.n, enamel, 1.0)
+	band(m, f, disc, circle(c, rad + 0.24, n), 0.0, 0.16, ring, 1.0, true, true)
+	if detail:
+		for k in 12:
+			var d := Vector2(sin(TAU * k / 12.0), cos(TAU * k / 12.0))
+			strip(m, f, [c + d * rad * 0.78, c + d * rad * 0.95], 0.09 if k % 3 == 0 else 0.06, 0.08, 0.1, gilt)
+	var ha: float = TAU * (float(hh % 12) + mm / 60.0) / 12.0
+	var ma: float = TAU * mm / 60.0
+	strip(m, f, [c - Vector2(sin(ha), cos(ha)) * 0.12, c + Vector2(sin(ha), cos(ha)) * rad * 0.55], 0.11, 0.08, 0.12, gilt)
+	strip(m, f, [c - Vector2(sin(ma), cos(ma)) * 0.15, c + Vector2(sin(ma), cos(ma)) * rad * 0.86], 0.07, 0.08, 0.14, gilt)

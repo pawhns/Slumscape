@@ -39,6 +39,8 @@ func build_entry(e: Dictionary) -> Node3D:
 			n = CarverMill.build(spec)
 		"carver_trust":
 			n = CarverTrust.build(spec)
+		"st_brendans":
+			n = StBrendans.build(spec)
 		"billboard":
 			n = Billboard.build(spec)
 			if (n.get_meta("faces") as Array).has("seaborne"):

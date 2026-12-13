@@ -61,3 +61,42 @@ func test_landmarks_show_through_the_fog_and_carry_work_lights() -> void:
 	assert_gte((c.get_node("floods") as MeshInstance3D).mesh.get_faces().size() / 6, 10, "floods under the girders")
 	assert_not_null(mill.get_node_or_null("wall_packs"))
 	assert_not_null(tw.get_node_or_null("crown_floods"))
+
+
+func test_st_brendans_fits_its_lot_and_keeps_the_hero_budget() -> void:
+	var ch: Node3D = StBrendans.build()
+	add_child_autofree(ch)
+	var near: MeshInstance3D = ch.get_node("church")
+	var aabb: AABB = near.get_aabb()
+	assert_almost_eq(aabb.end.y, StBrendans.HEIGHT_M, 0.05, "pinnacles to 35 m")
+	assert_lte(aabb.size.x, 21.8, "fits the lot's length (places_v2 row 11)")
+	assert_between(aabb.position.z, -10.15, 0.0, "back stays on the lot")
+	assert_lte(aabb.end.z, 10.15, "steps and lanterns stay off the sidewalk")
+	var tris := func(n: String) -> int:
+		var mesh: Mesh = (ch.get_node(n) as MeshInstance3D).mesh
+		var t: int = 0
+		for s in mesh.get_surface_count():
+			t += mesh.surface_get_array_len(s) / 3
+		return t
+	assert_between(tris.call("church"), 6000, 12000, "hero landmark, near")
+	assert_lt(tris.call("church_mid"), tris.call("church") / 2 + 1, "mid LOD at most half the near mesh")
+	assert_lte(tris.call("church_far"), 600, "silhouette past 300 m")
+	assert_eq(near.visibility_range_end, StBrendans.LOD_NEAR_M)
+	assert_eq((ch.get_node("church_far") as MeshInstance3D).visibility_range_begin, StBrendans.LOD_MID_M)
+	assert_eq(String(ch.get_meta("clock")), "3:47", "the clock stopped")
+	assert_not_null(ch.get_node_or_null("lanterns"))
+	assert_not_null(ch.get_node_or_null("floods"))
+	assert_gte((ch.get_node("StaticBody3D") as StaticBody3D).get_child_count(), 10, "body, steps, buttresses and posts collide")
+
+
+func test_church_gable_polygon_covers_the_ring_round_its_rose() -> void:
+	var m := MassMesh.new()
+	var f: Dictionary = ChurchKit.face(Vector3.ZERO, Vector3.RIGHT, Vector3.BACK)
+	var outline: Array = [Vector2(-5, 0), Vector2(5, 0), Vector2(5, 8), Vector2(0, 15), Vector2(-5, 8)]
+	var hole: Array = ChurchKit.circle(Vector2(0, 11), 1.0, 16).slice(0, 16)
+	ChurchKit.poly(m, f, outline, hole, 0.0, 2)
+	var area: float = 0.0
+	for i in range(0, m.verts.size(), 3):
+		area += (m.verts[i + 1] - m.verts[i]).cross(m.verts[i + 2] - m.verts[i]).length() * 0.5
+	var hole_area: float = 16.0 * 0.5 * sin(TAU / 16.0)
+	assert_almost_eq(area, 80.0 + 35.0 - hole_area, 0.05, "wall everywhere but the rose")

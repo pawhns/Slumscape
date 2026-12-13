@@ -1898,12 +1898,13 @@
 				6
 			],
 			"district": "MERCER FLATS",
-			"floors": 1,
+			"floors": 0,
 			"footprint": {
 				"angle_deg": -152.9,
 				"length_m": 21.8,
 				"width_m": 20.3
 			},
+			"landmark": "st_brendans",
 			"place": "St. Brendan's"
 		},
 		"L10698": {

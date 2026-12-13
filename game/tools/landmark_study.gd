@@ -79,7 +79,18 @@ func _run() -> void:
 		mill.rotation.y = PI   # its front toward the cameras, which stand at -z
 		world.add_child(mill)
 		height = 56.0
-	_box(world, Vector3(0.42, 1.8, 0.24), Vector3(6.0, 0.9, -24.0), Color(0.95, 0.45, 0.1))
+	elif _what == "church":
+		var ch: Node3D = StBrendans.build()
+		ch.rotation.y = PI   # its front toward the cameras, which stand at -z
+		world.add_child(ch)
+		height = 35.0
+	if _what == "church":   # the stand-in at the foot of the steps
+		_box(world, Vector3(0.42, 1.8, 0.24), Vector3(-1.2, 0.9, -10.8), Color(0.95, 0.45, 0.1))
+	else:
+		_box(world, Vector3(0.42, 1.8, 0.24), Vector3(6.0, 0.9, -24.0), Color(0.95, 0.45, 0.1))
+	if _what == "church":
+		await create_timer(1.0).timeout
+		await _church_close(rig, cam)
 	await create_timer(1.0).timeout
 	cam.position = Vector3(14.0, 1.65, -36.0)
 	cam.look_at(Vector3(0.0, height * 0.6, 0.0))
@@ -103,3 +114,25 @@ func _run() -> void:
 		cam.look_at(Vector3(0.0, height - 8.0, 0.0))
 		await _shot(rig, "crown", ["day", "night"])
 	quit()
+
+
+## St. Brendan's at the player's distances: the steps at eye height, the portal at arm's length,
+## the side and back from the yard, the clock and belfry through a long lens.
+func _church_close(rig: LightRig, cam: Camera3D) -> void:
+	cam.position = Vector3(5.0, 1.65, -18.0)
+	cam.look_at(Vector3(0.0, 5.0, -8.0))
+	await _shot(rig, "steps", ["day", "night"])
+	cam.position = Vector3(0.6, 1.65, -11.6)
+	cam.look_at(Vector3(0.0, 3.0, -8.0))
+	await _shot(rig, "portal", ["day"])
+	cam.position = Vector3(-22.0, 1.65, -14.0)
+	cam.look_at(Vector3(-4.0, 7.0, 0.0))
+	await _shot(rig, "side", ["day"])
+	cam.position = Vector3(14.0, 1.65, 26.0)
+	cam.look_at(Vector3(0.0, 8.0, 7.0))
+	await _shot(rig, "back", ["day"])
+	cam.fov = 18.0
+	cam.position = Vector3(6.0, 1.65, -40.0)
+	cam.look_at(Vector3(0.0, 21.0, -6.0))
+	await _shot(rig, "clock", ["day"])
+	cam.fov = 55.0

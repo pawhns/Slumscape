@@ -51,7 +51,7 @@ func test_poles_stand_beside_the_road_clear_of_the_boards_and_face_the_traffic()
 func test_city_landmarks_builds_every_kind_from_entries() -> void:
 	var cl := CityLandmarks.new()
 	add_child_autofree(cl)
-	var kinds: Array = ["gantry_crane", "seaborne_site", "carver_mill", "carver_trust"]
+	var kinds: Array = ["gantry_crane", "seaborne_site", "carver_mill", "carver_trust", "st_brendans"]
 	for k: String in kinds:
 		var n: Node3D = cl.build_entry({"kind": k, "pos": [10.0, 0.15, 20.0], "yaw": 0.5, "spec": {},
 			"pad_m": 10.0, "lot": {"length_m": 60.0, "width_m": 30.0}})

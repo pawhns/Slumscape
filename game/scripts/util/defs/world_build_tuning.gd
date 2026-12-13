@@ -66,7 +66,7 @@ extends Resource
 ## Tall wayfinding landmarks (developer 2026-12-12: monuments to steer by), built at run time by
 ## CityLandmarks from data/world/landmarks.json and never streamed out, so they stand on the skyline
 ## from anywhere (LightPreset.landmark_haze keeps them through the fog). Each: kind (gantry_crane,
-## seaborne_site, carver_mill, carver_trust), then either place (its lot: centre and the lot's own
+## seaborne_site, carver_mill, carver_trust, st_brendans), then either place (its lot: centre and the lot's own
 ## axes; the builder skips that lot's mass) or at_px (a base-map point) with yaw_deg; face_px turns
 ## the front (+z) toward a base-map point instead (landmarks across the river face Mercer Flats);
 ## spec goes to the kit's build(). pad_m: a ground slab this much past the lot (off by default:
@@ -78,6 +78,7 @@ extends Resource
 	{"kind": "seaborne_site", "place": "Seaborne casino site", "spec": {"front_m": 38.0}},
 	{"kind": "carver_mill", "place": "Carver Woolen Mill", "face_px": [1432.0, 406.0]},
 	{"kind": "carver_trust", "place": "Carver Trust Building", "face_px": [1432.0, 406.0]},
+	{"kind": "st_brendans", "place": "St. Brendan's"},
 ]
 ## Billboards (developer go 2026-12-12: about 18 along the main roads of Mercer Flats and the
 ## Docks). roads: named streets as a base-map point, a heading and a half length in px (the map's
