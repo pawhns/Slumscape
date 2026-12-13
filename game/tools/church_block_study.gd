@@ -7,12 +7,15 @@ extends SceneTree
 ## Loads only the chunks round the lot. Untyped on purpose: SceneTree scripts compile before\n## autoloads exist.
 
 var _out: String = "/tmp/church_block/"
+var _yard: bool = false   # --yard: the churchyard proposal (Churchyard) round the church
 
 
 func _initialize() -> void:
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--out="):
 			_out = a.substr(6)
+		elif a == "--yard":
+			_yard = true
 	if not _out.ends_with("/"):
 		_out += "/"
 	_run.call_deferred()
@@ -43,6 +46,10 @@ func _run() -> void:
 			world.add_child((load(c.scene) as PackedScene).instantiate())
 	var cl = CityLandmarks.new()
 	world.add_child(cl)   # builds every landmark from landmarks.json, the church among them
+	if _yard:
+		for n in cl.get_children():
+			if n.has_meta("place") and n.get_meta("place") == "St. Brendan's":
+				n.add_child(Churchyard.build())
 	var cam := Camera3D.new()
 	cam.current = true
 	cam.far = 2000.0
@@ -72,6 +79,10 @@ func _run() -> void:
 	var views: Array = [["street", fwd * 24.0 + rt * 3.0, Vector3(0, 9, 0)], ["corner", fwd * 20.0 + rt * 18.0, Vector3(0, 8, 0)],
 		["gap_right", rt * 13.5 + fwd * 14.0, rt * 13.0 - fwd * 10.0 + Vector3(0, 2, 0)],
 		["gap_left", -rt * 13.5 + fwd * 14.0, -rt * 13.0 - fwd * 10.0 + Vector3(0, 2, 0)]]
+	if _yard:   # inside the yard: down the right path, and from the back by the calvary
+		views = [views[0], views[1], ["path", rt * 6.7 + fwd * 9.0, rt * 7.5 - fwd * 12.0 + Vector3(0, 1.0, 0)],
+			["yard_back", -rt * 4.0 - fwd * 26.0, fwd * 2.0 + Vector3(0, 6, 0)],
+			["yard_above", rt * 22.0 - fwd * 38.0 + Vector3(0, 16.0, 0), -fwd * 12.0]]
 	for v in views:
 		cam.global_position = at + v[1] + Vector3(0, 1.65, 0)
 		cam.look_at(at + v[2])
