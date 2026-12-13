@@ -91,25 +91,63 @@ def light(p, x0, x1, z0, z1, bead='trim'):
         p.box(x1, x1 + b, y0, y1, z0, z1, bead, True)
 
 
+def lathe(p, cx, cz, side, prof, region, segs=8):
+    """A turned part on one face of the leaf, round an axis through the leaf at (cx, cz): prof is
+    [(radius, distance out from the face)], starting on the face and ending on the axis (r = 0) so
+    the end is closed. side -1 is the street face, +1 the room face. Normals come from the
+    profile, so discs face out and walls face away from the axis."""
+    import math
+    base = 0.0 if side < 0 else T
+    ring = lambda r, d: [(cx + r * math.cos(2 * math.pi * k / segs), base + side * d,
+                          cz + r * math.sin(2 * math.pi * k / segs)) for k in range(segs)]
+    for (r0, d0), (r1, d1) in zip(prof, prof[1:]):
+        a, b = ring(r0, d0), ring(r1, d1)
+        nr, nd = (d1 - d0), -(r1 - r0)        # the profile segment's outward normal (radial, along)
+        for k in range(segs):
+            j = (k + 1) % segs
+            th = 2 * math.pi * (k + 0.5) / segs
+            want = (nr * math.cos(th), nd * side, nr * math.sin(th))
+            up = want[2] / max(math.sqrt(nr * nr + nd * nd), 1e-9)       # faces turned down are baked darker
+            shade = 0.78 + 0.22 * up
+            if r1 == 0:
+                p.face([a[k], a[j], b[k]], region, want, shade=shade)
+            elif r0 == 0:
+                p.face([a[k], b[j], b[k]], region, want, shade=shade)
+            else:
+                p.face([a[k], a[j], b[j], b[k]], region, want, shade=shade)
+
+
+# Real hardware sizes (2003 residential): knob 57 mm across on a 64 mm rose, standing 70 mm proud
+# of the face; a lever 115 mm long; a deadbolt cylinder 60 mm across. Centres stay at KNOB_X, KNOB_Z,
+# where the wood texture already carries the hand wear.
+KNOB_PROF = [(0.032, 0.0), (0.032, 0.007), (0.011, 0.009), (0.011, 0.03), (0.025, 0.038),
+             (0.0285, 0.052), (0.02, 0.066), (0.0, 0.07)]
+ROSE_PROF = [(0.032, 0.0), (0.032, 0.007), (0.011, 0.009), (0.011, 0.045), (0.0, 0.045)]
+
+
 def knob(p, region='brass', lever=False):
-    """Knob (or lever) and its rose on both faces, at the lock stile."""
-    for r0, r1, k0, k1 in ((-0.006, 0.0, -0.07, -0.006), (T, T + 0.006, T + 0.006, T + 0.07)):
-        p.box(KNOB_X - 0.025, KNOB_X + 0.025, r0, r1, KNOB_Z - 0.06, KNOB_Z + 0.06, region)      # the rose
-        if lever:
-            ly = (k0, k0 + 0.015) if k0 < 0 else (k1 - 0.015, k1)
-            p.box(KNOB_X - 0.11, KNOB_X + 0.01, ly[0], ly[1], KNOB_Z - 0.012, KNOB_Z + 0.012, region)
-            p.box(KNOB_X - 0.01, KNOB_X + 0.01, k0, k1, KNOB_Z - 0.012, KNOB_Z + 0.012, region)
-        else:
-            p.box(KNOB_X - 0.03, KNOB_X + 0.03, k0, k1, KNOB_Z - 0.03, KNOB_Z + 0.03, region)
+    """Turned knob (or a lever on its rose) on both faces at the lock stile: real geometry that
+    stands 45 to 70 mm proud, so it throws its own shadow and reads from the stoop."""
+    for side in (-1, 1):
+        if not lever:
+            lathe(p, KNOB_X, KNOB_Z, side, KNOB_PROF, region)
+            continue
+        lathe(p, KNOB_X, KNOB_Z, side, ROSE_PROF, region)
+        y0 = -0.045 if side < 0 else T + 0.03                    # the handle, toward the hinge
+        p.box(KNOB_X - 0.115, KNOB_X + 0.012, y0, y0 + 0.015, KNOB_Z - 0.011, KNOB_Z + 0.011, region)
+        p.box(KNOB_X - 0.115, KNOB_X - 0.095, y0 + (0.015 if side < 0 else -0.012), y0 + (0.027 if side < 0 else 0.0),
+              KNOB_Z - 0.011, KNOB_Z + 0.011, region)          # the end turned back toward the door
 
 
-def deadbolt(p, z, region='brass'):
-    p.box(KNOB_X - 0.03, KNOB_X + 0.03, -0.02, 0.0, z - 0.03, z + 0.03, region, skip=('+y',))
-    p.box(KNOB_X - 0.035, KNOB_X + 0.035, T, T + 0.03, z - 0.02, z + 0.02, region, skip=('-y',))
+def deadbolt(p, z, region='brass', x=KNOB_X, r=0.03):
+    """Key cylinder on the street face (a ring with the plug set in it), thumb turn on the room face."""
+    lathe(p, x, z, -1, [(r, 0.0), (r, 0.006), (r * 0.63, 0.016), (0.0, 0.016)], region)
+    lathe(p, x, z, 1, [(r + 0.002, 0.0), (r + 0.002, 0.008), (0.0, 0.008)], region)
+    p.box(x - 0.007, x + 0.007, T + 0.008, T + 0.026, z - 0.022, z + 0.022, region)
 
 
 def peephole(p, z=1.52):
-    p.box(W / 2 - 0.012, W / 2 + 0.012, -0.012, 0.0, z - 0.012, z + 0.012, 'brass', skip=('+y',))
+    lathe(p, W / 2, z, -1, [(0.014, 0.0), (0.014, 0.006), (0.007, 0.008), (0.0, 0.008)], 'brass', segs=6)
 
 
 def mail_slot(p, z=1.05):
@@ -178,7 +216,7 @@ def door_alu():
         for x in (s + 0.04, W - s - 0.04):
             p.box(x - 0.012, x + 0.012, y0, y1, 1.0, 1.04, 'black')
     kick_plate(p, 0.3)
-    deadbolt(p, 1.2, 'black')
+    deadbolt(p, 1.2, 'black', x=W - s / 2, r=0.022)   # centred in the 0.1 m stile, clear of the glass
     return p, 'hollow'
 
 
@@ -191,7 +229,7 @@ def door_steel():
     deadbolt(p, 1.15, 'black')
     deadbolt(p, 1.55, 'black')
     peephole(p)
-    p.box(W - 0.02, W + 0.01, -0.02, 0.0, 0.8, 1.7, 'black', skip=('+y',))   # anti-pry plate on the frame side
+    p.box(W - 0.03, W, -0.02, 0.0, 0.8, 1.7, 'black', skip=('+y',))   # anti-pry plate over the latch edge, inside the leaf's width
     return p, 'steel'
 
 
@@ -201,8 +239,8 @@ def door_boarded():
     p = leaf('door_boarded')
     slab(p, 'flush')
     p.box(-0.01, W + 0.01, -0.02, 0.0, 0.02, H - 0.02, 'plywood', False, skip=('+y',))
-    p.box(W - 0.14, W - 0.02, -0.035, -0.02, 0.98, 1.06, 'black', skip=('+y',))   # hasp
-    p.box(W - 0.11, W - 0.05, -0.06, -0.035, 0.9, 1.0, 'brass', skip=('+y',))      # padlock
+    p.box(W - 0.14, W - 0.02, -0.035, -0.02, 0.8, 0.88, 'black', skip=('+y',))     # hasp, under the lettering
+    p.box(W - 0.11, W - 0.05, -0.06, -0.035, 0.72, 0.82, 'brass', skip=('+y',))    # padlock
     return p, 'hollow'
 
 

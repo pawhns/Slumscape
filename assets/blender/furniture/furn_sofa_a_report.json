@@ -1,13 +1,13 @@
 {
  "asset": "furn_sofa_a",
- "tris": 572,
+ "tris": 760,
  "budget": "200-800 (Medium prop)",
  "parts": 16,
  "loose_parts": [],
  "intersections": [],
  "aabb_min": [
   -1.0,
-  -0.41,
+  -0.416,
   0.0
  ],
  "aabb_max": [
@@ -17,12 +17,50 @@
  ],
  "size_m": [
   2.0,
-  0.81,
+  0.816,
   0.8
  ],
+ "cloth_px_per_m": {
+  "min": 102.1,
+  "max": 128.0
+ },
  "tris_by_slot": {
-  "fabric": 524,
+  "fabric": 712,
   "wood": 48
  },
- "review_glb": "/tmp/furn_sofa_a_r1.glb"
+ "lods": {
+  "lod1": {
+   "tris": 296,
+   "parts": 14,
+   "loose_parts": [],
+   "intersections": [],
+   "aabb_min": [
+    -1.0,
+    -0.41,
+    0.0
+   ],
+   "aabb_max": [
+    1.0,
+    0.4,
+    0.8
+   ]
+  },
+  "lod2": {
+   "tris": 84,
+   "parts": 5,
+   "loose_parts": [],
+   "intersections": [],
+   "aabb_min": [
+    -1.0,
+    -0.41,
+    0.0
+   ],
+   "aabb_max": [
+    1.0,
+    0.4,
+    0.8
+   ]
+  }
+ },
+ "glb": "game/assets/models/furniture/furn_sofa_a.glb"
 }

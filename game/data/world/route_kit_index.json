@@ -1,12 +1,12 @@
 {
 	"counts": {
-		"ac_unit": 519,
-		"dumpster": 169,
-		"fence": 137,
+		"ac_unit": 319,
+		"dumpster": 130,
+		"fence": 108,
 		"fire_escape": 4,
-		"fire_escape_rejected": 405,
-		"pallet": 68,
-		"trash_can": 211
+		"fire_escape_rejected": 294,
+		"pallet": 42,
+		"trash_can": 134
 	},
 	"fire_escapes": [
 		{

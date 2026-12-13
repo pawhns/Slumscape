@@ -1,0 +1,82 @@
+[gd_scene load_steps=11 format=3]
+
+[ext_resource type="Script" path="res://scripts/props/furniture_piece.gd" id="1"]
+[ext_resource type="PackedScene" path="res://assets/models/furniture/furn_fridge_a.glb" id="2"]
+[ext_resource type="Texture2D" path="res://assets/textures/props/furn_fridge_a_enamel.png" id="3"]
+[ext_resource type="Texture2D" path="res://assets/textures/props/furn_fridge_a_metal.png" id="4"]
+
+[sub_resource type="StandardMaterial3D" id="mat_enamel"]
+resource_name = "enamel"
+vertex_color_use_as_albedo = true
+albedo_texture = ExtResource("3")
+texture_filter = 2
+roughness = 1.0
+metallic_specular = 0.0
+diffuse_mode = 1
+
+[sub_resource type="StandardMaterial3D" id="mat_metal"]
+resource_name = "metal"
+vertex_color_use_as_albedo = true
+albedo_texture = ExtResource("4")
+texture_filter = 2
+roughness = 1.0
+metallic_specular = 0.0
+diffuse_mode = 1
+
+[sub_resource type="BoxShape3D" id="col_cabinet"]
+size = Vector3(0.76, 1.572, 0.675)
+
+[sub_resource type="BoxShape3D" id="col_toe"]
+size = Vector3(0.76, 0.1, 0.67)
+
+[sub_resource type="BoxShape3D" id="col_doors"]
+size = Vector3(0.76, 1.567, 0.049)
+
+[sub_resource type="BoxShape3D" id="col_handle_fresh"]
+size = Vector3(0.034, 0.39, 0.0511)
+
+[sub_resource type="BoxShape3D" id="col_handle_freezer"]
+size = Vector3(0.034, 0.29, 0.0511)
+
+[node name="furn_fridge_a" type="Node3D"]
+script = ExtResource("1")
+
+[node name="model" parent="." instance=ExtResource("2")]
+
+[node name="furn_fridge_a" parent="model" index="0"]
+surface_material_override/0 = SubResource("mat_enamel")
+surface_material_override/1 = SubResource("mat_metal")
+visibility_range_end = 10.0
+
+[node name="furn_fridge_a_lod1" parent="model" index="1"]
+surface_material_override/0 = SubResource("mat_enamel")
+surface_material_override/1 = SubResource("mat_metal")
+visibility_range_begin = 10.0
+visibility_range_end = 20.0
+
+[node name="furn_fridge_a_lod2" parent="model" index="2"]
+surface_material_override/0 = SubResource("mat_enamel")
+surface_material_override/1 = SubResource("mat_metal")
+visibility_range_begin = 20.0
+
+[node name="StaticBody3D" type="StaticBody3D" parent="."]
+
+[node name="cabinet" type="CollisionShape3D" parent="StaticBody3D"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0, 0.886, -0.0225)
+shape = SubResource("col_cabinet")
+
+[node name="toe" type="CollisionShape3D" parent="StaticBody3D"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0, 0.05, -0.025)
+shape = SubResource("col_toe")
+
+[node name="doors" type="CollisionShape3D" parent="StaticBody3D"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0, 0.8885, 0.3395)
+shape = SubResource("col_doors")
+
+[node name="handle_fresh" type="CollisionShape3D" parent="StaticBody3D"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.3, 0.965, 0.3856)
+shape = SubResource("col_handle_fresh")
+
+[node name="handle_freezer" type="CollisionShape3D" parent="StaticBody3D"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.3, 1.385, 0.3856)
+shape = SubResource("col_handle_freezer")

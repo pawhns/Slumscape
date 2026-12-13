@@ -25,6 +25,7 @@ const PARTS: String = "res://assets/models/dressing/"
 var _slats: MultiMeshInstance3D
 var _bottom: MeshInstance3D
 var _wand: MeshInstance3D
+var _cords: Array[MeshInstance3D] = []
 var _body: StaticBody3D
 var _tween: Tween
 
@@ -35,7 +36,7 @@ func _ready() -> void:
 	mat.albedo_color = color
 	mat.albedo_texture = load("res://assets/textures/window_dress_kit.png")
 	mat.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST_WITH_MIPMAPS
-	mat.vertex_color_use_as_albedo = false
+	mat.vertex_color_use_as_albedo = true # the parts' baked undersides give the slats their depth
 	mat.roughness = 1.0
 	mat.metallic_specular = 0.0
 	mat.diffuse_mode = BaseMaterial3D.DIFFUSE_LAMBERT_WRAP
@@ -60,8 +61,21 @@ func _ready() -> void:
 	_wand = MeshInstance3D.new()
 	_wand.mesh = _part("dress_blind_wand")
 	_wand.material_override = mat
-	_wand.position = Vector3(width_m * 0.5 - 0.06, -0.035, 0.03)
+	_wand.position = Vector3(width_m * 0.5 - 0.06, -0.03, -0.045) # room side, where a hand reaches it
 	add_child(_wand)
+	var pull := MeshInstance3D.new()
+	pull.mesh = _part("dress_blind_pull")
+	pull.material_override = mat
+	pull.position = Vector3(-width_m * 0.5 + 0.05, -0.03, -0.045)
+	add_child(pull)
+	# ladder cords at the slats' front and back edges, two ladders across the width
+	var cord: Mesh = _part("dress_blind_cord")
+	for i in 4:
+		var c := MeshInstance3D.new()
+		c.mesh = cord
+		c.material_override = mat
+		add_child(c)
+		_cords.append(c)
 	# one thin box over the whole blind answers the look ray from either side
 	_body = StaticBody3D.new()
 	var shape := CollisionShape3D.new()
@@ -112,6 +126,15 @@ func layout() -> void:
 		mm.set_instance_transform(i, t)
 	_bottom.position = Vector3(0.0, b, 0.0)
 	_bottom.scale = Vector3(width_m, 1.0, 1.0)
+	# the cords run from the rail to the bottom rail along the slats' edges, so they lean in as the
+	# slats shut
+	var edge: float = 0.025 * cos(ang)
+	var top: float = -0.028
+	for i in _cords.size():
+		var x: float = width_m * (0.3 if i < 2 else -0.3)
+		var z: float = edge if i % 2 == 0 else -edge
+		_cords[i].position = Vector3(x, top, z)
+		_cords[i].scale = Vector3(1.0, maxf(top - b, 0.01), 1.0)
 
 
 ## How much of the glass the blind lets you see through, 0..1: the street view and the shader's

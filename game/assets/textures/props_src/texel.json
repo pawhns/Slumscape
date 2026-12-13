@@ -17,5 +17,16 @@
   "prop_fence_chainlink_a.png": 200.5,
   "prop_pallet_stack_a.png": 128.0,
   "prop_ac_unit_a.png": 128.0,
-  "prop_ac_unit_a_decal.png": 128.0
+  "prop_ac_unit_a_decal.png": 128.0,
+  "furn_sofa_a_cloth.png": 128.0,
+  "furn_bed_a_cloth.png": 128.0,
+  "furn_bed_a_cloth_linen.png": 128.0,
+  "furn_bed_a_metal.png": 128.0,
+  "furn_counter_a_paint.png": 128.0,
+  "furn_counter_a_laminate.png": 128.0,
+  "furn_counter_a_metal.png": 128.0,
+  "furn_stove_a_enamel.png": 128.0,
+  "furn_stove_a_metal.png": 128.0,
+  "furn_fridge_a_enamel.png": 128.0,
+  "furn_fridge_a_metal.png": 128.0
 }

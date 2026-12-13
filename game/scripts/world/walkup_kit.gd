@@ -132,9 +132,14 @@ static func leaf(parent: Node3D, f: Frame, h: Vector2, dir: Vector2, w: float, y
 ## Fixed pieces go into the shell's mesh; movable ones are RigidBodies under `rooms_node`, named
 ## "<unit>__<room>__<piece>" so their state saves per unit. rooms: planner rooms in this frame's
 ## plan space. overrides: room key -> furniture list (hero units), same shape as a template's.
+## walls: the planner's walls (so fitted runs sit on the wall faces), windows: [{rect, sill}] in plan
+## space that tall pieces keep out of.
 static func furnish(shell: ShellMesh, rooms_node: Node3D, f: Frame, unit_id: StringName, rooms: Array, clear: Array[Rect2],
-		y: float, t: HouseInteriorTuning, overrides: Dictionary = {}) -> void:
+		y: float, t: HouseInteriorTuning, overrides: Dictionary = {}, walls: Array = [], windows: Array = []) -> void:
 	var inset: float = t.partition_m * 0.5 + 0.05
+	var bounds: Rect2 = (rooms[0].rect as Rect2) if not rooms.is_empty() else Rect2()
+	for room: Dictionary in rooms:   # the flat's outline: an edge on it is an outer wall
+		bounds = bounds.merge(room.rect)
 	for room: Dictionary in rooms:
 		var r: Rect2 = room.rect
 		if room.get("template", &"") == &"" and not overrides.has(room.key):
@@ -145,6 +150,13 @@ static func furnish(shell: ShellMesh, rooms_node: Node3D, f: Frame, unit_id: Str
 			pieces = tpl.furniture
 		var taken: Array[Rect2] = clear.duplicate()   # doorways, then each piece placed
 		for fp: Dictionary in pieces:
+			if fp.has("run"):   # fitted pieces in a row on one wall (a kitchen), FixtureRun
+				var rw: Array = FixtureRun.walls_of(r, walls, bounds, t.partition_m * 0.5)
+				for pl: Dictionary in FixtureRun.place(rw, fp["run"], taken, windows):
+					var pc: Dictionary = pl.piece
+					rooms_node.add_child(_piece_facing(String(pc["scene"]), f, pl.u, y, pl.d, pl.front,
+						"%s__%s__%s" % [unit_id, room.key, pc["name"]]))
+				continue
 			var size: Vector3 = fp["size"]
 			var fit := Vector2(r.size.x - inset * 2.0, r.size.y - inset * 2.0)
 			var sx: float = size.x
@@ -171,7 +183,15 @@ static func furnish(shell: ShellMesh, rooms_node: Node3D, f: Frame, unit_id: Str
 			if not placed:
 				continue
 			var c3: Color = fp["color"]
-			if fp.get("movable", false):
+			if fp.has("scene"):   # a modelled piece: its back to the nearer wall, tinted for the household
+				# a sofa backs onto a wall along its long side; a bed (head_to_wall) puts its short head end there
+				var face_d: bool = (sx >= sz) != bool(fp.get("head_to_wall", false))
+				var snapped: Vector2 = _snap_to_wall(r, u, d, sx, sz, inset, taken, face_d)
+				u = snapped.x
+				d = snapped.y
+				var tint: Color = c3 if overrides.has(room.key) else household_fabric(unit_id, t, c3)
+				rooms_node.add_child(_piece(fp, f, r, u, y, d, face_d, tint, "%s__%s__%s" % [unit_id, room.key, fp["name"]]))
+			elif fp.get("movable", false):
 				var body := RigidBody3D.new()
 				body.name = "%s__%s__%s" % [unit_id, room.key, fp["name"]]
 				body.position = f.p(u, y + size.y * 0.5, d)   # rooms_node sits at the frame's space origin
@@ -180,6 +200,57 @@ static func furnish(shell: ShellMesh, rooms_node: Node3D, f: Frame, unit_id: Str
 				rooms_node.add_child(body)
 			else:
 				f.box(shell, u - sx * 0.5, y, d - sz * 0.5, u + sx * 0.5, y + size.y, d + sz * 0.5, c3)
+
+
+## Moves a placed footprint (the last one in taken) back against the nearer wall across d when
+## face_d (else across u), if nothing else is in the way there. Returns the new plan centre.
+static func _snap_to_wall(r: Rect2, u: float, d: float, sx: float, sz: float, inset: float, taken: Array[Rect2], face_d: bool) -> Vector2:
+	var to := Vector2(u, d)
+	if face_d:
+		to.y = r.position.y + inset + sz * 0.5 if d - r.position.y < r.end.y - d else r.end.y - inset - sz * 0.5
+	else:
+		to.x = r.position.x + inset + sx * 0.5 if u - r.position.x < r.end.x - u else r.end.x - inset - sx * 0.5
+	var foot := Rect2(to.x - sx * 0.5, to.y - sz * 0.5, sx, sz)
+	var others: Array[Rect2] = taken.slice(0, taken.size() - 1)
+	if others.any(func(c: Rect2) -> bool: return c.intersects(foot)):
+		return Vector2(u, d)
+	taken[taken.size() - 1] = foot
+	return to
+
+
+## The household's upholstery colour: one per flat, picked from the tuning by its id.
+static func household_fabric(unit_id: StringName, t: HouseInteriorTuning, fallback: Color) -> Color:
+	if t.fabric_colors.is_empty():
+		return fallback
+	return t.fabric_colors[posmod(hash(String(unit_id) + ":fabric"), t.fabric_colors.size())]
+
+
+## A modelled piece (fp.scene, a FurniturePiece with its front on +Z) at plan (u, d) on the floor at
+## y in room r: facing along d when face_d (else along u), its back against the nearer wall of the room.
+static func _piece(fp: Dictionary, f: Frame, r: Rect2, u: float, y: float, d: float, face_d: bool, tint: Color, node_name: String) -> Node3D:
+	var n: Node3D = (load(String(fp["scene"])) as PackedScene).instantiate()
+	n.name = node_name
+	var front: Vector3
+	if face_d:
+		front = f.d_dir if d - r.position.y < r.end.y - d else -f.d_dir
+	else:
+		front = f.u_dir if u - r.position.x < r.end.x - u else -f.u_dir
+	n.basis = Basis.looking_at(-front, Vector3.UP)
+	n.position = f.p(u, y, d)
+	if n.has_method("set_tint"):
+		n.call("set_tint", tint)
+	return n
+
+
+## A modelled piece with its pivot at plan (u, d) on the floor at y, its front (+Z) facing plan
+## direction front.
+static func _piece_facing(scene: String, f: Frame, u: float, y: float, d: float, front: Vector2, node_name: String) -> Node3D:
+	var n: Node3D = (load(scene) as PackedScene).instantiate()
+	n.name = node_name
+	var fw: Vector3 = f.u_dir * front.x + f.d_dir * front.y
+	n.basis = Basis.looking_at(-fw, Vector3.UP)
+	n.position = f.p(u, y, d)
+	return n
 
 
 ## Rooms and walls from plan space p moved into a frame shifted by du (apartment strip to building).

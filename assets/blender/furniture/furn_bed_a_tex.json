@@ -1,0 +1,57 @@
+{
+ "px_per_m": 128,
+ "fabric": {
+  "texture": "furn_bed_a_cloth.png",
+  "size_px": [
+   128,
+   128
+  ]
+ },
+ "linen": {
+  "texture": "furn_bed_a_cloth_linen.png",
+  "size_px": [
+   128,
+   256
+  ],
+  "percale_v": [
+   1.0,
+   2.0
+  ],
+  "ticking_v": [
+   0.0,
+   1.0
+  ]
+ },
+ "metal": {
+  "texture": "furn_bed_a_metal.png",
+  "size_px": [
+   128,
+   128
+  ],
+  "enamel_v": [
+   0.5,
+   1.0
+  ],
+  "steel_v": [
+   0.0,
+   0.5
+  ]
+ },
+ "verdicts": {
+  "furn_bed_a_cloth.png": {
+   "style_check": "pass",
+   "texel_px_per_m": 128.0,
+   "texel_ok": true
+  },
+  "furn_bed_a_cloth_linen.png": {
+   "style_check": "pass",
+   "texel_px_per_m": 105.0,
+   "texel_ok": true
+  },
+  "furn_bed_a_metal.png": {
+   "style_check": "pass",
+   "texel_px_per_m": 91.0,
+   "texel_ok": true
+  }
+ }
+}

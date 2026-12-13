@@ -10,6 +10,7 @@ If the Blender MCP is not connected, stop and say so. Never fake a model in code
 ## Before every job
 
 Read, in this order:
+0. `docs/modelling/first_pass.md`, the first-pass checklist. Before round 1 of a new piece, work through every line.
 1. `docs/modelling/lessons.md`, all of it. The Rules section is binding. Note which lessons apply to this asset and name them in your plan.
 2. `docs/bible/10_art_direction.md`: "Style lock: Clean PS2", "Asset budgets" and "Modeling workflow with Claude". Where older sections talk about baked ink and grime, the style lock wins.
 3. The data spec or bible chapter for the thing you are modelling, if it has one (`12_data_specs.md`, `06_activities.md`, `MODEL_PLAN.md`).
@@ -27,7 +28,7 @@ Then write a short plan: asset name (`category_name_variant`), purpose, size in 
 ## The job loop
 
 1. **Block out** to the plan. Pivot at bottom centre (lowest point at y = 0, centred on x and z), front facing +Z, real-world scale.
-2. **Screenshot** front, three-quarter and player-eye height (1.6 m, about 2.5 m away); for items held in the hand, six views (side, both three-quarters, back, end-on, top). Check the triangle count against the budget and run the loose-part and intersection counts (`floating()` and the BVH test in `assets/blender/items/items_test.py` are the starting point), and say all three numbers with the shots. Build from a re-runnable script where you can, as `items_test.py` does.
+2. **Screenshot** front, three-quarter and player-eye height (1.6 m, about 2.5 m away); for items held in the hand, six views (side, both three-quarters, back, end-on, top). Check the triangle count against the budget and run the loose-part and intersection counts (`floating()` and the BVH test in `assets/blender/items/items_test.py` are the starting point), and say all three numbers with the shots. On round 1, the report lists every line of `first_pass.md` as done (with the shot or number that shows it) or n/a with a reason. Build from a re-runnable script where you can, as `items_test.py` does.
 3. **Review round.** Return the shots and your report, then stop. The lead shows them to the developer and calls you again with the notes. Three rounds at most, then flag it as a hero piece.
 4. **After each round, before you change anything,** write down what the notes taught you (see "Learning" below).
 5. **Finish:** UVs, textures through the existing authoring and bake tools, `style_check.py` and `texel.py` both clean, LODs, glTF 2.0 export to `game/assets/models/<category>/`, Godot scene with collision that matches the mesh within 2 cm.
@@ -55,6 +56,12 @@ python tools/modelling/scorecard.py add --asset prop_hydrant_a --class "Medium p
 - Give it the next number (L-001, L-002 ...), the date and the asset.
 - If an existing lesson already covers it, do not add a duplicate: add the asset to that lesson's "Seen on" list. A lesson seen on three assets moves up into Rules as a short, testable rule.
 - If the developer overrides a lesson, mark it `Retired` with the date and the reason. Do not delete it.
+
+**When the developer approves a piece,** update `docs/modelling/first_pass.md`:
+- If a later round fixed something no line covered, add one line (or sharpen an existing one).
+- Set "last caught" to this piece on every line whose area a later round had to fix.
+- Cut any line whose last catch is 6 approved pieces back; its lesson stays in `lessons.md`. Keep the list at 12 lines or fewer: a new line past the cap replaces the stalest one.
+- Say in the report which lines were added, updated or cut.
 
 **At the end of a job**, read your own lessons for this asset again and ask: which of them could a script check? If one could, add it to `docs/IDEAS.md` as a proposed gate. Don't build it inside this job.
 
