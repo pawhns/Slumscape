@@ -11,6 +11,12 @@ const COPING_H: float = 0.15 ## level with the sidewalks
 const RAIL_H: float = 1.1 ## railing along the open edges
 const TRACK_GAUGE: float = 1.435
 const TRACK_SPACING: float = 4.0
+## Stairs down the wall beside each street deck over the deep cut (developer go 2026-12-13, after
+## tools/area_audit.gd found the floor reachable only from the two end ramps): a flight STAIR_W
+## wide against the wall, starting just past the deck, with a gap in the lip railing at its head.
+const STAIR_W: float = 1.3
+const STAIR_RISE: float = 0.18
+const STAIR_RUN: float = 0.28
 
 var pts: PackedVector2Array ## world xz, clipped to land
 var half_w: float
@@ -18,6 +24,7 @@ var coping_m: float
 var length: float
 var _road_m: float
 var _curbs: RefCounted ## CurbMesher, for "is this point on a street?"
+var stairs: Array = [] ## {s, side}: a flight's head at s along the line, against the wall on side (+1 or -1)
 
 
 func _init(meta: Dictionary, curbs: RefCounted, is_land: Callable) -> void:
@@ -43,6 +50,17 @@ func _init(meta: Dictionary, curbs: RefCounted, is_land: Callable) -> void:
 			pts.append(raw[i])
 	for i in range(1, pts.size()):
 		length += pts[i].distance_to(pts[i - 1])
+	# a flight past each deck over the deep part, on alternate sides
+	var on_deck: bool = false
+	var k: int = 0
+	var sd: float = 0.0
+	while sd < length:
+		var deck: bool = is_deck(_at(pts, sd))
+		if on_deck and not deck and floor_y(sd) < -DEPTH_M + 0.5 and sd + 12.0 < length - RAMP_M:
+			stairs.append({"s": sd + 1.5, "side": 1.0 if k % 2 == 0 else -1.0})
+			k += 1
+		on_deck = deck
+		sd += 1.0
 
 
 ## Distance from the centre line, in metres; INF past either end, where the cut has finished.
@@ -88,13 +106,50 @@ func build(st: SurfaceTool, rect: Rect2, wall: Color, ground: Color, rail: Color
 		var a: Vector2 = _at(pts, s)
 		var b: Vector2 = _at(pts, s1)
 		if rect.has_point((a + b) * 0.5):
-			_piece(st, faces, a, b, floor_y(s), floor_y(s1), wall, ground, rail)
+			_piece(st, faces, a, b, floor_y(s), floor_y(s1), wall, ground, rail, s, s1)
 		s = s1
+	for f: Dictionary in stairs:
+		var head: Vector2 = _at(pts, float(f.s) + 5.0)
+		if rect.has_point(head):
+			_stair(st, faces, f, wall, rail)
 	return faces
 
 
+## A flight down the wall: treads and risers from the lip to the floor, a solid parapet on its
+## open side so it reads (and collides) as a stair, not a ledge.
+func _stair(st: SurfaceTool, faces: PackedVector3Array, f: Dictionary, wall: Color, rail: Color) -> void:
+	var side: float = f.side
+	var s0: float = f.s
+	var bottom: float = floor_y(s0 + 12.0)
+	var n_steps: int = ceili((COPING_H - bottom) / STAIR_RISE)
+	var rise: float = (COPING_H - bottom) / n_steps
+	for i in n_steps:
+		var sa: float = s0 + i * STAIR_RUN
+		var sb: float = sa + STAIR_RUN
+		var a: Vector2 = _at(pts, sa)
+		var b: Vector2 = _at(pts, sb)
+		var d: Vector2 = (b - a).normalized()
+		var n := Vector2(-d.y, d.x) * side
+		var o0: Vector2 = n * (half_w - STAIR_W)
+		var o1: Vector2 = n * half_w
+		var y: float = COPING_H - (i + 1) * rise
+		_quad(st, faces, _v(a + o0, y), _v(b + o0, y), _v(b + o1, y), _v(a + o1, y), Vector3.UP, wall)
+		_quad(st, faces, _v(a + o0, y + rise), _v(a + o1, y + rise), _v(a + o1, y), _v(a + o0, y), Vector3(d.x, 0, d.y), wall)
+		# the stair's open side, down to the floor
+		_quad(st, faces, _v(a + o0, bottom), _v(b + o0, bottom), _v(b + o0, y + 1.0), _v(a + o0, y + rise + 1.0), Vector3(-n.x, 0, -n.y), rail)
+		_quad(st, faces, _v(a + o0, bottom), _v(b + o0, bottom), _v(b + o0, y + 1.0), _v(a + o0, y + rise + 1.0), Vector3(n.x, 0, n.y), rail)
+
+
+## True where the lip railing on side has a stair's head in it.
+func _rail_gap(s: float, side: float) -> bool:
+	for f: Dictionary in stairs:
+		if float(f.side) == side and s > float(f.s) - 0.2 and s < float(f.s) + STAIR_W + 0.2:
+			return true
+	return false
+
+
 func _piece(st: SurfaceTool, faces: PackedVector3Array, a: Vector2, b: Vector2, ya: float, yb: float,
-		wall: Color, ground: Color, rail: Color) -> void:
+		wall: Color, ground: Color, rail: Color, sa: float = 0.0, sb: float = 0.0) -> void:
 	var d: Vector2 = (b - a).normalized()
 	var n := Vector2(-d.y, d.x)
 	# Overlap the next piece a little so bends leave no slit in the walls.
@@ -111,9 +166,17 @@ func _piece(st: SurfaceTool, faces: PackedVector3Array, a: Vector2, b: Vector2, 
 		var o2: Vector2 = n * side * (half_w + coping_m)
 		_quad(st, faces, _v(a2 + o, COPING_H), _v(b2 + o, COPING_H), _v(b2 + o2, COPING_H), _v(a2 + o2, COPING_H), Vector3.UP, wall)
 		_quad(st, faces, _v(a2 + o2, COPING_H), _v(b2 + o2, COPING_H), _v(b2 + o2, 0.0), _v(a2 + o2, 0.0), -inward, wall)
-		# Railing on the lip: a solid whitebox panel, chain-link later.
-		_quad(st, faces, _v(a + o, COPING_H), _v(b + o, COPING_H), _v(b + o, COPING_H + RAIL_H), _v(a + o, COPING_H + RAIL_H), -inward, rail)
-		_quad(st, faces, _v(a + o, COPING_H), _v(b + o, COPING_H), _v(b + o, COPING_H + RAIL_H), _v(a + o, COPING_H + RAIL_H), inward, rail)
+		# Railing on the lip: a solid whitebox panel, chain-link later; open at a stair's head.
+		var k_n: int = 10
+		for k in k_n:
+			var ta: float = float(k) / k_n
+			var tb: float = float(k + 1) / k_n
+			if _rail_gap(lerpf(sa, sb, (ta + tb) * 0.5), side):
+				continue
+			var ra: Vector2 = a.lerp(b, ta) + o
+			var rb: Vector2 = a.lerp(b, tb) + o
+			_quad(st, faces, _v(ra, COPING_H), _v(rb, COPING_H), _v(rb, COPING_H + RAIL_H), _v(ra, COPING_H + RAIL_H), -inward, rail)
+			_quad(st, faces, _v(ra, COPING_H), _v(rb, COPING_H), _v(rb, COPING_H + RAIL_H), _v(ra, COPING_H + RAIL_H), inward, rail)
 	# Under a street: the deck's underside, so the road overhead isn't paper thin.
 	if is_deck((a + b) * 0.5):
 		var no_hit := PackedVector3Array()

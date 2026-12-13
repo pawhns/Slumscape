@@ -7,7 +7,7 @@ extends SceneTree
 ## Loads only the chunks round the lot. Untyped on purpose: SceneTree scripts compile before\n## autoloads exist.
 
 var _out: String = "/tmp/church_block/"
-var _yard: bool = false   # --yard: the churchyard proposal (Churchyard) round the church
+var _yard: bool = false   # --yard: shoot inside the churchyard too
 
 
 func _initialize() -> void:
@@ -46,10 +46,6 @@ func _run() -> void:
 			world.add_child((load(c.scene) as PackedScene).instantiate())
 	var cl = CityLandmarks.new()
 	world.add_child(cl)   # builds every landmark from landmarks.json, the church among them
-	if _yard:
-		for n in cl.get_children():
-			if n.has_meta("place") and n.get_meta("place") == "St. Brendan's":
-				n.add_child(Churchyard.build())
 	var cam := Camera3D.new()
 	cam.current = true
 	cam.far = 2000.0

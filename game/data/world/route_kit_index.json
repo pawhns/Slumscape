@@ -1,12 +1,12 @@
 {
 	"counts": {
-		"ac_unit": 319,
-		"dumpster": 130,
+		"ac_unit": 320,
+		"dumpster": 104,
 		"fence": 109,
 		"fire_escape": 4,
-		"fire_escape_rejected": 294,
-		"pallet": 42,
-		"trash_can": 134
+		"fire_escape_rejected": 298,
+		"pallet": 32,
+		"trash_can": 91
 	},
 	"fire_escapes": [
 		{
@@ -33,9 +33,9 @@
 			"normal_x": 0.461748659610748,
 			"normal_z": -0.887010812759399,
 			"upper_floor_h": 3.2,
-			"wall_x": 2197.20068359375,
+			"wall_x": 2197.2783203125,
 			"wall_y": 0.0,
-			"wall_z": 830.974731445312
+			"wall_z": 831.015075683594
 		},
 		{
 			"along_x": -0.951594412326813,
@@ -49,7 +49,7 @@
 			"upper_floor_h": 3.2,
 			"wall_x": 2065.46337890625,
 			"wall_y": 0.0,
-			"wall_z": 1162.55078125
+			"wall_z": 1162.55090332031
 		},
 		{
 			"along_x": -0.951594412326813,
@@ -63,7 +63,7 @@
 			"upper_floor_h": 3.2,
 			"wall_x": 2069.12109375,
 			"wall_y": 0.0,
-			"wall_z": 1151.22680664062
+			"wall_z": 1151.22692871094
 		}
 	]
 }

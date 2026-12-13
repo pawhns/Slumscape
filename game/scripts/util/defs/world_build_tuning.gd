@@ -75,10 +75,12 @@ extends Resource
 	{"kind": "gantry_crane", "at_px": [1767.0, 803.0], "yaw_deg": 90.0, "spec": {"seed": 1, "boom": "down"}},
 	{"kind": "gantry_crane", "at_px": [1767.0, 828.0], "yaw_deg": 90.0, "spec": {"seed": 2, "boom": "up"}},
 	{"kind": "gantry_crane", "at_px": [1768.0, 853.0], "yaw_deg": 90.0, "spec": {"seed": 3, "boom": "down"}},
-	{"kind": "seaborne_site", "place": "Seaborne casino site", "spec": {"front_m": 38.0}},
+	{"kind": "seaborne_site", "place": "Seaborne casino site", "spec": {"front_m": 23.0, "tilt_deg": 5.43,
+		"segments": [[-60.0, 6.5], [21.5, 60.0]]}},
 	{"kind": "carver_mill", "place": "Carver Woolen Mill", "face_px": [1432.0, 406.0]},
 	{"kind": "carver_trust", "place": "Carver Trust Building", "face_px": [1432.0, 406.0]},
-	{"kind": "st_brendans", "place": "St. Brendan's"},
+	{"kind": "st_brendans", "place": "St. Brendan's", "spec": {"yard": true}, "nav": "colliders",
+		"yard_rect": [-11.2, -30.8, 22.4, 41.1]},
 ]
 ## Billboards (developer go 2026-12-12: about 18 along the main roads of Mercer Flats and the
 ## Docks). roads: named streets as a base-map point, a heading and a half length in px (the map's

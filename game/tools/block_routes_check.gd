@@ -19,7 +19,7 @@ const PlayerMovementTuning = preload("res://scripts/util/defs/player_movement_tu
 const BlockRoutes = preload("res://scripts/util/defs/block_routes.gd")
 const INDEX: String = "res://data/world/chunk_index.json"
 const BLOCKS_DIR: String = "res://scenes/world/blocks"
-const OUT: String = "C:/slumscape/docs/screens/flow/block_routes.md"
+const OUT: String = "res://../docs/screens/flow/block_routes.md"   
 const MAX_RATIO: float = 1.5
 const MARGIN_M: float = 60.0
 const GROUND_TOL_M: float = 0.3
@@ -152,11 +152,12 @@ func _run() -> void:
 				"" if notes.is_empty() else " -- navmesh note: " + "; ".join(notes)])
 		lines.append("")
 
-	DirAccess.make_dir_recursive_absolute(OUT.get_base_dir())
-	var out_f := FileAccess.open(OUT, FileAccess.WRITE)
+	var out_path: String = ProjectSettings.globalize_path(OUT).simplify_path()
+	DirAccess.make_dir_recursive_absolute(out_path.get_base_dir())
+	var out_f := FileAccess.open(out_path, FileAccess.WRITE)
 	out_f.store_string("\n".join(lines) + "\n")
 	out_f.close()
-	print("written: ", OUT)
+	print("written: ", out_path)
 	if _fails.is_empty():
 		print("block routes check: %d blocks, %d chunks, ALL CHECKS PASSED" % [blocks.size(), loaded])
 	else:

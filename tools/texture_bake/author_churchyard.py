@@ -110,7 +110,7 @@ def atlas(rng):
 def main():
     out = sys.argv[1]
     os.makedirs(out, exist_ok=True)
-    rng = np.random.default_rng(1903)
+    rng = np.random.default_rng(1911)
     Image.fromarray(np.clip(atlas(rng), 0, 255).astype(np.uint8), 'RGB').save(os.path.join(out, 'churchyard_atlas.png'))
     print('wrote churchyard_atlas.png to', out)
 

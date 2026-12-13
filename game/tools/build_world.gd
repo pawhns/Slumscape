@@ -65,6 +65,7 @@ const LAUNCH_DISTRICTS: Array[int] = [0, 1, 2]
 const WATER_COLOR_PX: Color = Color(169.0 / 255.0, 218.0 / 255.0, 254.0 / 255.0)
 const WATER_TOLERANCE: float = 0.08
 const CurbMesher = preload("res://tools/curb_mesher.gd")
+const FootprintFixer = preload("res://tools/footprint_fixer.gd")
 const RailCut = preload("res://tools/rail_cut.gd")
 const WORLD_DIR: String = "res://data/world/"
 
@@ -90,6 +91,11 @@ var _walls: TextureLayered ## the wall materials, shared by the world, graffiti 
 var _nav_heroes: Array = [] ## heroes with nav_walls, all of them: one can spill into the chunks around its own
 var _place_centres: Dictionary = {} ## place name -> lot centre in map px, for heroes that face a place
 var _landmark_places: Dictionary = {} ## place name -> landmark kind: CityLandmarks builds these lots, not the builder
+var _landmark_yards: Array = [] ## {center, half, yaw (Occupancy's), poly}: a landmark's walled yard, kept clear of props and pole boards
+const NAV_OVERHEAD_M: float = 2.2 ## a route-kit piece whose underside is above this carves no navmesh under it
+var _passages: Array = [] ## {center, half, yaw}: slots between buildings the footprint pass left open, kept clear of props
+var _landmark_obstacles: Array = [] ## {rect: Rect2, pts, h}: the real colliders of landmarks in _landmark_nav, as navmesh obstructions
+var _landmark_nav: Dictionary = {} ## place name -> true: the landmark's own colliders block the navmesh, not its whole lot (a walkable yard)
 var _boards: LandmarkPlacer
 var _authored_lots: Dictionary = {} ## lot id -> true: under a starter block's hand-placed routes, kept a box
 
@@ -120,6 +126,8 @@ func _build() -> void:
 	for lm: Dictionary in tuning.landmarks:
 		if lm.has("place"):
 			_landmark_places[String(lm.place)] = String(lm.kind)
+			if String(lm.get("nav", "")) == "colliders":
+				_landmark_nav[String(lm.place)] = true
 
 	var img := Image.new()
 	var err: int = img.load(_map_dir + "port_carver_v2_base.webp")
@@ -144,6 +152,7 @@ func _build() -> void:
 			claimed_blocks[int(lot.block)] = true
 		if lot.has("place"):
 			_place_centres[String(lot.place)] = Vector2(float(lot.cx), float(lot.cy))
+	_landmark_setup(_landmark_entries(all_lots, fits, m_per_px, tuning), tuning)
 	var launch_lots: Array = []
 	for lot in all_lots:
 		if lot.kind != "block" and claimed_blocks.has(int(lot.get("block", 0))):
@@ -159,20 +168,33 @@ func _build() -> void:
 				lot.width_m = f.width_m
 				lot.angle_deg = f.angle_deg
 			launch_lots.append(lot)
-			if (lot.kind == "yard" or lot.kind == "open") and not lot.has("place"):
+			if (lot.kind == "yard" or lot.kind == "open") and not lot.has("place") \
+					and not _in_landmark_yard(Vector2(float(lot.cx), float(lot.cy)) * m_per_px):
 				_boards.offer_pole(String(lot.id), Vector2(float(lot.cx), float(lot.cy)) * m_per_px, float(lot.length_m) * float(lot.width_m))
-			var is_mass: bool = lot.kind == "building" or (lot.kind == "block" and lot.has("place"))
-			var hero: Dictionary = tuning.hero_scenes.get(String(lot.get("place", "")), {})
-			if is_mass and not hero.get("nav_walls", false):
-				var c := Vector3(float(lot.cx) * m_per_px, 0.0, float(lot.cy) * m_per_px)
-				var bas := Basis(Vector3.UP, -deg_to_rad(float(lot.angle_deg)))
-				var pts := PackedVector3Array()
-				var rect := Rect2(Vector2(c.x, c.z), Vector2.ZERO)
-				for k: Vector2 in [Vector2(-1, -1), Vector2(1, -1), Vector2(1, 1), Vector2(-1, 1)]:
-					var p3: Vector3 = c + bas * Vector3(k.x * float(lot.length_m) * 0.5, 0.0, k.y * float(lot.width_m) * 0.5)
-					pts.append(p3)
-					rect = rect.expand(Vector2(p3.x, p3.z))
-				_footprints.append({"rect": rect, "pts": pts, "id": String(lot.id)})
+
+	# Launch-area pass (developer go 2026-12-13, tools/area_audit.gd): no footprint over the walk
+	# or the curb, none overlapping, no unusable slots. Before anything reads the footprints.
+	var fixer := FootprintFixer.new(func(p: Vector2) -> float:
+		return _curbs.distance_at(floori((p.x - _curbs.origin.x) / _curbs.cell), floori((p.y - _curbs.origin.y) / _curbs.cell)),
+		float(field_meta.building_line_m))
+	var fix_counts: Dictionary = fixer.fix(launch_lots, m_per_px, func(lot: Dictionary) -> bool:
+		var place: String = String(lot.get("place", ""))
+		return not tuning.hero_scenes.has(place) and not _landmark_places.has(place))
+	print("footprint pass: ", fix_counts, ", ", fixer.passages.size(), " passages kept clear")
+	_passages = fixer.passages
+	for lot in launch_lots:
+		var is_mass: bool = lot.kind == "building" or (lot.kind == "block" and lot.has("place"))
+		var hero: Dictionary = tuning.hero_scenes.get(String(lot.get("place", "")), {})
+		if is_mass and not hero.get("nav_walls", false) and not _landmark_nav.has(String(lot.get("place", ""))):
+			var c := Vector3(float(lot.cx) * m_per_px, 0.0, float(lot.cy) * m_per_px)
+			var bas := Basis(Vector3.UP, -deg_to_rad(float(lot.angle_deg)))
+			var pts := PackedVector3Array()
+			var rect := Rect2(Vector2(c.x, c.z), Vector2.ZERO)
+			for k: Vector2 in [Vector2(-1, -1), Vector2(1, -1), Vector2(1, 1), Vector2(-1, 1)]:
+				var p3: Vector3 = c + bas * Vector3(k.x * float(lot.length_m) * 0.5, 0.0, k.y * float(lot.width_m) * 0.5)
+				pts.append(p3)
+				rect = rect.expand(Vector2(p3.x, p3.z))
+			_footprints.append({"rect": rect, "pts": pts, "id": String(lot.id)})
 
 	# Alleys and driveways leave the ground at road level, which is also their curb cut.
 	for alley: Array in field_meta.alleys:
@@ -260,6 +282,10 @@ func _build() -> void:
 							Vector2(fp_lengths[k], STOOP_CLAIM_M) * 0.5, fp_yaw, 0.0, "stoop")
 						break
 
+	for pz: Dictionary in _passages:   # a slot between buildings is a way through: no bins or climb aids in it
+		_occ.claim(pz.center, pz.half, pz.yaw, 0.0, "building")
+	for y: Dictionary in _landmark_yards:   # props and yard dressing stay out of a landmark's yard
+		_occ.claim(y.center, y.half, y.yaw, 0.0, "building")
 	var lamp_h: float = (load("res://data/tuning/light_night.tres") as LightPreset).streetlight_height
 	_lamps = LampPosts.new(field_meta.lines, tuning, Vector2(offset_x, offset_z), lamp_h,
 		func(x: float, z: float, want: String) -> float: return _surface_y(img, m_per_px, x, z, want, tuning, float(field_meta.building_line_m)), _occ)
@@ -826,7 +852,27 @@ func _build_chunk(ix: int, iz: int, chunk_ox: float, chunk_oz: float, cs: float,
 		t.set("spawn_extras", false)
 		chunk_root.add_child(t)
 		temp_heroes.append(t)
+	# The Rail Cut's pieces belong to the chunk holding their middles, so a chunk's bake would stop
+	# short of a seam the trench crosses at an angle and the two halves never join (area_audit.gd:
+	# the cut floor was cut off from the streets). Bake with the neighbours' pieces too.
+	var nav_cut_st := SurfaceTool.new()
+	nav_cut_st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var nav_cut_faces: PackedVector3Array = _rail.build(nav_cut_st, Rect2(chunk_ox, chunk_oz, cs, cs).grow(NAV_BORDER_M + 6.0),
+		Color.WHITE, Color.WHITE, Color.WHITE)
+	var nav_cut: StaticBody3D = null
+	if not nav_cut_faces.is_empty():
+		nav_cut = StaticBody3D.new()
+		nav_cut.collision_layer = LAYER_WORLD
+		var ncs := CollisionShape3D.new()
+		var nshape := ConcavePolygonShape3D.new()
+		nshape.set_faces(nav_cut_faces)
+		ncs.shape = nshape
+		nav_cut.add_child(ncs)
+		chunk_root.add_child(nav_cut)
 	NavigationMeshGenerator.parse_source_geometry_data(navmesh, source, chunk_root)
+	if nav_cut:
+		chunk_root.remove_child(nav_cut)
+		nav_cut.free()
 	# After the parse, which starts the source data afresh.
 	for h: Dictionary in _nav_heroes:
 		var o: Vector3 = h.xform.origin
@@ -835,13 +881,18 @@ func _build_chunk(ix: int, iz: int, chunk_ox: float, chunk_oz: float, cs: float,
 	for f: Dictionary in _footprints:
 		if chunk_rect.intersects(f.rect):
 			source.add_projected_obstruction(f.pts, -0.5, 40.0, false)
+	for o: Dictionary in _landmark_obstacles:
+		if chunk_rect.grow(NAV_BORDER_M).intersects(o.rect):
+			source.add_projected_obstruction(o.pts, -0.5, o.h, false)
 	for b: StaticBody3D in masses:
 		if b.get_meta("surface") == &"metal":
 			var c: Vector3 = b.position
 			var r: float = NAV_POST_CLEAR_M * 0.5
 			source.add_projected_obstruction(PackedVector3Array([c + Vector3(-r, 0, -r), c + Vector3(r, 0, -r),
 				c + Vector3(r, 0, r), c + Vector3(-r, 0, r)]), -0.5, 6.0, false)
-		elif b.get_meta("surface") == RoutePlacer.SURF_ROUTE_KIT and b.get_meta("nav_obstruct", false):
+		elif b.get_meta("surface") == RoutePlacer.SURF_ROUTE_KIT and b.get_meta("nav_obstruct", false) \
+				and b.transform.origin.y - ((b.get_child(0) as CollisionShape3D).shape as BoxShape3D).size.y * 0.5 < NAV_OVERHEAD_M:
+			# (a piece hung on a wall above head height, a window AC unit, leaves the ground under it walkable)
 			# A ground-level piece (fence, bin, pallet, ground AC unit): carve its own footprint,
 			# same as a building, so NPCs and the player's navmesh routing go around it. A
 			# fire-escape landing (nav_obstruct false, set in route_placer.gd) is overhead instead
@@ -1321,6 +1372,50 @@ func _landmark_entries(all_lots: Array, fits: Dictionary, m_per_px: float, tunin
 		e["lot"] = {"length_m": float(lot.length_m), "width_m": float(lot.width_m)}
 		out.append(e)
 	return out
+
+
+## Landmarks whose yard is walkable (tuning landmarks "nav": "colliders"): their own colliders
+## become navmesh obstructions instead of the whole lot, and their "yard_rect" (local x0, z0, w, d)
+## is kept clear of props and pole boards.
+func _landmark_setup(entries: Array, tuning: WorldBuildTuning) -> void:
+	var cl := CityLandmarks.new()
+	for e: Dictionary in entries:
+		if not _landmark_nav.has(String(e.get("place", ""))):
+			continue
+		var n: Node3D = cl.build_entry(e)
+		root.add_child(n)
+		for cs: CollisionShape3D in n.find_children("*", "CollisionShape3D", true, false):
+			var box := cs.shape as BoxShape3D
+			if box == null or minf(box.size.x, box.size.z) < 0.25 or box.size.y < 0.5:
+				continue
+			var g: Transform3D = cs.global_transform
+			var pts := PackedVector3Array()
+			var rect := Rect2(Vector2(g.origin.x, g.origin.z), Vector2.ZERO)
+			for k: Vector2 in [Vector2(-1, -1), Vector2(1, -1), Vector2(1, 1), Vector2(-1, 1)]:
+				var p3: Vector3 = g * Vector3(k.x * box.size.x * 0.5, 0.0, k.y * box.size.z * 0.5)
+				pts.append(Vector3(p3.x, 0.0, p3.z))
+				rect = rect.expand(Vector2(p3.x, p3.z))
+			_landmark_obstacles.append({"rect": rect, "pts": pts, "h": g.origin.y + box.size.y * 0.5 + 1.0})
+		root.remove_child(n)
+		n.free()
+		for lm: Dictionary in tuning.landmarks:
+			if String(lm.get("place", "")) == String(e.place) and lm.has("yard_rect"):
+				var r: Array = lm.yard_rect
+				var b := Basis(Vector3.UP, float(e.yaw))
+				var o := Vector3(float(e.pos[0]), 0.0, float(e.pos[2]))
+				var c3: Vector3 = o + b * Vector3(float(r[0]) + float(r[2]) * 0.5, 0.0, float(r[1]) + float(r[3]) * 0.5)
+				var poly := PackedVector2Array()
+				for k: Vector2 in [Vector2(0, 0), Vector2(1, 0), Vector2(1, 1), Vector2(0, 1)]:
+					var p3: Vector3 = o + b * Vector3(float(r[0]) + float(r[2]) * k.x, 0.0, float(r[1]) + float(r[3]) * k.y)
+					poly.append(Vector2(p3.x, p3.z))
+				_landmark_yards.append({"center": Vector2(c3.x, c3.z), "half": Vector2(float(r[2]), float(r[3])) * 0.5,
+					"yaw": atan2(b.x.z, b.x.x), "poly": poly})
+	cl.free()
+	print("landmark yards: %d, landmark nav obstacles: %d" % [_landmark_yards.size(), _landmark_obstacles.size()])
+
+
+func _in_landmark_yard(p: Vector2) -> bool:
+	return _landmark_yards.any(func(y: Dictionary) -> bool: return Geometry2D.is_point_in_polygon(p, y.poly))
 
 
 ## Ground height on a yard or open lot (curb height, like the sidewalk mask that covers them), or

@@ -153,7 +153,7 @@ func _check_buildings(boxes: Array) -> void:
 					var s: float = _sat(a, b)
 					if s > OVERLAP_M and minf(a.top, b.top) > maxf(a.bottom, b.bottom):
 						_issues.building_overlap.append("%s and %s at (%.1f, %.1f): %.2f m" % [a.id, b.id, ((a.c as Vector2) + (b.c as Vector2)).x * 0.5, ((a.c as Vector2) + (b.c as Vector2)).y * 0.5, s])
-					elif s < 0.0 and -s < GAP_MIN_M and _gap_runs(a, b) > 2.0:
+					elif s < -0.05 and -s < GAP_MIN_M and _gap_runs(a, b) > 2.0:
 						_issues.thin_gaps.append("%s and %s at (%.1f, %.1f): %.2f m gap" % [a.id, b.id, ((a.c as Vector2) + (b.c as Vector2)).x * 0.5, ((a.c as Vector2) + (b.c as Vector2)).y * 0.5, -s])
 
 

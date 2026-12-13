@@ -45,7 +45,8 @@ static func material() -> ShaderMaterial:
 	return _mat
 
 
-static func build(_spec: Dictionary = {}) -> Node3D:
+## spec: yard (true adds the walled churchyard, Churchyard, round it and over the lot behind).
+static func build(spec: Dictionary = {}) -> Node3D:
 	var root := Node3D.new()
 	root.name = "st_brendans"
 	var lamps: Array = []
@@ -67,6 +68,8 @@ static func build(_spec: Dictionary = {}) -> Node3D:
 	StBrendansParts.floods(root)
 	StBrendansParts.sign_board(root)
 	StBrendansParts.colliders(root)
+	if spec.get("yard", false):
+		root.add_child(Churchyard.build(spec))
 	root.set_meta("height_m", HEIGHT_M)
 	root.set_meta("clock", "%d:%02d" % [STOPPED.x, STOPPED.y])
 	return root

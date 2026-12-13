@@ -15,7 +15,8 @@ const YELLOW: Color = Color(1.25, 1.0, 0.32)
 
 
 ## spec: slew (jib heading in degrees, default by seed), days, front_m (the hoarding's distance in
-## front of the origin, default 38), seed. Returns "seaborne_site" with children crane, board.
+## front of the origin, default 38), tilt_deg (the hoarding line's turn about its middle), segments
+## ([[x0, x1], ...] of hoarding along the line, default a gate at -4..6), seed. Returns "seaborne_site" with children crane, board.
 static func build(spec: Dictionary = {}) -> Node3D:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = int(spec.get("seed", 212))
@@ -27,27 +28,40 @@ static func build(spec: Dictionary = {}) -> Node3D:
 	var crane := _crane(body, deg_to_rad(float(spec.get("slew", rng.randf_range(0.0, 360.0)))), rng)
 	root.add_child(crane)
 	var front: float = float(spec.get("front_m", 38.0))
+	# The hoarding follows the street, not the lot: tilt_deg turns its line about its middle so it
+	# runs along the building line (tools/area_audit.gd found the square line crossing the road).
+	var line := Node3D.new()
+	line.name = "hoarding_line"
+	line.position = Vector3(0, 0, front)
+	line.rotation.y = deg_to_rad(float(spec.get("tilt_deg", 0.0)))
+	root.add_child(line)
+	var line_body := StaticBody3D.new()
+	line_body.name = "StaticBody3D"
+	line.add_child(line_body)
 	var board: Node3D = Billboard.build({"kind": "spectacular", "face": "seaborne", "foot_m": 4.0,
 		"days": int(spec.get("days", 212)), "seed": 3})
 	board.name = "board"
-	board.position = Vector3(-12.0, 0, front - 1.5)
 	root.add_child(board)
+	board.transform = Transform3D(line.transform.basis, line.transform * Vector3(-12.0, 0, -1.5))
 	# the hoarding: painted plywood on posts along the road, a gate in it for the trucks
 	var m := MassMesh.new()
 	m.tint = Color(0.36, 0.42, 0.62)
-	for seg: Vector2 in [Vector2(-60.0, -4.0), Vector2(6.0, 60.0)]:
-		m.box(Vector3(seg.x, 0, front - 0.05), Vector3(seg.y, 2.44, front + 0.05), CELL.trim)
-		HouseMass._box(body, Vector3(seg.y - seg.x, 2.44, 0.1), Vector3((seg.x + seg.y) * 0.5, 1.22, front))
+	var segs: Array = []   # spec segments: [[x0, x1], ...] along the line, the gaps where a street meets it
+	for sg: Array in spec.get("segments", [[-60.0, -4.0], [6.0, 60.0]]):
+		segs.append(Vector2(float(sg[0]), float(sg[1])))
+	for seg: Vector2 in segs:
+		m.box(Vector3(seg.x, 0, -0.05), Vector3(seg.y, 2.44, 0.05), CELL.trim)
+		HouseMass._box(line_body, Vector3(seg.y - seg.x, 2.44, 0.1), Vector3((seg.x + seg.y) * 0.5, 1.22, 0.0))
 	m.tint = Color.WHITE
 	var x: float = -60.0
 	while x <= 60.0:
-		if x < -4.0 or x > 6.0:
-			m.box(Vector3(x - 0.05, 0, front - 0.15), Vector3(x + 0.05, 2.5, front - 0.05), CELL.trim, [], 0.8)
+		if segs.any(func(sg: Vector2) -> bool: return x >= sg.x - 0.01 and x <= sg.y + 0.01):
+			m.box(Vector3(x - 0.05, 0, -0.15), Vector3(x + 0.05, 2.5, -0.05), CELL.trim, [], 0.8)
 		x += 2.44
 	var mi := MeshInstance3D.new()
 	mi.name = "hoarding"
 	mi.mesh = m.commit(HouseMass._material())
-	root.add_child(mi)
+	line.add_child(mi)
 	root.set_meta("height_m", MAST_H + 9.0)
 	return root
 

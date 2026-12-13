@@ -1,8 +1,8 @@
 class_name Churchyard
 extends RefCounted
 ## St. Brendan's churchyard (developer 2026-12-13: "make the surrounding dirt look like a beautiful
-## graveyard that fits the scene"). PROPOSAL, built only by the study tools until the developer
-## approves it. In the church's local space (StBrendans: front +z, origin the lot centre): the
+## graveyard that fits the scene"). Built by StBrendans when its spec has yard: true; the developer
+## approved it ("All fixes plus the churchyard"). In the church's local space (StBrendans: front +z, origin the lot centre): the
 ## church lot and the empty yard lot behind it (L10372) become one walled yard. Mown grass, gravel
 ## paths from the forecourt down both sides to a cross of paths at the back with a stone calvary,
 ## headstones of six kinds in rows facing the paths (seeded, each leans a little, a few kerbed
@@ -69,17 +69,17 @@ static func _flat(m: MassMesh, x0: float, x1: float, z0: float, z1: float, y: fl
 
 
 static func _ground(m: MassMesh) -> void:
-	_flat(m, X0, X1, Z_BACK, Z_FRONT, 0.03, C.grass)
-	_flat(m, -FORECOURT_X, FORECOURT_X, StBrendans.TZ1, Z_FRONT + 0.15, 0.06, C.coping, 0.92)   # granite forecourt
+	_flat(m, X0, X1, Z_BACK, Z_FRONT, 0.05, C.grass)
+	_flat(m, -FORECOURT_X, FORECOURT_X, StBrendans.TZ1, Z_FRONT + 0.15, 0.09, C.coping, 0.92)   # granite forecourt
 	for s: float in [-1.0, 1.0]:
 		var a: float = s * SIDE_PATH.x
 		var b: float = s * SIDE_PATH.y
-		_flat(m, minf(a, b), maxf(a, b), BACK_PATH_Z - 0.7, StBrendans.TZ1, 0.05, C.gravel)
-		_flat(m, minf(a, b) - 0.3, maxf(a, b) + 0.3, BACK_PATH_Z - 0.7, StBrendans.TZ1, 0.04, C.grass_worn)
-	_flat(m, -SIDE_PATH.y, SIDE_PATH.y, BACK_PATH_Z - 0.7, BACK_PATH_Z + 0.7, 0.05, C.gravel)
-	_flat(m, -0.7, 0.7, Z_BACK + 0.6, BACK_PATH_Z, 0.05, C.gravel)
-	_flat(m, X0 + 0.6, X1 - 0.6, CROSS_Z - 0.7, CROSS_Z + 0.7, 0.05, C.gravel)
-	_flat(m, StBrendans.NAVE_X, SIDE_PATH.x, -5.95, -4.7, 0.05, C.gravel)   # to the basement door
+		_flat(m, minf(a, b), maxf(a, b), BACK_PATH_Z - 0.7, StBrendans.TZ1, 0.08, C.gravel)
+		_flat(m, minf(a, b) - 0.3, maxf(a, b) + 0.3, BACK_PATH_Z - 0.7, StBrendans.TZ1, 0.07, C.grass_worn)
+	_flat(m, -SIDE_PATH.y, SIDE_PATH.y, BACK_PATH_Z - 0.7, BACK_PATH_Z + 0.7, 0.08, C.gravel)
+	_flat(m, -0.7, 0.7, Z_BACK + 0.6, BACK_PATH_Z, 0.08, C.gravel)
+	_flat(m, X0 + 0.6, X1 - 0.6, CROSS_Z - 0.7, CROSS_Z + 0.7, 0.08, C.gravel)
+	_flat(m, StBrendans.NAVE_X, SIDE_PATH.x, -5.95, -4.7, 0.08, C.gravel)   # to the basement door
 
 
 ## Rubble walls round the yard: low with iron railings along the street, head-high elsewhere,
