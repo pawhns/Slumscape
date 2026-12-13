@@ -70,12 +70,13 @@
 				14
 			],
 			"district": "THE DOCKS: CONTAINER PORT",
-			"floors": 1,
+			"floors": 0,
 			"footprint": {
 				"angle_deg": -149.4,
 				"length_m": 163.35,
 				"width_m": 4.85
 			},
+			"landmark": "seaborne_site",
 			"place": "Seaborne casino site"
 		},
 		"B05339": {
@@ -2830,7 +2831,7 @@
 				0.189999997615814,
 				823.485168457031
 			],
-			"hero_yaw": -2.05076193809509,
+			"hero_yaw": -2.05076169967651,
 			"place": "The Carver Arms"
 		},
 		"L12451": {

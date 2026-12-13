@@ -23,7 +23,7 @@ var camera: Camera3D
 var bag_view: BagView
 var _hud_layer: CanvasLayer
 
-var mode: StringName = &"jog" ## crouch, walk, jog, sprint, ladder, swim, mantle
+var mode: StringName = &"jog" ## crouch, walk, jog, sprint, ladder, pipe, swim, mantle
 var crouched: bool = false
 var walk_toggled: bool = false
 var input_locked: bool = false
@@ -43,7 +43,8 @@ var _zoom: float = 0.0 ## 0 normal, 1 fully zoomed (hold zoom)
 var _fall_top: float = 0.0
 var _was_on_floor: bool = true
 var _floor_y: float = 0.0 ## last ground height, so a jump does not stretch mantle reach
-var _volumes: Dictionary = {} ## &"water" / &"ladder" -> Area3D
+var _volumes: Dictionary = {} ## &"water" / &"ladder" / &"pipe" -> Area3D
+var pipe: PipeClimb
 var _pitch: float = 0.0
 var _spawn: Transform3D
 var _drop_press_t: float = -1.0
@@ -81,6 +82,7 @@ func _ready() -> void:
 	_floor_ray.position.y = 0.2
 	_floor_ray.collision_mask = LAYER_WORLD | 4
 	add_child(_floor_ray)
+	pipe = PipeClimb.new(self)
 	carrier = Carrier.new(self)
 	add_child(carrier)
 	interactor = Interactor.new(self)
@@ -217,6 +219,8 @@ func _physics_process(delta: float) -> void:
 		wish = global_basis * Vector3(v.x, 0.0, v.y)
 	if _volumes.has(&"ladder"):
 		_ladder_move(wish, delta)
+	elif pipe.physics(wish, delta):
+		pass
 	elif _volumes.has(&"water"):
 		_swim_move(wish, delta)
 	else:
@@ -234,6 +238,8 @@ func _physics_process(delta: float) -> void:
 		drain = tuning.sprint_drain
 	elif mode == &"swim":
 		drain = tuning.swim_cold_drain
+	elif mode == &"pipe":
+		drain = pipe.drain(tuning)
 	state.tick_stamina(delta, drain)
 
 
@@ -312,21 +318,26 @@ func _swim_move(wish: Vector3, delta: float) -> void:
 
 
 ## 03: automatic when jumping into a ledge between 0.5 m and 1.6 m high. Takes 0.6 s. Loud.
-func _try_mantle() -> bool:
+## dir, reach and the height window default to the body's facing and the tuning; a pipe tops out
+## toward its wall with its own reach and window.
+func _try_mantle(dir: Vector3 = Vector3.ZERO, reach: float = -1.0, lo: float = -1.0, hi: float = -1.0) -> bool:
 	var space: PhysicsDirectSpaceState3D = get_world_3d().direct_space_state
-	var fwd: Vector3 = -global_basis.z
+	var fwd: Vector3 = -global_basis.z if dir == Vector3.ZERO else dir
 	fwd.y = 0.0
 	fwd = fwd.normalized()
+	reach = tuning.mantle_reach_m if reach < 0.0 else reach
+	lo = tuning.mantle_min_m if lo < 0.0 else lo
+	hi = tuning.mantle_max_m if hi < 0.0 else hi
 	var feet: Vector3 = global_position
-	if not is_on_floor() and mode != &"swim":
+	if not is_on_floor() and mode not in [&"swim", &"pipe"]:
 		feet.y = _floor_y
-	var probe: Vector3 = feet + fwd * tuning.mantle_reach_m
-	var q := PhysicsRayQueryParameters3D.create(probe + Vector3.UP * (tuning.mantle_max_m + 0.3), probe + Vector3.UP * (tuning.mantle_min_m - 0.05), LAYER_WORLD)
+	var probe: Vector3 = feet + fwd * reach
+	var q := PhysicsRayQueryParameters3D.create(probe + Vector3.UP * (hi + 0.3), probe + Vector3.UP * (lo - 0.05), LAYER_WORLD)
 	var hit: Dictionary = space.intersect_ray(q)
 	if not hit or hit.normal.y < 0.7:
 		return false
 	var h: float = hit.position.y - feet.y
-	if h < tuning.mantle_min_m or h > tuning.mantle_max_m:
+	if h < lo or h > hi:
 		return false
 	# Room to stand (crouched at least) on top.
 	var room := PhysicsShapeQueryParameters3D.new()

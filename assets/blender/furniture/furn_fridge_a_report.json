@@ -1,0 +1,258 @@
+{
+ "asset": "furn_fridge_a",
+ "budget": "200-800 (Medium prop)",
+ "tris": 596,
+ "parts": 26,
+ "loose_parts": [],
+ "intersections": [],
+ "open_parts": [],
+ "topology_clean": {
+  "hidden_faces_dropped": 0,
+  "t_junctions_split": 0
+ },
+ "aabb_min": [
+  -0.38,
+  -0.4111,
+  0.0
+ ],
+ "aabb_max": [
+  0.38,
+  0.36,
+  1.679
+ ],
+ "size_m": [
+  0.76,
+  0.7711,
+  1.679
+ ],
+ "px_per_m": {
+  "enamel": {
+   "min": 0.0,
+   "max": 128.0,
+   "worst_at": [
+    0.365,
+    -0.325,
+    1.197
+   ],
+   "area_over_130": 0.0
+  },
+  "metal": {
+   "min": 46.0,
+   "max": 128.0,
+   "worst_at": [
+    -0.288,
+    -0.39,
+    1.132
+   ],
+   "area_over_130": 0.0
+  }
+ },
+ "tris_by_slot": {
+  "enamel": 332,
+  "metal": 264
+ },
+ "joints_mm": {
+  "cap_on_cabinet": 0.0,
+  "gasket_backs_on_cabinet": 0.0,
+  "gasket_fronts_under_doors": 0.0,
+  "end_caps_on_door_fresh": 0.0,
+  "end_caps_on_door_freezer": 0.0,
+  "handle_feet_on_end_caps_fresh": 0.0,
+  "handle_feet_on_end_caps_freezer": 0.0,
+  "badge_on_freezer_door": 0.0,
+  "card_on_door_fresh": 0.0,
+  "grille_back_on_toe_space": 0.0,
+  "grille_top_under_cabinet": 0.0,
+  "louvres_on_grille": 0.0,
+  "hinge_mid_on_cabinet": 0.0,
+  "hinge_mid_under_freezer": 0.0,
+  "hinge_mid_on_fresh": 0.0,
+  "hinge_top_on_cap": 0.0,
+  "magnet_yellow_on_card": 0.0,
+  "magnet_red_on_door_fresh": 0.0,
+  "magnet_blue_on_door_fresh": 0.0,
+  "magnet_green_on_door_freezer": 0.0,
+  "card_corner_curl_mm": 6.5
+ },
+ "colliders": {
+  "cabinet": {
+   "size": [
+    0.76,
+    1.572,
+    0.675
+   ],
+   "centre": [
+    0.0,
+    0.886,
+    -0.0225
+   ]
+  },
+  "toe": {
+   "size": [
+    0.76,
+    0.1,
+    0.67
+   ],
+   "centre": [
+    0.0,
+    0.05,
+    -0.025
+   ]
+  },
+  "doors": {
+   "size": [
+    0.76,
+    1.567,
+    0.049
+   ],
+   "centre": [
+    0.0,
+    0.8885,
+    0.3395
+   ]
+  },
+  "handle_fresh": {
+   "size": [
+    0.034,
+    0.39,
+    0.0511
+   ],
+   "centre": [
+    -0.3,
+    0.965,
+    0.3856
+   ]
+  },
+  "handle_freezer": {
+   "size": [
+    0.034,
+    0.29,
+    0.0511
+   ],
+   "centre": [
+    -0.3,
+    1.385,
+    0.3856
+   ]
+  }
+ },
+ "mesh_aabb_godot": {
+  "size": [
+   0.76,
+   1.679,
+   0.7711
+  ],
+  "centre": [
+   0.0,
+   0.8395,
+   0.0256
+  ]
+ },
+ "lods": {
+  "lod1": {
+   "tris": 156,
+   "parts": 11,
+   "loose_parts": [],
+   "intersections": [],
+   "open_parts": [],
+   "topology_clean": {
+    "hidden_faces_dropped": 0,
+    "t_junctions_split": 0
+   },
+   "aabb_min": [
+    -0.38,
+    -0.41,
+    0.0
+   ],
+   "aabb_max": [
+    0.38,
+    0.36,
+    1.679
+   ],
+   "size_m": [
+    0.76,
+    0.77,
+    1.679
+   ],
+   "px_per_m": {
+    "enamel": {
+     "min": 69.8,
+     "max": 128.0,
+     "worst_at": [
+      0.365,
+      -0.325,
+      1.197
+     ],
+     "area_over_130": 0.0
+    },
+    "metal": {
+     "min": 46.0,
+     "max": 128.0,
+     "worst_at": [
+      0.123,
+      -0.291,
+      0.012
+     ],
+     "area_over_130": 0.0
+    }
+   },
+   "tris_by_slot": {
+    "enamel": 96,
+    "metal": 60
+   }
+  },
+  "lod2": {
+   "tris": 92,
+   "parts": 7,
+   "loose_parts": [],
+   "intersections": [],
+   "open_parts": [],
+   "topology_clean": {
+    "hidden_faces_dropped": 0,
+    "t_junctions_split": 0
+   },
+   "aabb_min": [
+    -0.38,
+    -0.41,
+    0.0
+   ],
+   "aabb_max": [
+    0.38,
+    0.36,
+    1.672
+   ],
+   "size_m": [
+    0.76,
+    0.77,
+    1.672
+   ],
+   "px_per_m": {
+    "enamel": {
+     "min": 69.8,
+     "max": 128.0,
+     "worst_at": [
+      0.38,
+      -0.33,
+      1.352
+     ],
+     "area_over_130": 0.0
+    },
+    "metal": {
+     "min": 128.0,
+     "max": 128.0,
+     "worst_at": [
+      0.123,
+      -0.291,
+      0.012
+     ],
+     "area_over_130": 0.0
+    }
+   },
+   "tris_by_slot": {
+    "enamel": 56,
+    "metal": 36
+   }
+  }
+ },
+ "glb": "game/assets/models/furniture/furn_fridge_a.glb"
+}

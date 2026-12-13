@@ -23,6 +23,7 @@ const WorldBuildTuning = preload("res://scripts/util/defs/world_build_tuning.gd"
 const WorldMeshBuilder = preload("res://scripts/util/world_mesh_builder.gd")
 const RouteKitTuning = preload("res://scripts/util/defs/route_kit_tuning.gd")
 const RoutePlacer = preload("res://tools/route_placer.gd")
+const LandmarkPlacer = preload("res://tools/landmark_placer.gd")
 const BlockRoutesLoader = preload("res://tools/block_routes_loader.gd")
 const Occupancy = preload("res://scripts/util/occupancy.gd")
 
@@ -55,8 +56,11 @@ const FIRE_ESCAPE_CHECK_DEPTH_M: float = 1.6
 const HERO_SOLID_M: float = 0.6 ## hero parts taller than this block paths in the chunks around it
 const HERO_LIFT_M: float = 0.04 ## heroes sit a hair above the yard so their slabs and the yard never z-fight
 const HERO_REACH_M: float = 80.0 ## a hero scene reaches at most this far from its origin
+const AUTHORED_REACH_M: float = 12.0 ## a lot this close to a starter block's route point keeps its box
+const STOOP_CLAIM_M: float = 2.2 ## a kit house's stoop reaches this far onto the sidewalk
 
 const MAP_DIR: String = "C:/slumscape/design/map/"
+var _map_dir: String = MAP_DIR ## --map=<dir> overrides it (a checkout that is not at C:/slumscape)
 const LAUNCH_DISTRICTS: Array[int] = [0, 1, 2]
 const WATER_COLOR_PX: Color = Color(169.0 / 255.0, 218.0 / 255.0, 254.0 / 255.0)
 const WATER_TOLERANCE: float = 0.08
@@ -85,12 +89,20 @@ var _material: ShaderMaterial
 var _walls: TextureLayered ## the wall materials, shared by the world, graffiti and paper materials
 var _nav_heroes: Array = [] ## heroes with nav_walls, all of them: one can spill into the chunks around its own
 var _place_centres: Dictionary = {} ## place name -> lot centre in map px, for heroes that face a place
+var _authored_lots: Dictionary = {} ## lot id -> true: under a starter block's hand-placed routes, kept a box
+var _landmark_places: Dictionary = {} ## place name -> landmark kind: CityLandmarks builds these lots, not the builder
+var _boards: LandmarkPlacer
 
 
 func _initialize() -> void:
 	# The tree's own root Window isn't inside_tree until the main loop ticks once, and
 	# NavigationMeshGenerator needs a live tree to query source geometry -- so wait a frame.
 	await self.process_frame
+	for a: String in OS.get_cmdline_user_args():
+		if a.begins_with("--map="):
+			_map_dir = a.substr(6)
+			if not _map_dir.ends_with("/"):
+				_map_dir += "/"
 	var t0: int = Time.get_ticks_msec()
 	_build()
 	print("world build total: %.1f s" % ((Time.get_ticks_msec() - t0) / 1000.0))
@@ -99,14 +111,18 @@ func _initialize() -> void:
 
 func _build() -> void:
 	var tuning: WorldBuildTuning = load("res://data/tuning/world_build.tres")
-	var lots_data: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(MAP_DIR + "lots_v2.json"))
+	var lots_data: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(_map_dir + "lots_v2.json"))
 	var m_per_px: float = lots_data.m_per_px
 	var districts: Array = lots_data.districts
 	var all_lots: Array = lots_data.lots
-	var floors_override: Dictionary = _load_places_floors(MAP_DIR + "places_v2.csv")
+	var floors_override: Dictionary = _load_places_floors(_map_dir + "places_v2.csv")
+	_boards = LandmarkPlacer.new(tuning.billboard_plan, m_per_px)
+	for lm: Dictionary in tuning.landmarks:
+		if lm.has("place"):
+			_landmark_places[String(lm.place)] = String(lm.kind)
 
 	var img := Image.new()
-	var err: int = img.load(MAP_DIR + "port_carver_v2_base.webp")
+	var err: int = img.load(_map_dir + "port_carver_v2_base.webp")
 	if err != OK:
 		printerr("could not load base image: %d" % err)
 		return
@@ -117,6 +133,7 @@ func _build() -> void:
 		return
 	var field_meta: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(WORLD_DIR + "street_field.json"))
 	_curbs = CurbMesher.new(field_meta, field)
+	_boards.snap(field_meta.lines)
 	_rail = RailCut.new(field_meta, _curbs, func(x: float, z: float) -> bool: return _is_land(img, int(x / m_per_px), int(z / m_per_px)))
 	# Lots pulled back behind the sidewalk by streets_v2.py replace their drawn rectangles.
 	var fits: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(WORLD_DIR + "lot_fit.json"))
@@ -142,6 +159,8 @@ func _build() -> void:
 				lot.width_m = f.width_m
 				lot.angle_deg = f.angle_deg
 			launch_lots.append(lot)
+			if (lot.kind == "yard" or lot.kind == "open") and not lot.has("place"):
+				_boards.offer_pole(String(lot.id), Vector2(float(lot.cx), float(lot.cy)) * m_per_px, float(lot.length_m) * float(lot.width_m))
 			var is_mass: bool = lot.kind == "building" or (lot.kind == "block" and lot.has("place"))
 			var hero: Dictionary = tuning.hero_scenes.get(String(lot.get("place", "")), {})
 			if is_mass and not hero.get("nav_walls", false):
@@ -180,6 +199,23 @@ func _build() -> void:
 		min_z = minf(min_z, wz)
 		max_z = maxf(max_z, wz)
 
+	# The starter blocks' roof routes and hand-placed kit pieces were authored against the boxes'
+	# fronts and heights: lots under them stay boxes until those routes are re-authored for the kit.
+	var authored_pts: Array[Vector2] = []
+	for block: BlockRoutes in BlockRoutesLoader.load_all():
+		for piece: Dictionary in block.kit_pieces:
+			var pp: Vector3 = piece.get("pos", Vector3.ZERO)
+			authored_pts.append(Vector2(pp.x, pp.z))
+		for route: Dictionary in block.routes:
+			for wp: Dictionary in route.get("waypoints", []):
+				var wpp: Vector3 = wp.get("pos", Vector3.ZERO)
+				authored_pts.append(Vector2(wpp.x, wpp.z))
+	for f: Dictionary in _footprints:
+		var grown: Rect2 = (f.rect as Rect2).grow(AUTHORED_REACH_M)
+		if authored_pts.any(func(q: Vector2) -> bool: return grown.has_point(q)):
+			_authored_lots[String(f.id)] = true
+	print("lots kept as boxes under starter-block routes: ", _authored_lots.size())
+
 	var cs: float = tuning.chunk_size_m
 	var offset_x: float = floor(min_x / cs) * cs - cs
 	var offset_z: float = floor(min_z / cs) * cs - cs
@@ -200,7 +236,8 @@ func _build() -> void:
 	for lot in launch_lots:
 		var fp_kind: String = lot.kind
 		var fp_has_place: bool = lot.has("place")
-		if not (fp_kind == "building" or (fp_kind == "block" and fp_has_place)) or tuning.hero_scenes.has(String(lot.get("place", ""))):
+		if not (fp_kind == "building" or (fp_kind == "block" and fp_has_place)) or tuning.hero_scenes.has(String(lot.get("place", ""))) \
+				or _landmark_places.has(String(lot.get("place", ""))):
 			continue
 		var fp_d_idx: int = int(lot.district)
 		var fp_d_name: String = districts[fp_d_idx] if fp_d_idx >= 0 and fp_d_idx < districts.size() else ""
@@ -209,14 +246,19 @@ func _build() -> void:
 		var fp_basis := Basis(Vector3.UP, -deg_to_rad(float(lot.angle_deg)))
 		var fp_length_m: float = float(lot.length_m)
 		var fp_width_m: float = float(lot.width_m)
-		var fp_fronts: int = 1
-		if fp_d_name in tuning.rowhouse_districts and not fp_has_place:
-			fp_fronts = maxi(1, roundi(fp_length_m / tuning.rowhouse_width_m))
-		var fp_front_l: float = fp_length_m / fp_fronts
+		var fp_lengths: Array[float] = _front_lengths(lot, fp_d_name, tuning)
 		var fp_yaw: float = atan2(fp_basis.x.z, fp_basis.x.x)
-		for k in fp_fronts:
-			var fp_center := Vector2(fp_wx, fp_wz) + Vector2(fp_basis.x.x, fp_basis.x.z) * (-fp_length_m / 2.0 + (k + 0.5) * fp_front_l)
-			_occ.claim(fp_center, Vector2(fp_front_l, fp_width_m) * 0.5, fp_yaw, 0.0, "building")
+		for k in fp_lengths.size():
+			var fp_center := Vector2(fp_wx, fp_wz) + Vector2(fp_basis.x.x, fp_basis.x.z) * _front_offset(fp_lengths, k, fp_length_m)
+			_occ.claim(fp_center, Vector2(fp_lengths[k], fp_width_m) * 0.5, fp_yaw, 0.0, "building")
+			if _is_kit_lot(lot, fp_d_name, tuning):   # the stoop reaches onto the sidewalk
+				for side: float in [-1.0, 1.0]:
+					var sn := Vector2(fp_basis.z.x, fp_basis.z.z) * side
+					var probe := fp_center + sn * (fp_width_m * 0.5 + 1.5)
+					if _street_facing(Vector3(probe.x, 0.0, probe.y)):
+						_occ.claim(fp_center + sn * (fp_width_m * 0.5 + STOOP_CLAIM_M * 0.5),
+							Vector2(fp_lengths[k], STOOP_CLAIM_M) * 0.5, fp_yaw, 0.0, "stoop")
+						break
 
 	var lamp_h: float = (load("res://data/tuning/light_night.tres") as LightPreset).streetlight_height
 	_lamps = LampPosts.new(field_meta.lines, tuning, Vector2(offset_x, offset_z), lamp_h,
@@ -264,8 +306,8 @@ func _build() -> void:
 		var rb_rng := RandomNumberGenerator.new()
 		rb_rng.seed = hash(String(lot.id))
 		rb_rng.randf_range(-tuning.building_color_jitter, tuning.building_color_jitter) # consumed by color jitter above
-		var rb_fronts: int = maxi(1, roundi(rb_length_m / tuning.rowhouse_width_m))
-		var rb_front_l: float = rb_length_m / rb_fronts
+		var rb_lengths: Array[float] = _front_lengths(lot, d_name, tuning)
+		var rb_fronts: int = rb_lengths.size()
 		var rb_range: Vector2i = tuning.default_floor_ranges.get(d_name, Vector2i(rb_floors, rb_floors))
 		for k in rb_fronts:
 			var f_floors: int = rb_floors if rb_fronts == 1 else clampi(rb_floors + rb_rng.randi_range(-1, 1), rb_range.x, rb_range.y)
@@ -274,12 +316,14 @@ func _build() -> void:
 			if rb_fronts > 1:
 				rb_rng.randf_range(-tuning.rowhouse_color_jitter, tuning.rowhouse_color_jitter) # consumed by per-front color jitter
 				rb_rng.randi() # consumed by per-front wall material pick
-			var center := Vector3(rb_wx, f_h / 2.0, rb_wz) + rb_basis * Vector3(-rb_length_m / 2.0 + (k + 0.5) * rb_front_l, 0.0, 0.0)
+			var center := Vector3(rb_wx, f_h / 2.0, rb_wz) + rb_basis * Vector3(_front_offset(rb_lengths, k, rb_length_m), 0.0, 0.0)
 			for side: float in [-1.0, 1.0]:
 				var n: Vector3 = (rb_basis.z * side).normalized()
 				var base: Vector3 = center - Vector3.UP * f_h * 0.5 + n * rb_width_m * 0.5
 				if not _street_facing(base + n * 1.5):
-					_route.register_back(String(lot.id), base, n, rb_basis.x.normalized(), rb_front_l, f_h, f_floors)
+					_route.register_back(String(lot.id), base, n, rb_basis.x.normalized(), rb_lengths[k], f_h, f_floors)
+				else:
+					_boards.offer_roof(String(lot.id), k, base, n, rb_lengths[k], f_h)
 	var block_resolved: Dictionary = BlockRoutesLoader.place_all(_route, tuning) # starter blocks' hand-placed kit pieces, now grounded
 	DirAccess.make_dir_recursive_absolute("res://data/world")
 	var brf := FileAccess.open("res://data/world/block_routes_resolved.json", FileAccess.WRITE)
@@ -322,6 +366,18 @@ func _build() -> void:
 			chunk_infos.append(info)
 
 	_write_index(offset_x, offset_z, cs, chunk_infos, building_index)
+	var entries: Array = _landmark_entries(all_lots, fits, m_per_px, tuning)
+	var board_entries: Array = _boards.choose(func(x: float, z: float) -> float:
+		return _lot_ground(img, m_per_px, x, z, tuning), Billboard.face_names(),
+		func(a: Vector2, b: Vector2) -> bool:
+			var n: int = maxi(int(a.distance_to(b)), 1)
+			for i in n + 1:
+				if _in_other_footprint("", a.lerp(b, float(i) / n)):
+					return true
+			return false)
+	LandmarkPlacer.write(entries + board_entries)
+	print("landmarks: %d, billboards: %d (of %d roof and %d pole sites offered)" %
+		[entries.size(), board_entries.size(), _boards.roofs.size(), _boards.poles.size()])
 	_write_route_index()
 	print("graffiti pieces left unplaced: %d" % _graffiti.remaining())
 	print("wall paper pieces left unplaced: %d" % _paper.remaining())
@@ -449,6 +505,14 @@ func _build_chunk(ix: int, iz: int, chunk_ox: float, chunk_oz: float, cs: float,
 	st.set_custom(1, Color(0, 0, 0, 0))
 	var colliders: Array = []
 	var heroes: Array = [] ## {scene, xform}: hand-built hero scenes replace the builder's mass
+	var far_st := SurfaceTool.new() ## kit houses' old boxes, drawn only past kit_near_m
+	far_st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	far_st.set_custom_format(0, SurfaceTool.CUSTOM_RGBA_FLOAT)
+	far_st.set_custom_format(1, SurfaceTool.CUSTOM_R_FLOAT)
+	far_st.set_custom(0, Color(0, 0, 0, 0))
+	far_st.set_custom(1, Color(0, 0, 0, 0))
+	var far_count: int = 0
+	var kit_houses: Array[Dictionary] = [] ## {spec, xform, lot}: built after the nav bake, saved into the chunk
 	var building_ids: Array = []
 
 	for r in land_rects:
@@ -528,6 +592,11 @@ func _build_chunk(ix: int, iz: int, chunk_ox: float, chunk_oz: float, cs: float,
 				"floors": 0, "district": district_name, "place": lot.get("place", ""),
 				"hero_origin": [heroes.back().xform.origin.x, heroes.back().xform.origin.y, heroes.back().xform.origin.z],
 				"hero_yaw": heroes.back().xform.basis.get_euler().y}
+		elif _landmark_places.has(String(lot.get("place", ""))):
+			building_ids.append(String(lot.id))   # CityLandmarks builds it; the chunk keeps only its yard
+			building_index[String(lot.id)] = {"chunk": [ix, iz], "center": {"x": wx, "z": wz},
+				"footprint": {"length_m": length_m, "width_m": width_m, "angle_deg": float(lot.angle_deg)},
+				"floors": 0, "district": district_name, "place": lot.get("place", ""), "landmark": _landmark_places[String(lot.place)]}
 		elif kind == "building" or (kind == "block" and has_place):
 			var floors: int = _resolve_floors(lot, floors_override, tuning, district_name)
 			var height: float = tuning.ground_floor_h + maxi(0, floors - 1) * tuning.upper_floor_h
@@ -540,21 +609,34 @@ func _build_chunk(ix: int, iz: int, chunk_ox: float, chunk_oz: float, cs: float,
 			var jitter: float = rng.randf_range(-tuning.building_color_jitter, tuning.building_color_jitter)
 			var color: Color = base_color.lightened(jitter) if jitter >= 0.0 else base_color.darkened(-jitter)
 			# A row of houses reads as a row only when each front differs a little.
-			var fronts: int = 1
-			if district_name in tuning.rowhouse_districts and not has_place:
-				fronts = maxi(1, roundi(length_m / tuning.rowhouse_width_m))
-			var front_l: float = length_m / fronts
+			var lengths: Array[float] = _front_lengths(lot, district_name, tuning)
+			var fronts: int = lengths.size()
 			var range_v: Vector2i = tuning.default_floor_ranges.get(district_name, Vector2i(floors, floors))
+			var kit: bool = _is_kit_lot(lot, district_name, tuning)
+			# Every front's numbers first (the route pre-pass replays these draws in this order),
+			# then the kit row is picked from them, then each front is built.
+			var fdata: Array[Dictionary] = []
 			for k in fronts:
 				var f_floors: int = floors if fronts == 1 else clampi(floors + rng.randi_range(-1, 1), range_v.x, range_v.y)
 				var f_h: float = height if fronts == 1 else tuning.ground_floor_h + maxi(0, f_floors - 1) * tuning.upper_floor_h 					+ rng.randf_range(0.0, tuning.rowhouse_parapet_jitter_m)
 				var f_jit: float = 0.0 if fronts == 1 else rng.randf_range(-tuning.rowhouse_color_jitter, tuning.rowhouse_color_jitter)
 				# One randi(), not randf() (which draws twice): the route pre-pass replays this draw.
 				var recipe: Dictionary = _pick_recipe(tuning, district_name, (rng.randi() % 65536) / 65536.0)
+				fdata.append({"floors": f_floors, "h": f_h, "jit": f_jit, "recipe": recipe})
+			var kit_specs: Array[Dictionary] = []
+			if kit:
+				kit_specs = RowhousePicker.pick_row(fdata.map(func(fd: Dictionary) -> Dictionary: return fd.recipe),
+					fdata.map(func(fd: Dictionary) -> int: return int(fd.floors)), hash(String(lot.id)) ^ 0x4B17, range_v, lengths)
+			for k in fronts:
+				var front_l: float = lengths[k]
+				var f_floors: int = fdata[k].floors
+				var f_h: float = fdata[k].h
+				var f_jit: float = fdata[k].jit
+				var recipe: Dictionary = fdata[k].recipe
 				var shade: float = 0.5 + (jitter + f_jit) * 0.5
 				var f_color: Color = _wall_color(tuning, recipe, shade, false)
 				var side_color: Color = _wall_color(tuning, recipe, shade, true)
-				var center := Vector3(wx, f_h / 2.0, wz) + basis * Vector3(-length_m / 2.0 + (k + 0.5) * front_l, 0.0, 0.0)
+				var center := Vector3(wx, f_h / 2.0, wz) + basis * Vector3(_front_offset(lengths, k, length_m), 0.0, 0.0)
 				var size := Vector3(front_l, f_h, width_m)
 				# The front's recipe wraps the whole building; a wall that meets another building (the
 				# next front of a row, or a neighbour's lot) gets the cheap side material instead.
@@ -566,6 +648,7 @@ func _build_chunk(ix: int, iz: int, chunk_ox: float, chunk_oz: float, cs: float,
 					unboarded["base"] = recipe.get("body")
 					wrap_color = _wall_color(tuning, unboarded, shade, false)
 				var faces: Dictionary = {}
+				var party: Dictionary = {}   # face index -> true where the wall meets another building
 				for fi: int in [0, 1, WorldMeshBuilder.FACE_NEG_Z, WorldMeshBuilder.FACE_POS_Z]:
 					var ax: Vector3 = basis.x if fi < 2 else basis.z
 					var sgn: float = -1.0 if fi == 0 or fi == WorldMeshBuilder.FACE_NEG_Z else 1.0
@@ -574,8 +657,34 @@ func _build_chunk(ix: int, iz: int, chunk_ox: float, chunk_oz: float, cs: float,
 					var probe: Vector3 = center + ax.normalized() * sgn * (half + WALL_NEIGHBOUR_PROBE_M)
 					if inner_end or _in_other_footprint(String(lot.id), Vector2(probe.x, probe.z)):
 						faces[fi] = side_color
+						party[fi] = true
 					elif not _street_facing(probe - Vector3.UP * f_h * 0.5 + ax.normalized() * sgn * 1.1):
 						faces[fi] = wrap_color
+				var street_n: Vector3 = Vector3.ZERO
+				if kit:
+					for side: float in [1.0, -1.0]:
+						var n: Vector3 = (basis.z * side).normalized()
+						if _street_facing(center - Vector3.UP * f_h * 0.5 + n * (width_m * 0.5 + 1.5)):
+							street_n = n
+							break
+				if street_n != Vector3.ZERO:
+					# the kit house near, its old box far (KitHouses fades them over kit_fade_m)
+					WorldMeshBuilder.add_box(far_st, center, size, basis, f_color, faces)
+					far_count += 1
+					var spec: Dictionary = kit_specs[k].duplicate()
+					spec["district"] = district_name
+					spec["dress_seed"] = hash(String(lot.id)) + k * 7
+					spec["building_id"] = "%s_%d" % [String(lot.id), k]
+					spec["depth_m"] = width_m
+					spec["areaway"] = false   # pits need the sidewalk cut: a later step
+					var right: Vector3 = Vector3.UP.cross(street_n).normalized()
+					var right_is_next: bool = right.dot(basis.x) > 0.0
+					spec["side_right"] = "party" if party.has(1 if right_is_next else 0) else "exposed"
+					spec["side_left"] = "party" if party.has(0 if right_is_next else 1) else "exposed"
+					var ground := center - Vector3.UP * f_h * 0.5
+					kit_houses.append({"spec": spec, "xform": Transform3D(Basis(right, Vector3.UP, street_n),
+						ground + street_n * width_m * 0.5), "lot": String(lot.id)})
+					continue
 				WorldMeshBuilder.add_box(st, center, size, basis, f_color, faces)
 				# Footprint already claimed in the pre-pass above (so a neighbour built later in
 				# chunk order can't let its own clutter slip past an unclaimed footprint); not
@@ -770,6 +879,8 @@ func _build_chunk(ix: int, iz: int, chunk_ox: float, chunk_oz: float, cs: float,
 		inst.set("spawn_extras", false) # the city brings its own rig and player
 		chunk_root.add_child(inst)
 		inst.owner = chunk_root
+	if not kit_houses.is_empty():
+		_add_kit_houses(chunk_root, kit_houses, far_count, far_st, ix, iz, tuning)
 	for pr: Dictionary in _route.chunk_props(ix, iz) + _street_kit.chunk_props(ix, iz): # street kit models: instances, like heroes
 		var inst: Node3D = (load(pr.scene) as PackedScene).instantiate()
 		inst.transform = pr.xform
@@ -1043,6 +1154,85 @@ func _street_distance(mid: Vector3, along: Vector3, length: float) -> float:
 	return total / 21.0
 
 
+## The front lengths a lot is split into, along its length: kit lots by RowhousePicker.split_run
+## (mixed 7, 8.5 and 10 m kit widths), other rowhouse lots by rowhouse_width_m, the rest whole. The
+## occupancy pre-claim, the route pre-pass and the chunk build all split through here.
+func _front_lengths(lot: Dictionary, district_name: String, tuning: WorldBuildTuning) -> Array[float]:
+	var length_m: float = float(lot.length_m)
+	var out: Array[float] = []
+	if _is_kit_lot(lot, district_name, tuning):
+		return RowhousePicker.split_run(length_m, hash(String(lot.id)))
+	var n: int = 1
+	if district_name in tuning.rowhouse_districts and not lot.has("place"):
+		n = maxi(1, roundi(length_m / tuning.rowhouse_width_m))
+	for k in n:
+		out.append(length_m / n)
+	return out
+
+
+## Front k's centre along the lot, from the lot's centre.
+func _front_offset(lengths: Array[float], k: int, length_m: float) -> float:
+	var x: float = -length_m * 0.5
+	for i in k:
+		x += lengths[i]
+	return x + lengths[k] * 0.5
+
+
+func _is_kit_lot(lot: Dictionary, district_name: String, tuning: WorldBuildTuning) -> bool:
+	return tuning.kit_houses and lot.kind == "building" and not lot.has("place") and not _authored_lots.has(String(lot.id)) \
+		and district_name in tuning.rowhouse_districts and float(lot.width_m) >= tuning.kit_min_depth_m
+
+
+## Builds the chunk's kit houses (HouseAssembler) under "Houses", their meshes saved beside the
+## chunk so the scene file stays small, every drawn part ending at kit_near_m; the old boxes go in
+## "FarHouses", starting there. Called after the nav bake: the footprints already block the navmesh.
+func _add_kit_houses(chunk_root: Node3D, kit_houses: Array[Dictionary], far_count: int, far_st: SurfaceTool,
+		ix: int, iz: int, tuning: WorldBuildTuning) -> void:
+	var dir: String = "res://scenes/world/chunks/houses_%d_%d/" % [ix, iz]
+	DirAccess.make_dir_recursive_absolute(dir)
+	var houses := Node3D.new()
+	houses.name = "Houses"
+	chunk_root.add_child(houses)
+	houses.owner = chunk_root
+	var n: int = 0
+	# loaded here, not named: HouseAssembler reaches the interiors and the player, which need the
+	# autoloads, and those don't exist yet when this script compiles (see volume_area.gd)
+	var assembler: Script = load("res://scripts/util/house_assembler.gd")
+	for kh: Dictionary in kit_houses:
+		var h: Node3D = assembler.call("build", kh.spec)
+		h.name = String(kh.spec.building_id)
+		h.transform = kh.xform
+		for body: Node in h.find_children("*", "StaticBody3D", true, false):
+			body.set_meta("building_id", String(kh.lot))
+		for gi: Node in h.find_children("*", "GeometryInstance3D", true, false):
+			var g: GeometryInstance3D = gi
+			g.visibility_range_end = tuning.kit_near_m
+			g.visibility_range_end_margin = tuning.kit_fade_m
+			g.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF
+			var mi: MeshInstance3D = g as MeshInstance3D
+			if mi and mi.mesh is ArrayMesh and mi.mesh.resource_path == "":
+				var path: String = dir + "%s_%s_%d.res" % [h.name, mi.name, n]
+				n += 1
+				ResourceSaver.save(mi.mesh, path)
+				mi.mesh.take_over_path(path)
+		houses.add_child(h)
+		h.owner = chunk_root
+		_set_owners(h, chunk_root)
+	if far_count > 0:
+		var far := MeshInstance3D.new()
+		far.name = "FarHouses"
+		var fm: ArrayMesh = far_st.commit()
+		var path: String = "res://scenes/world/chunks/chunk_%d_%d_far.res" % [ix, iz]
+		ResourceSaver.save(fm, path)
+		far.mesh = load(path)
+		far.set_surface_override_material(0, _surface_material(tuning))
+		far.visibility_range_begin = tuning.kit_near_m
+		far.visibility_range_begin_margin = tuning.kit_fade_m
+		far.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF
+		chunk_root.add_child(far)
+		far.owner = chunk_root
+
+
 func _set_owners(node: Node, owner: Node) -> void:
 	for child in node.get_children():
 		child.owner = owner
@@ -1084,3 +1274,61 @@ func _write_route_index() -> void:
 	var f := FileAccess.open("res://data/world/route_kit_index.json", FileAccess.WRITE)
 	f.store_string(JSON.stringify(data, "\t"))
 	f.close()
+
+
+## The landmarks in tuning, placed: a lot's centre and axes (its front turned to the street, or to
+## face_px), or a base-map point and heading. For data/world/landmarks.json (CityLandmarks).
+func _landmark_entries(all_lots: Array, fits: Dictionary, m_per_px: float, tuning: WorldBuildTuning) -> Array:
+	var out: Array = []
+	for lm: Dictionary in tuning.landmarks:
+		var e: Dictionary = {"kind": lm.kind, "spec": lm.get("spec", {}), "pad_m": float(lm.get("pad_m", 0.0))}
+		if lm.has("at_px"):
+			e["pos"] = [float(lm.at_px[0]) * m_per_px, tuning.curb_h, float(lm.at_px[1]) * m_per_px]
+			e["yaw"] = deg_to_rad(float(lm.get("yaw_deg", 0.0)))
+			out.append(e)
+			continue
+		var lot: Dictionary = {}
+		for l: Dictionary in all_lots:
+			if String(l.get("place", "")) == String(lm.place):
+				lot = l.duplicate()
+		if lot.is_empty():
+			printerr("landmark place not on the map: ", lm.place)
+			continue
+		if fits.has(lot.id) and not fits[lot.id].get("dropped", false):
+			var f: Dictionary = fits[lot.id]
+			lot.cx = float(f.cx_m) / m_per_px
+			lot.cy = float(f.cz_m) / m_per_px
+			lot.length_m = f.length_m
+			lot.width_m = f.width_m
+			lot.angle_deg = f.angle_deg
+		var a: float = deg_to_rad(float(lot.angle_deg))
+		var x_axis := Vector3(cos(a), 0.0, sin(a))
+		var z_axis: Vector3 = x_axis.cross(Vector3.UP)
+		var c := Vector3(float(lot.cx), 0.0, float(lot.cy)) * m_per_px
+		var flip: bool
+		if lm.has("face_px"):
+			var t := Vector3(float(lm.face_px[0]), 0.0, float(lm.face_px[1])) * m_per_px
+			flip = (t - c).dot(z_axis) < 0.0
+		else:
+			var hw: float = float(lot.width_m) * 0.5
+			flip = _street_distance(c + z_axis * (hw + 3.0), x_axis, float(lot.length_m)) \
+				> _street_distance(c - z_axis * (hw + 3.0), x_axis, float(lot.length_m))
+		if flip:
+			z_axis = -z_axis
+		e["pos"] = [c.x, tuning.curb_h, c.z]
+		e["yaw"] = atan2(z_axis.x, z_axis.z)
+		e["place"] = lm.place
+		e["lot"] = {"length_m": float(lot.length_m), "width_m": float(lot.width_m)}
+		out.append(e)
+	return out
+
+
+## Ground height on a yard or open lot (curb height, like the sidewalk mask that covers them), or
+## NAN on water, in the rail cut, or within 2 m of a road.
+func _lot_ground(img: Image, m_per_px: float, x: float, z: float, tuning: WorldBuildTuning) -> float:
+	if not _is_land(img, int(x / m_per_px), int(z / m_per_px)) or _rail.cuts_ground(Vector2(x, z)):
+		return NAN
+	var dist: float = _curbs.distance_at(int((x - _curbs.origin.x) / _curbs.cell), int((z - _curbs.origin.y) / _curbs.cell))
+	if dist < _curbs.road_m + 2.0 or _lane_edge(Vector2(x, z)) < 1.0:
+		return NAN
+	return tuning.curb_h

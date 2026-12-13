@@ -1,4 +1,59 @@
 {
+ "furn_bed_a_cloth.png": {
+  "md5": "0a7214bc75f6914f0749cdd88416794c",
+  "preset": "clothing",
+  "style": []
+ },
+ "furn_bed_a_cloth_linen.png": {
+  "md5": "0ec0a3c20f77580ba5f69112940af766",
+  "preset": "clothing",
+  "style": []
+ },
+ "furn_bed_a_metal.png": {
+  "md5": "c965b59f9c40a884dfb0d62eb2cea582",
+  "preset": "default",
+  "style": []
+ },
+ "furn_counter_a_laminate.png": {
+  "md5": "ea0060bc3a92ecfef1cd5a9bb7be4fa4",
+  "preset": "interior",
+  "style": []
+ },
+ "furn_counter_a_metal.png": {
+  "md5": "7e1830e3eb2657b1f75af1a11eb2ead0",
+  "preset": "interior",
+  "style": []
+ },
+ "furn_counter_a_paint.png": {
+  "md5": "d35d64169e6c141ff6ac0b92f2cf379b",
+  "preset": "interior",
+  "style": []
+ },
+ "furn_fridge_a_enamel.png": {
+  "md5": "ec5ac88fb92858ba864d5a26f5f76e92",
+  "preset": "interior",
+  "style": []
+ },
+ "furn_fridge_a_metal.png": {
+  "md5": "bec28c91a336cc0bbaf91ac0e1c58523",
+  "preset": "interior",
+  "style": []
+ },
+ "furn_sofa_a_cloth.png": {
+  "md5": "211b79f321db2617bf0e4c7c912bcd25",
+  "preset": "clothing",
+  "style": []
+ },
+ "furn_stove_a_enamel.png": {
+  "md5": "2442be72f5f6e419026d41c8282850b1",
+  "preset": "interior",
+  "style": []
+ },
+ "furn_stove_a_metal.png": {
+  "md5": "a9dc0132bfdf393ca1ab6ebcd2a36f9c",
+  "preset": "interior",
+  "style": []
+ },
  "prop_ac_unit_a.png": {
   "md5": "b719db0e89d38b9433cdda1ffd6b690f",
   "preset": "default",

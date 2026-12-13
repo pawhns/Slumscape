@@ -63,6 +63,39 @@ extends Resource
 		"driveway": {"x": 11.0, "width_m": 6.0}},
 	"The Carver Arms": {"scene": "res://scenes/interiors/carver_arms.tscn", "street_z": -1, "back_m": 0.0},
 }
+## Tall wayfinding landmarks (developer 2026-12-12: monuments to steer by), built at run time by
+## CityLandmarks from data/world/landmarks.json and never streamed out, so they stand on the skyline
+## from anywhere (LightPreset.landmark_haze keeps them through the fog). Each: kind (gantry_crane,
+## seaborne_site, carver_mill, carver_trust), then either place (its lot: centre and the lot's own
+## axes; the builder skips that lot's mass) or at_px (a base-map point) with yaw_deg; face_px turns
+## the front (+z) toward a base-map point instead (landmarks across the river face Mercer Flats);
+## spec goes to the kit's build(). pad_m: a ground slab this much past the lot (off by default:
+## across the river the slab read as a pale plate on the horizon, the bare foot reads better).
+@export var landmarks: Array = [
+	{"kind": "gantry_crane", "at_px": [1767.0, 803.0], "yaw_deg": 90.0, "spec": {"seed": 1, "boom": "down"}},
+	{"kind": "gantry_crane", "at_px": [1767.0, 828.0], "yaw_deg": 90.0, "spec": {"seed": 2, "boom": "up"}},
+	{"kind": "gantry_crane", "at_px": [1768.0, 853.0], "yaw_deg": 90.0, "spec": {"seed": 3, "boom": "down"}},
+	{"kind": "seaborne_site", "place": "Seaborne casino site", "spec": {"front_m": 38.0}},
+	{"kind": "carver_mill", "place": "Carver Woolen Mill", "face_px": [1432.0, 406.0]},
+	{"kind": "carver_trust", "place": "Carver Trust Building", "face_px": [1432.0, 406.0]},
+]
+## Billboards (developer go 2026-12-12: about 18 along the main roads of Mercer Flats and the
+## Docks). roads: named streets as a base-map point, a heading and a half length in px (the map's
+## yellow main roads, design/map/port_carver_v2_base.webp), snapped to the real street lines within
+## snap_m and running the same way; a rooftop board goes on a street-facing rowhouse
+## front within reach_m of one, a pole board on a yard or open lot beside one. Boards keep
+## spacing_m apart, poles pole_spacing_m from every board. Taller fronts win, for height.
+@export var billboard_plan: Dictionary = {
+	"roads": [
+		{"name": "Carver Avenue", "px": [1480.0, 692.0], "heading_deg": 22.5, "half_px": 300.0},
+		{"name": "Harbor Boulevard", "px": [1726.0, 657.0], "heading_deg": 82.0, "half_px": 270.0},
+		{"name": "Water Street", "px": [1507.0, 297.0], "heading_deg": 28.0, "half_px": 215.0},
+		{"name": "Front Street", "px": [1648.0, 520.0], "heading_deg": 80.0, "half_px": 160.0},
+		{"name": "River road", "px": [1385.0, 457.0], "heading_deg": -65.7, "half_px": 200.0},
+	],
+	"snap_m": 30.0, "reach_m": 18.0, "roof_count": 12, "pole_count": 6, "spacing_m": 110.0, "pole_spacing_m": 60.0,
+	"roof_setback_m": 3.0, "roof_foot_m": [2.5, 4.0], "pole_height_m": [8.0, 12.0], "pole_min_area_m2": 60.0,
+}
 ## Drawn buildings in these districts are rows of houses: split into fronts this wide, each with
 ## its own floor count (one either side of the row's), parapet height and shade.
 @export var rowhouse_districts: Array[String] = ["MERCER FLATS", "THE DOCKS: OLD HARBOR"]
@@ -100,6 +133,13 @@ extends Resource
 	],
 }
 @export var rowhouse_width_m: float = 7.0
+## Kit houses (HouseAssembler: facade, body, see-through glass, walk-up interiors) replace the boxes
+## on anonymous rowhouse-district lots at least this deep; shallower lots keep the box until a
+## shallow house type exists (docs/plans/rowhouse_placement.md, approved 2026-12-11).
+@export var kit_houses: bool = true
+@export var kit_min_depth_m: float = 9.5
+@export var kit_near_m: float = 60.0 ## a kit house draws inside this; past it, its old box does
+@export var kit_fade_m: float = 6.0 ## crossfade between the two
 @export var rowhouse_parapet_jitter_m: float = 0.6
 @export var rowhouse_color_jitter: float = 0.06
 @export var building_color_jitter: float = 0.12

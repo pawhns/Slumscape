@@ -11,3 +11,23 @@ date,asset,class,round,verdict,tris,budget,tris_ok,texel_max,texel_ok,style_ok,n
 2026-12-11,prop_newsbox_a,Small prop,2,approved,202,50-300,yes,128,yes,yes,pass 5 round 2: full remake at 60-90% of budget (L-018); approved first look
 2026-12-11,prop_mailbox_a,Medium prop,2,approved,268,200-800,yes,128,yes,yes,pass 5 round 2: full remake at 60-90% of budget (L-018); approved first look
 2026-12-11,prop_ac_unit_a,Small prop,2,approved,224,50-300,yes,128,yes,yes,pass 5 round 2: full remake at 60-90% of budget (L-018); approved first look
+2026-12-11,bld_mercer_rowhouse_a,Building facade chunk,1,revise,1028,500-3000,yes,128,yes,,"one design repeated with only texture swaps; mix up the variety, take inspiration from real New York row houses"
+2026-12-11,bld_mercer_rowhouse_a,Building facade chunk,2,revise,2082,500-3000,yes,,,,"developer asked for a quality analysis, then to fix all it found: areaway unusable on foot, basement door 1.5 m, brownstone reads as giant bricks, no lit windows, blank portico roof, draw calls and mirroring (L-020, L-021)"
+2026-12-11,front_dressing_kit,Small prop,1,revise,220,50-300,yes,,,,"developer asked for a scale check against the player, then to enhance the quality of it all: flat canvas awning, unreadable flag folds, blocky planters, polka-dot sheets, bare panes read as black voids (L-023, L-025)"
+2026-12-11,front_dressing_kit,Small prop,2,approved,220,50-300,yes,,,,"approved ('fronts look good'); next: real see-through glass onto the interior and blinds as physical, openable objects"
+2026-12-11,furn_sofa_a,Medium prop,1,revise,572,200-800,yes,,,,"developer: 'Make it look more like fabric'. Untextured flat colour and smooth hard-edged chamfered cushions read as plastic or painted wood (L-030, L-031)"
+2026-12-11,furn_sofa_a,Medium prop,2,approved,764,200-800,yes,128,yes,yes,"approved ('Sofa looks good'): tweed at 128 px/m, piping in vertex colour, soft swept cushions answered 'more like fabric' (L-030, L-031, L-032)"
+2026-12-12,furn_bed_a,Medium prop,1,revise,742,200-800,yes,128,yes,yes,"developer: 'Try and make sure everything is connected and flush'. Spread flared off the bed, turned sheet floated and was culled, head corners gapped at the posts, mattress edge in blanket colour (L-035)"
+2026-12-12,furn_bed_a,Medium prop,2,approved,726,200-800,yes,128,yes,yes,"approved ('Looks good'): every joint checked and closed, turned sheet renders, head corners square to the posts (L-035)"
+2026-12-12,furn_counter_a,Medium prop,1,revise,692,200-800,yes,128,yes,yes,"developer: 'Increase the quality of these' / 'Revise them' (counter, stove, fridge together). Lead's read: bake grime clouds blotch the paint, parts read as boxes with little depth"
+2026-12-12,furn_stove_a,Medium prop,1,revise,740,200-800,yes,128,yes,yes,"developer: 'Increase the quality of these' / 'Revise them' (counter, stove, fridge together). Lead's read: bake grime clouds blotch the paint, parts read as boxes with little depth"
+2026-12-12,furn_fridge_a,Medium prop,1,revise,228,200-800,yes,128,yes,yes,"developer: 'Increase the quality of these' / 'Revise them' (counter, stove, fridge together). Lead's read: bake grime clouds blotch the paint, parts read as boxes with little depth; fridge at 28% of budget"
+2026-12-13,furn_counter_a,Medium prop,2,approved,724,200-800,yes,,,,approved ('They look great!')
+2026-12-13,furn_stove_a,Medium prop,2,approved,788,200-800,yes,,,,approved ('They look great!')
+2026-12-13,furn_fridge_a,Medium prop,2,approved,596,200-800,yes,,,,approved ('They look great!')
+2026-12-12,row_ends,Building facade chunk,1,revise,1200,500-3000,yes,64,yes,,"developer: make every sign and tag free of grammatical errors and readable; small print garbled, flaking holed letters, tags were scribbles (L-039)"
+2026-12-12,row_ends,Building facade chunk,2,approved,1200,500-3000,yes,64,yes,,"approved ('looks good'); next: billboards from the sign set, tall landmarks for wayfinding"
+2026-12-12,landmarks,Building facade chunk,1,revise,33330,500-3000,no,,,,"developer: increase the quality on all of these models; flat boxes, dead windows, no work lights, invisible past the fog"
+2026-12-12,landmarks,Building facade chunk,2,approved,33330,500-3000,no,,,,"approved ('looks good'); hero landmarks run 9k-33k tris, over the facade-chunk row: the bible has no hero-landmark budget yet"
+2026-12-12,billboards,Building facade chunk,1,revise,2062,500-3000,yes,,,,"developer: increase the quality; bare panel backs, no bracing or base hardware"
+2026-12-12,billboards,Building facade chunk,2,approved,2062,500-3000,yes,,,,approved ('looks good'); placed 16 along the main roads

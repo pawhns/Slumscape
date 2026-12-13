@@ -1,0 +1,6 @@
+[gd_resource type="Resource" script_class="RowhouseVariety" format=3]
+
+[ext_resource type="Script" path="res://scripts/util/defs/rowhouse_variety.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
