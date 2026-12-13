@@ -56,7 +56,9 @@ func test_citizens_materialize_on_streamed_ground_in_the_city() -> void:
 	var p: Vector2 = World.sim.pos_of(walker.travel_from)
 	city.set_flying(true)
 	city.fly_cam.global_position = Vector3(p.x, 1.7, p.y + 60.0)
-	await wait_seconds(6.0)
+	# chunks load in the background, slower when the whole suite is running
+	await wait_until(func() -> bool: return city.materializer.get_child_count() > 0, 30.0)
+	await wait_seconds(2.0)
 	var bodies: Array = city.materializer.get_children()
 	gut.p("materialized: %d" % bodies.size())
 	assert_gt(bodies.size(), 0, "someone near the player has a body")

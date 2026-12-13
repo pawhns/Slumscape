@@ -162,6 +162,8 @@ static func build(spec: Dictionary) -> Node3D:
 		var mspec: Dictionary = spec
 		if spec.has("building_id") and not spec.has("roof_hatch"):   # walk-ups have roof access over the stair
 			mspec = spec.duplicate()
+			if not (spec.has("mass_seed") or spec.has("dress_seed")):
+				mspec["mass_seed"] = hash(spec)   # before the Callable goes in: its hash changes every run
 			mspec["roof_hatch"] = RowhouseInterior.hatch_rect
 		HouseMass.build(house, body, mspec, w * stretch, top_y, cornice_top, levels)
 	return house

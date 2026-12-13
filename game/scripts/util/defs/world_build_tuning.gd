@@ -82,11 +82,22 @@ extends Resource
 	{"kind": "st_brendans", "place": "St. Brendan's", "spec": {"yard": true}, "nav": "colliders",
 		"yard_rect": [-11.2, -29.5, 29.0, 39.7]},
 ]
-## Street bridges over the Rail Cut (tools/rail_bridge.gd), by where each street crosses the cut (world
-## x, z in metres). One study bridge until the developer has seen it; the other crossings keep their
-## plain decks: (1803, 1138), (1901, 1099), (1975, 1063), (2071, 999), (2170, 931), (2195, 913),
-## (2275, 857), (2291, 845).
-@export var rail_bridges_at: Array[Vector2] = [Vector2(2246.2, 877.0)]
+## Street bridges over the Rail Cut (tools/rail_bridge.gd), by where each street crosses the cut (at:
+## world x, z in metres). look is a key of rail_bridge_looks.gd, number its name plate (the texts are in
+## tools/texture_bake/author_bridge.py, counted from the river). Two streets that cross over the cut
+## share a look. The river road at (1803, 1138) keeps its plain deck: the ramp is under 2 m deep there.
+@export var rail_bridges: Array[Dictionary] = [
+	{"at": Vector2(1900.6, 1099.3), "look": "stone", "number": 1},        # Old Post Road
+	{"at": Vector2(1976.7, 1062.2), "look": "lattice", "number": 2},      # the crossroads by the check-cashing place
+	{"at": Vector2(1974.2, 1063.9), "look": "lattice", "number": 2},
+	{"at": Vector2(2071.2, 999.2), "look": "avenue", "number": 3},        # Carver Avenue
+	{"at": Vector2(2063.4, 1004.4), "look": "avenue", "number": 3},
+	{"at": Vector2(2170.1, 931.3), "look": "bow", "number": 4},           # Kessler Avenue
+	{"at": Vector2(2195.1, 913.5), "look": "balusters", "number": 5},     # by the liquor store
+	{"at": Vector2(2246.2, 877.0), "look": "plate", "number": 6},         # the approved study bridge
+	{"at": Vector2(2274.8, 856.6), "look": "cage", "number": 7},          # toward Iron Pier Gym
+	{"at": Vector2(2291.1, 844.9), "look": "brick", "number": 8},         # Dorsey Street
+]
 ## Billboards (developer go 2026-12-12: about 18 along the main roads of Mercer Flats and the
 ## Docks). roads: named streets as a base-map point, a heading and a half length in px (the map's
 ## yellow main roads, design/map/port_carver_v2_base.webp), snapped to the real street lines within

@@ -15,6 +15,8 @@ var gutter_y_lip: float ## its top at the outer edge, over the asphalt
 var road_top: float ## the asphalt's top, where the lip face starts
 var walk_frame: Callable ## Vector2 -> Array of two Vector4, WalkFrames.at: sidewalk tops get their streets' frames in UV, UV2 and CUSTOM0
 
+var over_pit: Callable ## func(p: Vector2) -> bool: no ground here to lay a gutter on (the Rail Cut)
+
 
 func _init(meta: Dictionary, image: Image) -> void:
 	field = image
@@ -98,7 +100,7 @@ func _gutters(st: SurfaceTool, faces: PackedVector3Array, i0: int, j0: int, n: i
 	for j in n + 1:
 		for i in n + 1:
 			var p: Vector2 = _node_pos(i0 + i, j0 + j)
-			g[j * (n + 1) + i] = distance_at(i0 + i, j0 + j) - road_m if is_land.call(p.x, p.y) else 1.0
+			g[j * (n + 1) + i] = distance_at(i0 + i, j0 + j) - road_m if is_land.call(p.x, p.y) and not (over_pit.is_valid() and over_pit.call(p)) else 1.0
 	var color: Color = WorldMeshBuilder.surf(WorldMeshBuilder.SURF_GUTTER)
 	for j in n:
 		for i in n:

@@ -55,7 +55,17 @@
   "style": []
  },
  "bridge_atlas.png": {
-  "md5": "b9e38eec052af95bf69d84d7f9aaf33b",
+  "md5": "e7a648e2d638800029b0612e402ecbec",
+  "preset": "default",
+  "style": []
+ },
+ "bridge_signs_a.png": {
+  "md5": "ba10287a4c9114a8dd0c54da44c62a1f",
+  "preset": "default",
+  "style": []
+ },
+ "bridge_signs_b.png": {
+  "md5": "db3fd523691d0a30c11ab069499d11be",
   "preset": "default",
   "style": []
  },

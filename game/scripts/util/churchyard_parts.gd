@@ -262,7 +262,6 @@ static func alley_gate(hinge: Vector3) -> Node3D:
 		var mat: StandardMaterial3D = (mi.get_surface_override_material(0) as StandardMaterial3D).duplicate()
 		mat.albedo_color = Color(0.72, 0.46, 0.3)
 		mi.set_surface_override_material(0, mat)
-		mi.position = Vector3.ZERO   # the model's meshes sit 1.79 m off its origin (docs/PROGRESS.md 2026-12-13)
 	var b: Basis = Basis(UP, deg_to_rad(55.0)) * Basis.from_scale(Vector3(0.42, 0.95, 1.0))   # a 2.5 m panel as a 1.05 m leaf
 	gate.transform = Transform3D(b, hinge + b * Vector3(1.25, 0, 0))
 	return gate

@@ -12,6 +12,7 @@ const COPING_H: float = 0.15 ## level with the sidewalks
 const RAIL_H: float = 1.1 ## railing along the open edges
 const TRACK_GAUGE: float = 1.435
 const TRACK_SPACING: float = 4.0
+const HEADING_M: float = 12.0
 ## Stairs down the wall beside each street deck over the deep cut (developer go 2026-12-13, after
 ## tools/area_audit.gd found the floor reachable only from the two end ramps): a flight STAIR_W
 ## wide against the wall, starting just past the deck, with a gap in the lip railing at its head.
@@ -25,7 +26,7 @@ var coping_m: float
 var length: float
 var _road_m: float
 var _curbs: RefCounted ## CurbMesher, for "is this point on a street?"
-var bridges: Array = [] ## RailBridge at each crossing in WorldBuildTuning.rail_bridges_at; the others keep the plain deck
+var bridges: Array = [] ## RailBridge for each street in WorldBuildTuning.rail_bridges, by distance along the cut
 var stairs: Array = [] ## {s, side}: a flight's head at s along the line, against the wall on side (+1 or -1)
 
 
@@ -52,24 +53,42 @@ func _init(meta: Dictionary, curbs: RefCounted, is_land: Callable, bridges_at: A
 			pts.append(raw[i])
 	for i in range(1, pts.size()):
 		length += pts[i].distance_to(pts[i - 1])
-	for p: Vector2 in bridges_at:
-		_add_bridge(meta, p)
-	# a flight past each deck over the deep part, on alternate sides
-	var on_deck: bool = false
+	for b: Dictionary in bridges_at:
+		_add_bridge(meta, b)
+	bridges.sort_custom(func(a: RailBridge, b: RailBridge) -> bool: return a.s < b.s)
+	for br: RailBridge in bridges:
+		br.index = bridges.find(br)
+		br.others = bridges.filter(func(o: RailBridge) -> bool: return o != br and o.centre.distance_to(br.centre) < 60.0)
+		br.on_road = func(p: Vector2) -> bool: return _street_dist(p) < _road_m
+	# a flight past each deck over the deep part, on alternate sides, where the wall is clear of
+	# every bridge from the stair's head until it is well below the girders
 	var k: int = 0
 	var sd: float = 0.0
-	while sd < length:
-		var deck: bool = is_deck(_at(pts, sd))
-		if on_deck and not deck and floor_y(sd) < -DEPTH_M + 0.5 and sd + 12.0 < length - RAMP_M:
-			var side: float = 1.0 if k % 2 == 0 else -1.0
-			var head: float = sd + 1.5
-			for b: RailBridge in bridges:   # a skewed bridge reaches further along one wall than the other
-				if absf(b.s - sd) < 25.0:
-					head = b.s + b.reach(side) + 1.2
-			stairs.append({"s": head, "side": side})
-			k += 1
-		on_deck = deck
+	while sd < length - RAMP_M - 12.0:
+		var on_deck: bool = is_deck(_at(pts, sd))
 		sd += 1.0
+		if not on_deck or is_deck(_at(pts, sd)) or floor_y(sd) > -DEPTH_M + 0.5:
+			continue
+		for side: float in ([1.0, -1.0] if k % 2 == 0 else [-1.0, 1.0]):
+			var head: float = _clear_wall(sd + 1.5, side)
+			if head < INF:
+				stairs.append({"s": head, "side": side})
+				k += 1
+				break
+
+
+## The first place from s on (within 16 m) where a stair fits against the wall on side; INF if none.
+func _clear_wall(from: float, side: float) -> float:
+	for i in 33:
+		var s: float = from + i * 0.5
+		var clear: bool = true
+		for j in 10:
+			var a: Vector2 = _at(pts, s - 1.0 + j)
+			var d: Vector2 = (_at(pts, s + j) - a).normalized()
+			clear = clear and not is_deck(a + Vector2(-d.y, d.x) * side * (half_w + (0.5 if j < 4 else -1.0)))
+		if clear:
+			return s
+	return INF
 
 
 ## Distance from the centre line, in metres; INF past either end, where the cut has finished.
@@ -86,8 +105,9 @@ func dist(p: Vector2) -> float:
 	return best
 
 
-## The bridge for the street that crosses the cut nearest p (world xz).
-func _add_bridge(meta: Dictionary, p: Vector2) -> void:
+## The bridge for the street that crosses the cut nearest spec.at (world xz).
+func _add_bridge(meta: Dictionary, spec: Dictionary) -> void:
+	var p: Vector2 = spec.at
 	var best: float = 8.0
 	var found: RailBridge = null
 	var acc: float = 0.0
@@ -103,13 +123,44 @@ func _add_bridge(meta: Dictionary, p: Vector2) -> void:
 			if p.distance_to(x) < best:
 				best = p.distance_to(x)
 				# a street line's own half width is the map's mask; the road and the building line lie past it
-				found = RailBridge.new(s, x, d, (b - a).normalized(), float(l[4]) + _road_m,
+				found = RailBridge.new(s, x, d, _heading(meta.lines, x, a, b), float(l[4]) + _road_m,
 					float(l[4]) + float(meta.building_line_m), half_w, floor_y(s))
 		acc += pts[i].distance_to(pts[i - 1])
 	if found:
+		found.look = spec.look
+		found.number = spec.get("number", 0)
 		bridges.append(found)
 	else:
 		printerr("no street crosses the Rail Cut near ", p)
+
+
+## The street's heading over the cut: its drawn pieces are short and bend at junctions, so it is
+## followed HEADING_M each way from x, straight on at every joint.
+static func _heading(lines: Array, x: Vector2, a: Vector2, b: Vector2) -> Vector2:
+	var ends: Array[Vector2] = []
+	for step: Array in [[b, a], [a, b]]:
+		var at: Vector2 = step[0]
+		var dir: Vector2 = (at - (step[1] as Vector2)).normalized()
+		var last: Vector2 = x
+		while at.distance_to(x) < HEADING_M:
+			var best: float = 0.5
+			var next: Vector2 = at
+			for l: Array in lines:
+				var p := Vector2(float(l[0]), float(l[1]))
+				var q := Vector2(float(l[2]), float(l[3]))
+				for e: Array in [[p, q], [q, p]]:
+					if (e[0] as Vector2).distance_to(at) < 0.1 and ((e[1] as Vector2) - at).normalized().dot(dir) > best:
+						best = ((e[1] as Vector2) - at).normalized().dot(dir)
+						next = e[1]
+			if next == at:
+				break
+			dir = (next - at).normalized()
+			last = at
+			at = next
+		if at.distance_to(x) > HEADING_M:
+			at = last + (at - last).normalized() * maxf(HEADING_M - last.distance_to(x), 0.0)
+		ends.append(at)
+	return (ends[0] - ends[1]).normalized()
 
 
 ## Metres inside a bridge's building lines (negative outside, -INF away from every bridge).
@@ -120,9 +171,20 @@ func _on_bridge(p: Vector2) -> float:
 	return best
 
 
-## A street crossing the cut: its road carries on over a deck, and on a bridge its sidewalks too.
+## A street with no bridge of its own, far from any: the river road over the ramp's low end.
+func _plain_deck(p: Vector2) -> bool:
+	return _street_dist(p) < _road_m + 0.5 and not bridges.any(func(b: RailBridge) -> bool: return b.centre.distance_to(p) < 45.0)
+
+
+## A street crossing the cut: on a bridge its road and sidewalks carry on over a deck. Near a bridge
+## nothing else does, so asphalt drawn wide at a junction stops at the wall.
 func is_deck(p: Vector2) -> bool:
-	return _street_dist(p) < _road_m + 0.5 or _on_bridge(p) > 0.0
+	return _plain_deck(p) or _on_bridge(p) > 0.0
+
+
+## Over the open trench, past any deck.
+func over_cut(p: Vector2) -> bool:
+	return dist(p) < half_w and not is_deck(p)
 
 
 ## No ground here: the trench, or its coping band (which covers the ground's stepped edge).
@@ -136,6 +198,8 @@ func cuts_road(p: Vector2) -> bool:
 	if dist(p) >= half_w + coping_m:
 		return false
 	# (a street joining beside the bridge keeps its own road: the bridge's ends well inside 1.2 m)
+	if dist(p) < half_w:
+		return _on_bridge(p) < 1.2 and not _plain_deck(p)
 	return _on_bridge(p) < 1.2 and _street_dist(p) >= _road_m + 0.5
 
 
@@ -175,15 +239,16 @@ func build_bridges(rect: Rect2, road_y: float) -> Array[Node3D]:
 	var out: Array[Node3D] = []
 	for br: RailBridge in bridges:
 		if rect.has_point(br.centre):
-			out.append(br.build(COPING_H, road_y, _lip_open))
+			out.append(br.build(COPING_H, road_y, _lip_open.bind(br)))
 	return out
 
 
 func bridge_lamps(rect: Rect2) -> Array[Vector3]:
 	var out: Array[Vector3] = []
 	for br: RailBridge in bridges:
-		if rect.has_point(br.centre):
-			out.append(br.xform() * (br.lamp_at() + Vector3(0.0, 0.0, 0.3)))
+		var l: Vector3 = br.lamp_at()
+		if rect.has_point(br.centre) and l != Vector3.INF:
+			out.append(br.xform() * (l - Vector3(0.0, 0.0, signf(l.z) * 0.3)))
 	return out
 
 
@@ -195,11 +260,19 @@ func graffiti_spots(rect: Rect2) -> Array:
 	return out
 
 
-## True where nothing stands on the lip: a stair's head, or another street's deck.
-func _lip_open(s: float, side: float) -> bool:
+## True where br's lip railing leaves a gap: a stair's head, a deck, or the half nearer the next bridge.
+func _lip_open(s: float, side: float, br: RailBridge) -> bool:
 	var a: Vector2 = _at(pts, s)
 	var d: Vector2 = (_at(pts, s + 0.5) - _at(pts, s - 0.5)).normalized()
-	return _rail_gap(s, side) or _street_dist(a + Vector2(-d.y, d.x) * side * (half_w + coping_m * 0.5)) < _road_m + 0.5
+	if _rail_gap(s, side) or is_deck(a + Vector2(-d.y, d.x) * side * (half_w + 0.14)):
+		return true
+	var mine: float = _past(br, s, side)
+	return bridges.any(func(o: RailBridge) -> bool: return o != br and (_past(o, s, side) < mine or (_past(o, s, side) == mine and o.index < br.index)))
+
+
+## Metres along the lip on side from s to br's edge.
+static func _past(br: RailBridge, s: float, side: float) -> float:
+	return maxf(maxf(br.s + br.reach_back(side) - s, s - br.s - br.reach(side)), 0.0)
 
 
 ## True where a bridge's own iron railing stands in for the plain lip panel.

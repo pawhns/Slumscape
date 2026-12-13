@@ -179,12 +179,12 @@ h2{font:800 28px/1.1 Newsreader,serif;margin:0 0 4px}
 {
 /* BOARD DATA: the Lead edits only this block. busy: 0 to 5. */
 const UPDATED = "2026-12-13";
-const UPDATED_AT = "09:00 UTC"; // time of this edition, so a fresh page is easy to tell from a cached one
-const HEADLINE = "The churchyard is in, and one bridge to judge";
-const DECK = "St. Brendan's has its walled churchyard, with old and new graves, four ways in and raised ground. One Rail Cut crossing is now a real steel and brick overpass. The other crossings wait on your verdict.";
+const UPDATED_AT = "12:00 UTC"; // time of this edition, so a fresh page is easy to tell from a cached one
+const HEADLINE = "Eight bridges, eight faces";
+const DECK = "Every street over the Rail Cut now has its own bridge: a stone arch, a red lattice, a blue truss and five more, numbered from the river with name plates you can read from the tracks. The church and churchyard are approved.";
 const CREW = [
   {id:"lead", name:"Lead", role:"Main session", busy:1, status:"Waiting on your review",
-   now:"Churchyard and one study bridge built, waiting on your review", next:"The other Rail Cut crossings once you approve; chain-link fence offset"},
+   now:"All eight Rail Cut bridges built; chain-link fence fixed city-wide", next:"Your call on the Check-cashing place, which hangs over the cut"},
   {id:"qa", name:"QA playtest", role:"Reviewer", busy:0, status:"Report filed",
    now:"Walked the new walls: checks green, 2 notes", next:"Next run after the weather work"},
   {id:"level", name:"Level critic", role:"Reviewer", busy:0, status:"Ready, not run yet",
@@ -276,6 +276,7 @@ const IDEAS = [
   {by:"lead", title:"Old Harbor paving", state:"Proposed", body:"Cobbles or brick on some Old Harbor streets, so the old district reads older."}
 ];
 const REPORTS = [
+  {date:"2026-12-13", by:"lead", text:"Eight Rail Cut bridges, one look per street, and the chain-link fence back on its collider in all 109 places. GUT 199/199, world checks pass. Found: the Check-cashing place hangs over the cut, and about a third of walk-ups with an open side have a window covered from inside."},
   {date:"2026-12-13", by:"lead", text:"Churchyard rework and one study bridge over the Rail Cut. World builds, 30-day soak passes, area audit shows the same 8 problems as before. GUT 195/195 on the last three runs; one earlier run had a single failure, probably the timed streaming test. Found: the chain-link fence model sits 1.79 m off its collider across the city, not fixed yet."},
   {date:"2026-12-11", by:"modeller", text:"Front dressing: window coverings per household and a 20-piece kit that fits any front by size and district. Scale pass against a 1.8 m player: doors were 1.87 m, now 2.12 m; raised parlors now have 3.1 m to the next floor. GUT 122/128 (the 6 known cloud LFS failures)."},
   {date:"2026-12-11", by:"modeller", text:"Houses now vary in width (7, 8.5, 10 m), floor height, attic, cornice size, mansard tops and roof clutter. Nothing narrower than 7 m, so every house fits an interior. GUT 111/117, the 6 known cloud LFS failures."},

@@ -142,7 +142,7 @@ func _build() -> void:
 	var field_meta: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(WORLD_DIR + "street_field.json"))
 	_curbs = CurbMesher.new(field_meta, field)
 	_boards.snap(field_meta.lines)
-	_rail = RailCut.new(field_meta, _curbs, func(x: float, z: float) -> bool: return _is_land(img, int(x / m_per_px), int(z / m_per_px)), tuning.rail_bridges_at)
+	_rail = RailCut.new(field_meta, _curbs, func(x: float, z: float) -> bool: return _is_land(img, int(x / m_per_px), int(z / m_per_px)), tuning.rail_bridges)
 	# Lots pulled back behind the sidewalk by streets_v2.py replace their drawn rectangles.
 	var fits: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(WORLD_DIR + "lot_fit.json"))
 	# A place that takes a whole block replaces what was drawn inside it (design/map/README.md).
@@ -295,6 +295,7 @@ func _build() -> void:
 	_walk_frames = WalkFrames.new(field_meta.lines, cs, Vector2(offset_x, offset_z)) # held: a Callable doesn't keep it alive
 	_curbs.walk_frame = _walk_frames.at
 	_curbs.gutter_w = tuning.gutter_w_m
+	_curbs.over_pit = _rail.over_cut
 	_curbs.road_top = ROAD_TOP_M
 	_curbs.gutter_y_curb = ROAD_TOP_M + tuning.gutter_flow_m
 	_curbs.gutter_y_lip = ROAD_TOP_M + tuning.gutter_lip_m
