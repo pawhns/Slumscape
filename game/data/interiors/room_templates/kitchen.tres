@@ -16,6 +16,12 @@ furniture = Array[Dictionary]([{
 "scene": "res://scenes/furniture/furn_fridge_a.tscn",
 "size": Vector3(0.76, 1.68, 0.771)
 }, {
+"alt": {
+"back": 0.31,
+"name": &"counter",
+"scene": "res://scenes/furniture/furn_counter_b.tscn",
+"size": Vector3(1.4, 1.09, 0.639)
+},
 "back": 0.31,
 "name": &"counter",
 "scene": "res://scenes/furniture/furn_counter_a.tscn",

@@ -6,7 +6,9 @@ extends RefCounted
 ## each piece on its own. Doorway clearances and windows the piece would stand in front of are kept
 ## free. Pure plan maths: returns placements, the caller instances the scenes.
 ##
-## A run piece: {name, scene, size: Vector3(width, height, depth), back: pivot to back face}.
+## A run piece: {name, scene, size: Vector3(width, height, depth), back: pivot to back face}, and
+## optionally alt: a smaller piece of the same kind (the 1.4 m sink counter for the 2.2 m one) used
+## when the run with the full piece leaves that piece out.
 ## Plan space is WalkupKit's (u across, d along). Returns [{piece, u, d, front: Vector2}] with (u, d)
 ## the piece's pivot and front the plan direction its front faces; empty when nothing fits.
 
@@ -18,6 +20,22 @@ const SHAVE_M: float = 0.05   ## of a doorway clearance's margin a fitted piece 
 ## room_walls: walls_of(). taken: rects that must stay free (doorways, earlier pieces); placed pieces
 ## are appended. windows: [{rect, sill}] a piece taller than sill must not stand in.
 static func place(room_walls: Array, run: Array, taken: Array[Rect2], windows: Array) -> Array:
+	var best: Array = _place(room_walls, run, taken, windows)
+	var swapped: Array = run.map(func(p: Dictionary) -> Dictionary:
+		return p["alt"] if p.has("alt") and not best.any(func(pl: Dictionary) -> bool: return pl.piece == p) else p)
+	if swapped != run:   # a piece with a smaller sister was left out: try the run with the sister
+		var again: Array = _place(room_walls, swapped, taken, windows)
+		# a kitchen needs its sink more than its fridge: the run with the smaller sister wins if it
+		# places her and leaves out at most one piece more
+		var sister: bool = again.any(func(pl: Dictionary) -> bool: return not run.has(pl.piece))
+		if again.size() > best.size() or (sister and again.size() >= best.size() - 1):
+			best = again
+	for pl: Dictionary in best:
+		taken.append(pl.rect)
+	return best
+
+
+static func _place(room_walls: Array, run: Array, taken: Array[Rect2], windows: Array) -> Array:
 	var walls: Array = room_walls.duplicate()
 	walls.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a.length > b.length)
 	# the whole run straight along one wall, the nearest a corner it can start
@@ -74,8 +92,6 @@ static func place(room_walls: Array, run: Array, taken: Array[Rect2], windows: A
 				if not one.is_empty():
 					break
 			best.append_array(one)
-	for pl: Dictionary in best:
-		taken.append(pl.rect)
 	return best
 
 

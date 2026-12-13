@@ -20,6 +20,8 @@ Then write a short plan: asset name (`category_name_variant`), purpose, size in 
 
 ## The look, in short
 
+- Detail marks importance (bible 11, "Detail marks importance"): a piece for a place with an NPC inside or for a player home is built to the top of its budget class, with wear, labels and small parts that reward a close look; a piece for an ordinary assembled unit stays lean so it can repeat across thousands of flats. Say which of the two a job is in the plan.
+
 - Simple shapes, readable silhouette at 5 to 20 m, 2003 proportions measured from real objects.
 - Textures 128 to 256 px, nearest filtering, bold flat blocks of colour. No ink baked in, no gradients standing in for detail, no vertex wobble or affine warping (those are PS1).
 - Texel density at most 128 px per metre (`tools/texture_bake/texel.py`). Measure native px/m from the UVs in Blender and write it into `game/assets/textures/props_src/texel.json` for prop textures.
