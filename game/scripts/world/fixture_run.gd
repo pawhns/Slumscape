@@ -117,8 +117,8 @@ static func _corner(walls: Array, run: Array, taken: Array[Rect2], windows: Arra
 	for w: Dictionary in walls:
 		for from_end: bool in [false, true]:
 			var order: Array = rest.duplicate()
-			if from_end:
-				order.reverse()   # the counter stays at the corner, next to the fridge
+			if not from_end:
+				order.reverse()   # the stove takes the corner, the counter beside it (developer 2026-12-13)
 			var res: Dictionary = _straight(w, order, from_end, taken, windows)
 			if res.is_empty() or float(res.slide) > 0.0001:
 				continue
