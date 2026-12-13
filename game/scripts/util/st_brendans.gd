@@ -63,7 +63,7 @@ static func build(spec: Dictionary = {}) -> Node3D:
 		_tower(m, lod)
 		_nave(m, lod, ls, ln)
 		_chancel(m, lod)
-		_front(m, lod, ls, ln)
+		StBrendansParts.front(m, lod, ls, ln)
 		LandmarkKit.weather(m, 0, 0.0, 2.5, 12.0, 70.0)   # soot thickens up the tower
 		_add(root, ["church", "church_mid"][lod], m, 0.0 if lod == 0 else LOD_NEAR_M, LOD_NEAR_M if lod == 0 else LOD_MID_M)
 	var far := MassMesh.new()
@@ -393,25 +393,3 @@ static func _chancel(m: MassMesh, lod: int) -> void:
 	for s: float in [-1.0, 1.0]:
 		ChurchKit.buttress(m, e, s * (CH_X - 0.3), 0.6, [[2.0, 0.38], [4.0, 0.22]], C.ashlar)
 	_roof(m, CH_X, CH_EAVES, CH_Z0 - 0.25, NAVE_Z0, 0.25)
-
-
-## Before the tower: five granite steps between the buttresses with iron rails, two lantern posts.
-static func _front(m: MassMesh, lod: int, lamps: Array, lamp_n: Array) -> void:
-	for i in 5:
-		m.box(Vector3(-2.1, 0.0, TZ1), Vector3(2.1, 0.17 * (i + 1), TZ1 + 1.5 - 0.3 * i), C.steps, ["-y"], 1.0 - 0.03 * (i % 2))
-		# worn: a darker, polished hollow down the middle of each tread where 150 years walked
-		var tz: float = TZ1 + 1.5 - 0.3 * i
-		m.rect(Vector3(0, 0.17 * (i + 1) + 0.004, 0), Vector3.RIGHT, Vector3.FORWARD, UP, -0.75, 0.75, -tz + 0.04, -tz + 0.27, C.steps, 0.82)
-	if lod == 0:
-		for s: float in [-1.0, 1.0]:
-			LandmarkKit.rail(m, Vector3(s * 1.85, THRESHOLD, TZ1 + 0.15), Vector3(s * 1.85, 0.0, TZ1 + 1.55), 0.95, 1.0, 0.025, C.iron)
-	for s: float in [-1.0, 1.0]:
-		var b := Vector3(s * 3.45, 0.0, TZ1 + 1.25)
-		m.box(b + Vector3(-0.16, 0, -0.16), b + Vector3(0.16, 0.45, 0.16), C.iron, ["-y"], 0.8)
-		m.tube([b + UP * 0.45, b + UP * 2.9, b + UP * 3.0], [0.06, 0.05, 0.09], C.iron, false, 1.0, 6)
-		m.box(b + Vector3(-0.2, 3.0, -0.2), b + Vector3(0.2, 3.05, 0.2), C.iron, [], 0.8)
-		m.box(b + Vector3(-0.17, 3.05, -0.17), b + Vector3(0.17, 3.5, 0.17), C.quarry_glass, ["-y", "+y"], 0.6)
-		m.tube([b + UP * 3.5, b + UP * 3.78], [0.27, 0.0], C.iron, false, 1.0, 4)
-		for n: Vector3 in [Vector3.BACK, Vector3.FORWARD, Vector3.RIGHT, Vector3.LEFT]:
-			lamps.append(b + UP * 3.27 + n * 0.17)
-			lamp_n.append(n)

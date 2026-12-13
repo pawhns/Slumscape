@@ -80,10 +80,13 @@ void fragment() {
 			float damp = 1.0 - clamp((w_pos.y - 0.15) / 0.8, 0.0, 1.0);
 			ALBEDO *= mix(vec3(1.0), vec3(0.74, 0.82, 0.64), damp * 0.7);
 		} else if (wn.y > 0.35) {
-			float mo = hash(floor(w_pos.xz * 1.5));
-			float mo2 = hash(floor(w_pos.xz * 4.0) + vec2(3.1));
-			if (mo > 0.55 && mo2 > 0.3) {
-				ALBEDO = mix(ALBEDO, vec3(0.3, 0.38, 0.2), 0.45);
+			// moss in 8 to 16 cm flecks on the texels' own grid, gathered in patches; pale stone shows
+			// it less, so marble and dressed granite stay stone
+			float patch_share = hash(floor(UV * 1.3) + vec2(5.3));
+			float fleck = hash(floor(UV * 8.0) + vec2(3.1)) * 0.7 + hash(floor(UV * 16.0)) * 0.3;
+			if (patch_share > 0.45 && fleck > 0.62) {
+				float pale = clamp(dot(ALBEDO, vec3(0.333)) * 2.5, 0.0, 1.0);
+				ALBEDO = mix(ALBEDO, vec3(0.055, 0.075, 0.03), mix(0.6, 0.3, pale));
 			}
 		}
 	}

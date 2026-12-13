@@ -78,7 +78,14 @@ func _run() -> void:
 	if _yard:   # inside the yard: down the right path, and from the back by the calvary
 		views = [views[0], views[1], ["path", rt * 6.7 + fwd * 9.0, rt * 7.5 - fwd * 12.0 + Vector3(0, 1.0, 0)],
 			["yard_back", -rt * 4.0 - fwd * 26.0, fwd * 2.0 + Vector3(0, 6, 0)],
-			["yard_above", rt * 22.0 - fwd * 38.0 + Vector3(0, 16.0, 0), -fwd * 12.0]]
+			["yard_above", rt * 22.0 - fwd * 38.0 + Vector3(0, 16.0, 0), -fwd * 12.0],
+			["side_street", rt * 25.0 - fwd * 13.0, rt * 14.0 - fwd * 22.0 + Vector3(0, 1.2, 0)],
+			["old_track", rt * 14.3 + fwd * 7.0, rt * 14.3 - fwd * 12.0 + Vector3(0, 0.9, 0)],
+			["old_stones", rt * 14.6 - fwd * 13.5, rt * 12.6 - fwd * 5.0 + Vector3(0, 0.8, 0)],
+			["side_gate", rt * 6.4 + fwd * 13.0, rt * 7.6 - fwd * 4.0 + Vector3(0, 1.2, 0)],
+			["alley", -rt * 11.9 + fwd * 14.5, -rt * 11.7 + Vector3(0, 0.6, 0)],
+			["portal", fwd * 13.5, fwd * 8.0 + Vector3(0, 5.0, 0)],
+			["memorial", -rt * 6.2 + fwd * 5.6, -rt * 3.0 + fwd * 5.4 + Vector3(0, 1.5, 0)]]
 	for v in views:
 		cam.global_position = at + v[1] + Vector3(0, 1.65, 0)
 		cam.look_at(at + v[2])

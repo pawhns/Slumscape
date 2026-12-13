@@ -54,6 +54,11 @@
   "preset": "brick",
   "style": []
  },
+ "bridge_atlas.png": {
+  "md5": "b9e38eec052af95bf69d84d7f9aaf33b",
+  "preset": "default",
+  "style": []
+ },
  "cast_stone.png": {
   "md5": "e6b2650fc327bcccdd8481eb9a2d4426",
   "preset": "default",

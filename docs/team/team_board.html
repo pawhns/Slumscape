@@ -178,13 +178,13 @@ h2{font:800 28px/1.1 Newsreader,serif;margin:0 0 4px}
 <script>
 {
 /* BOARD DATA: the Lead edits only this block. busy: 0 to 5. */
-const UPDATED = "2026-12-11";
-const UPDATED_AT = "16:00 UTC"; // time of this edition, so a fresh page is easy to tell from a cached one
-const HEADLINE = "No two houses alike next door";
-const DECK = "The Modeller added a house picker: each front's wall recipe decides what it is built of, and no neighbour shares its silhouette, ground floor or paint. A test street of 32 fronts shows 23 silhouettes and no repeats next door.";
+const UPDATED = "2026-12-13";
+const UPDATED_AT = "09:00 UTC"; // time of this edition, so a fresh page is easy to tell from a cached one
+const HEADLINE = "The churchyard is in, and one bridge to judge";
+const DECK = "St. Brendan's has its walled churchyard, with old and new graves, four ways in and raised ground. One Rail Cut crossing is now a real steel and brick overpass. The other crossings wait on your verdict.";
 const CREW = [
-  {id:"lead", name:"Lead", role:"Main session", busy:1, status:"Pass 8 started",
-   now:"Pass 2 closed; windows follow the hour; dark-spot check", next:"Pass 5 to 9 work that needs no models; walk-ups wait on your go"},
+  {id:"lead", name:"Lead", role:"Main session", busy:1, status:"Waiting on your review",
+   now:"Churchyard and one study bridge built, waiting on your review", next:"The other Rail Cut crossings once you approve; chain-link fence offset"},
   {id:"qa", name:"QA playtest", role:"Reviewer", busy:0, status:"Report filed",
    now:"Walked the new walls: checks green, 2 notes", next:"Next run after the weather work"},
   {id:"level", name:"Level critic", role:"Reviewer", busy:0, status:"Ready, not run yet",
@@ -276,6 +276,7 @@ const IDEAS = [
   {by:"lead", title:"Old Harbor paving", state:"Proposed", body:"Cobbles or brick on some Old Harbor streets, so the old district reads older."}
 ];
 const REPORTS = [
+  {date:"2026-12-13", by:"lead", text:"Churchyard rework and one study bridge over the Rail Cut. World builds, 30-day soak passes, area audit shows the same 8 problems as before. GUT 195/195 on the last three runs; one earlier run had a single failure, probably the timed streaming test. Found: the chain-link fence model sits 1.79 m off its collider across the city, not fixed yet."},
   {date:"2026-12-11", by:"modeller", text:"Front dressing: window coverings per household and a 20-piece kit that fits any front by size and district. Scale pass against a 1.8 m player: doors were 1.87 m, now 2.12 m; raised parlors now have 3.1 m to the next floor. GUT 122/128 (the 6 known cloud LFS failures)."},
   {date:"2026-12-11", by:"modeller", text:"Houses now vary in width (7, 8.5, 10 m), floor height, attic, cornice size, mansard tops and roof clutter. Nothing narrower than 7 m, so every house fits an interior. GUT 111/117, the 6 known cloud LFS failures."},
   {date:"2026-12-11", by:"modeller", text:"Street variety: a house picker so placed rows never repeat. Wall recipes decide the type, neighbours never share a silhouette or paint, some cornices replaced and ground floors altered. A 32-front test street: 23 silhouettes, 0 repeats next door. 6 new tests pass."},

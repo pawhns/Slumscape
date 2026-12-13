@@ -80,8 +80,13 @@ extends Resource
 	{"kind": "carver_mill", "place": "Carver Woolen Mill", "face_px": [1432.0, 406.0]},
 	{"kind": "carver_trust", "place": "Carver Trust Building", "face_px": [1432.0, 406.0]},
 	{"kind": "st_brendans", "place": "St. Brendan's", "spec": {"yard": true}, "nav": "colliders",
-		"yard_rect": [-11.2, -30.8, 22.4, 41.1]},
+		"yard_rect": [-11.2, -29.5, 29.0, 39.7]},
 ]
+## Street bridges over the Rail Cut (tools/rail_bridge.gd), by where each street crosses the cut (world
+## x, z in metres). One study bridge until the developer has seen it; the other crossings keep their
+## plain decks: (1803, 1138), (1901, 1099), (1975, 1063), (2071, 999), (2170, 931), (2195, 913),
+## (2275, 857), (2291, 845).
+@export var rail_bridges_at: Array[Vector2] = [Vector2(2246.2, 877.0)]
 ## Billboards (developer go 2026-12-12: about 18 along the main roads of Mercer Flats and the
 ## Docks). roads: named streets as a base-map point, a heading and a half length in px (the map's
 ## yellow main roads, design/map/port_carver_v2_base.webp), snapped to the real street lines within

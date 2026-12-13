@@ -142,7 +142,7 @@ func _build() -> void:
 	var field_meta: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(WORLD_DIR + "street_field.json"))
 	_curbs = CurbMesher.new(field_meta, field)
 	_boards.snap(field_meta.lines)
-	_rail = RailCut.new(field_meta, _curbs, func(x: float, z: float) -> bool: return _is_land(img, int(x / m_per_px), int(z / m_per_px)))
+	_rail = RailCut.new(field_meta, _curbs, func(x: float, z: float) -> bool: return _is_land(img, int(x / m_per_px), int(z / m_per_px)), tuning.rail_bridges_at)
 	# Lots pulled back behind the sidewalk by streets_v2.py replace their drawn rectangles.
 	var fits: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(WORLD_DIR + "lot_fit.json"))
 	# A place that takes a whole block replaces what was drawn inside it (design/map/README.md).
@@ -383,7 +383,7 @@ func _build() -> void:
 			var chunk_oz: float = offset_z + iz * cs
 			var land_rects: Array = _merge_land_rects(img, chunk_ox, chunk_oz, cs, m_per_px,
 				func(im: Image, px: int, py: int) -> bool:
-					return _is_land(im, px, py) and not _rail.cuts_ground(Vector2(px + 0.5, py + 0.5) * m_per_px))
+					return _is_land(im, px, py) and not _rail.cuts_road(Vector2(px + 0.5, py + 0.5) * m_per_px))
 			nav_attempts += 1
 			var info: Dictionary = _build_chunk(ix, iz, chunk_ox, chunk_oz, cs, land_rects, lots_here,
 				offset_x, offset_z, m_per_px, districts, floors_override, tuning, building_index, img)
@@ -558,6 +558,7 @@ func _build_chunk(ix: int, iz: int, chunk_ox: float, chunk_oz: float, cs: float,
 
 	_marks.build(st, ix, iz)
 	var bulbs: Array[Vector3] = _lamps.build(st, ix, iz, colliders, LAYER_WORLD)
+	bulbs.append_array(_rail.bridge_lamps(Rect2(chunk_ox, chunk_oz, cs, cs)))
 
 	var walk_faces: PackedVector3Array = _curbs.build(st, chunk_ox, chunk_oz, cs, tuning.curb_h, WorldMeshBuilder.surf(WorldMeshBuilder.SURF_SIDEWALK),
 		WorldMeshBuilder.tagged(tuning.yard_color, WorldMeshBuilder.SURF_DETAIL),
@@ -755,6 +756,10 @@ func _build_chunk(ix: int, iz: int, chunk_ox: float, chunk_oz: float, cs: float,
 	var has_decals: bool = _decals.build(dst, ix, iz)
 	if has_decals:
 		dst.commit(mesh)
+	var chunk_rect := Rect2(chunk_ox, chunk_oz, cs, cs)
+	for spot: Array in _rail.graffiti_spots(chunk_rect):
+		var brick: int = tuning.wall_layers.find("brick_sooty")
+		_graffiti.place(Vector2i(ix, iz), spot[0], spot[1], spot[2], 0.7, brick * 17)
 	var graffiti_atlases: Array[int] = _graffiti.build(mesh, Vector2i(ix, iz))
 	var paper_atlases: Array[int] = _paper.build(mesh, Vector2i(ix, iz))
 	var mesh_path: String = "res://scenes/world/chunks/chunk_%d_%d_base.res" % [ix, iz]
@@ -836,7 +841,6 @@ func _build_chunk(ix: int, iz: int, chunk_ox: float, chunk_oz: float, cs: float,
 	# clipped to its own chunk: navmesh spilling over a seam would overlap the neighbour's and break
 	# the link between them. Chunks around a hero get its solid parts as obstructions instead (its
 	# stairs, clipped at a seam, leave overlapping slivers).
-	var chunk_rect := Rect2(chunk_ox, chunk_oz, cs, cs)
 	# Bake a little past the chunk and trim the border off, the tile way: a straight clip through a
 	# building leaves slivers whose edges collide in the navigation map.
 	navmesh.border_size = NAV_BORDER_M
@@ -932,6 +936,14 @@ func _build_chunk(ix: int, iz: int, chunk_ox: float, chunk_oz: float, cs: float,
 		inst.owner = chunk_root
 	if not kit_houses.is_empty():
 		_add_kit_houses(chunk_root, kit_houses, far_count, far_st, ix, iz, tuning)
+	for br: Node3D in _rail.build_bridges(chunk_rect, ROAD_TOP_M):   # after the bake: their parapets are in the cut's own faces
+		for part: MeshInstance3D in br.find_children("*", "MeshInstance3D", true, false):
+			var path: String = "res://scenes/world/chunks/%s_%s.res" % [br.name, part.name]
+			ResourceSaver.save(part.mesh, path)
+			part.mesh.take_over_path(path)
+		chunk_root.add_child(br)
+		br.owner = chunk_root
+		_set_owners(br, chunk_root)
 	for pr: Dictionary in _route.chunk_props(ix, iz) + _street_kit.chunk_props(ix, iz): # street kit models: instances, like heroes
 		var inst: Node3D = (load(pr.scene) as PackedScene).instantiate()
 		inst.transform = pr.xform
@@ -1035,6 +1047,8 @@ func _wall_array(tuning: WorldBuildTuning) -> TextureLayered:
 		strip.save_png(png)
 	var imp := FileAccess.open(png + ".import", FileAccess.READ)
 	var settings_ok: bool = imp != null and imp.get_as_text().contains("slices/vertical=%d" % n)
+	if imp:
+		imp.close()   # Windows: the import below cannot replace a file still open here
 	if not settings_ok:
 		var f := FileAccess.open(png + ".import", FileAccess.WRITE)
 		f.store_string("[remap]

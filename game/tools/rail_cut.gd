@@ -4,6 +4,7 @@ extends RefCounted
 ## streets_v2.py, which also keeps buildings off it. Streets cross it on decks; it ramps up to
 ## street level at both ends so it can be walked into. Used by tools/build_world.gd.
 
+const RailBridge = preload("res://tools/rail_bridge.gd")
 const DEPTH_M: float = 6.0
 const RAMP_M: float = 60.0 ## 10% grade from street level to the bottom
 const PIECE_M: float = 5.0
@@ -24,10 +25,11 @@ var coping_m: float
 var length: float
 var _road_m: float
 var _curbs: RefCounted ## CurbMesher, for "is this point on a street?"
+var bridges: Array = [] ## RailBridge at each crossing in WorldBuildTuning.rail_bridges_at; the others keep the plain deck
 var stairs: Array = [] ## {s, side}: a flight's head at s along the line, against the wall on side (+1 or -1)
 
 
-func _init(meta: Dictionary, curbs: RefCounted, is_land: Callable) -> void:
+func _init(meta: Dictionary, curbs: RefCounted, is_land: Callable, bridges_at: Array = []) -> void:
 	_curbs = curbs
 	_road_m = float(meta.road_m)
 	half_w = float(meta.rail_cut_width_m) * 0.5
@@ -50,6 +52,8 @@ func _init(meta: Dictionary, curbs: RefCounted, is_land: Callable) -> void:
 			pts.append(raw[i])
 	for i in range(1, pts.size()):
 		length += pts[i].distance_to(pts[i - 1])
+	for p: Vector2 in bridges_at:
+		_add_bridge(meta, p)
 	# a flight past each deck over the deep part, on alternate sides
 	var on_deck: bool = false
 	var k: int = 0
@@ -57,7 +61,12 @@ func _init(meta: Dictionary, curbs: RefCounted, is_land: Callable) -> void:
 	while sd < length:
 		var deck: bool = is_deck(_at(pts, sd))
 		if on_deck and not deck and floor_y(sd) < -DEPTH_M + 0.5 and sd + 12.0 < length - RAMP_M:
-			stairs.append({"s": sd + 1.5, "side": 1.0 if k % 2 == 0 else -1.0})
+			var side: float = 1.0 if k % 2 == 0 else -1.0
+			var head: float = sd + 1.5
+			for b: RailBridge in bridges:   # a skewed bridge reaches further along one wall than the other
+				if absf(b.s - sd) < 25.0:
+					head = b.s + b.reach(side) + 1.2
+			stairs.append({"s": head, "side": side})
 			k += 1
 		on_deck = deck
 		sd += 1.0
@@ -77,9 +86,43 @@ func dist(p: Vector2) -> float:
 	return best
 
 
-## A street crossing the cut: its road carries on over a deck.
+## The bridge for the street that crosses the cut nearest p (world xz).
+func _add_bridge(meta: Dictionary, p: Vector2) -> void:
+	var best: float = 8.0
+	var found: RailBridge = null
+	var acc: float = 0.0
+	for i in range(1, pts.size()):
+		var d: Vector2 = (pts[i] - pts[i - 1]).normalized()
+		for l: Array in meta.lines:
+			var a := Vector2(float(l[0]), float(l[1]))
+			var b := Vector2(float(l[2]), float(l[3]))
+			var x: Variant = Geometry2D.segment_intersects_segment(a, b, pts[i - 1], pts[i])
+			if x == null:
+				continue
+			var s: float = acc + pts[i - 1].distance_to(x)
+			if p.distance_to(x) < best:
+				best = p.distance_to(x)
+				# a street line's own half width is the map's mask; the road and the building line lie past it
+				found = RailBridge.new(s, x, d, (b - a).normalized(), float(l[4]) + _road_m,
+					float(l[4]) + float(meta.building_line_m), half_w, floor_y(s))
+		acc += pts[i].distance_to(pts[i - 1])
+	if found:
+		bridges.append(found)
+	else:
+		printerr("no street crosses the Rail Cut near ", p)
+
+
+## Metres inside a bridge's building lines (negative outside, -INF away from every bridge).
+func _on_bridge(p: Vector2) -> float:
+	var best: float = -INF
+	for b: RailBridge in bridges:
+		best = maxf(best, b.walk - b.lateral(p))
+	return best
+
+
+## A street crossing the cut: its road carries on over a deck, and on a bridge its sidewalks too.
 func is_deck(p: Vector2) -> bool:
-	return _street_dist(p) < _road_m + 0.5
+	return _street_dist(p) < _road_m + 0.5 or _on_bridge(p) > 0.0
 
 
 ## No ground here: the trench, or its coping band (which covers the ground's stepped edge).
@@ -87,10 +130,19 @@ func cuts_ground(p: Vector2) -> bool:
 	return dist(p) < half_w + coping_m and not is_deck(p)
 
 
+## The same for the asphalt, laid in 1.5 m squares: on a bridge it stops short of the building lines,
+## so no square sticks out past the sidewalks that cover its edge.
+func cuts_road(p: Vector2) -> bool:
+	if dist(p) >= half_w + coping_m:
+		return false
+	# (a street joining beside the bridge keeps its own road: the bridge's ends well inside 1.2 m)
+	return _on_bridge(p) < 1.2 and _street_dist(p) >= _road_m + 0.5
+
+
 ## Signed distance to the edge of the strip where nothing at street level (sidewalks, yards)
-## is built: negative inside.
+## is built: negative inside. A bridge's sidewalks carry on across.
 func walk_edge(p: Vector2) -> float:
-	return dist(p) - (half_w + coping_m)
+	return maxf(dist(p) - (half_w + coping_m), _on_bridge(p))
 
 
 func floor_y(s: float) -> float:
@@ -112,7 +164,48 @@ func build(st: SurfaceTool, rect: Rect2, wall: Color, ground: Color, rail: Color
 		var head: Vector2 = _at(pts, float(f.s) + 5.0)
 		if rect.has_point(head):
 			_stair(st, faces, f, wall, rail)
+	for br: RailBridge in bridges:
+		if rect.has_point(br.centre):
+			faces.append_array(br.faces())
 	return faces
+
+
+## The bridges whose middles fall in rect, as nodes for the chunk.
+func build_bridges(rect: Rect2, road_y: float) -> Array[Node3D]:
+	var out: Array[Node3D] = []
+	for br: RailBridge in bridges:
+		if rect.has_point(br.centre):
+			out.append(br.build(COPING_H, road_y, _lip_open))
+	return out
+
+
+func bridge_lamps(rect: Rect2) -> Array[Vector3]:
+	var out: Array[Vector3] = []
+	for br: RailBridge in bridges:
+		if rect.has_point(br.centre):
+			out.append(br.xform() * (br.lamp_at() + Vector3(0.0, 0.0, 0.3)))
+	return out
+
+
+func graffiti_spots(rect: Rect2) -> Array:
+	var out: Array = []
+	for br: RailBridge in bridges:
+		if rect.has_point(br.centre):
+			out.append_array(br.graffiti_spots())
+	return out
+
+
+## True where nothing stands on the lip: a stair's head, or another street's deck.
+func _lip_open(s: float, side: float) -> bool:
+	var a: Vector2 = _at(pts, s)
+	var d: Vector2 = (_at(pts, s + 0.5) - _at(pts, s - 0.5)).normalized()
+	return _rail_gap(s, side) or _street_dist(a + Vector2(-d.y, d.x) * side * (half_w + coping_m * 0.5)) < _road_m + 0.5
+
+
+## True where a bridge's own iron railing stands in for the plain lip panel.
+func _bridge_rail(s: float, side: float) -> bool:
+	return bridges.any(func(b: RailBridge) -> bool:
+		return s > b.s + b.reach_back(side) - RailBridge.LIP_M and s < b.s + b.reach(side) + RailBridge.LIP_M)
 
 
 ## A flight down the wall: treads and risers from the lip to the floor, a solid parapet on its
@@ -164,8 +257,9 @@ func _piece(st: SurfaceTool, faces: PackedVector3Array, a: Vector2, b: Vector2, 
 		if is_deck(a + edge) and is_deck(b + edge) and is_deck((a + b) * 0.5 + edge):
 			continue # the street's own deck carries on here; a piece only partly under it keeps its coping
 		var o2: Vector2 = n * side * (half_w + coping_m)
-		_quad(st, faces, _v(a2 + o, COPING_H), _v(b2 + o, COPING_H), _v(b2 + o2, COPING_H), _v(a2 + o2, COPING_H), Vector3.UP, wall)
-		_quad(st, faces, _v(a2 + o2, COPING_H), _v(b2 + o2, COPING_H), _v(b2 + o2, 0.0), _v(a2 + o2, 0.0), -inward, wall)
+		_coping(st, faces, PackedVector2Array([a2 + o, b2 + o, b2 + o2, a2 + o2]), wall)
+		if _on_bridge((a + b) * 0.5 + o2) < 0.0:
+			_quad(st, faces, _v(a2 + o2, COPING_H), _v(b2 + o2, COPING_H), _v(b2 + o2, 0.0), _v(a2 + o2, 0.0), -inward, wall)
 		# Railing on the lip: a solid whitebox panel, chain-link later; open at a stair's head.
 		var k_n: int = 10
 		for k in k_n:
@@ -175,10 +269,16 @@ func _piece(st: SurfaceTool, faces: PackedVector3Array, a: Vector2, b: Vector2, 
 				continue
 			var ra: Vector2 = a.lerp(b, ta) + o
 			var rb: Vector2 = a.lerp(b, tb) + o
+			if _on_bridge((ra + rb) * 0.5) > 0.0:
+				continue
+			if _bridge_rail(lerpf(sa, sb, (ta + tb) * 0.5), side):   # it only collides here: the bridge draws its railing
+				for tri: Vector3 in [_v(ra, 0.0), _v(rb, 0.0), _v(rb, COPING_H + 1.3), _v(ra, 0.0), _v(rb, COPING_H + 1.3), _v(ra, COPING_H + 1.3)]:
+					faces.append(tri + Vector3(n.x, 0.0, n.y) * side * 0.28)
+				continue
 			_quad(st, faces, _v(ra, COPING_H), _v(rb, COPING_H), _v(rb, COPING_H + RAIL_H), _v(ra, COPING_H + RAIL_H), -inward, rail)
 			_quad(st, faces, _v(ra, COPING_H), _v(rb, COPING_H), _v(rb, COPING_H + RAIL_H), _v(ra, COPING_H + RAIL_H), inward, rail)
 	# Under a street: the deck's underside, so the road overhead isn't paper thin.
-	if is_deck((a + b) * 0.5):
+	if is_deck((a + b) * 0.5) and _on_bridge((a + b) * 0.5) < -6.0:
 		var no_hit := PackedVector3Array()
 		_quad(st, no_hit, _v(a2 - n * half_w, -0.8), _v(b2 - n * half_w, -0.8), _v(b2 + n * half_w, -0.8), _v(a2 + n * half_w, -0.8), Vector3.DOWN, wall)
 	# Two tracks, visual only so they don't trip anyone.
@@ -188,6 +288,22 @@ func _piece(st: SurfaceTool, faces: PackedVector3Array, a: Vector2, b: Vector2, 
 			var c: Vector2 = n * (t + r)
 			var w: Vector2 = n * 0.05
 			_quad(st, no_collision, _v(a + c - w, ya + 0.15), _v(b + c - w, yb + 0.15), _v(b + c + w, yb + 0.15), _v(a + c + w, ya + 0.15), Vector3.UP, rail)
+
+
+## The coping's top over a piece, cut clean where a bridge's sidewalk takes over.
+func _coping(st: SurfaceTool, faces: PackedVector3Array, quad: PackedVector2Array, wall: Color) -> void:
+	var parts: Array = [quad]
+	for b: RailBridge in bridges:
+		if b.centre.distance_to(quad[0]) > 45.0:
+			continue
+		var next: Array = []
+		for q: PackedVector2Array in parts:
+			next.append_array(Geometry2D.clip_polygons(q, b.strip()))
+		parts = next
+	for q: PackedVector2Array in parts:
+		var tris: PackedInt32Array = Geometry2D.triangulate_polygon(q)
+		for i in range(0, tris.size(), 3):
+			_tri(st, faces, _v(q[tris[i]], COPING_H), _v(q[tris[i + 1]], COPING_H), _v(q[tris[i + 2]], COPING_H), Vector3.UP, wall)
 
 
 func _street_dist(p: Vector2) -> float:
@@ -210,16 +326,14 @@ func _v(p: Vector2, y: float) -> Vector3:
 
 ## Godot's front face is clockwise: triangles counter-clockwise about n are flipped.
 func _quad(st: SurfaceTool, faces: PackedVector3Array, p0: Vector3, p1: Vector3, p2: Vector3, p3: Vector3, n: Vector3, color: Color) -> void:
-	for tri: Array in [[p0, p1, p2], [p0, p2, p3]]:
-		var t0: Vector3 = tri[0]
-		var t1: Vector3 = tri[1]
-		var t2: Vector3 = tri[2]
-		if (t1 - t0).cross(t2 - t0).dot(n) > 0.0:
-			var tmp: Vector3 = t1
-			t1 = t2
-			t2 = tmp
-		for p: Vector3 in [t0, t1, t2]:
-			st.set_color(color)
-			st.set_normal(n)
-			st.add_vertex(p)
-			faces.append(p)
+	_tri(st, faces, p0, p1, p2, n, color)
+	_tri(st, faces, p0, p2, p3, n, color)
+
+
+func _tri(st: SurfaceTool, faces: PackedVector3Array, t0: Vector3, t1: Vector3, t2: Vector3, n: Vector3, color: Color) -> void:
+	var flip: bool = (t1 - t0).cross(t2 - t0).dot(n) > 0.0
+	for p: Vector3 in [t0, t2 if flip else t1, t1 if flip else t2]:
+		st.set_color(color)
+		st.set_normal(n)
+		st.add_vertex(p)
+		faces.append(p)

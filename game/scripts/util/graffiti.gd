@@ -63,6 +63,17 @@ func offer(chunk: Vector2i, base: Vector3, normal: Vector3, width: float, height
 		Vector2(along + width * 0.5, centre.y)])
 
 
+## A piece centred on one spot (the Rail Cut's abutments), from the far end of the list and with no
+## roll of the dice, so the rest of the city keeps its pieces.
+func place(chunk: Vector2i, centre: Vector3, normal: Vector3, along: float, age: float, wall_id: int) -> void:
+	if _pieces.is_empty():
+		return
+	var piece: Array = _pieces.pop_front()
+	var per_chunk: Dictionary = _quads.get_or_add(chunk, {})
+	per_chunk.get_or_add(piece[0], []).append([centre + normal * LIFT_M, Vector3.UP.cross(normal), piece[1],
+		Color(age, wall_id / 255.0, 0.0, 1.0), Vector2(along, centre.y)])
+
+
 ## Adds this chunk's graffiti to mesh, one surface per atlas used; returns the atlas index of each new surface.
 func build(mesh: ArrayMesh, chunk: Vector2i) -> Array[int]:
 	var used: Array[int] = []

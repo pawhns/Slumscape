@@ -1,10 +1,9 @@
 class_name StBrendansParts
 extends RefCounted
 ## St. Brendan's pieces outside its stonework (StBrendans): the silhouette mesh past 300 m, the two
-## ground floods on the tower, the parish board by the steps, the dated stones, and the colliders.
+## ground floods on the tower, the front steps and lanterns, the parish board, the dated stones, and the colliders.
 
 const PLAQUES: String = "res://assets/textures/church_plaques_sign.png"
-
 
 
 ## About 600 triangles: tower, parapet and pinnacles, nave and chancel with their roofs, the cross.
@@ -142,3 +141,25 @@ static func plaques(root: Node3D) -> void:
 		mi.visibility_range_end = 60.0
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		root.add_child(mi)
+
+
+## Before the tower: five granite steps between the buttresses with iron rails, two lantern posts.
+static func front(m: MassMesh, lod: int, lamps: Array, lamp_n: Array) -> void:
+	for i in 5:
+		m.box(Vector3(-2.1, 0.0, StBrendans.TZ1), Vector3(2.1, 0.17 * (i + 1), StBrendans.TZ1 + 1.5 - 0.3 * i), StBrendans.C.steps, ["-y"], 1.0 - 0.03 * (i % 2))
+		# worn: a darker, polished hollow down the middle of each tread where 150 years walked
+		var tz: float = StBrendans.TZ1 + 1.5 - 0.3 * i
+		m.rect(Vector3(0, 0.17 * (i + 1) + 0.004, 0), Vector3.RIGHT, Vector3.FORWARD, Vector3.UP, -0.75, 0.75, -tz + 0.04, -tz + 0.27, StBrendans.C.steps, 0.82)
+	if lod == 0:
+		for s: float in [-1.0, 1.0]:
+			LandmarkKit.rail(m, Vector3(s * 1.85, StBrendans.THRESHOLD, StBrendans.TZ1 + 0.15), Vector3(s * 1.85, 0.0, StBrendans.TZ1 + 1.55), 0.95, 1.0, 0.025, StBrendans.C.iron)
+	for s: float in [-1.0, 1.0]:
+		var b := Vector3(s * 3.45, 0.0, StBrendans.TZ1 + 1.25)
+		m.box(b + Vector3(-0.16, 0, -0.16), b + Vector3(0.16, 0.45, 0.16), StBrendans.C.iron, ["-y"], 0.8)
+		m.tube([b + Vector3.UP * 0.45, b + Vector3.UP * 2.9, b + Vector3.UP * 3.0], [0.06, 0.05, 0.09], StBrendans.C.iron, false, 1.0, 6)
+		m.box(b + Vector3(-0.2, 3.0, -0.2), b + Vector3(0.2, 3.05, 0.2), StBrendans.C.iron, [], 0.8)
+		m.box(b + Vector3(-0.17, 3.05, -0.17), b + Vector3(0.17, 3.5, 0.17), StBrendans.C.quarry_glass, ["-y", "+y"], 0.6)
+		m.tube([b + Vector3.UP * 3.5, b + Vector3.UP * 3.78], [0.27, 0.0], StBrendans.C.iron, false, 1.0, 4)
+		for n: Vector3 in [Vector3.BACK, Vector3.FORWARD, Vector3.RIGHT, Vector3.LEFT]:
+			lamps.append(b + Vector3.UP * 3.27 + n * 0.17)
+			lamp_n.append(n)
