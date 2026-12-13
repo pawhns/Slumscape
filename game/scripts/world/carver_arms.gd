@@ -130,14 +130,16 @@ func _flat(shell: ShellMesh, t: HouseInteriorTuning, unit_id: StringName, f: Wal
 	var rooms := Node3D.new()
 	rooms.name = String(unit_id)
 	add_child(rooms)
-	WalkupKit.furnish(shell, rooms, f, unit_id, plan.rooms, clear, y, t, overrides)
+	WalkupKit.furnish(shell, rooms, f, unit_id, plan.rooms, clear, y, t, overrides, plan.walls)
 	InteriorAssembler.restore_state(rooms, unit_id, _record)
 
 
 func _hero_furniture(bed_color: Color, sofa_color: Color) -> Dictionary:
 	return {
-		"living": [{"name": &"sofa", "size": Vector3(2.0, 0.8, 0.8), "rel": Vector2(0.55, 0.85), "color": sofa_color, "movable": false}],
-		"bedroom": [{"name": &"bed", "size": Vector3(1.8, 0.5, 2.0), "rel": Vector2(0.5, 0.6), "color": bed_color, "movable": false}],
+		"living": [{"name": &"sofa", "size": Vector3(2.0, 0.8, 0.8), "rel": Vector2(0.55, 0.85), "color": sofa_color, "movable": false,
+			"scene": "res://scenes/furniture/furn_sofa_a.tscn"}],
+		"bedroom": [{"name": &"bed", "size": Vector3(1.48, 0.95, 1.97), "rel": Vector2(0.5, 0.6), "color": bed_color, "movable": false,
+			"scene": "res://scenes/furniture/furn_bed_a.tscn", "head_to_wall": true}],
 		"kitchen": [{"name": &"table", "size": Vector3(1.2, 0.75, 0.8), "rel": Vector2(0.55, 0.5), "color": Color(0.4, 0.3, 0.2), "movable": true}],
 	}
 

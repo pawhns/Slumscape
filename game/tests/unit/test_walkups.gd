@@ -247,3 +247,20 @@ func test_roof_hatch_ladder_and_body_windows_open_inside() -> void:
 			return
 		opened += 1
 	assert_gt(opened, 0, "the body has rear windows to look out of")
+
+
+func test_fire_escape_windows_are_real_sash_windows() -> void:
+	var t: HouseInteriorTuning = _t()
+	var h: Node3D = HouseAssembler.build({"type": "a", "floors": 4, "building_id": "fe_test", "fire_escape": true})
+	add_child_autofree(h)
+	var fe: Dictionary = h.get_meta("fire_escape", {})
+	assert_false(fe.is_empty(), "a fire escape was built")
+	var root: Node3D = InteriorAssembler.build_house(&"fe", h, BuildingRecord.new(), t)
+	var wins: Array = root.find_children("*", "SashWindow", true, false)
+	assert_eq(wins.size(), (fe.get("window_keys", []) as Array).size(), "one sash window per fire-escape window")
+	for w: SashWindow in wins:
+		assert_eq(w.state, &"locked", "latched from inside")
+		var outside: Vector3 = w.global_position - (w.global_basis * w.inside_dir) * 1.0
+		var inside: Vector3 = w.global_position + (w.global_basis * w.inside_dir) * 1.0
+		assert_gt((inside - outside).dot(w.global_basis * w.inside_dir), 0.0, "inside is toward the rooms")
+		assert_lt(inside.z, -0.0, "behind the facade")

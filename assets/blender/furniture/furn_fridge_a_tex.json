@@ -1,0 +1,31 @@
+{
+ "px_per_m": 128,
+ "enamel": {
+  "texture": "furn_fridge_a_enamel.png",
+  "size_px": [
+   256,
+   256
+  ]
+ },
+ "metal": {
+  "texture": "furn_fridge_a_metal.png",
+  "size_px": [
+   128,
+   128
+  ]
+ },
+ "verdicts": {
+  "furn_fridge_a_enamel.png": {
+   "preset": "interior",
+   "style_check": "pass",
+   "texel_px_per_m": 60.5,
+   "texel_ok": true
+  },
+  "furn_fridge_a_metal.png": {
+   "preset": "interior",
+   "style_check": "pass",
+   "texel_px_per_m": 53.0,
+   "texel_ok": true
+  }
+ }
+}

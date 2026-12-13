@@ -43,6 +43,10 @@ PRESETS = {   # line strength, edge threshold, grime, grain, saturation, softeni
     'asphalt':  dict(line=0.0, edge=0.25, grime=0.12, grain=0.04, sat=1.0, soft=1),
     'clothing': dict(line=0.0, edge=0.30, grime=0.06, grain=0.03, sat=1.0, soft=1),
     'skin':     dict(line=0.0, edge=0.60, grime=0.03, grain=0.02, sat=1.0, soft=1),
+    # Fitted fixtures indoors (enamel, laminate, steel): the soft grime cloud reads as mottled paint on a
+    # flat painted door, so it is nearly off; the source paints its dirt as flat blotches where hands and
+    # water go. Picked explicitly by the asset's texture script, never by name.
+    'interior': dict(line=0.0, edge=0.32, grime=0.01, grain=0.01, sat=1.0, soft=1),
 }
 INK = np.array([24, 23, 28], float)  # key ink #18171c
 HINTS = [(('brick',), 'brick'),  # first: brick_brown would read as an eyebrow

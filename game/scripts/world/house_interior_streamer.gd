@@ -197,8 +197,10 @@ func _in_view(house: Node3D) -> bool:
 func _update_lamps() -> void:
 	var on_share: float = 1.0
 	if lamps_follow_clock and _lit_by_hour.size() == 24:
-		var v: Variant = RenderingServer.global_shader_parameter_get(&"clock_hour")
-		var hour: float = v if v is float else 21.0   # headless servers keep no globals
+		# the game clock itself (DayNight feeds the shaders' clock_hour from it); reading the shader
+		# global back is editor-only and stalls the renderer
+		var clock: Node = get_node_or_null("/root/GameClock")
+		var hour: float = float(int(clock.get("total_minutes")) % 1440) / 60.0 if clock else 21.0
 		var h0: int = int(floor(hour)) % 24
 		on_share = _lit_share * lerpf(_lit_by_hour[h0], _lit_by_hour[(h0 + 1) % 24], fmod(hour, 1.0))
 	for e: Dictionary in _houses:

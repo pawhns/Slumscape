@@ -212,6 +212,15 @@ static func _load_templates() -> Array[RoomTemplate]:
 static func _room(root: Node3D, origin: Vector3, size: Vector3, t: RoomTemplate, unit_id: StringName) -> void:
 	_box(root, size.x, 0.04, size.z, origin + Vector3(size.x * 0.5, 0.02, size.z * 0.5), FLOOR_COLOR)
 	for f: Dictionary in t.furniture:
+		if f.has("run"):   # a fitted run: these simple units stand it as boxes along the back wall
+			var rx: float = 0.1
+			for p: Dictionary in f["run"]:
+				var ps: Vector3 = p["size"]
+				if rx + ps.x > size.x - 0.1:
+					break
+				_box(root, ps.x, ps.y, ps.z, origin + Vector3(rx + ps.x * 0.5, ps.y * 0.5, 0.1 + ps.z * 0.5), f.get("color", Color(0.85, 0.83, 0.78)))
+				rx += ps.x
+			continue
 		var fsize: Vector3 = f["size"]
 		# Kept inside the room's walls (0.1 thick) however small the room rolled.
 		var px: float = clampf(f["rel"].x * size.x, fsize.x * 0.5 + 0.1, maxf(size.x - fsize.x * 0.5 - 0.1, fsize.x * 0.5 + 0.1))
