@@ -74,6 +74,27 @@ static func _solid(a: float, b: float, y: float, top: float, holes: Array) -> Ar
 
 
 ## Plan rects in front of the fire-escape windows, depth deep into the room from the back wall at d.
+## The body's windows on this floor as plan strips 0.6 m into the room (side walls at u = 0 and
+## width, the back wall at depth), each with its sill height above the floor at y: tall fitted pieces
+## (a fridge, a stove's backguard) keep out of them. A door is skipped (doorway clearances cover it).
+static func window_spans(holes: Dictionary, f: WalkupKit.Frame, y: float, width: float, depth: float) -> Array:
+	var out: Array = []
+	for a: Dictionary in holes.side:
+		var rel: Vector3 = (a.o as Vector3) - f.origin
+		var u: float = rel.dot(f.u_dir)
+		var c: float = rel.dot(f.d_dir)
+		var w: float = float(a.w)
+		var u0: float = 0.0 if u < width * 0.5 else width - 0.6
+		out.append({"rect": Rect2(u0, c - w * 0.5, 0.6, w), "sill": (a.o as Vector3).y - y})
+	for a: Dictionary in holes.rear:
+		if a.get("kind", "") == "door":
+			continue
+		var rel2: Vector3 = (a.o as Vector3) - f.origin
+		var cu: float = rel2.dot(f.u_dir)
+		out.append({"rect": Rect2(cu - float(a.w) * 0.5, depth - 0.6, float(a.w), 0.6), "sill": (a.o as Vector3).y - y})
+	return out
+
+
 static func fire_window_clearances(house: Node3D, holes: Dictionary, f: WalkupKit.Frame, d: float, depth: float) -> Array[Rect2]:
 	var keys: Array = (house.get_meta("fire_escape", {}) as Dictionary).get("window_keys", [])
 	var out: Array[Rect2] = []

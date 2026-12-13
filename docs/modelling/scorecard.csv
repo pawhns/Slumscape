@@ -22,3 +22,6 @@ date,asset,class,round,verdict,tris,budget,tris_ok,texel_max,texel_ok,style_ok,n
 2026-12-12,furn_counter_a,Medium prop,1,revise,692,200-800,yes,128,yes,yes,"developer: 'Increase the quality of these' / 'Revise them' (counter, stove, fridge together). Lead's read: bake grime clouds blotch the paint, parts read as boxes with little depth"
 2026-12-12,furn_stove_a,Medium prop,1,revise,740,200-800,yes,128,yes,yes,"developer: 'Increase the quality of these' / 'Revise them' (counter, stove, fridge together). Lead's read: bake grime clouds blotch the paint, parts read as boxes with little depth"
 2026-12-12,furn_fridge_a,Medium prop,1,revise,228,200-800,yes,128,yes,yes,"developer: 'Increase the quality of these' / 'Revise them' (counter, stove, fridge together). Lead's read: bake grime clouds blotch the paint, parts read as boxes with little depth; fridge at 28% of budget"
+2026-12-13,furn_counter_a,Medium prop,2,approved,724,200-800,yes,,,,approved ('They look great!')
+2026-12-13,furn_stove_a,Medium prop,2,approved,788,200-800,yes,,,,approved ('They look great!')
+2026-12-13,furn_fridge_a,Medium prop,2,approved,596,200-800,yes,,,,approved ('They look great!')

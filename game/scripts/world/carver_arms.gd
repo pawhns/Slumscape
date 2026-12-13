@@ -130,7 +130,7 @@ func _flat(shell: ShellMesh, t: HouseInteriorTuning, unit_id: StringName, f: Wal
 	var rooms := Node3D.new()
 	rooms.name = String(unit_id)
 	add_child(rooms)
-	WalkupKit.furnish(shell, rooms, f, unit_id, plan.rooms, clear, y, t, overrides)
+	WalkupKit.furnish(shell, rooms, f, unit_id, plan.rooms, clear, y, t, overrides, plan.walls)
 	InteriorAssembler.restore_state(rooms, unit_id, _record)
 
 

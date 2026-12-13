@@ -7,8 +7,12 @@ extends SceneTree
 ## id, size_min, size_max, furniture: [name, rel.x, rel.y, size, color, movable, extra keys (optional)]
 const TEMPLATES: Array = [
 	["kitchen", Vector2(3.0, 3.0), Vector2(3.6, 3.6), [
-		["counter", 0.15, 0.1, Vector3(2.2, 0.9, 0.6), Color(0.55, 0.5, 0.45), false],
-		["fridge", 0.85, 0.15, Vector3(0.7, 1.7, 0.7), Color(0.75, 0.75, 0.78), false],
+		# one fitted run on a wall (FixtureRun): fridge in the corner, sink counter, stove
+		["kitchen_run", 0.5, 0.5, Vector3(3.74, 1.68, 0.771), Color(0.55, 0.5, 0.45), false, {"run": [
+			{"name": &"fridge", "scene": "res://scenes/furniture/furn_fridge_a.tscn", "size": Vector3(0.76, 1.68, 0.771), "back": 0.36},
+			{"name": &"counter", "scene": "res://scenes/furniture/furn_counter_a.tscn", "size": Vector3(2.2, 1.09, 0.639), "back": 0.31},
+			{"name": &"stove", "scene": "res://scenes/furniture/furn_stove_a.tscn", "size": Vector3(0.77, 1.132, 0.721), "back": 0.33},
+		]}],
 	]],
 	["bedroom", Vector2(3.0, 3.4), Vector2(3.8, 4.2), [
 		["bed", 0.3, 0.6, Vector3(1.48, 0.95, 1.97), Color(0.6, 0.3, 0.3), false,

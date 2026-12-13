@@ -132,9 +132,14 @@ static func leaf(parent: Node3D, f: Frame, h: Vector2, dir: Vector2, w: float, y
 ## Fixed pieces go into the shell's mesh; movable ones are RigidBodies under `rooms_node`, named
 ## "<unit>__<room>__<piece>" so their state saves per unit. rooms: planner rooms in this frame's
 ## plan space. overrides: room key -> furniture list (hero units), same shape as a template's.
+## walls: the planner's walls (so fitted runs sit on the wall faces), windows: [{rect, sill}] in plan
+## space that tall pieces keep out of.
 static func furnish(shell: ShellMesh, rooms_node: Node3D, f: Frame, unit_id: StringName, rooms: Array, clear: Array[Rect2],
-		y: float, t: HouseInteriorTuning, overrides: Dictionary = {}) -> void:
+		y: float, t: HouseInteriorTuning, overrides: Dictionary = {}, walls: Array = [], windows: Array = []) -> void:
 	var inset: float = t.partition_m * 0.5 + 0.05
+	var bounds: Rect2 = (rooms[0].rect as Rect2) if not rooms.is_empty() else Rect2()
+	for room: Dictionary in rooms:   # the flat's outline: an edge on it is an outer wall
+		bounds = bounds.merge(room.rect)
 	for room: Dictionary in rooms:
 		var r: Rect2 = room.rect
 		if room.get("template", &"") == &"" and not overrides.has(room.key):
@@ -145,6 +150,13 @@ static func furnish(shell: ShellMesh, rooms_node: Node3D, f: Frame, unit_id: Str
 			pieces = tpl.furniture
 		var taken: Array[Rect2] = clear.duplicate()   # doorways, then each piece placed
 		for fp: Dictionary in pieces:
+			if fp.has("run"):   # fitted pieces in a row on one wall (a kitchen), FixtureRun
+				var rw: Array = FixtureRun.walls_of(r, walls, bounds, t.partition_m * 0.5)
+				for pl: Dictionary in FixtureRun.place(rw, fp["run"], taken, windows):
+					var pc: Dictionary = pl.piece
+					rooms_node.add_child(_piece_facing(String(pc["scene"]), f, pl.u, y, pl.d, pl.front,
+						"%s__%s__%s" % [unit_id, room.key, pc["name"]]))
+				continue
 			var size: Vector3 = fp["size"]
 			var fit := Vector2(r.size.x - inset * 2.0, r.size.y - inset * 2.0)
 			var sx: float = size.x
@@ -227,6 +239,17 @@ static func _piece(fp: Dictionary, f: Frame, r: Rect2, u: float, y: float, d: fl
 	n.position = f.p(u, y, d)
 	if n.has_method("set_tint"):
 		n.call("set_tint", tint)
+	return n
+
+
+## A modelled piece with its pivot at plan (u, d) on the floor at y, its front (+Z) facing plan
+## direction front.
+static func _piece_facing(scene: String, f: Frame, u: float, y: float, d: float, front: Vector2, node_name: String) -> Node3D:
+	var n: Node3D = (load(scene) as PackedScene).instantiate()
+	n.name = node_name
+	var fw: Vector3 = f.u_dir * front.x + f.d_dir * front.y
+	n.basis = Basis.looking_at(-fw, Vector3.UP)
+	n.position = f.p(u, y, d)
 	return n
 
 
