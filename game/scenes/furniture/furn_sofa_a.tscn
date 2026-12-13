@@ -1,0 +1,52 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://scripts/props/furniture_piece.gd" id="1"]
+[ext_resource type="PackedScene" path="res://assets/models/furniture/furn_sofa_a.glb" id="2"]
+[ext_resource type="Texture2D" path="res://assets/textures/props/furn_sofa_a_cloth.png" id="3"]
+
+[sub_resource type="StandardMaterial3D" id="mat_fabric"]
+resource_name = "fabric"
+vertex_color_use_as_albedo = true
+albedo_texture = ExtResource("3")
+texture_filter = 2
+roughness = 1.0
+metallic_specular = 0.0
+diffuse_mode = 1
+
+[sub_resource type="StandardMaterial3D" id="mat_wood"]
+resource_name = "wood"
+vertex_color_use_as_albedo = true
+albedo_color = Color(0.547, 0.449, 0.366, 1)
+texture_filter = 2
+roughness = 1.0
+metallic_specular = 0.0
+diffuse_mode = 1
+
+[sub_resource type="BoxShape3D" id="col"]
+size = Vector3(2, 0.8, 0.816)
+
+[node name="furn_sofa_a" type="Node3D"]
+script = ExtResource("1")
+
+[node name="model" parent="." instance=ExtResource("2")]
+
+[node name="furn_sofa_a" parent="model" index="0"]
+surface_material_override/0 = SubResource("mat_fabric")
+surface_material_override/1 = SubResource("mat_wood")
+visibility_range_end = 10.0
+
+[node name="furn_sofa_a_lod1" parent="model" index="1"]
+surface_material_override/0 = SubResource("mat_fabric")
+surface_material_override/1 = SubResource("mat_wood")
+visibility_range_begin = 10.0
+visibility_range_end = 20.0
+
+[node name="furn_sofa_a_lod2" parent="model" index="2"]
+surface_material_override/0 = SubResource("mat_fabric")
+visibility_range_begin = 20.0
+
+[node name="StaticBody3D" type="StaticBody3D" parent="."]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="StaticBody3D"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.4, 0.008)
+shape = SubResource("col")

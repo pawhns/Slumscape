@@ -1,5 +1,8 @@
 class_name OuterLining
 extends RefCounted
+
+const FRAME_M: float = 0.06 ## the body's window frame bars (HouseMass), the sash fits between them
+const SASH_SETBACK_M: float = 0.12 ## the body's glass sits this far in from the wall face (reveal_m)
 ## The interior's lining of the house body's side and back walls (HouseMass), left open where the
 ## body has a window or door on that floor (mass_anchors), so the rear and side windows show from
 ## inside and the rooms show through them. The body's back door gets a shut leaf's back, as the
@@ -68,3 +71,99 @@ static func _solid(a: float, b: float, y: float, top: float, holes: Array) -> Ar
 				out.append([p, q, from, g[0]])
 			from = maxf(from, g[1])
 	return out
+
+
+## Plan rects in front of the fire-escape windows, depth deep into the room from the back wall at d.
+## The body's windows on this floor as plan strips 0.6 m into the room (side walls at u = 0 and
+## width, the back wall at depth), each with its sill height above the floor at y: tall fitted pieces
+## (a fridge, a stove's backguard) keep out of them. A door is skipped (doorway clearances cover it).
+static func window_spans(holes: Dictionary, f: WalkupKit.Frame, y: float, width: float, depth: float) -> Array:
+	var out: Array = []
+	for a: Dictionary in holes.side:
+		var rel: Vector3 = (a.o as Vector3) - f.origin
+		var u: float = rel.dot(f.u_dir)
+		var c: float = rel.dot(f.d_dir)
+		var w: float = float(a.w)
+		var u0: float = 0.0 if u < width * 0.5 else width - 0.6
+		out.append({"rect": Rect2(u0, c - w * 0.5, 0.6, w), "sill": (a.o as Vector3).y - y})
+	for a: Dictionary in holes.rear:
+		if a.get("kind", "") == "door":
+			continue
+		var rel2: Vector3 = (a.o as Vector3) - f.origin
+		var cu: float = rel2.dot(f.u_dir)
+		out.append({"rect": Rect2(cu - float(a.w) * 0.5, depth - 0.6, float(a.w), 0.6), "sill": (a.o as Vector3).y - y})
+	return out
+
+
+static func fire_window_clearances(house: Node3D, holes: Dictionary, f: WalkupKit.Frame, d: float, depth: float) -> Array[Rect2]:
+	var keys: Array = (house.get_meta("fire_escape", {}) as Dictionary).get("window_keys", [])
+	var out: Array[Rect2] = []
+	for a: Dictionary in holes.rear:
+		if keys.has(a.key):
+			var u: float = ((a.o as Vector3) - f.origin).dot(f.u_dir)
+			out.append(Rect2(u - float(a.w) * 0.5 - 0.1, d - depth, float(a.w) + 0.2, depth))
+	return out
+
+
+## Each rear window that opens onto the fire escape (house meta fire_escape.window_keys) gets a real
+## SashWindow: the body's collider is open there (sill to head), so the lower sash carries the
+## collider and slides up to let the player climb out, and a fixed upper pane closes the rest. The
+## body's own glass and frame stay drawn; this adds the sash's rail and the colliders.
+static func fire_windows(unit: Node3D, house: Node3D, holes: Dictionary) -> void:
+	var fe: Dictionary = house.get_meta("fire_escape", {})
+	var keys: Array = fe.get("window_keys", [])
+	for a: Dictionary in holes.rear:
+		if not keys.has(a.key):
+			continue
+		var out: Vector3 = a.out
+		var right: Vector3 = a.right
+		var w: float = float(a.w) - FRAME_M * 2.0       # between the body's frame bars
+		var h: float = float(a.h)
+		var sh_h: float = h * 0.5 - 0.025 - FRAME_M     # the lower sash: frame to the meeting rail
+		var root := Node3D.new()
+		root.name = "fire_window_%s" % String(a.key).replace(":", "_")
+		root.basis = Basis(right, Vector3.UP, out)
+		root.position = (a.o as Vector3) - out * (SASH_SETBACK_M + 0.02)   # just inside the body's upper pane
+		unit.add_child(root)
+		var sash := AnimatableBody3D.new()
+		sash.name = "sash"
+		sash.position = Vector3(0, FRAME_M + sh_h * 0.5, 0)
+		root.add_child(sash)
+		var glass := MeshInstance3D.new()   # nearly clear: the body's glass is what reads
+		var gm := BoxMesh.new()
+		gm.size = Vector3(w, sh_h, 0.03)
+		glass.mesh = gm
+		glass.transparency = 0.85
+		sash.add_child(glass)
+		var scs := CollisionShape3D.new()
+		var ssh := BoxShape3D.new()
+		ssh.size = gm.size
+		scs.shape = ssh
+		sash.add_child(scs)
+		var rail := MeshInstance3D.new()   # the sash's top rail, which visibly rides up
+		var rm := BoxMesh.new()
+		rm.size = Vector3(w, 0.05, 0.05)
+		rail.mesh = rm
+		rail.position = Vector3(0, sh_h * 0.5 - 0.025, 0)
+		var mat := StandardMaterial3D.new()
+		mat.albedo_color = Color(0.85, 0.83, 0.78)
+		rail.material_override = mat
+		sash.add_child(rail)
+		var upper := StaticBody3D.new()   # the fixed top pane: the body's glass shows it
+		upper.name = "upper_pane"
+		var cs := CollisionShape3D.new()
+		var sh := BoxShape3D.new()
+		sh.size = Vector3(w, h * 0.5, 0.03)
+		cs.shape = sh
+		cs.position = Vector3(0, h * 0.75, 0.05)
+		upper.add_child(cs)
+		root.add_child(upper)
+		var win := SashWindow.new()
+		win.name = "window"
+		win.state = &"locked"   # latched from inside, as tenants keep them
+		win.sash = sash
+		win.glass = glass
+		win.inside_dir = Vector3.FORWARD
+		win.lift_m = sh_h - 0.02
+		win.position = Vector3(0, h * 0.5, 0)
+		root.add_child(win)

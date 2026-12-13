@@ -10,9 +10,11 @@ size_max = Vector2(3.8, 4.2)
 furniture = Array[Dictionary]([{
 "color": Color(0.6, 0.3, 0.3, 1),
 "movable": false,
+"head_to_wall": true,
 "name": &"bed",
 "rel": Vector2(0.3, 0.6),
-"size": Vector3(1.8, 0.5, 2)
+"scene": "res://scenes/furniture/furn_bed_a.tscn",
+"size": Vector3(1.48, 0.95, 1.97)
 }, {
 "color": Color(0.4, 0.3, 0.2, 1),
 "movable": false,
