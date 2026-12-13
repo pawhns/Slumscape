@@ -59,7 +59,8 @@ OUT_DIR = os.path.join(ROOT, 'game', 'assets', 'textures', 'props')
 PX_PER_M = 128
 PRESET = 'interior'
 
-PAINT = 'furn_counter_a_paint.png'
+NAME = 'furn_counter_' + L.VARIANT
+PAINT = NAME + '_paint.png'   # the short run (COUNTER_VARIANT=b) paints its own elevation, shares the rest
 LAMINATE = 'furn_counter_a_laminate.png'
 METAL = 'furn_counter_a_metal.png'
 
@@ -119,7 +120,7 @@ def paint(rng):
     E = L.ELEV_ROWS
     # ---- elevation: face frame a step darker (it sits 16 mm behind the fronts, in their shade)
     img[:E] = shade(CREAM, 0.80)
-    rk0, rk1, _, _ = px_rect(-1.1, 1.1, 0.0, L.Z_KICK)
+    rk0, rk1, _, _ = px_rect(-L.L_TOP, L.L_TOP, 0.0, L.Z_KICK)
     img[rk0:E] = rgb(62, 58, 54)                       # black-painted kick board
     for _ in range(9):                                 # scuffs from shoes: lighter grey dashes
         y = rng.integers(rk0 + 2, E - 1)
@@ -364,11 +365,20 @@ def main():
     rng = np.random.default_rng(1979)
     os.makedirs(SRC_DIR, exist_ok=True)
     os.makedirs(OUT_DIR, exist_ok=True)
-    res = {PAINT: bake_one(PAINT, paint(rng)), LAMINATE: bake_one(LAMINATE, laminate(rng)),
-           METAL: bake_one(METAL, metal(rng))}
+    res = {PAINT: bake_one(PAINT, paint(rng))}
+    if L.VARIANT == 'a':
+        res[LAMINATE] = bake_one(LAMINATE, laminate(rng))
+        res[METAL] = bake_one(METAL, metal(rng))
+    else:   # the long run's laminate and metal, as baked
+        shared = json.load(open(os.path.join(HERE, 'furn_counter_a_tex.json')))
+        for k, key in ((LAMINATE, 'laminate'), (METAL, 'metal')):
+            v = shared['verdicts'][k]
+            res[k] = {'preset': v['preset'], 'style': [] if v['style_check'] == 'pass' else v['style_check'],
+                      'texel_px_per_m': v['texel_px_per_m'], 'size_px': shared[key]['size_px']}
+    mine = {k: v for k, v in res.items() if 'md5' in v}
     merge_json(os.path.join(OUT_DIR, 'baked.json'),
-               {k: {'md5': v['md5'], 'preset': v['preset'], 'style': v['style']} for k, v in res.items()}, True)
-    merge_json(os.path.join(SRC_DIR, 'texel.json'), {k: float(PX_PER_M) for k in res}, False)
+               {k: {'md5': v['md5'], 'preset': v['preset'], 'style': v['style']} for k, v in mine.items()}, True)
+    merge_json(os.path.join(SRC_DIR, 'texel.json'), {k: float(PX_PER_M) for k in mine}, False)
     layout = {
         'px_per_m': PX_PER_M,
         'paint': {'texture': PAINT, 'size_px': res[PAINT]['size_px'], 'tile_v': [0.0, (L.PAINT_PX - L.ELEV_ROWS) / PX_PER_M]},
@@ -378,7 +388,7 @@ def main():
                          'texel_px_per_m': v['texel_px_per_m'],
                          'texel_ok': v['texel_px_per_m'] <= texel.MAX_PX_PER_M + 1} for k, v in res.items()},
     }
-    with open(os.path.join(HERE, 'furn_counter_a_tex.json'), 'w') as f:
+    with open(os.path.join(HERE, NAME + '_tex.json'), 'w') as f:
         json.dump(layout, f, indent=1)
     print(json.dumps(layout['verdicts']))
 

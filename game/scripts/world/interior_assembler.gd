@@ -212,6 +212,8 @@ static func _load_templates() -> Array[RoomTemplate]:
 static func _room(root: Node3D, origin: Vector3, size: Vector3, t: RoomTemplate, unit_id: StringName) -> void:
 	_box(root, size.x, 0.04, size.z, origin + Vector3(size.x * 0.5, 0.02, size.z * 0.5), FLOOR_COLOR)
 	for f: Dictionary in t.furniture:
+		if not f.has("rel"):
+			continue # a fixture run ("run"): only RowhouseInterior lays those out along a wall
 		var fsize: Vector3 = f["size"]
 		# Kept inside the room's walls (0.1 thick) however small the room rolled.
 		var px: float = clampf(f["rel"].x * size.x, fsize.x * 0.5 + 0.1, maxf(size.x - fsize.x * 0.5 - 0.1, fsize.x * 0.5 + 0.1))

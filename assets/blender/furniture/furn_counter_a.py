@@ -50,8 +50,8 @@ import topology  # noqa: E402  assets/blender/topology.py
 sys.path.insert(0, HERE)
 import furn_counter_a_layout as LY  # noqa: E402
 
-NAME = 'furn_counter_a'
-TEX = json.load(open(os.path.join(HERE, 'furn_counter_a_tex.json')))
+NAME = 'furn_counter_' + LY.VARIANT   # COUNTER_VARIANT=b builds furn_counter_b, the short run
+TEX = json.load(open(os.path.join(HERE, NAME + '_tex.json')))
 PX_M = TEX['px_per_m']
 CONTACT = 0.0025
 
@@ -67,13 +67,13 @@ CABS = LY.CABS
 Z_RAIL_B, Z_DOOR1, Z_DRAW0, Z_DRAW1 = LY.Z_RAIL_B, LY.Z_DOOR1, LY.Z_DRAW0, LY.Z_DRAW1
 NOSE_CH = 0.003              # the band's eased top edge
 SHADE_UNDER = 0.42           # vertex grey under the face frame's bottom rail (over the black kick)
-U_FIT = 2.0 / 2.2            # laminate u: the run's 2.2 m on the sheet's 2 m
+U_FIT = min(1.0, 2.0 / (2 * L_TOP))   # laminate u: a run longer than the sheet's 2 m is fitted to it
 TILE_V = TEX['paint']['tile_v']   # the paint's plain enamel tile (m of texture), under the elevation
 
 # sink: 8-gon rings (half x, y0, y1, chamfer, z) round the bowl centre
-XS, YB = -0.04, -0.035
+XS, YB = LY.SINK_X, -0.035
 HOLE = (XS - 0.252, XS + 0.252, YB - 0.182, YB + 0.182)   # cut-out in the deck
-POCKET = (-0.47, 0.39, -0.265, 0.29, 0.72)                 # the sink base's hollow under the bowl
+POCKET = (XS - 0.43, XS + 0.43, -0.265, 0.29, 0.72)       # the sink base's hollow under the bowl
 RINGS = [
     (0.220, YB - 0.150, YB + 0.150, 0.035, 0.745),   # R0 bowl bottom, inside
     (0.240, YB - 0.170, YB + 0.170, 0.045, 0.912),   # R1 bowl top, inside

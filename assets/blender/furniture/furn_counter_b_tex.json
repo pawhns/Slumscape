@@ -1,0 +1,84 @@
+{
+ "px_per_m": 128,
+ "paint": {
+  "texture": "furn_counter_b_paint.png",
+  "size_px": [
+   256,
+   256
+  ],
+  "tile_v": [
+   0.0,
+   1.125
+  ]
+ },
+ "laminate": {
+  "texture": "furn_counter_a_laminate.png",
+  "size_px": [
+   256,
+   128
+  ]
+ },
+ "metal": {
+  "texture": "furn_counter_a_metal.png",
+  "size_px": [
+   128,
+   128
+  ],
+  "bottom_v": [
+   0.656,
+   1.0
+  ],
+  "wall_v": [
+   0.484,
+   0.656
+  ],
+  "lip_v": [
+   0.453,
+   0.484
+  ],
+  "rim_v": [
+   0.297,
+   0.453
+  ],
+  "chrome_v": [
+   0.172,
+   0.297
+  ],
+  "brass_v": [
+   0.078,
+   0.172
+  ],
+  "edge_v": [
+   0.039,
+   0.078
+  ],
+  "cap_v": [
+   0.0,
+   0.039
+  ],
+  "drain_at": [
+   0.25,
+   0.828
+  ]
+ },
+ "verdicts": {
+  "furn_counter_b_paint.png": {
+   "preset": "interior",
+   "style_check": "pass",
+   "texel_px_per_m": 64.5,
+   "texel_ok": true
+  },
+  "furn_counter_a_laminate.png": {
+   "preset": "interior",
+   "style_check": "pass",
+   "texel_px_per_m": 128.0,
+   "texel_ok": true
+  },
+  "furn_counter_a_metal.png": {
+   "preset": "interior",
+   "style_check": "pass",
+   "texel_px_per_m": 109.0,
+   "texel_ok": true
+  }
+ }
+}

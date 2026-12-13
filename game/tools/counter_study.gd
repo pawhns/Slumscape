@@ -9,10 +9,12 @@ extends SceneTree
 ## lineup through set_tint, plus a study-only preview of the paint taking the tint, by day and night.
 ## Prints the mesh AABB against the colliders' union (R3, 2 cm) and each LOD's material flags (L-032).
 ##   godot -s res://tools/counter_study.gd -- --scene=res://scenes/furniture/furn_counter_a.tscn --out=/abs/dir/
+## furn_counter_b (the short run) adds --sink-x=-0.24: the bowl sits mid sink base, not near the middle.
 
 const TINTS: Array[Color] = [Color(1, 1, 1), Color(0.3, 0.4, 0.45), Color(0.55, 0.3, 0.22), Color(0.62, 0.52, 0.25)]
 var _scene: String = "res://scenes/furniture/furn_counter_a.tscn"
 var _out: String = "res://../docs/screens/furniture/furn_counter_a/"
+var _sink_x: float = -0.04
 
 
 func _initialize() -> void:
@@ -21,6 +23,8 @@ func _initialize() -> void:
 			_scene = a.substr(8)
 		elif a.begins_with("--out="):
 			_out = a.substr(6)
+		elif a.begins_with("--sink-x="):
+			_sink_x = float(a.substr(9))
 	if not _out.ends_with("/"):
 		_out += "/"
 	_run.call_deferred()
@@ -159,7 +163,7 @@ func _run() -> void:
 	await _shot(rig, cam, "front", Vector3(0, 1.3, 3.8), c, 45.0, both)
 	var a: float = deg_to_rad(35.0)
 	await _shot(rig, cam, "three_quarter", Vector3(3.9 * sin(a), 1.6, 3.9 * cos(a)), c, 45.0, both)
-	var close_at := Vector3(-0.04, 0.88, 0.0)
+	var close_at := Vector3(_sink_x, 0.88, 0.0)
 	await _shot(rig, cam, "closeup_1m", close_at + Vector3(0.35, 0.8, 0.5).normalized() * 1.0, close_at, 75.0, both)
 	await _shot(rig, cam, "player_eye", Vector3(2.5 * sin(deg_to_rad(20.0)), 1.6, 2.5 * cos(deg_to_rad(20.0))), c, 75.0, both)
 	# from a doorway: 3.5 m off, eye 1.65 m, the game's FOV (it must read as a kitchen fixture from here)
@@ -172,11 +176,11 @@ func _run() -> void:
 	await _shot(rig, cam, "top", Vector3(0, 5.0, 0.01), Vector3(0, 0, 0), 40.0, ["day"])
 	wall.visible = true
 	# joints at arm's length (L-035): rim on the deck, nose and end of the top, gaps between fronts, kick, faucet
-	await _shot(rig, cam, "joint_sink_rim", Vector3(-0.62, 1.2, 0.62), Vector3(-0.3, 0.91, 0.2), 45.0, ["day"])
-	await _shot(rig, cam, "joint_worktop_edge", Vector3(1.5, 0.78, 0.78), Vector3(1.02, 0.88, 0.25), 45.0, ["day"])
-	await _shot(rig, cam, "joint_door_gaps", Vector3(0.3, 0.8, 1.05), Vector3(-0.04, 0.62, 0.3), 45.0, ["day"])
-	await _shot(rig, cam, "joint_toe_kick", Vector3(-0.45, 0.28, 1.0), Vector3(-0.85, 0.08, 0.2), 45.0, ["day"])
-	await _shot(rig, cam, "joint_faucet", Vector3(0.35, 1.25, 0.35), Vector3(-0.04, 0.98, -0.15), 45.0, ["day"])
+	await _shot(rig, cam, "joint_sink_rim", Vector3(_sink_x - 0.58, 1.2, 0.62), Vector3(_sink_x - 0.26, 0.91, 0.2), 45.0, ["day"])
+	await _shot(rig, cam, "joint_worktop_edge", Vector3(mesh_box.end.x + 0.4, 0.78, 0.78), Vector3(mesh_box.end.x - 0.08, 0.88, 0.25), 45.0, ["day"])
+	await _shot(rig, cam, "joint_door_gaps", Vector3(_sink_x + 0.34, 0.8, 1.05), Vector3(_sink_x, 0.62, 0.3), 45.0, ["day"])
+	await _shot(rig, cam, "joint_toe_kick", Vector3(mesh_box.position.x + 0.65, 0.28, 1.0), Vector3(mesh_box.position.x + 0.25, 0.08, 0.2), 45.0, ["day"])
+	await _shot(rig, cam, "joint_faucet", Vector3(_sink_x + 0.39, 1.25, 0.35), Vector3(_sink_x, 0.98, -0.15), 45.0, ["day"])
 	stand.visible = true
 	await _shot(rig, cam, "dist_10m", Vector3(1.5, 1.6, 10.0), c, 75.0, both)
 	await _shot(rig, cam, "dist_20m", Vector3(3.0, 1.6, 20.0), c, 75.0, ["day"])

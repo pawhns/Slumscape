@@ -2,10 +2,20 @@
 painter (furn_counter_a_tex.py, numpy only). Round 2 paints the whole front of the run as one
 elevation in the paint texture, so both scripts have to agree on where every front, panel, pull and
 hinge sits. Metres; x along the run, y depth (front at -y), z up.
-"""
 
-L_TOP = 1.10                 # worktop half length (2.2 m)
-L_CAB = 1.09                 # carcass half length: the top overhangs each end by 10 mm
+Two runs share every measurement but the length: COUNTER_VARIANT=a (default) is the 2.2 m run of three
+cabinets; COUNTER_VARIANT=b (furn_counter_b) is the short 1.4 m run for kitchens under about 3 m, a
+0.9 m sink base and a 0.48 m drawer base.
+"""
+import os
+
+VARIANT = os.environ.get('COUNTER_VARIANT', 'a')
+if VARIANT == 'b':
+    L_TOP = 0.70             # worktop half length (1.4 m)
+    L_CAB = 0.69
+else:
+    L_TOP = 1.10             # worktop half length (2.2 m)
+    L_CAB = 1.09             # carcass half length: the top overhangs each end by 10 mm
 Y_NOSE, Y_BACK = -0.31, 0.31  # worktop front edge (the aluminium band's face), backsplash back
 Z_DECK, Z_UNDER = 0.91, 0.872  # deck, worktop underside (38 mm self-edged top)
 Z_SPLASH = 1.012             # backsplash top
@@ -17,7 +27,13 @@ LIP_OVER = 0.010             # the lip overlaps the frame by 10 mm each side
 Y_FACE = Y_FRAME - LIP       # the fronts' face
 
 # cabinets: (x0, x1) of each box along the run; openings sit inside 40 mm end stiles and 25 mm half-stiles
-CABS = [(-L_CAB, -0.49), (-0.49, 0.41), (0.41, L_CAB)]
+if VARIANT == 'b':
+    CABS = [(-L_CAB, 0.21), (0.21, L_CAB)]
+    SINK_K = 0
+else:
+    CABS = [(-L_CAB, -0.49), (-0.49, 0.41), (0.41, L_CAB)]
+    SINK_K = 1
+SINK_X = (CABS[SINK_K][0] + CABS[SINK_K][1]) / 2         # the bowl's centre, mid sink base
 Z_RAIL_B = Z_KICK + 0.035                # bottom rail top
 Z_DOOR1 = 0.672                          # door opening top
 Z_DRAW0, Z_DRAW1 = 0.707, 0.837          # drawer opening
@@ -44,7 +60,7 @@ HINGE_IN = 0.035             # leaf centre this far in from the front's top or b
 PAINT_PX = 256
 ELEV_ROWS = 112
 ELEV_Z = 0.875
-ELEV_PX_X = PAINT_PX / (2 * L_TOP)      # 116.4 px/m
+ELEV_PX_X = min(PAINT_PX / (2 * L_TOP), 128.0)   # 116.4 px/m on the long run, the 128 cap on the short one
 ELEV_PX_Z = 128.0
 
 
@@ -55,7 +71,7 @@ def openings():
     for k, (c0, c1) in enumerate(CABS):
         x0 = c0 + (0.04 if k == 0 else 0.025)
         x1 = c1 - (0.04 if k == len(CABS) - 1 else 0.025)
-        if k == 1:   # sink base: a false front, two doors on a 40 mm centre stile
+        if k == SINK_K:   # sink base: a false front, two doors on a 40 mm centre stile
             out.append((x0, x1, Z_DRAW0, Z_DRAW1, 'false', None))
             xm = (x0 + x1) / 2
             out.append((x0, xm - 0.02, Z_RAIL_B, Z_DOOR1, 'door', 'r'))
@@ -108,7 +124,7 @@ def hinges_at(o):
 
 def elev_uv(x, z):
     """Paint UV of a front-facing point (fronts, face frame, toe kick)."""
-    u = (x + L_TOP) / (2 * L_TOP)
+    u = (x + L_TOP) * ELEV_PX_X / PAINT_PX
     v = 1.0 - (ELEV_Z - z) * ELEV_PX_Z / PAINT_PX
     return u, v
 
