@@ -1,4 +1,14 @@
 {
+ "furn_bath_a_china.png": {
+  "md5": "ebe411691be25cdc5e04e4c95d24a70f",
+  "preset": "interior",
+  "style": []
+ },
+ "furn_bath_a_metal.png": {
+  "md5": "838dcb3ae329064629a0fa7ce1a7f056",
+  "preset": "interior",
+  "style": []
+ },
  "furn_bed_a_cloth.png": {
   "md5": "0a7214bc75f6914f0749cdd88416794c",
   "preset": "clothing",

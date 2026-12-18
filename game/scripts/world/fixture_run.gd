@@ -8,7 +8,10 @@ extends RefCounted
 ##
 ## A run piece: {name, scene, size: Vector3(width, height, depth), back: pivot to back face}, and
 ## optionally alt: a smaller piece of the same kind (the 1.4 m sink counter for the 2.2 m one) used
-## when the run with the full piece leaves that piece out.
+## when the run with the full piece leaves that piece out, and clear: metres of floor kept free in
+## front of it (a basin you stand at), reserved with the piece; front: metres of floor in front of it
+## that no other piece of the same run may stand in (a toilet's knee room; a doorway's clearance may
+## share it); and rank: placed before others (lower first) when pieces go one by one.
 ## Plan space is WalkupKit's (u across, d along). Returns [{piece, u, d, front: Vector2}] with (u, d)
 ## the piece's pivot and front the plan direction its front faces; empty when nothing fits.
 
@@ -32,6 +35,8 @@ static func place(room_walls: Array, run: Array, taken: Array[Rect2], windows: A
 			best = again
 	for pl: Dictionary in best:
 		taken.append(pl.rect)
+		if (pl.zone as Rect2).has_area():   # later runs keep out of a toilet's knee room too
+			taken.append(pl.zone)
 	return best
 
 
@@ -77,15 +82,19 @@ static func _place(room_walls: Array, run: Array, taken: Array[Rect2], windows: 
 					break
 			if not best.is_empty():
 				break
-	# whatever is still out: piece by piece on any wall, the largest (the sink counter) first
+	# whatever is still out: piece by piece on any wall, by rank (lower first, default 0: a toilet before
+	# the tub, so a small bath keeps its toilet), then the largest (the sink counter) first
 	var rest: Array = run.filter(func(p: Dictionary) -> bool: return not best.any(func(pl: Dictionary) -> bool: return pl.piece == p))
-	rest.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return (a.size as Vector3).x > (b.size as Vector3).x)
+	rest.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+		var ra: int = int(a.get("rank", 0))
+		var rb: int = int(b.get("rank", 0))
+		return ra < rb if ra != rb else (a.size as Vector3).x > (b.size as Vector3).x)
 	if true:
 		for p: Dictionary in rest:
 			var one: Array = []
 			for w: Dictionary in walls:
 				for rev: bool in [false, true]:
-					var res: Dictionary = _straight(w, [p], rev, taken + _rects(best), windows)
+					var res: Dictionary = _straight(w, [p], rev, taken + _rects(best), windows, 0.0, best)
 					if not res.is_empty():
 						one = res.out
 						break
@@ -97,7 +106,7 @@ static func _place(room_walls: Array, run: Array, taken: Array[Rect2], windows: 
 
 ## The pieces side by side on wall w, from its s0 end (from its s1 end when from_end), slid away from
 ## the corner until they fit. Returns {out, slide} or {}.
-static func _straight(w: Dictionary, order: Array, from_end: bool, taken: Array[Rect2], windows: Array, start_off: float = 0.0) -> Dictionary:
+static func _straight(w: Dictionary, order: Array, from_end: bool, taken: Array[Rect2], windows: Array, start_off: float = 0.0, peers: Array = []) -> Dictionary:
 	var total: float = -GAP_M
 	for p: Dictionary in order:
 		total += (p.size as Vector3).x + GAP_M
@@ -110,7 +119,7 @@ static func _straight(w: Dictionary, order: Array, from_end: bool, taken: Array[
 		var placed: Array[Rect2] = []
 		for p: Dictionary in order:
 			var pl: Dictionary = _at(w, s, p)
-			if not _covered(w, s, s + (p.size as Vector3).x) or not _free(pl, taken, placed, windows):
+			if not _covered(w, s, s + (p.size as Vector3).x) or not _free(pl, taken, placed, windows) or not _room_in_front(pl, peers + out):
 				ok = false
 				break
 			out.append(pl)
@@ -147,9 +156,9 @@ static func _corner(walls: Array, run: Array, taken: Array[Rect2], windows: Arra
 				var blocked: Array[Rect2] = taken + _rects(res.out)
 				# the fridge stands in the far corner of the side wall (developer 2026-12-13), so the
 				# counter's end stays open to work at; beside the run only when that corner is taken
-				var side: Dictionary = _straight(w2, [head], near_start, blocked, windows)
+				var side: Dictionary = _straight(w2, [head], near_start, blocked, windows, 0.0, res.out)
 				if side.is_empty() or float(side.slide) > 0.0001:
-					side = _straight(w2, [head], not near_start, blocked, windows, depth + GAP_M)
+					side = _straight(w2, [head], not near_start, blocked, windows, depth + GAP_M, res.out)
 				if not side.is_empty():
 					return side.out + res.out
 	return []
@@ -161,18 +170,39 @@ static func _at(w: Dictionary, s: float, p: Dictionary) -> Dictionary:
 	var inward: Vector2 = w.inward
 	var line: float = w.line
 	var back: float = float(p.get("back", size.z * 0.5))
+	var deep: float = size.z + float(p.get("clear", 0.0))   # the piece and the floor kept in front of it
 	var mid: float = s + size.x * 0.5
 	var rect: Rect2
 	var pivot: Vector2
 	if w.along_u:
-		var d_lo: float = line if inward.y > 0.0 else line - size.z
-		rect = Rect2(s, d_lo, size.x, size.z)
+		var d_lo: float = line if inward.y > 0.0 else line - deep
+		rect = Rect2(s, d_lo, size.x, deep)
 		pivot = Vector2(mid, line + inward.y * back)
 	else:
-		var u_lo: float = line if inward.x > 0.0 else line - size.z
-		rect = Rect2(u_lo, s, size.z, size.x)
+		var u_lo: float = line if inward.x > 0.0 else line - deep
+		rect = Rect2(u_lo, s, deep, size.x)
 		pivot = Vector2(line + inward.x * back, mid)
-	return {"piece": p, "u": pivot.x, "d": pivot.y, "front": inward, "rect": rect}
+	var zone := Rect2()
+	var fr: float = float(p.get("front", 0.0))
+	if fr > 0.0:   # the strip of floor beyond the piece's front, as wide as the piece
+		var face: float = line + (inward.y if w.along_u else inward.x) * deep
+		if w.along_u:
+			zone = Rect2(s, minf(face, face + inward.y * fr), size.x, fr)
+		else:
+			zone = Rect2(minf(face, face + inward.x * fr), s, fr, size.x)
+	return {"piece": p, "u": pivot.x, "d": pivot.y, "front": inward, "rect": rect, "zone": zone}
+
+
+## Neither stands in the other's room in front (pieces with a front strip, against the run's others).
+static func _room_in_front(pl: Dictionary, peers: Array) -> bool:
+	var z: Rect2 = pl.zone
+	var r: Rect2 = (pl.rect as Rect2).grow(-0.001)
+	for o: Dictionary in peers:
+		if z.has_area() and z.grow(-0.001).intersects(o.rect):
+			return false
+		if (o.zone as Rect2).has_area() and (o.zone as Rect2).grow(-0.001).intersects(r):
+			return false
+	return true
 
 
 static func _free(pl: Dictionary, taken: Array[Rect2], placed: Array[Rect2], windows: Array) -> bool:
@@ -234,17 +264,23 @@ static func walls_of(r: Rect2, walls: Array, bounds: Rect2, half_wall: float) ->
 			or absf(at - (bounds.end.y if along_u else bounds.end.x)) < 0.01
 		if outer:
 			cover.append([lo, hi])
+		# a wall whose centre runs half a partition outside the edge (the stair hall's wall beside a flat
+		# shifted past it) has its face on the edge: it counts, with no inset
+		var outside: float = at - (e[2] as Vector2).dot(Vector2.ONE) * half_wall
 		for wl: Dictionary in walls:
 			var a: Vector2 = wl.a
 			var b: Vector2 = wl.b
-			var on: bool = absf(a.y - b.y) < 0.001 and absf(a.y - at) < 0.01 if along_u else absf(a.x - b.x) < 0.001 and absf(a.x - at) < 0.01
-			if not on:
+			var c: float = a.y if along_u else a.x
+			var straight: bool = absf(a.y - b.y) < 0.001 if along_u else absf(a.x - b.x) < 0.001
+			var centred: bool = straight and absf(c - at) < 0.01
+			var faced: bool = straight and half_wall > 0.0 and absf(c - outside) < 0.01
+			if not (centred or faced):
 				continue
 			var w0: float = maxf(minf(a.x, b.x) if along_u else minf(a.y, b.y), lo)
 			var w1: float = minf(maxf(a.x, b.x) if along_u else maxf(a.y, b.y), hi)
 			if w1 - w0 > 0.01:
 				cover.append([w0, w1])
-				inset = half_wall
+				inset = half_wall if centred else maxf(inset, 0.0)
 		var line: float = at + (e[2] as Vector2).dot(Vector2.ONE) * (inset + GAP_M)
 		out.append({"along_u": along_u, "line": line, "inward": e[2], "cover": cover, "lo": lo, "hi": hi})
 	# each wall's usable span stops at the faces of the walls across its ends
