@@ -151,6 +151,7 @@ the living room, kitchen and bedroom templates; the entry hall's radiator is `ha
 
 | Piece | Dimensions (W x D x H, m) | Tris (LOD0 / 1 / 2) | Collision | Notes |
 | --- | --- | --- | --- | --- |
+| `furn_radiator_a_s05` | 0.46 x 0.20 x 0.66 | 538 / 354 / 124 | body, valve, vent boxes | 5 sections: the tightest kitchen walls |
 | `furn_radiator_a_s08` | 0.65 x 0.20 x 0.66 | 598 / 390 / 124 | body, valve, vent boxes | 8 sections: narrow bedroom windows and the fallback on a plain wall |
 | `furn_radiator_a_s11` | 0.84 x 0.20 x 0.66 | 658 / 426 / 124 | body, valve, vent boxes | 11 sections: middle windows and the entry hall |
 | `furn_radiator_a_s14` | 1.03 x 0.20 x 0.66 | 718 / 462 / 124 | body, valve, vent boxes | 14 sections: wide parlor windows |

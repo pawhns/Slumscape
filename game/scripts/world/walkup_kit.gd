@@ -198,7 +198,12 @@ static func furnish(shell: ShellMesh, rooms_node: Node3D, f: Frame, unit_id: Str
 					var with_it: Array[Rect2] = solid.duplicate()
 					with_it.append(foot)
 					return DiningSet.connected(r, inset - 0.05, with_it, doors)
-				var rp: Dictionary = RadiatorFit.place(r, bounds, t.partition_m * 0.5, fp["radiator"], all_windows, blocks, keeps_path)
+				var rp: Dictionary = RadiatorFit.place(r, bounds, t.partition_m * 0.5, fp["radiator"], all_windows, blocks, keeps_path, doors)
+				if rp.is_empty():
+					# the plan's walk check is coarser than the colliders: in four tight kitchens it refused
+					# every spot that radiator_study's player cylinder still walks past. Take the spot farthest
+					# from the doors anyway; the study's collider walk check is the gate.
+					rp = RadiatorFit.place(r, bounds, t.partition_m * 0.5, fp["radiator"], all_windows, blocks, Callable(), doors)
 				if not rp.is_empty():
 					var rn: Node3D = _piece_facing(String(rp.scene), f, rp.u, y, rp.d, rp.front,
 						"%s__%s__%s" % [unit_id, room.key, fp["name"]])

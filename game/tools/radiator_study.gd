@@ -15,8 +15,9 @@ extends SceneTree
 ##   godot -s res://tools/radiator_study.gd -- --what=pieces --out=/abs/dir/
 
 const SCENES: Array[String] = ["res://scenes/furniture/furn_radiator_a_s14.tscn",
-	"res://scenes/furniture/furn_radiator_a_s11.tscn", "res://scenes/furniture/furn_radiator_a_s08.tscn"]
-const LENGTHS: Array[float] = [1.034, 0.844, 0.653]
+	"res://scenes/furniture/furn_radiator_a_s11.tscn", "res://scenes/furniture/furn_radiator_a_s08.tscn",
+	"res://scenes/furniture/furn_radiator_a_s05.tscn"]
+const LENGTHS: Array[float] = [1.034, 0.844, 0.653, 0.463]
 var _what: String = "rooms"
 var _out: String = "res://../docs/screens/furniture/radiator/"
 
@@ -173,6 +174,7 @@ func _rooms() -> void:
 	var none: Array[String] = []
 	var tints_by_house: Dictionary = {}
 	var tune := HouseInteriorTuning.new()
+	var near_door: int = 0
 	for unit: Node in world.find_children("*_f*", "Node3D", true, false):
 		if not unit.has_meta("plan") or not (unit.get_meta("plan") as Dictionary).has("frame"):
 			continue
@@ -187,6 +189,9 @@ func _rooms() -> void:
 			if not tpl in [&"living_room", &"kitchen", &"bedroom"]:
 				continue
 			var r: Rect2 = room.rect
+			if r.get_area() < 3.0:   # a studio's kitchenette: min_area in the templates, heated by the studio
+				print("%-24s %-14s %.2f x %.2f  kitchenette, none by design" % [unit.name, key, r.size.x, r.size.y])
+				continue
 			var mine: Node3D = null
 			if rooms_node != null:
 				mine = rooms_node.get_node_or_null(NodePath("%s__%s__radiator" % [unit.name, key]))
@@ -205,11 +210,28 @@ func _rooms() -> void:
 				var ln: String = _length_of(mine)
 				lengths[ln] = lengths.get(ln, 0) + 1
 				line += "  %s %s" % [ln, fit]
+				if fit != "window":
+					var fr0: Array = plan.frame
+					var f0 := WalkupKit.Frame.new(fr0[0], fr0[1], fr0[2])
+					var rel: Vector3 = mine.global_position - (unit as Node3D).global_transform * f0.origin
+					var pu: Vector2 = Vector2(rel.dot(f0.u_dir), rel.dot(f0.d_dir))
+					var clear0: Array[Rect2] = []
+					for c0: Rect2 in plan.clear:
+						clear0.append(c0)
+					var near: float = INF
+					for dp: Vector2 in DiningSet.doors_of(r, clear0):
+						near = minf(near, dp.distance_to(pu))
+					line += " %.2f m from a door" % near
+					if near < 1.0:
+						near_door += 1
 				var hit: Array[String] = _clips(space, mine)
 				if not hit.is_empty():
 					clips += 1
 					bad = true
-					line += "  CLIP -> %s" % ", ".join(hit)
+					var frc: Array = plan.frame
+					var fc := WalkupKit.Frame.new(frc[0], frc[1], frc[2])
+					var relc: Vector3 = mine.global_position - (unit as Node3D).global_transform * fc.origin
+					line += "  CLIP -> %s at plan (%.2f, %.2f) room %s facing %s" % [", ".join(hit), relc.dot(fc.u_dir), relc.dot(fc.d_dir), r, mine.global_transform.basis.z]
 				if not _walk(space, unit, plan, r):
 					if not _walk(space, unit, plan, r, _rids(mine)):
 						before += 1
@@ -218,7 +240,9 @@ func _rooms() -> void:
 						blocked += 1
 						bad = true
 						line += "  WALK BLOCKED BY IT"
-				if fit == "window" and shots.size() < 6 and shots.filter(func(s: Array) -> bool: return s[2] == tpl).size() < 2:
+				# kitchens: the tight ones whose radiator went on a plain wall, the rest under windows
+				var want: bool = (fit != "window") if tpl == &"kitchen" else (fit == "window")
+				if want and shots.size() < 6 and shots.filter(func(s: Array) -> bool: return s[2] == tpl).size() < 2:
 					var fr: Array = plan.frame
 					var ff := WalkupKit.Frame.new(fr[0], fr[1], fr[2])
 					shots.append([mine, (unit as Node3D).global_transform * ff.p(r.get_center().x, plan.y, r.get_center().y), tpl, r.size])
@@ -248,6 +272,7 @@ func _rooms() -> void:
 	print("where they went: %s; lengths: %s" % [fits, lengths])
 	print("rooms without one: %s" % [none])
 	print("hall radiators %d, clipping %d" % [halls.size(), hall_clips])
+	print("plain-wall radiators centred within 1 m of a doorway: %d" % near_door)
 	var same: int = 0
 	for hk: String in tints_by_house:
 		var picks: Array = tints_by_house[hk]

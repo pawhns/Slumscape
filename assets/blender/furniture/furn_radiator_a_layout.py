@@ -14,7 +14,7 @@ lowest point z = 0, centred on x. Two slots: 'paint' (furn_radiator_a.png, 256 x
 PX_PER_M = 128
 PAINT_PX = (256, 128)
 
-SECTIONS = (8, 11, 14)          # one scene each: furn_radiator_a_s08, _s11, _s14
+SECTIONS = (5, 8, 11, 14)       # one scene each: furn_radiator_a_s05 (small kitchens), _s08, _s11, _s14
 PITCH = 0.0635                  # 2 1/2 in between section centres
 RIB_W = 0.046                   # a section's column across x; the 17.5 mm slots between read from 5 m
 RIB_C = 0.012                   # chamfer on the column's two front upright edges (shaded smooth)

@@ -2,12 +2,14 @@ class_name RadiatorFit
 extends RefCounted
 ## Places a room's cast-iron radiator (furn_radiator_a_*) the way a 1920s steam fitter did: under a
 ## window on an outside wall, centred on it, the longest of the lengths that fits under the window
-## and the sill; with no window free, against an outside wall; failing that, any wall. Doorway
+## and the sill; with no window free, against an outside wall, failing that any wall, as far from the
+## doorways as it can stand (the 8 sections, or the 5 in a small kitchen). Doorway
 ## clearances (which hold each leaf's swing), the way to a fire-escape window and pieces placed earlier
 ## are in taken and stay free. Pure plan maths: returns the placement, the caller instances the scene.
 ##
 ## spec: {variants: [{scene, size: Vector3(length, height, depth)}] longest first, gap: metres between
-## the radiator's back and the wall (the pipes' room)}. windows: [{rect, sill}] in plan space, rect the
+## the radiator's back and the wall (the pipes' room), min_area: rooms smaller than this get none}.
+## windows: [{rect, sill}] in plan space, rect the
 ## window's span on its wall reaching into the room (OuterLining.window_spans, front_spans). bounds: the
 ## flat's outline (an edge on it is an outside wall). Returns {scene, u, d, front: Vector2, rect, fit: &"window", &"outer_wall" or &"inner_wall"} with
 ## (u, d) the pivot (the mesh's centre) and front the plan direction its front faces, or {}.
@@ -20,24 +22,33 @@ const OVERHANG_M: float = 0.1  ## how far a radiator may run past its window's j
 ## The room's four walls as {a, b: plan points along the wall, in: plan direction into the room,
 ## outer: on the flat's outline}. inset: the partition's half thickness.
 static func walls_of(r: Rect2, bounds: Rect2, inset: float) -> Array:
+	# each wall line stops short of the walls across its ends by their half thickness
 	var eps: float = 0.05
+	var x0: float = r.position.x + inset
+	var x1: float = r.end.x - inset
+	var y0: float = r.position.y + inset
+	var y1: float = r.end.y - inset
 	var out: Array = []
-	out.append({"a": Vector2(r.position.x, r.position.y + inset), "b": Vector2(r.end.x, r.position.y + inset),
-		"in": Vector2(0, 1), "outer": absf(r.position.y - bounds.position.y) < eps})
-	out.append({"a": Vector2(r.position.x, r.end.y - inset), "b": Vector2(r.end.x, r.end.y - inset),
-		"in": Vector2(0, -1), "outer": absf(r.end.y - bounds.end.y) < eps})
-	out.append({"a": Vector2(r.position.x + inset, r.position.y), "b": Vector2(r.position.x + inset, r.end.y),
-		"in": Vector2(1, 0), "outer": absf(r.position.x - bounds.position.x) < eps})
-	out.append({"a": Vector2(r.end.x - inset, r.position.y), "b": Vector2(r.end.x - inset, r.end.y),
-		"in": Vector2(-1, 0), "outer": absf(r.end.x - bounds.end.x) < eps})
+	out.append({"a": Vector2(x0, y0), "b": Vector2(x1, y0), "in": Vector2(0, 1),
+		"outer": absf(r.position.y - bounds.position.y) < eps})
+	out.append({"a": Vector2(x0, y1), "b": Vector2(x1, y1), "in": Vector2(0, -1),
+		"outer": absf(r.end.y - bounds.end.y) < eps})
+	out.append({"a": Vector2(x0, y0), "b": Vector2(x0, y1), "in": Vector2(1, 0),
+		"outer": absf(r.position.x - bounds.position.x) < eps})
+	out.append({"a": Vector2(x1, y0), "b": Vector2(x1, y1), "in": Vector2(-1, 0),
+		"outer": absf(r.end.x - bounds.end.x) < eps})
 	return out
 
 
 ## keeps_path: optional, foot -> bool, false when a radiator there would cut the room's walk line.
+## doors: the room's doorways as plan points (DiningSet.doors_of); a plain-wall radiator stands as far
+## from them as it can.
 static func place(r: Rect2, bounds: Rect2, inset: float, spec: Dictionary, windows: Array, taken: Array[Rect2],
-		keeps_path: Callable = Callable()) -> Dictionary:
+		keeps_path: Callable = Callable(), doors: Array = []) -> Dictionary:
 	var variants: Array = spec["variants"]
 	var gap: float = float(spec.get("gap", 0.05))
+	if r.get_area() < float(spec.get("min_area", 0.0)):
+		return {}   # a kitchenette off a studio: the studio's own radiator heats it
 	var walls: Array = walls_of(r, bounds, inset)
 	# under a window: the widest windows first, the longest radiator that fits each
 	var mine: Array = []
@@ -65,24 +76,41 @@ static func place(r: Rect2, bounds: Rect2, inset: float, spec: Dictionary, windo
 						res["fit"] = &"window"
 						return res
 				k += 1
-	# no window free: an outside wall, then any wall, the shortest radiator, slid along from one end
-	var short: Dictionary = variants[variants.size() - 1]
+	# no window free: an outside wall, then an inside one; the plain-wall length, then the smallest. Of
+	# every free spot on those walls, the one farthest from the room's doorways (round 1 put some right
+	# beside the door, the first free spot from the wall's end)
+	var plain: Array = variants.slice(maxi(0, variants.size() - 2))
 	for want_outer: bool in [true, false]:
-		for wl: Dictionary in walls:
-			if bool(wl.outer) != want_outer:
-				continue
-			var a: Vector2 = wl.a
-			var b: Vector2 = wl.b
-			var length: float = a.distance_to(b)
-			var half: float = (short["size"] as Vector3).x * 0.5 + inset
-			var s: float = half
-			while s <= length - half + 1e-4:
-				var res: Dictionary = _try(wl, s, short, gap, taken, keeps_path)
-				if not res.is_empty():
-					res["fit"] = &"outer_wall" if want_outer else &"inner_wall"
-					return res
-				s += STEP_M
+		for v: Dictionary in plain:
+			var best: Dictionary = {}
+			var best_far: float = -1.0
+			for wl: Dictionary in walls:
+				if bool(wl.outer) != want_outer:
+					continue
+				var length: float = (wl.a as Vector2).distance_to(wl.b)
+				var half: float = (v["size"] as Vector3).x * 0.5
+				var s: float = half
+				while s <= length - half + 1e-4:
+					var res: Dictionary = _try(wl, s, v, gap, taken, keeps_path)
+					if not res.is_empty():
+						var far: float = _far_from(res.rect, doors)
+						if far > best_far + 1e-4:
+							best_far = far
+							best = res
+					s += STEP_M
+			if not best.is_empty():
+				best["fit"] = &"outer_wall" if want_outer else &"inner_wall"
+				return best
 	return {}
+
+
+## How far a footprint stands from the nearest doorway (plan points), INF with none.
+static func _far_from(rect: Rect2, doors: Array) -> float:
+	var far: float = INF
+	for dp: Vector2 in doors:
+		var q := Vector2(clampf(dp.x, rect.position.x, rect.end.x), clampf(dp.y, rect.position.y, rect.end.y))
+		far = minf(far, q.distance_to(dp))
+	return far
 
 
 ## Whether a window's span lies on this wall (its rect touches the wall line, across the wall).

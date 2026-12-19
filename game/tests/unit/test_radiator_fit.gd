@@ -29,7 +29,7 @@ func _window(u: float, w: float, sill: float = 0.85) -> Dictionary:
 
 func test_template_lists_three_lengths_longest_first() -> void:
 	var v: Array = _spec()["variants"]
-	assert_eq(v.size(), 3)
+	assert_eq(v.size(), 4)
 	for i in range(1, v.size()):
 		assert_gt((v[i - 1].size as Vector3).x, (v[i].size as Vector3).x)
 	for e: Dictionary in v:
@@ -73,3 +73,21 @@ func test_a_window_in_another_room_is_ignored() -> void:
 	var w := {"rect": Rect2(1.0, 11.4, 1.1, 0.6), "sill": 0.85}   # the back bedroom's
 	var p: Dictionary = RadiatorFit.place(_room(), _bounds(), 0.05, _spec(), [w], [] as Array[Rect2])
 	assert_ne(p.fit, &"window")
+
+
+func test_a_plain_wall_radiator_stands_away_from_the_door() -> void:
+	# no window; the doorway at the front wall's left end: the radiator goes to the far end of a wall
+	var door := Rect2(0.1, 0.0, 0.9, 0.9)
+	var taken: Array[Rect2] = [door]
+	var p: Dictionary = RadiatorFit.place(_room(), _bounds(), 0.05, _spec(), [], taken, Callable(), [Vector2(0.55, 0.0)])
+	assert_eq(p.fit, &"outer_wall")
+	assert_gt(RadiatorFit._far_from(p.rect, [Vector2(0.55, 0.0)]), 2.5, "the far side of the room, not beside the door")
+
+
+func test_the_smallest_one_fits_where_the_eight_does_not() -> void:
+	# a 0.6 m stretch of wall is all that is free
+	var r := Rect2(0, 0, 4, 4)
+	var taken: Array[Rect2] = [Rect2(0, 0.3, 4, 3.7), Rect2(0, 0, 1.6, 0.3), Rect2(2.2, 0, 1.8, 0.3)]
+	var p: Dictionary = RadiatorFit.place(r, _bounds(), 0.05, _spec(), [], taken)
+	assert_false(p.is_empty())
+	assert_string_ends_with(String(p.scene), "_s05.tscn")

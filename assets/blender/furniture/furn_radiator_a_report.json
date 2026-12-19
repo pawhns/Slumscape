@@ -1,4 +1,235 @@
 {
+ "furn_radiator_a_s05": {
+  "asset": "furn_radiator_a_s05",
+  "sections": 5,
+  "budget": "200-800 (Medium prop)",
+  "tris": 538,
+  "parts": 21,
+  "loose_parts": [],
+  "sunk_into_mm": [],
+  "open_parts": [],
+  "topology_clean": {
+   "hidden_faces_dropped": 0,
+   "t_junctions_split": 0
+  },
+  "aabb_min": [
+   -0.2627,
+   -0.1,
+   0.0
+  ],
+  "aabb_max": [
+   0.2001,
+   0.1,
+   0.66
+  ],
+  "size_m": [
+   0.4628,
+   0.2,
+   0.66
+  ],
+  "px_per_m": {
+   "paint": {
+    "min": 0.0,
+    "max": 128.0,
+    "worst_at": [
+     0.15,
+     0.09,
+     0.65
+    ],
+    "area_over_130": 0.0
+   },
+   "metal": {
+    "min": 0.0,
+    "max": 128.0,
+    "worst_at": [
+     -0.159,
+     0.014,
+     0.098
+    ],
+    "area_over_130": 0.0
+   }
+  },
+  "tris_by_slot": {
+   "paint": 264,
+   "metal": 274
+  },
+  "joints_mm": {
+   "columns_on_bottom_header": 0.0,
+   "columns_under_top_header": 0.0,
+   "feet_on_floor": 0.0,
+   "feet_under_header": 0.0,
+   "floor_plate_on_floor": 0.0,
+   "riser_on_floor_plate": 0.0,
+   "riser_into_valve_body": 0.0,
+   "union_on_valve_body": 0.0,
+   "nipple_on_union": 0.0,
+   "nipple_on_header_end": 0.0,
+   "bonnet_on_valve_body": 0.0,
+   "stem_on_bonnet": 0.0,
+   "stem_into_wheel": 0.0,
+   "vent_nipple_on_end_section": 0.0,
+   "vent_on_nipple": 0.0
+  },
+  "colliders": {
+   "body": {
+    "size": [
+     0.3,
+     0.66,
+     0.2
+    ],
+    "centre": [
+     0.0313,
+     0.33,
+     -0.0
+    ]
+   },
+   "valve": {
+    "size": [
+     0.1127,
+     0.178,
+     0.0813
+    ],
+    "centre": [
+     -0.175,
+     0.089,
+     -0.0
+    ]
+   },
+   "vent": {
+    "size": [
+     0.0501,
+     0.065,
+     0.038
+    ],
+    "centre": [
+     0.2063,
+     0.4565,
+     -0.0
+    ]
+   }
+  },
+  "mesh_aabb_godot": {
+   "size": [
+    0.4627,
+    0.66,
+    0.2
+   ],
+   "centre": [
+    0.0,
+    0.33,
+    -0.0
+   ]
+  },
+  "lods": {
+   "lod1": {
+    "tris": 354,
+    "parts": 20,
+    "loose_parts": [],
+    "sunk_into_mm": [],
+    "open_parts": [],
+    "topology_clean": {
+     "hidden_faces_dropped": 0,
+     "t_junctions_split": 0
+    },
+    "aabb_min": [
+     -0.2601,
+     -0.1,
+     0.0
+    ],
+    "aabb_max": [
+     0.2001,
+     0.1,
+     0.66
+    ],
+    "size_m": [
+     0.4602,
+     0.2,
+     0.66
+    ],
+    "px_per_m": {
+     "paint": {
+      "min": 0.0,
+      "max": 128.0,
+      "worst_at": [
+       -0.071,
+       -0.1,
+       0.278
+      ],
+      "area_over_130": 0.0
+     },
+     "metal": {
+      "min": 0.0,
+      "max": 128.0,
+      "worst_at": [
+       -0.178,
+       0.014,
+       0.092
+      ],
+      "area_over_130": 0.0
+     }
+    },
+    "tris_by_slot": {
+     "paint": 168,
+     "metal": 186
+    }
+   },
+   "lod2": {
+    "tris": 124,
+    "parts": 9,
+    "loose_parts": [],
+    "sunk_into_mm": [],
+    "open_parts": [],
+    "topology_clean": {
+     "hidden_faces_dropped": 0,
+     "t_junctions_split": 0
+    },
+    "aabb_min": [
+     -0.2368,
+     -0.1,
+     0.0
+    ],
+    "aabb_max": [
+     0.15,
+     0.1,
+     0.66
+    ],
+    "size_m": [
+     0.3868,
+     0.2,
+     0.66
+    ],
+    "px_per_m": {
+     "paint": {
+      "min": 0.0,
+      "max": 128.0,
+      "worst_at": [
+       0.15,
+       0.033,
+       0.085
+      ],
+      "area_over_130": 0.0
+     },
+     "metal": {
+      "min": 0.0,
+      "max": 128.0,
+      "worst_at": [
+       -0.169,
+       0.01,
+       0.098
+      ],
+      "area_over_130": 0.0
+     }
+    },
+    "tris_by_slot": {
+     "paint": 112,
+     "metal": 12
+    }
+   }
+  },
+  "body_length_m": 0.3,
+  "pivot_shift_x_m": 0.0313,
+  "glb": "game/assets/models/furniture/furn_radiator_a_s05.glb"
+ },
  "furn_radiator_a_s08": {
   "asset": "furn_radiator_a_s08",
   "sections": 8,
