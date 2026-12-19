@@ -154,8 +154,11 @@ static func furnish(shell: ShellMesh, rooms_node: Node3D, f: Frame, unit_id: Str
 				var rw: Array = FixtureRun.walls_of(r, walls, bounds, t.partition_m * 0.5)
 				for pl: Dictionary in FixtureRun.place(rw, fp["run"], taken, windows):
 					var pc: Dictionary = pl.piece
-					rooms_node.add_child(_piece_facing(String(pc["scene"]), f, pl.u, y, pl.d, pl.front,
-						"%s__%s__%s" % [unit_id, room.key, pc["name"]]))
+					var n: Node3D = _piece_facing(String(pc["scene"]), f, pl.u, y, pl.d, pl.front,
+						"%s__%s__%s" % [unit_id, room.key, pc["name"]])
+					if pc.get("tint", &"") == &"china" and n.has_method("set_tint"):   # the flat's bath enamel
+						n.call("set_tint", household_china(unit_id, t))
+					rooms_node.add_child(n)
 				continue
 			var size: Vector3 = fp["size"]
 			var fit := Vector2(r.size.x - inset * 2.0, r.size.y - inset * 2.0)
@@ -223,6 +226,13 @@ static func household_fabric(unit_id: StringName, t: HouseInteriorTuning, fallba
 	if t.fabric_colors.is_empty():
 		return fallback
 	return t.fabric_colors[posmod(hash(String(unit_id) + ":fabric"), t.fabric_colors.size())]
+
+
+## The household's bath enamel: one per flat, so neighbouring flats' baths differ.
+static func household_china(unit_id: StringName, t: HouseInteriorTuning) -> Color:
+	if t.china_colors.is_empty():
+		return Color.WHITE
+	return t.china_colors[posmod(hash(String(unit_id) + ":china"), t.china_colors.size())]
 
 
 ## A modelled piece (fp.scene, a FurniturePiece with its front on +Z) at plan (u, d) on the floor at

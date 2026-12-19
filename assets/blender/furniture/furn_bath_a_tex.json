@@ -1,0 +1,31 @@
+{
+ "px_per_m": 128,
+ "china": {
+  "texture": "furn_bath_a_china.png",
+  "size_px": [
+   256,
+   256
+  ]
+ },
+ "metal": {
+  "texture": "furn_bath_a_metal.png",
+  "size_px": [
+   128,
+   128
+  ]
+ },
+ "verdicts": {
+  "furn_bath_a_china.png": {
+   "preset": "interior",
+   "style_check": "pass",
+   "texel_px_per_m": 83.0,
+   "texel_ok": true
+  },
+  "furn_bath_a_metal.png": {
+   "preset": "interior",
+   "style_check": "pass",
+   "texel_px_per_m": 32.0,
+   "texel_ok": true
+  }
+ }
+}

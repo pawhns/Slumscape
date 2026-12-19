@@ -17,9 +17,13 @@ The single modelling queue (developer, 2026-12-12). One piece in progress at a t
 
 ## Order
 
-1. **St. Brendan's steeple** (in progress, see below)
-2. Bathroom: toilet, tub, pedestal sink
-3. Armchair, kitchen table and chairs
+1. ~~St. Brendan's steeple~~: done. Church, age pass and churchyard approved 2026-12-13 ("church and
+   yard look good, I approve"), with the eight Rail Cut bridges (study bridge approved, the other seven
+   varied from it so players learn which bridge is which). Branch `claude/project-thread-nssntm`.
+2. ~~Bathroom: toilet, clawfoot tub, pedestal sink~~: done. Approved in round 2, 2026-12-19 ("Looking
+   good, let's move on"): enamel tinted per flat, toilet and basin in 62 of 63 test bathrooms. PR 7,
+   branch `claude/project-thread-jdwipp`, build script `assets/blender/furniture/furn_bath_a.py`.
+3. **Armchair, kitchen table and chairs** (next)
 4. Radiator
 5. Nightstand
 6. Then the kit list: storefront, roof caps, hero exteriors, parked car shells
@@ -27,7 +31,7 @@ The single modelling queue (developer, 2026-12-12). One piece in progress at a t
 Open QA find (older code, not in the queue): the open front door's hinge edge sinks about 45 mm into
 the jamb (`house_door.gd` pivots on the street face; pivot on the room face instead).
 
-## St. Brendan's steeple: plan and state
+## St. Brendan's steeple: plan and state (done, kept for the record)
 
 Bible: a closed church with a usable basement (01_world), funerals held there (04_alife). Lot
 Mercer Flats, 21.8 x 20.3 m (`design/map/places_v2.csv` row 11). New landmark kind for
