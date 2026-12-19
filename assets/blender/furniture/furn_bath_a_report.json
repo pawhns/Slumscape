@@ -2,14 +2,14 @@
  "furn_tub_a": {
   "asset": "furn_tub_a",
   "budget": "200-800 (Medium prop)",
-  "tris": 768,
+  "tris": 776,
   "parts": 21,
   "loose_parts": [],
   "sunk_into_mm": [
    [
     "leg_0",
     "shell",
-    37.8
+    35.9
    ],
    [
     "leg_0",
@@ -24,7 +24,7 @@
    [
     "leg_1",
     "shell",
-    37.8
+    36.7
    ],
    [
     "leg_1",
@@ -39,7 +39,7 @@
    [
     "leg_2",
     "shell",
-    37.6
+    35.6
    ],
    [
     "leg_2",
@@ -54,7 +54,7 @@
    [
     "leg_3",
     "shell",
-    37.8
+    36.7
    ],
    [
     "leg_3",
@@ -114,17 +114,17 @@
   },
   "aabb_min": [
    -0.7737,
-   -0.38,
+   -0.3762,
    0.0
   ],
   "aabb_max": [
    0.76,
-   0.38,
+   0.3762,
    0.603
   ],
   "size_m": [
    1.5337,
-   0.76,
+   0.7524,
    0.603
   ],
   "px_per_m": {
@@ -132,14 +132,14 @@
     "min": 0.0,
     "max": 128.0,
     "worst_at": [
-     0.41,
-     0.072,
+     0.418,
+     -0.065,
      0.235
     ],
     "area_over_130": 0.0
    },
    "metal": {
-    "min": 61.7,
+    "min": 62.1,
     "max": 128.0,
     "worst_at": [
      -0.649,
@@ -150,8 +150,8 @@
    }
   },
   "tris_by_slot": {
-   "china": 574,
-   "metal": 194
+   "china": 580,
+   "metal": 196
   },
   "joints_mm": {
    "ball_0_on_floor": 0.0,
@@ -175,7 +175,7 @@
     "size": [
      1.52,
      0.603,
-     0.76
+     0.7523
     ],
     "centre": [
      0.0,
@@ -200,7 +200,7 @@
    "size": [
     1.5337,
     0.603,
-    0.76
+    0.7523
    ],
    "centre": [
     -0.0069,
@@ -210,7 +210,7 @@
   },
   "lods": {
    "lod1": {
-    "tris": 516,
+    "tris": 492,
     "parts": 13,
     "loose_parts": [],
     "sunk_into_mm": [
@@ -313,7 +313,7 @@
      }
     },
     "tris_by_slot": {
-     "china": 434,
+     "china": 410,
      "metal": 82
     }
    },
@@ -446,6 +446,21 @@
     26.4
    ],
    [
+    "bowl",
+    "seat",
+    2.4
+   ],
+   [
+    "seat",
+    "deck",
+    4.0
+   ],
+   [
+    "escutcheon",
+    "tank",
+    3.0
+   ],
+   [
     "bolt_cap_0",
     "bowl",
     3.6
@@ -462,7 +477,7 @@
    "t_junctions_split": 0
   },
   "aabb_min": [
-   -0.267,
+   -0.264,
    -0.3564,
    0.0
   ],
@@ -472,7 +487,7 @@
    0.9117
   ],
   "size_m": [
-   0.522,
+   0.519,
    0.7074,
    0.9117
   ],
@@ -491,7 +506,7 @@
     "min": 65.5,
     "max": 128.0,
     "worst_at": [
-     -0.255,
+     -0.252,
      0.22,
      0.656
     ],
@@ -507,10 +522,10 @@
    "tank_on_deck": 0.0,
    "tank_back_on_wall": 0.0,
    "tank_lid_on_tank": 0.0,
-   "seat_outer_edge_on_rim": 3.78,
+   "seat_outer_edge_on_rim": 0.0,
    "lid_on_tank_lid_edge": 0.0,
    "hinges_on_deck": 0.0,
-   "escutcheon_on_tank_side": 2.3,
+   "escutcheon_on_tank_side": 0.0,
    "bolt_caps_on_floor": 0.0,
    "stop_valve_on_wall": 0.0
   },
@@ -529,12 +544,12 @@
    },
    "tank": {
     "size": [
-     0.522,
+     0.519,
      0.371,
      0.23
     ],
     "centre": [
-     -0.006,
+     -0.0045,
      0.5805,
      -0.235
     ]
@@ -566,12 +581,12 @@
   },
   "mesh_aabb_godot": {
    "size": [
-    0.522,
+    0.519,
     0.9117,
     0.7064
    ],
    "centre": [
-    -0.006,
+    -0.0045,
     0.4558,
     0.0032
    ]
@@ -586,6 +601,16 @@
       "bowl",
       "deck",
       22.3
+     ],
+     [
+      "bowl",
+      "seat",
+      2.4
+     ],
+     [
+      "seat",
+      "deck",
+      4.0
      ]
     ],
     "open_parts": [],
@@ -620,7 +645,7 @@
       "area_over_130": 0.0
      },
      "metal": {
-      "min": 69.0,
+      "min": 68.9,
       "max": 128.0,
       "worst_at": [
        -0.158,
@@ -644,6 +669,16 @@
       "bowl",
       "deck",
       31.0
+     ],
+     [
+      "bowl",
+      "seat",
+      3.0
+     ],
+     [
+      "seat",
+      "deck",
+      4.0
      ]
     ],
     "open_parts": [],
@@ -678,7 +713,7 @@
       "area_over_130": 0.0
      },
      "metal": {
-      "min": 69.0,
+      "min": 68.9,
       "max": 128.0,
       "worst_at": [
        -0.158,

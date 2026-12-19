@@ -24,13 +24,14 @@ metallic_specular = 0.0
 diffuse_mode = 1
 
 [sub_resource type="BoxShape3D" id="col_tub"]
-size = Vector3(1.52, 0.603, 0.76)
+size = Vector3(1.52, 0.603, 0.7523)
 
 [sub_resource type="BoxShape3D" id="col_supplies"]
 size = Vector3(0.1274, 0.5217, 0.1634)
 
 [node name="furn_tub_a" type="Node3D"]
 script = ExtResource("1")
+tint_surface = &"china"
 
 [node name="model" parent="." instance=ExtResource("2")]
 

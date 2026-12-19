@@ -102,17 +102,18 @@ camera that arrives inside it (a cut, a spawn, a study shot) sees no LOD at all 
 Proof: `godot -s res://tools/sofa_study.gd -- --scene=res://scenes/furniture/furn_sofa_a.tscn --out=<dir>`
 (shots in `docs/screens/furniture/furn_sofa_a_final/`, day and night, with a forced-LOD sheet).
 
-Walk-up bathroom set (round 1, 2026-12-18): one build script for all three,
+Walk-up bathroom set (round 2, 2026-12-19): one build script for all three,
 `assets/blender/furniture/furn_bath_a.py` (layout `furn_bath_a_layout.py`, textures `furn_bath_a_tex.py`),
 two shared sheets so the set shares two materials: `furn_bath_a_china.png` (256 px, glaze and the tub's
-paint, rust drips where water runs) and `furn_bath_a_metal.png` (128 px: chrome, seat plastic, water, iron,
-rubber, hot and cold discs). Placed by `bathroom.tres` as two FixtureRun runs: tub and toilet on one wall,
-then the sink (toilet `front` 0.5 m knee room, sink `clear` 0.4 m, toilet `rank` -1 so a small bath keeps
-it before the tub).
+paint, sparse chips, drawn white and tinted per flat in game: white, cream or pale green from
+`HouseInteriorTuning.china_colors`, through `FurniturePiece.tint_surface = &"china"`) and `furn_bath_a_metal.png` (128 px: chrome, seat plastic, water, iron,
+rubber, hot and cold discs). Placed by `bathroom.tres` as one FixtureRun run of tub, toilet and sink
+(toilet `front` 0.5 m knee room, sink `front` 0.4 m standing room, toilet `rank` -2 and sink -1, so a bath
+too small for all three keeps toilet and basin before the tub; `tint` &"china").
 
 | Piece | Dimensions (W x D x H, m) | Tris (LOD0 / 1 / 2) | Collision | Notes |
 | --- | --- | --- | --- | --- |
-| `furn_tub_a` | 1.53 x 0.76 x 0.60 | 768 / 516 / 324 | tub box to the rim, supply legs | 5 ft roll-rim clawfoot, four claw-and-ball feet, wall faucet inside the drain end, plug on a chain |
+| `furn_tub_a` | 1.53 x 0.76 x 0.60 | 776 / 492 / 324 | tub box to the rim, supply legs | 5 ft roll-rim clawfoot, four claw-and-ball feet, wall faucet inside the drain end, plug on a chain |
 | `furn_toilet_a` | 0.52 x 0.71 x 0.91 (lid up) | 648 / 384 / 264 | bowl, tank, raised lid, supply | close-coupled round front, seat down, lid up on the tank lid's edge, side trip lever, stop valve |
 | `furn_sink_a` | 0.56 x 0.42 x 0.94 | 652 / 368 / 184 | basin and splash, pedestal, plumbing | pedestal sink, separate hot and cold taps, trap arm and supplies to the wall |
 

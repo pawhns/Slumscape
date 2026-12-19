@@ -61,6 +61,11 @@ extends Resource
 @export var fabric_colors: PackedColorArray = PackedColorArray([Color(0.3, 0.4, 0.45), Color(0.55, 0.3, 0.22),
 	Color(0.45, 0.36, 0.26), Color(0.62, 0.52, 0.25), Color(0.4, 0.42, 0.28), Color(0.5, 0.44, 0.4), Color(0.32, 0.3, 0.38)])
 
+## Bath enamel households pick from (furn_tub_a, furn_toilet_a, furn_sink_a, one per flat): plain
+## white most often, then cream and the pale green of 1930s coloured fixtures. Multiplies the china.
+@export var china_colors: PackedColorArray = PackedColorArray([Color(1, 1, 1), Color(1, 1, 1),
+	Color(1.0, 0.96, 0.87), Color(0.88, 0.97, 0.89)])
+
 @export_group("Plan variants")
 ## How each storey is cut up, picked per house and floor from the building id (same every visit).
 @export var split_chance: float = 0.3 ## an upper floor cut into a front studio and a rear flat

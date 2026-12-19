@@ -24,7 +24,6 @@ TUB_RINGS = [
     (0.0, TUB_A - 0.17, TUB_B - 0.13, 0.165),   # underside, capped (iron)
     (0.0, TUB_A - 0.075, TUB_B - 0.065, 0.205),
     (0.0, TUB_A - 0.028, TUB_B - 0.026, 0.30),
-    (0.0, TUB_A - 0.022, TUB_B - 0.022, 0.45),
     (0.0, TUB_A - 0.030, TUB_B - 0.030, 0.556),  # shell top, under the roll
     (0.0, TUB_A, TUB_B, 0.578),                  # roll, outside
     (0.0, TUB_A - 0.026, TUB_B - 0.026, TUB_RIM_Z),  # roll, top
@@ -33,7 +32,8 @@ TUB_RINGS = [
     (-0.04, TUB_A - 0.13, TUB_B - 0.105, 0.33),
     (TUB_FLOOR_X, TUB_A - 0.25, TUB_B - 0.17, 0.235),  # basin floor, capped
 ]
-TUB_OUTER = 5                  # rings 0..5 are paint (outside), 6.. are glaze (roll top and basin)
+TUB_OUTER = 4                  # rings 0..4 are paint (outside), 5.. are glaze (roll top and basin)
+# (round 2 dropped a ring at 0.45 m, where the wall runs straight, to spend its triangles on the ends)
 TUB_FEET = [(sx * 0.53, sy * 0.215) for sx in (-1, 1) for sy in (-1, 1)]   # where each leg meets the shell
 TUB_FOOT_OUT = 0.058           # how far the ball stands out past the leg's top
 TUB_BALL_R = 0.03

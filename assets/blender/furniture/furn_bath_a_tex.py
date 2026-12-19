@@ -1,18 +1,16 @@
-"""Textures for the walk-up bathroom set (furn_tub_a, furn_toilet_a, furn_sink_a), round 1.
+"""Textures for the walk-up bathroom set (furn_tub_a, furn_toilet_a, furn_sink_a), round 2.
 
 R4, R6, R8 and L-036: a read cue per surface, flat values only (no soft noise, no gradients, no ink), dirt
-only where hands and water go, the 'interior' bake preset for fitted fixtures. Landlord fixtures: never
-tinted. Two shared sheets at 128 px/m (layout in furn_bath_a_layout.py):
+only where hands and water go, the 'interior' bake preset for fitted fixtures. The china slot is drawn
+white and tinted per flat in game (white, cream, pale green: FurniturePiece.tint_surface). Two shared sheets at 128 px/m (layout in furn_bath_a_layout.py):
 
   furn_bath_a_china.png  256 x 256 (2 x 2 m). Slot 'china'.
-    Tub basin from above: white glaze, a rust drip from under the spout down the end wall to the drain
-    (dark core, orange body, pale halo), a grey soap line round the wall where the bath water stands,
-    a chrome drain with a dark hole, chips to black iron round the drain and on the roll by the taps.
+    Tub basin from above: white glaze, a thin rust drip from under the spout to the drain, a chrome
+    drain with a dark hole in a faint rust halo, single-texel chips to black iron by the drain and roll.
     Tub paint band: the outside of the shell and the feet, cream landlord paint over iron, chips to black
     on the roll's underside and on the balls, a darker scuffed row at the floor.
-    Toilet bowl from above: white, a tan mineral ring at the water line, faint streaks down from the rim's
-    jets at the back, a grey line just inside the rim.
-    Sink basin from above: two rust streaks from the tap spouts to the drain, the drain's chrome ring and
+    Toilet bowl from above: white, a tan mineral ring at the water line.
+    Sink basin from above: the drain's chrome ring and
     hole, the overflow slot at the front, grey grime round the tap bases on the deck, a chip or two on
     the rim.
     Clean glaze tile; base band (toilet outside, sink pedestal) with a grout-grey floor line.
@@ -108,9 +106,11 @@ class Sheet:
 
 
 def chip(s, u, v, big=False):
-    """A crisp chip to black iron: a 2 x 1 (or 2 x 2) core with a part rust rim (R4: clustered)."""
-    s.dot(u - 1 / PX, v, RUST, 4 if big else 3, 1)
-    s.dot(u, v - 1 / PX, IRON, 2, 2 if big else 1)
+    """A crisp chip to black iron: one texel (2 x 1 when big, with a one-texel rust edge beside it). Round
+    1 drew every chip with a rust rim and they read as stuck-on stickers from 1 m."""
+    if big:
+        s.dot(u + 2 / PX, v, RUST, 1, 1)
+    s.dot(u, v, IRON, 2 if big else 1, 1)
 
 
 def drip(s, rng, p0, p1, w0, w1):
@@ -161,10 +161,10 @@ def china(rng):
     # rust drip from under the spout to the drain
     su, sv = tub_uv(*L.TUB_SPOUT_TIP)
     du, dv = tub_uv(*L.TUB_DRAIN)
-    drip(s, rng, (su, sv), (du, dv), 3, 5)
-    s.disc(du, dv, 0.034, RUST_HALO)
+    drip(s, rng, (su, sv), (du, dv), 1, 3)
+    s.disc(du, dv, 0.03, RUST_HALO)
     drain(s, du, dv)
-    for _ in range(5):   # chips round the drain and on the roll by the taps (hands, dropped things)
+    for _ in range(2):   # chips round the drain and on the roll by the taps (hands, dropped things)
         a = rng.uniform(0, 2 * math.pi)
         chip(s, du + math.cos(a) * 0.07, dv + math.sin(a) * 0.06)
     for y in (-0.16, 0.12, 0.2):
@@ -177,7 +177,7 @@ def china(rng):
     s.rect(0.0, v0, 2.0, v0 + 2 / PX, (150, 140, 120))            # floor scuff row (the balls)
     s.rect(0.0, v1 - 3 / PX, 2.0, v1, (226, 222, 210))            # the roll's outside: glaze, not paint
     s.rect(0.0, v1 - 4 / PX, 2.0, v1 - 3 / PX, (190, 178, 152))   # paint edge under the roll
-    for _ in range(26):   # chips, more at the top (knocks against the roll) and at the floor
+    for _ in range(12):   # chips, more at the top (knocks against the roll) and at the floor
         u = rng.uniform(0.02, 1.96)
         v = v1 - rng.uniform(0.01, 0.06) if rng.random() < 0.6 else v0 + rng.uniform(0.005, 0.05)
         chip(s, u, v, big=rng.random() < 0.3)
@@ -190,22 +190,15 @@ def china(rng):
     bu, bv = toi_uv(0.0, t[9][0])
     s.ring(bu, bv, t[9][1] + 0.004, t[9][2] + 0.004, L.TOI_N, MINERAL)
     s.ring(bu, bv, t[9][1] + 0.011, t[9][2] + 0.011, L.TOI_N, (208, 198, 172))
-    ru, rv = toi_uv(0.0, t[7][0])
-    s.ring(ru, rv, t[7][1] + 0.004, t[7][2] + 0.004, L.TOI_N, GLAZE_SHADE)   # just under the rim
+    # (round 1 also drew a shade ring just under the rim: on the bowl's steep inner wall it stepped into
+    # a sawtooth, so the rim's own geometry carries that edge now)
     # ---- sink basin from above
     k = L.SNK_RINGS
     du, dv = snk_uv(*L.SNK_DRAIN)
     for sx in (-1, 1):
-        # where the drip lands under each spout: a small stain on the bowl's back slope, running a short
-        # way down toward the floor (the drain end of it stays faint)
-        tu, tv = snk_uv(sx * L.SNK_TAP_X, L.SNK_TAP_Y - 0.072)
-        s.rect(tu - 1 / PX, tv - 2 / PX, tu + 2 / PX, tv + 1 / PX, RUST_HALO)
-        s.rect(tu, tv - 1 / PX, tu + 1 / PX, tv, RUST)
-        for i in range(2, 6):
-            s.dot(tu + sx * (-i // 3) / PX, tv - (i + 1) / PX, RUST_HALO if i > 3 else RUST)
+        # (no drip stain under the spouts: on the steep back slope any mark stretched into a tape strip)
         gu, gv = snk_uv(sx * L.SNK_TAP_X, L.SNK_TAP_Y)
         s.disc(gu, gv, 0.034, SOAP)      # grime round the tap base (the tap covers its middle)
-    s.disc(du, dv, 0.026, RUST_HALO)
     drain(s, du, dv)
     ou, ov = snk_uv(0.0, k[5][0] - k[5][2] + 0.004)   # the overflow slot on the front wall
     s.rect(ou - 0.024, ov - 1 / PX, ou + 0.024, ov + 1 / PX, IRON)

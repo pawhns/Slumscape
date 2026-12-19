@@ -8,7 +8,7 @@ extends SceneTree
 ##     the orange 1.8 m stand-in (L-023), print post on, the game's 75 degree FOV for eye shots: the set
 ##     day and night, each piece at 1 m, a 3.5 m doorway shot at 1.65 m eye (L-036), joints at arm's
 ##     length (L-035: claw feet, tub faucet, seat hinges and the raised lid, sink taps), side and top,
-##     10 m and 20 m, and a forced-LOD sheet. Prints each scene's mesh AABB against its colliders (R3).
+##     10 m and 20 m, a forced-LOD sheet, and a set in each of the flats' enamel tints. Prints each scene's mesh AABB against its colliders (R3).
 ##   --only=<text>: shoot the bathrooms whose key holds this text instead of the first eight.
 ##   godot -s res://tools/bath_study.gd -- --what=pieces --out=/abs/dir/
 
@@ -281,3 +281,24 @@ func _pieces() -> void:
 				k += 1
 		row += 1
 	await _shot(rig, cam, "lods", Vector3(0.7, 3.4, 5.4), Vector3(0.7, 0.2, 1.4), 55.0, ["day"])
+	# the flats' enamel (HouseInteriorTuning.china_colors, distinct ones): a set in each, back to the wall
+	for n: Node in world.get_children():
+		if n is FurniturePiece:
+			n.visible = false
+	side.visible = false
+	var tints: Array[Color] = []
+	for c: Color in HouseInteriorTuning.new().china_colors:
+		if not tints.has(c):
+			tints.append(c)
+	for i in tints.size():
+		var x0: float = -1.0 + i * 1.1
+		var at: Dictionary = {"tub": Vector3(x0 - 0.2, 0, 1.4 + 0.38), "toilet": Vector3(x0 - 0.3, 0, 0.355), "sink": Vector3(x0 + 0.35, 0, 0.215)}
+		for key: String in PIECES:
+			var pc: FurniturePiece = (load(SCENES[key]) as PackedScene).instantiate()
+			pc.position = at[key]
+			if key == "tub":
+				pc.rotation.y = -PI * 0.5   # taps to the wall
+				pc.position = Vector3(x0, 0, 1.75)
+			world.add_child(pc)
+			pc.set_tint(tints[i])
+	await _shot(rig, cam, "tints", Vector3(0.1, 2.2, 4.4), Vector3(0.1, 0.4, 0.9), 55.0, ["day"])

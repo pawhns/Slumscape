@@ -1,4 +1,4 @@
-"""The walk-up bathroom set, round 1: furn_tub_a, furn_toilet_a, furn_sink_a.
+"""The walk-up bathroom set, round 2: furn_tub_a, furn_toilet_a, furn_sink_a.
 
 References, listed before the block-out (L-008, L-018, first_pass line 1). A Port Carver walk-up bathroom
 in 2003 kept what the 1920s plumber put in and whatever the landlord replaced since:
@@ -328,8 +328,8 @@ def ring_at(rings, z, j_from, j_to):
 
 # ---------------------------------------------------------------- furn_tub_a
 def tub_shell(lod):
-    N = {0: 16, 1: 12, 2: 8}[lod]
-    specs = L.TUB_RINGS if lod < 2 else [L.TUB_RINGS[i] for i in (0, 2, 4, 6, 8, 10)]
+    N = {0: 18, 1: 12, 2: 8}[lod]   # round 2: 18 so the rolled ends read round, not as a bow
+    specs = L.TUB_RINGS if lod < 2 else [L.TUB_RINGS[i] for i in (0, 2, 3, 5, 7, 9)]
     outer_n = L.TUB_OUTER if lod < 2 else 2
     rings = [se_pts(cx, 0.0, a, b, L.TUB_N, z, N) for (cx, a, b, z) in specs]
     bm = bmesh.new()
@@ -399,7 +399,7 @@ def tub_foot(i, fx, fy, lod):
 
 def tub_inner_x(z):
     """x of the basin's -x end wall at height z (between the roll's inner lip and the next ring down)."""
-    cx, a, _b, _z = ring_at(L.TUB_RINGS, z, 7, 8)
+    cx, a, _b, _z = ring_at(L.TUB_RINGS, z, 6, 7)
     return cx - a
 
 
@@ -479,7 +479,8 @@ def toilet_shell(lod):
 def toilet_seat(lod):
     cy, ao, bo, ai, bi, z0, z1 = L.TOI_SEAT
     N = 14 if lod == 0 else 10   # as the bowl's rings, so the seat's edge lies on the rim's points
-    rings = [se_pts(0.0, cy, ao, bo, L.TOI_N, z0, N), se_pts(0.0, cy, ao - 0.004, bo - 0.004, L.TOI_N, z1, N),
+    # the outer edge 4 mm lower than the inner: it lies over the rim's outward slope (round 1: 3.8 mm gap)
+    rings = [se_pts(0.0, cy, ao, bo, L.TOI_N, z0 - 0.004, N), se_pts(0.0, cy, ao - 0.004, bo - 0.004, L.TOI_N, z1, N),
              se_pts(0.0, cy, ai + 0.004, bi + 0.004, L.TOI_N, z1, N), se_pts(0.0, cy, ai, bi, L.TOI_N, z0, N)]
     bm = bmesh.new()
     lf = Loft(bm, rings, loop=True)
@@ -577,13 +578,13 @@ def build_toilet(lod):
         xs = L.TOI_TANK[0]
         bm = bmesh.new()
         bmesh.ops.create_cone(bm, cap_ends=True, segments=6, radius1=0.019, radius2=0.016, depth=0.01,
-                              matrix=Matrix.Translation((xs - 0.005, ly, lz)) @ Matrix.Rotation(-math.pi / 2, 4, 'Y'))
+                              matrix=Matrix.Translation((xs - 0.002, ly, lz)) @ Matrix.Rotation(-math.pi / 2, 4, 'Y'))
         recalc(bm)
         set_slot(bm.faces, 'metal')
         uv_band(bm, list(bm.faces), 'metal', L.CHROME_V)
         smooth_group([f for f in bm.faces if abs(f.normal.x) < 0.9])
         parts.append(obj_from(bm, 'escutcheon', down_dark()))
-        parts.append(box('lever', xs - 0.022, ly - 0.095, lz - 0.007, xs - 0.01, ly + 0.004, lz + 0.005, 'metal',
+        parts.append(box('lever', xs - 0.019, ly - 0.095, lz - 0.007, xs - 0.007, ly + 0.004, lz + 0.005, 'metal',
                          band=L.CHROME_V))
         for k, sx in enumerate((-1, 1)):
             parts.append(cyl(f'bolt_cap_{k}', sx * 0.112, 0.0, 0.0, 0.032, 0.017, 5, 'china', rect=L.TILE, r1=0.006))
@@ -956,7 +957,7 @@ def scene_text(piece, colliders):
               'roughness = 1.0', 'metallic_specular = 0.0', 'diffuse_mode = 1', '']
     for k, b in colliders.items():
         s += [f'[sub_resource type="BoxShape3D" id="col_{k}"]', 'size = Vector3(%s, %s, %s)' % tuple(b['size']), '']
-    s += [f'[node name="{piece}" type="Node3D"]', 'script = ExtResource("1")', '',
+    s += [f'[node name="{piece}" type="Node3D"]', 'script = ExtResource("1")', 'tint_surface = &"china"', '',
           '[node name="model" parent="." instance=ExtResource("2")]', '']
     ranges = [('', 0, 10.0), ('_lod1', 10.0, 20.0), ('_lod2', 20.0, 0)]
     for i, (suf, b, e) in enumerate(ranges):

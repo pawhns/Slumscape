@@ -133,3 +133,29 @@ func test_each_bath_piece_matches_its_scene() -> void:
 			assert_almost_eq(box.size.z, size.z, 0.01, "%s depth" % p.name)
 			assert_lte(box.size.x, size.x + 0.001, "%s fits its slot" % p.name)
 			assert_almost_eq(-box.position.z, float(p["back"]), 0.006, "%s back" % p.name)
+
+
+func test_bath_enamel_tints_the_china_and_leaves_the_metal() -> void:
+	var t := HouseInteriorTuning.new()
+	var seen: Dictionary = {}
+	for i: int in 40:
+		seen[WalkupKit.household_china(StringName("unit_%d" % i), t).to_html()] = true
+	assert_gt(seen.size(), 2, "flats pick different enamel")
+	assert_eq(WalkupKit.household_china(&"unit_3", t), WalkupKit.household_china(&"unit_3", t), "same flat, same enamel")
+	var green: Color = t.china_colors[t.china_colors.size() - 1]
+	for run: Array in _runs():
+		for p: Dictionary in run:
+			assert_eq(p.get("tint", &""), &"china", "%s takes the flat's enamel" % p.name)
+			var scene: FurniturePiece = (load(p["scene"]) as PackedScene).instantiate()
+			add_child_autofree(scene)
+			scene.set_tint(green)
+			var china: int = 0
+			for mi: MeshInstance3D in scene.find_children("*", "MeshInstance3D", true, false):
+				for s: int in mi.mesh.get_surface_count():
+					var m: BaseMaterial3D = mi.get_active_material(s) as BaseMaterial3D
+					if m.resource_name == "china":
+						china += 1
+						assert_eq(m.albedo_color, green, "%s %s china tinted" % [p.name, mi.name])
+					else:
+						assert_eq(m.albedo_color, Color.WHITE, "%s %s metal untouched" % [p.name, mi.name])
+			assert_eq(china, 3, "%s: china on every LOD" % p.name)

@@ -14,6 +14,7 @@ furniture = Array[Dictionary]([{
 "run": [{
 "back": 0.38,
 "name": &"tub",
+"tint": &"china",
 "scene": "res://scenes/furniture/furn_tub_a.tscn",
 "size": Vector3(1.56, 0.603, 0.76)
 }, {
@@ -21,6 +22,7 @@ furniture = Array[Dictionary]([{
 "front": 0.5,
 "name": &"toilet",
 "rank": -2,
+"tint": &"china",
 "scene": "res://scenes/furniture/furn_toilet_a.tscn",
 "size": Vector3(0.72, 0.912, 0.707)
 }, {
@@ -28,6 +30,7 @@ furniture = Array[Dictionary]([{
 "front": 0.4,
 "name": &"sink",
 "rank": -1,
+"tint": &"china",
 "scene": "res://scenes/furniture/furn_sink_a.tscn",
 "size": Vector3(0.6, 0.935, 0.42)
 }],

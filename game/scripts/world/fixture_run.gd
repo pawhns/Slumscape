@@ -11,7 +11,8 @@ extends RefCounted
 ## when the run with the full piece leaves that piece out, and clear: metres of floor kept free in
 ## front of it (a basin you stand at), reserved with the piece; front: metres of floor in front of it
 ## that no other piece of the same run may stand in (a toilet's knee room; a doorway's clearance may
-## share it); and rank: placed before others (lower first) when pieces go one by one.
+## share it); rank: placed before others (lower first) when pieces go one by one, and kept first
+## when a run cannot hold every piece; tint: &"china" has the caller colour it with the flat's enamel.
 ## Plan space is WalkupKit's (u across, d along). Returns [{piece, u, d, front: Vector2}] with (u, d)
 ## the piece's pivot and front the plan direction its front faces; empty when nothing fits.
 
@@ -84,9 +85,9 @@ static func _place(room_walls: Array, run: Array, taken: Array[Rect2], windows: 
 				break
 	# whatever is still out: piece by piece on any wall, by rank (lower first, default 0: a toilet before
 	# the tub, so a small bath keeps its toilet), then the largest (the sink counter) first. When that
-	# order leaves a piece out (in a run that ranks its pieces), the other orders are tried too (a tub that takes the only long wall
-	# before the toilet finds its corner), and the one that fits most wins, so long as it still holds
-	# every piece the rank order held
+	# order leaves a piece out (in a run that ranks its pieces), the other orders are tried too (a tub
+	# that takes the only long wall before the toilet finds its corner), and the one that fits most
+	# wins, so long as it still holds every piece the rank order held
 	var rest: Array = run.filter(func(p: Dictionary) -> bool: return not best.any(func(pl: Dictionary) -> bool: return pl.piece == p))
 	rest.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
 		var ra: int = int(a.get("rank", 0))

@@ -34,6 +34,7 @@ size = Vector3(0.278, 0.335, 0.18)
 
 [node name="furn_sink_a" type="Node3D"]
 script = ExtResource("1")
+tint_surface = &"china"
 
 [node name="model" parent="." instance=ExtResource("2")]
 
