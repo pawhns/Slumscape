@@ -83,25 +83,68 @@ static func _place(room_walls: Array, run: Array, taken: Array[Rect2], windows: 
 			if not best.is_empty():
 				break
 	# whatever is still out: piece by piece on any wall, by rank (lower first, default 0: a toilet before
-	# the tub, so a small bath keeps its toilet), then the largest (the sink counter) first
+	# the tub, so a small bath keeps its toilet), then the largest (the sink counter) first. When that
+	# order leaves a piece out (in a run that ranks its pieces), the other orders are tried too (a tub that takes the only long wall
+	# before the toilet finds its corner), and the one that fits most wins, so long as it still holds
+	# every piece the rank order held
 	var rest: Array = run.filter(func(p: Dictionary) -> bool: return not best.any(func(pl: Dictionary) -> bool: return pl.piece == p))
 	rest.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
 		var ra: int = int(a.get("rank", 0))
 		var rb: int = int(b.get("rank", 0))
 		return ra < rb if ra != rb else (a.size as Vector3).x > (b.size as Vector3).x)
-	if true:
-		for p: Dictionary in rest:
-			var one: Array = []
-			for w: Dictionary in walls:
-				for rev: bool in [false, true]:
-					var res: Dictionary = _straight(w, [p], rev, taken + _rects(best), windows, 0.0, best)
-					if not res.is_empty():
-						one = res.out
-						break
-				if not one.is_empty():
-					break
-			best.append_array(one)
+	var first: Array = _one_by_one(walls, rest, taken, windows, best)
+	var ranked_run: bool = run.any(func(p: Dictionary) -> bool: return int(p.get("rank", 0)) < 0)
+	if ranked_run and first.size() < rest.size() and rest.size() <= 3:
+		var kept: Array = first.map(func(pl: Dictionary) -> Dictionary: return pl.piece)
+		for order: Array in _orders(rest):
+			var got: Array = _one_by_one(walls, order, taken, windows, best)
+			var held: Array = got.map(func(pl: Dictionary) -> Dictionary: return pl.piece)
+			if got.size() > first.size() and kept.all(func(p: Dictionary) -> bool: return held.has(p)):
+				first = got
+				kept = held
+	best.append_array(first)
+	# a run still short a piece: every piece on its own, from scratch, wins when it fits more, or as
+	# many with more of the ranked pieces (a bath keeps toilet and basin before its tub)
+	if ranked_run and best.size() < run.size() and run.size() <= 3:
+		for order: Array in _orders(run):
+			var got: Array = _one_by_one(walls, order, taken, windows, [])
+			if got.size() > best.size() or (got.size() == best.size() and _ranked(got) > _ranked(best)):
+				best = got
 	return best
+
+
+## How many of the placed pieces carry a rank below 0.
+static func _ranked(pls: Array) -> int:
+	return pls.filter(func(pl: Dictionary) -> bool: return int((pl.piece as Dictionary).get("rank", 0)) < 0).size()
+
+
+## Each piece of order on its own, on the first wall that takes it, beside what is already placed.
+static func _one_by_one(walls: Array, order: Array, taken: Array[Rect2], windows: Array, placed: Array) -> Array:
+	var out: Array = []
+	for p: Dictionary in order:
+		for w: Dictionary in walls:
+			var res: Dictionary = {}
+			for rev: bool in [false, true]:
+				res = _straight(w, [p], rev, taken + _rects(placed + out), windows, 0.0, placed + out)
+				if not res.is_empty():
+					break
+			if not res.is_empty():
+				out.append_array(res.out)
+				break
+	return out
+
+
+## Every order of up to three pieces, the given one first.
+static func _orders(ps: Array) -> Array:
+	if ps.size() <= 1:
+		return [ps]
+	var out: Array = []
+	for i: int in ps.size():
+		var others: Array = ps.duplicate()
+		others.remove_at(i)
+		for tail: Array in _orders(others):
+			out.append([ps[i]] + tail)
+	return out
 
 
 ## The pieces side by side on wall w, from its s0 end (from its s1 end when from_end), slid away from

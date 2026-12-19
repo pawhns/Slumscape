@@ -65,12 +65,14 @@ static func split(w: float, depth: float, entry_d: float, ls: float, t: HouseInt
 	var cor: float = t.corridor_m
 	var sp: float = clampf(fz + 0.6, fz, bz - 1.8)   # the line between the two flats
 	var bw: float = minf(t.bath_m.x, w * 0.35)
-	var fb_d: float = minf(minf(t.bath_m.y, 1.5), sp - ls)   # front bath beside its kitchen, against the split wall
+	# front bath beside its kitchen, against the split wall: deeper than the kitchen, so a toilet and
+	# a basin both clear its door; the living room stops at its front wall
+	var fb_d: float = minf(maxf(t.front_bath_d_m, 1.5), sp - ls)
 	var rb_d: float = minf(t.bath_m.y, bz - sp)      # rear bath, the other side of it
 	var dw: float = t.door_w_m
 	var cu: float = cor + pw * 0.5                    # the corridor wall's line
 	var rooms: Array[Dictionary] = [
-		{"key": "living", "template": &"living_room", "rect": Rect2(cu, 0, w - cu, sp - 1.5)},
+		{"key": "living", "template": &"living_room", "rect": Rect2(cu, 0, w - cu, sp - maxf(1.5, fb_d))},
 		{"key": "front_kitchen", "template": &"kitchen", "rect": Rect2(cu, sp - 1.5, w - bw - cu - pw * 0.5, 1.5)},
 		{"key": "front_bath", "template": &"bathroom", "rect": Rect2(w - bw, sp - fb_d, bw, fb_d)},
 		{"key": "corridor", "template": &"", "rect": Rect2(0, ls, cor, sp - ls)},

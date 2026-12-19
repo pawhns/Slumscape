@@ -39,3 +39,6 @@ date,asset,class,round,verdict,tris,budget,tris_ok,texel_max,texel_ok,style_ok,n
 2026-12-13,furn_counter_b,Medium prop,1,approved,612,200-800,yes,64,yes,yes,"approved in round 1 ('looks good!'): short sink counter 1.4 m, first piece built after first_pass.md; nothing missed, checklist unchanged"
 2026-12-13,st_brendans,Hero landmark,1,approved,8191,6000-12000,yes,,,,"approved ('church and yard look good, I approve'): church with age pass, plus the churchyard (about 21k tris, built by code)"
 2026-12-13,rail_bridge,Building facade chunk,1,approved,848,500-3000,yes,,,,study bridge approved ('looks good'); keep the style and vary the others so players learn which bridge is which
+2026-12-19,furn_tub_a,Medium prop,1,revise,768,200-800,yes,98,yes,yes,"developer: 'Do what you think will make these better'; round 2 = bigger small baths, per-flat tints, own joint/silhouette flags"
+2026-12-19,furn_toilet_a,Medium prop,1,revise,648,200-800,yes,98,yes,yes,"developer: 'Do what you think will make these better'; round 2 = bigger small baths, per-flat tints, own joint/silhouette flags"
+2026-12-19,furn_sink_a,Medium prop,1,revise,652,200-800,yes,98,yes,yes,"developer: 'Do what you think will make these better'; round 2 = bigger small baths, per-flat tints, own joint/silhouette flags"

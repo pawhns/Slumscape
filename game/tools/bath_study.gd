@@ -9,6 +9,7 @@ extends SceneTree
 ##     day and night, each piece at 1 m, a 3.5 m doorway shot at 1.65 m eye (L-036), joints at arm's
 ##     length (L-035: claw feet, tub faucet, seat hinges and the raised lid, sink taps), side and top,
 ##     10 m and 20 m, and a forced-LOD sheet. Prints each scene's mesh AABB against its colliders (R3).
+##   --only=<text>: shoot the bathrooms whose key holds this text instead of the first eight.
 ##   godot -s res://tools/bath_study.gd -- --what=pieces --out=/abs/dir/
 
 const PIECES: Array[String] = ["tub", "toilet", "sink"]
@@ -18,6 +19,7 @@ const BACK: Dictionary = {"tub": 0.38, "toilet": 0.351, "sink": 0.21}    # pivot
 const REACH: Dictionary = {"tub": 0.38, "toilet": 0.356, "sink": 0.21}  # pivot to front face
 const NEED: Dictionary = {"tub": 0.4, "toilet": 0.5, "sink": 0.4}        # clear floor in front
 var _what: String = "rooms"
+var _only: String = ""   # --only=<text>: shoot only bathrooms whose key holds it
 var _out: String = "res://../docs/screens/furniture/bath/"
 
 
@@ -27,6 +29,8 @@ func _initialize() -> void:
 			_out = a.substr(6)
 		elif a.begins_with("--what="):
 			_what = a.substr(7)
+		elif a.begins_with("--only="):
+			_only = a.substr(7)
 	if not _out.ends_with("/"):
 		_out += "/"
 	_run.call_deferred()
@@ -117,7 +121,7 @@ func _rooms() -> void:
 				bad += 1
 			line += "  %s back %.3f front %.2f%s" % [kind, gap, clear, "" if ok else " BAD"]
 		print(line)
-		if shot < 8 and ps.size() >= 2:
+		if shot < 8 and (ps.size() >= 2 if _only.is_empty() else k.contains(_only)):
 			var c: Vector3 = Vector3.ZERO
 			for n: Node3D in ps:
 				c += n.global_position

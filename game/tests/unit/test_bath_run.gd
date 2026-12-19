@@ -1,8 +1,9 @@
 extends GutTest
 ## The walk-up bathroom set (furn_tub_a, furn_toilet_a, furn_sink_a) laid out by FixtureRun from
 ## bathroom.tres: a railroad flat's 1.7 x 2.4 m bath gets all three, a toilet keeps knee room in front
-## of it, a sink keeps the floor in front of it, a narrow bath keeps its toilet before its tub, and a
-## wall whose face (not its centre) runs on a room's edge counts as wall.
+## of it, a sink keeps the floor in front of it, a bath too small for all three keeps its toilet and
+## basin before its tub, a split plan's front and rear baths both get toilet and basin, and a wall
+## whose face (not its centre) runs on a room's edge counts as wall.
 
 const BATH: String = "res://data/interiors/room_templates/bathroom.tres"
 
@@ -76,6 +77,32 @@ func test_a_narrow_bath_keeps_its_toilet_before_its_tub() -> void:
 	var r := Rect2(0, 0, 1.6, 1.9)
 	var pls: Array = _place(r, [], r, [] as Array[Rect2])
 	assert_has(_names(pls), "toilet")
+
+
+func test_a_small_bath_keeps_toilet_and_basin_before_its_tub() -> void:
+	for size: Vector2 in [Vector2(1.46, 1.8), Vector2(1.46, 2.19), Vector2(1.7, 1.8)]:
+		var r := Rect2(Vector2.ZERO, size)
+		var names: Array = _names(_place(r, [], r, [] as Array[Rect2]))
+		assert_has(names, "toilet", "toilet in %s" % size)
+		assert_has(names, "sink", "basin in %s" % size)
+
+
+func test_split_plan_baths_get_toilet_and_basin() -> void:
+	var t := HouseInteriorTuning.new()
+	for w: float in [4.18, 5.68, 7.18]:
+		var plan: Dictionary = ApartmentPlanner.split(w, 10.29, 3.9, 3.29, t, {"fz": 4.49, "bz": 7.49})
+		var bounds: Rect2 = plan.rooms[0].rect
+		for r: Dictionary in plan.rooms:
+			bounds = bounds.merge(r.rect)
+		var clear: Array[Rect2] = ApartmentPlanner.clearances(plan.walls, t)
+		for key: String in ["front_bath", "bath"]:
+			var bath: Rect2 = plan.rooms.filter(func(r: Dictionary) -> bool: return r.key == key)[0].rect
+			var names: Array = _names(_place(bath, plan.walls, bounds, clear))
+			assert_has(names, "toilet", "%s toilet, w %s" % [key, w])
+			assert_has(names, "sink", "%s basin, w %s" % [key, w])
+		var front: Rect2 = plan.rooms.filter(func(r: Dictionary) -> bool: return r.key == "front_bath")[0].rect
+		var living: Rect2 = plan.rooms.filter(func(r: Dictionary) -> bool: return r.key == "living")[0].rect
+		assert_false(living.grow(-0.001).intersects(front), "the living room stops at the front bath, w %s" % w)
 
 
 func test_a_wall_whose_face_is_on_the_edge_counts() -> void:

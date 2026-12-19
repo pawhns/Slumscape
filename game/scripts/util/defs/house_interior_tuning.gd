@@ -53,6 +53,7 @@ extends Resource
 @export var front_room_m: Vector2 = Vector2(3.2, 4.6) ## living room depth, shortest and longest
 @export var back_room_min_m: float = 2.8 ## the bedroom has room for a bed and a way round it
 @export var bath_m: Vector2 = Vector2(1.7, 2.4) ## across by deep
+@export var front_bath_d_m: float = 1.8 ## a split plan's front bath, deep from the split wall: toilet and basin clear of its door
 @export var door_clear_m: float = 0.9 ## kept free of furniture each side of a doorway
 
 ## Upholstery colours households pick from (sofas and other FurniturePiece scenes): worn 1990s

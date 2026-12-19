@@ -20,21 +20,16 @@ furniture = Array[Dictionary]([{
 "back": 0.351,
 "front": 0.5,
 "name": &"toilet",
-"rank": -1,
+"rank": -2,
 "scene": "res://scenes/furniture/furn_toilet_a.tscn",
 "size": Vector3(0.72, 0.912, 0.707)
-}],
-"size": Vector3(2.285, 0.912, 0.76)
 }, {
-"color": Color(0.85, 0.85, 0.86, 1),
-"movable": false,
-"name": &"sink_run",
-"run": [{
 "back": 0.21,
-"clear": 0.4,
+"front": 0.4,
 "name": &"sink",
+"rank": -1,
 "scene": "res://scenes/furniture/furn_sink_a.tscn",
 "size": Vector3(0.6, 0.935, 0.42)
 }],
-"size": Vector3(0.6, 0.935, 0.42)
+"size": Vector3(2.89, 0.935, 0.76)
 }])
