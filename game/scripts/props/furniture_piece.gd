@@ -2,11 +2,15 @@ class_name FurniturePiece
 extends Node3D
 ## Root of a modelled furniture scene (scenes/furniture/*.tscn): lets the interior code tint the
 ## upholstery per household without touching the wood, metal or the scene's shared material.
-## Every surface named "fabric" (the glTF material name, on every LOD) gets a copy of its material
+## Every surface named tint_surface ("fabric" unless the scene says otherwise; "china" for the
+## bathroom set's enamel; the glTF material name, on every LOD) gets a copy of its material
 ## whose albedo_color is the scene's own albedo times the tint. Copies are cached per base material
 ## and colour across all pieces, so a hundred sofas in one household colour share one material.
 
 const FABRIC: StringName = &"fabric"
+
+## The material name set_tint colours: upholstery on seats and beds, enamel on bath fittings.
+@export var tint_surface: StringName = FABRIC
 
 static var _tinted: Dictionary = {}  # "<base material id>:<colour html>" -> Material
 
@@ -46,9 +50,9 @@ func _base_material(mi: MeshInstance3D, s: int) -> BaseMaterial3D:
 
 func _is_fabric(mi: MeshInstance3D, s: int, base: BaseMaterial3D) -> bool:
 	var mesh: ArrayMesh = mi.mesh as ArrayMesh
-	if mesh != null and StringName(mesh.surface_get_name(s)) == FABRIC:
+	if mesh != null and StringName(mesh.surface_get_name(s)) == tint_surface:
 		return true
-	return StringName(base.resource_name) == FABRIC
+	return StringName(base.resource_name) == tint_surface
 
 
 static func _tinted_copy(base: BaseMaterial3D, c: Color) -> BaseMaterial3D:

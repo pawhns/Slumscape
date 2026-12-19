@@ -10,13 +10,29 @@ size_max = Vector2(2.8, 3)
 furniture = Array[Dictionary]([{
 "color": Color(0.9, 0.9, 0.88, 1),
 "movable": false,
-"name": &"toilet",
-"rel": Vector2(0.2, 0.2),
-"size": Vector3(0.4, 0.4, 0.5)
+"name": &"bath_run",
+"run": [{
+"back": 0.38,
+"name": &"tub",
+"tint": &"china",
+"scene": "res://scenes/furniture/furn_tub_a.tscn",
+"size": Vector3(1.56, 0.603, 0.76)
 }, {
-"color": Color(0.85, 0.85, 0.86, 1),
-"movable": false,
+"back": 0.351,
+"front": 0.5,
+"name": &"toilet",
+"rank": -2,
+"tint": &"china",
+"scene": "res://scenes/furniture/furn_toilet_a.tscn",
+"size": Vector3(0.72, 0.912, 0.707)
+}, {
+"back": 0.21,
+"front": 0.4,
 "name": &"sink",
-"rel": Vector2(0.75, 0.2),
-"size": Vector3(0.5, 0.85, 0.4)
+"rank": -1,
+"tint": &"china",
+"scene": "res://scenes/furniture/furn_sink_a.tscn",
+"size": Vector3(0.6, 0.935, 0.42)
+}],
+"size": Vector3(2.89, 0.935, 0.76)
 }])

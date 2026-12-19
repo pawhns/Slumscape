@@ -12,6 +12,10 @@ extends RefCounted
 ## centre measured from a.
 
 
+## A split plan's bath door: its centre this far from the end of the wall it is in.
+const BATH_DOOR_END_M: float = 0.55
+
+
 ## opts: fz (living room depth, else from the tuning), bz (where the bedroom starts, else from the
 ## tuning), front_open_w (a wider opening from the living room to the kitchen), back_open_w (the
 ## bedroom's doorway left open at this width, no leaf: a parlor floor's pocket-door opening). The
@@ -61,12 +65,14 @@ static func split(w: float, depth: float, entry_d: float, ls: float, t: HouseInt
 	var cor: float = t.corridor_m
 	var sp: float = clampf(fz + 0.6, fz, bz - 1.8)   # the line between the two flats
 	var bw: float = minf(t.bath_m.x, w * 0.35)
-	var fb_d: float = minf(minf(t.bath_m.y, 1.5), sp - ls)   # front bath beside its kitchen, against the split wall
+	# front bath beside its kitchen, against the split wall: deeper than the kitchen, so a toilet and
+	# a basin both clear its door; the living room stops at its front wall
+	var fb_d: float = minf(maxf(t.front_bath_d_m, 1.5), sp - ls)
 	var rb_d: float = minf(t.bath_m.y, bz - sp)      # rear bath, the other side of it
 	var dw: float = t.door_w_m
 	var cu: float = cor + pw * 0.5                    # the corridor wall's line
 	var rooms: Array[Dictionary] = [
-		{"key": "living", "template": &"living_room", "rect": Rect2(cu, 0, w - cu, sp - 1.5)},
+		{"key": "living", "template": &"living_room", "rect": Rect2(cu, 0, w - cu, sp - maxf(1.5, fb_d))},
 		{"key": "front_kitchen", "template": &"kitchen", "rect": Rect2(cu, sp - 1.5, w - bw - cu - pw * 0.5, 1.5)},
 		{"key": "front_bath", "template": &"bathroom", "rect": Rect2(w - bw, sp - fb_d, bw, fb_d)},
 		{"key": "corridor", "template": &"", "rect": Rect2(0, ls, cor, sp - ls)},
@@ -80,11 +86,12 @@ static func split(w: float, depth: float, entry_d: float, ls: float, t: HouseInt
 		{"a": Vector2(cu, ls), "b": Vector2(cu, sp), "doors": []},
 		# between the flats: the corridor runs on through into the rear kitchen
 		{"a": Vector2(0, sp), "b": Vector2(w, sp), "doors": [{"at": cor * 0.5, "w": minf(dw, cor - 0.1), "leaf": false}]},
-		# front bath
-		{"a": Vector2(w - bw, sp - fb_d), "b": Vector2(w - bw, sp), "doors": [{"at": fb_d * 0.5, "w": minf(dw, fb_d - 0.2), "leaf": true}]},
+		# front bath (its door toward the kitchen's back end, as the rear bath's, leaving a wall to fit)
+		{"a": Vector2(w - bw, sp - fb_d), "b": Vector2(w - bw, sp), "doors": [{"at": maxf(fb_d * 0.5, fb_d - BATH_DOOR_END_M), "w": minf(dw, fb_d - 0.2), "leaf": true}]},
 		{"a": Vector2(w - bw, sp - fb_d), "b": Vector2(w, sp - fb_d), "doors": []},
-		# rear bath
-		{"a": Vector2(w - bw, sp), "b": Vector2(w - bw, sp + rb_d), "doors": [{"at": rb_d * 0.5, "w": minf(dw, rb_d - 0.2), "leaf": true}]},
+		# rear bath, its door near the split line end: a narrow bath with a door mid-wall has no wall left
+		# for a toilet outside the doorway's clearance
+		{"a": Vector2(w - bw, sp), "b": Vector2(w - bw, sp + rb_d), "doors": [{"at": minf(rb_d * 0.5, BATH_DOOR_END_M), "w": minf(dw, rb_d - 0.2), "leaf": true}]},
 		# rear kitchen to bedroom
 		{"a": Vector2(0, bz), "b": Vector2(w, bz), "doors": [{"at": (w - bw) * 0.5, "w": dw, "leaf": true}]},
 	]
