@@ -29,10 +29,10 @@
   "px_per_m": {
    "dinette": {
     "min": 60.8,
-    "max": 129.0,
+    "max": 128.0,
     "worst_at": [
-     0.43,
-     -0.359,
+     0.443,
+     -0.352,
      0.76
     ],
     "area_over_130": 0.0
@@ -67,7 +67,7 @@
    "leg_3_under_board": 0.0,
    "apron_under_board": 0.0,
    "band_round_board": 0.0,
-   "band_lip_on_laminate": 0.5
+   "band_lip_on_laminate": 0.0
   },
   "colliders": {
    "top": {
@@ -264,17 +264,17 @@
    "t_junctions_split": 0
   },
   "aabb_min": [
-   -0.218,
+   -0.2185,
    -0.218,
    0.0
   ],
   "aabb_max": [
-   0.218,
+   0.2185,
    0.2607,
    0.8729
   ],
   "size_m": [
-   0.436,
+   0.437,
    0.4787,
    0.8729
   ],
@@ -287,7 +287,7 @@
      -0.164,
      0.386
     ],
-    "area_over_130": 0.0122
+    "area_over_130": 0.0133
    },
    "dinette": {
     "min": 100.9,
@@ -309,8 +309,8 @@
    "glide_1_on_floor": 0.0,
    "glide_2_on_floor": 0.0,
    "glide_3_on_floor": 0.0,
-   "frame_on_glides": 0.82,
-   "rails_on_glides": 0.6,
+   "frame_on_glides": 0.0,
+   "rails_on_glides": 0.0,
    "rail_ends_in_posts": 0.0,
    "stretcher_ends_in_legs": 0.0,
    "pan_on_rails": 0.0,
@@ -320,7 +320,7 @@
   "colliders": {
    "low": {
     "size": [
-     0.436,
+     0.4369,
      0.481,
      0.4296
     ],
@@ -345,7 +345,7 @@
   },
   "mesh_aabb_godot": {
    "size": [
-    0.436,
+    0.4369,
     0.8729,
     0.4787
    ],
@@ -372,7 +372,7 @@
     "aabb_min": [
      -0.217,
      -0.217,
-     -0.0002
+     0.0
     ],
     "aabb_max": [
      0.217,
@@ -382,7 +382,7 @@
     "size_m": [
      0.434,
      0.4762,
-     0.8709
+     0.8707
     ],
     "px_per_m": {
      "chrome": {

@@ -24,7 +24,7 @@ metallic_specular = 0.0
 diffuse_mode = 1
 
 [sub_resource type="BoxShape3D" id="col_low"]
-size = Vector3(0.436, 0.481, 0.4296)
+size = Vector3(0.4369, 0.481, 0.4296)
 
 [sub_resource type="BoxShape3D" id="col_back"]
 size = Vector3(0.43, 0.3919, 0.1091)

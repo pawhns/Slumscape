@@ -23,10 +23,13 @@ The single modelling queue (developer, 2026-12-12). One piece in progress at a t
 2. ~~Bathroom: toilet, clawfoot tub, pedestal sink~~: done. Approved in round 2, 2026-12-19 ("Looking
    good, let's move on"): enamel tinted per flat, toilet and basin in 62 of 63 test bathrooms. PR 7,
    branch `claude/project-thread-jdwipp`, build script `assets/blender/furniture/furn_bath_a.py`.
-3. **Armchair, kitchen table and chairs** (in review): round 1 sent 2026-12-19. `furn_armchair_a`
-   (Lawson, from the sofa's code), `furn_table_a` and `furn_chair_a` (1950s chrome dinette), placed by
-   `DiningSet`; sheet `docs/team/models/furn_dining_a/r1.jpg`. Branch `claude/project-thread-0u8mf7`.
-4. Radiator
+3. ~~Armchair, kitchen table and chairs~~: done. Approved in round 1, 2026-12-19 ("good job it's done for
+   round 1"): `furn_armchair_a` (Lawson, from the sofa's code), `furn_table_a` and `furn_chair_a` (1950s
+   chrome dinette), placed by `DiningSet`; tables in 36 of 63 test kitchens, armchairs in 51 of 54 living
+   rooms. PR 8, branch `claude/project-thread-0u8mf7`, build scripts `assets/blender/furniture/
+   furn_armchair_a.py` and `furn_dinette_a.py`. Proposed follow-up (not queued): a smaller table,
+   `furn_table_b`, for the 2.46 m railroad kitchens (docs/IDEAS.md).
+4. **Radiator** (next)
 5. Nightstand
 6. Then the kit list: storefront, roof caps, hero exteriors, parked car shells
 

@@ -40,7 +40,7 @@ furniture = Array[Dictionary]([{
 "chair": {
 "back": 0.263,
 "scene": "res://scenes/furniture/furn_chair_a.tscn",
-"size": Vector3(0.436, 0.873, 0.479),
+"size": Vector3(0.437, 0.873, 0.479),
 "tuck": 0.1
 },
 "max_chairs": 4,

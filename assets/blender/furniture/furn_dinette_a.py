@@ -254,7 +254,12 @@ def tube(name, pts, r, sides, slot='chrome', band=BL.CHROME_V):
                     bd = (bend_dir - t * bend_dir.dot(t)).normalized()
                     along = off.dot(bd)
                     off = off + bd * along * (k - 1.0)
-            ring.append(bm.verts.new(p + off * r))
+            q = p + off * r
+            # an end standing on the floor or a glide is cut level: slide each point along the tube to
+            # the end's height, so a raked leg sits flat (a square cut left 0.8 mm of air on one side)
+            if (i == 0 or i == len(pts) - 1) and p.z < 0.05 and abs(t.z) > 0.3:
+                q = q + t * ((p.z - q.z) / t.z)
+            ring.append(bm.verts.new(q))
         rings.append(ring)
     walls = []
     for a, b in zip(rings, rings[1:]):
@@ -328,7 +333,7 @@ def table_top(lod):
     parts = [obj_from(bm, 'top', down_dark(0.6))]
     # the ribbed band: a closed ring section swept round the board (inner face on the board's edge)
     outer = rrect(A_TOP, B_TOP, L.TAB_R, seg)
-    inner = rrect(a + 0.0005, b + 0.0005, L.TAB_R - band_t + 0.0005, seg)
+    inner = rrect(a, b, L.TAB_R - band_t, seg)   # on the board's edge: the lip and the board meet at 0 mm
     zt, zb = L.TAB_H, L.TAB_H - L.TAB_BAND_H
     zm = (zt + zb) / 2
     lip = rrect(a - 0.0025, b - 0.0025, L.TAB_R - band_t - 0.0025, seg)   # lips 2.5 mm over the laminate
@@ -543,7 +548,8 @@ def build_chair(lod):
     if lod == 0:
         parts.append(tube('stretcher', [(-CX, L.CH_FRONT_Y, 0.15), (CX, L.CH_FRONT_Y, 0.15)], R * 0.8, 6))
         for i, (x, y) in enumerate([(-CX, L.CH_FRONT_Y), (CX, L.CH_FRONT_Y), (-CX, post_y(0.0)), (CX, post_y(0.0))]):
-            parts.append(cyl(f'glide_{i}', x, y, 0.0, GZ, R + 0.003, 6, 'chrome', BL.RUBBER_V, r1=R + 0.001))
+            parts.append(cyl(f'glide_{i}', x, y, 0.0, GZ, R / math.cos(math.pi / 6) + 0.004, 6, 'chrome', BL.RUBBER_V,
+                             r1=R / math.cos(math.pi / 6) + 0.0015))   # its flat sides clear the tube's corners
     else:   # the tubes reach the floor
         for p in parts:
             for v in p.data.vertices:
