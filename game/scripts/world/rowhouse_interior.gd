@@ -164,7 +164,9 @@ static func build_floor(house_id: StringName, house: Node3D, levels: Array[Dicti
 	lamp.distance_fade_begin = t.lamp_fade_begin_m
 	lamp.distance_fade_length = 5.0
 	unit.add_child(lamp)
-	unit.set_meta("plan", {"rooms": rooms, "walls": walls, "fz": fz, "ce": ce, "variant": variant})
+	# frame and clearances too, so a study can map plan space to the house and check walk lines
+	unit.set_meta("plan", {"rooms": rooms, "walls": walls, "fz": fz, "ce": ce, "variant": variant,
+		"frame": [f.origin, f.u_dir, f.d_dir], "y": y, "clear": clear})
 	return unit
 
 

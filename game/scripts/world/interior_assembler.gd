@@ -219,7 +219,12 @@ static func _room(root: Node3D, origin: Vector3, size: Vector3, t: RoomTemplate,
 		var px: float = clampf(f["rel"].x * size.x, fsize.x * 0.5 + 0.1, maxf(size.x - fsize.x * 0.5 - 0.1, fsize.x * 0.5 + 0.1))
 		var pz: float = clampf(f["rel"].y * size.z, fsize.z * 0.5 + 0.1, maxf(size.z - fsize.z * 0.5 - 0.1, fsize.z * 0.5 + 0.1))
 		var pos: Vector3 = origin + Vector3(px, fsize.y * 0.5, pz)
-		if f["movable"]:
+		if f["movable"] and f.has("scene"):   # a modelled movable piece (the armchair): its root is the RigidBody
+			var piece: Node3D = (load(String(f["scene"])) as PackedScene).instantiate()
+			piece.name = "%s__%s" % [unit_id, f["name"]]
+			piece.position = pos - Vector3(0, fsize.y * 0.5, 0)
+			root.add_child(piece)
+		elif f["movable"]:
 			var body := RigidBody3D.new()
 			body.name = "%s__%s" % [unit_id, f["name"]]
 			body.position = pos

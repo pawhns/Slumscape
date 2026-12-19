@@ -66,6 +66,11 @@ extends Resource
 @export var china_colors: PackedColorArray = PackedColorArray([Color(1, 1, 1), Color(1, 1, 1),
 	Color(1.0, 0.96, 0.87), Color(0.88, 0.97, 0.89)])
 
+## Dinette laminate and vinyl households pick from (furn_table_a and furn_chair_a, one per flat): the
+## 1950s set's red, yellow, aqua, grey and pale blue, and a cream one. Multiplies the light sheet.
+@export var dinette_colors: PackedColorArray = PackedColorArray([Color(0.86, 0.36, 0.32), Color(0.95, 0.84, 0.5),
+	Color(0.58, 0.82, 0.8), Color(0.74, 0.74, 0.72), Color(0.66, 0.76, 0.9), Color(1.0, 0.95, 0.84)])
+
 @export_group("Plan variants")
 ## How each storey is cut up, picked per house and floor from the building id (same every visit).
 @export var split_chance: float = 0.3 ## an upper floor cut into a front studio and a rear flat
