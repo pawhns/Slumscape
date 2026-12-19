@@ -1,0 +1,64 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://scripts/props/furniture_piece.gd" id="1"]
+[ext_resource type="PackedScene" path="res://assets/models/furniture/furn_chair_a.glb" id="2"]
+[ext_resource type="Texture2D" path="res://assets/textures/props/furn_dinette_a.png" id="3"]
+[ext_resource type="Texture2D" path="res://assets/textures/props/furn_bath_a_metal.png" id="4"]
+
+[sub_resource type="StandardMaterial3D" id="mat_dinette"]
+resource_name = "dinette"
+vertex_color_use_as_albedo = true
+albedo_texture = ExtResource("3")
+texture_filter = 2
+roughness = 1.0
+metallic_specular = 0.0
+diffuse_mode = 1
+
+[sub_resource type="StandardMaterial3D" id="mat_chrome"]
+resource_name = "chrome"
+vertex_color_use_as_albedo = true
+albedo_texture = ExtResource("4")
+texture_filter = 2
+roughness = 1.0
+metallic_specular = 0.0
+diffuse_mode = 1
+
+[sub_resource type="BoxShape3D" id="col_low"]
+size = Vector3(0.4369, 0.481, 0.4296)
+
+[sub_resource type="BoxShape3D" id="col_back"]
+size = Vector3(0.43, 0.3919, 0.1091)
+
+[node name="furn_chair_a" type="RigidBody3D"]
+mass = 6.0
+can_sleep = true
+sleeping = true
+script = ExtResource("1")
+tint_surface = &"dinette"
+
+[node name="model" parent="." instance=ExtResource("2")]
+
+[node name="furn_chair_a" parent="model" index="0"]
+surface_material_override/0 = SubResource("mat_dinette")
+surface_material_override/1 = SubResource("mat_chrome")
+visibility_range_end = 10.0
+
+[node name="furn_chair_a_lod1" parent="model" index="1"]
+surface_material_override/0 = SubResource("mat_dinette")
+surface_material_override/1 = SubResource("mat_chrome")
+visibility_range_begin = 10.0
+visibility_range_end = 20.0
+
+[node name="furn_chair_a_lod2" parent="model" index="2"]
+surface_material_override/0 = SubResource("mat_dinette")
+surface_material_override/1 = SubResource("mat_chrome")
+visibility_range_begin = 20.0
+
+[node name="low" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0, 0.2405, 0.0032)
+shape = SubResource("col_low")
+
+[node name="back" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0, 0.677, -0.2061)
+shape = SubResource("col_back")
+

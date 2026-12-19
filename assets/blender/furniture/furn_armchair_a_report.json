@@ -1,0 +1,112 @@
+{
+ "asset": "furn_armchair_a",
+ "budget": "200-800 (Medium prop)",
+ "tris": 500,
+ "parts": 12,
+ "loose_parts": [],
+ "sunk_into_m": [],
+ "topology_clean": {
+  "hidden_faces_dropped": 0,
+  "t_junctions_split": 0
+ },
+ "aabb_min": [
+  -0.44,
+  -0.446,
+  0.0
+ ],
+ "aabb_max": [
+  0.44,
+  0.43,
+  0.82
+ ],
+ "size_m": [
+  0.88,
+  0.876,
+  0.82
+ ],
+ "cloth_px_per_m": {
+  "min": 100.6,
+  "max": 128.0
+ },
+ "joints_mm": {
+  "legs_on_floor": 0.0,
+  "legs_under_frame": 0.0,
+  "seat_on_deck": 0.0,
+  "back_cushion_on_deck": 0.0,
+  "back_cushion_on_frame": 0.0,
+  "arm_panel_on_arm": 0.0
+ },
+ "collider": {
+  "size": [
+   0.88,
+   0.82,
+   0.876
+  ],
+  "centre": [
+   0.0,
+   0.41,
+   0.008
+  ]
+ },
+ "lods": {
+  "lod1": {
+   "tris": 188,
+   "parts": 10,
+   "loose_parts": [],
+   "sunk_into_m": [],
+   "topology_clean": {
+    "hidden_faces_dropped": 0,
+    "t_junctions_split": 0
+   },
+   "aabb_min": [
+    -0.44,
+    -0.44,
+    0.0
+   ],
+   "aabb_max": [
+    0.44,
+    0.43,
+    0.82
+   ],
+   "size_m": [
+    0.88,
+    0.87,
+    0.82
+   ],
+   "cloth_px_per_m": {
+    "min": 108.2,
+    "max": 128.0
+   }
+  },
+  "lod2": {
+   "tris": 84,
+   "parts": 5,
+   "loose_parts": [],
+   "sunk_into_m": [],
+   "topology_clean": {
+    "hidden_faces_dropped": 0,
+    "t_junctions_split": 0
+   },
+   "aabb_min": [
+    -0.44,
+    -0.44,
+    0.0
+   ],
+   "aabb_max": [
+    0.44,
+    0.43,
+    0.82
+   ],
+   "size_m": [
+    0.88,
+    0.87,
+    0.82
+   ],
+   "cloth_px_per_m": {
+    "min": 112.1,
+    "max": 128.0
+   }
+  }
+ },
+ "glb": "game/assets/models/furniture/furn_armchair_a.glb"
+}

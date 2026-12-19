@@ -16,8 +16,11 @@ furniture = Array[Dictionary]([{
 "size": Vector3(2, 0.8, 0.8)
 }, {
 "color": Color(0.45, 0.35, 0.25, 1),
+"keep_path": true,
 "movable": true,
-"name": &"chair",
+"name": &"armchair",
 "rel": Vector2(0.75, 0.3),
-"size": Vector3(0.6, 0.8, 0.6)
+"scene": "res://scenes/furniture/furn_armchair_a.tscn",
+"size": Vector3(0.88, 0.82, 0.876),
+"tint_key": "armchair"
 }])

@@ -120,6 +120,29 @@ too small for all three keeps toilet and basin before the tub; `tint` &"china").
 Proof: `godot -s res://tools/bath_study.gd -- --what=pieces --out=<dir>` (the set, day and night, joints,
 LODs) and `--what=rooms` (every bathroom in 18 row houses: backs on a wall, floor clear in front).
 
+Armchair and kitchen dinette (round 1, 2026-12-19). `furn_armchair_a` is built by
+`assets/blender/furniture/furn_armchair_a.py` from the sofa's own cushion, arm and frame code (it imports
+`furn_sofa_a.py` with the chair's measurements) and shares the sofa's cloth and wood materials; its fabric
+takes its own household colour (`tint_key` "armchair" in `living_room.tres`). The table and chairs come from
+`furn_dinette_a.py` (layout `furn_dinette_a_layout.py`, texture `furn_dinette_a_tex.py`): slot `dinette`
+(`furn_dinette_a.png`, 256 x 128: boomerang laminate and vinyl, drawn light, tinted per flat from
+`HouseInteriorTuning.dinette_colors` through `tint_surface = &"dinette"`) and slot `chrome` (the bath set's
+`furn_bath_a_metal.png`; on tubes its rows run along the length so they read as reflections). The armchair
+and the chairs are `RigidBody3D` roots (movable, saved per flat when moved: bible 13); the table is a
+`FurniturePiece` with a `StaticBody3D`. Placed by `DiningSet` (`game/scripts/world/dining_set.gd`) from the
+`dining` entry in `kitchen.tres`: the most chairs round the table, out of the floor in front of the run
+(`aisle` 0.85 m), out of a door leaf's swing, keeping a walk line between the kitchen's doorways.
+
+| Piece | Dimensions (W x D x H, m) | Tris (LOD0 / 1 / 2) | Collision | Notes |
+| --- | --- | --- | --- | --- |
+| `furn_armchair_a` | 0.88 x 0.88 x 0.82 | 500 / 188 / 84 | one box, the mesh AABB | Lawson club chair to match the sofa: rolled arms with set-on panels, one seat and one back cushion, tapered legs |
+| `furn_table_a` | 0.91 x 0.76 x 0.76 | 636 / 300 / 60 | top box, four leg boxes | 1950s chrome dinette table: laminate top, ribbed aluminium band lipping it, recessed apron, tube legs on rubber glides |
+| `furn_chair_a` | 0.44 x 0.48 x 0.87 | 680 / 208 / 72 | box floor to seat, back box | chrome tube chair: back frame over the top, side rails welded to the posts, footrest stretcher, boxed vinyl seat, curved channel-stitched back pad |
+
+Proof: `godot -s res://tools/dining_study.gd -- --what=pieces --out=<dir>` (the set, day and night, joints,
+LODs, tints) and `--what=rooms` (every kitchen and living room in 18 row houses: colliders against the house,
+every door leaf swung open, a walk line between doorways, counts).
+
 ## items/ — stored for later
 
 `prop_pistol_a.glb` (Glock 17 style, 648 tris) and `prop_baggie_a.glb` (bag of Green, 284 tris),

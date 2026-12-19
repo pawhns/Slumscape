@@ -1,0 +1,471 @@
+{
+ "furn_table_a": {
+  "asset": "furn_table_a",
+  "budget": "200-800 (Medium prop)",
+  "tris": 636,
+  "parts": 11,
+  "loose_parts": [],
+  "sunk_into_mm": [],
+  "open_parts": [],
+  "topology_clean": {
+   "hidden_faces_dropped": 0,
+   "t_junctions_split": 0
+  },
+  "aabb_min": [
+   -0.457,
+   -0.381,
+   0.0
+  ],
+  "aabb_max": [
+   0.457,
+   0.381,
+   0.7615
+  ],
+  "size_m": [
+   0.914,
+   0.762,
+   0.7615
+  ],
+  "px_per_m": {
+   "dinette": {
+    "min": 60.8,
+    "max": 128.0,
+    "worst_at": [
+     0.443,
+     -0.352,
+     0.76
+    ],
+    "area_over_130": 0.0
+   },
+   "chrome": {
+    "min": 45.7,
+    "max": 128.0,
+    "worst_at": [
+     0.455,
+     0.11,
+     0.745
+    ],
+    "area_over_130": 0.0
+   }
+  },
+  "tris_by_slot": {
+   "dinette": 92,
+   "chrome": 544
+  },
+  "joints_mm": {
+   "glide_0_on_floor": 0.0,
+   "leg_0_on_glide": 0.0,
+   "leg_0_under_board": 0.0,
+   "glide_1_on_floor": 0.0,
+   "leg_1_on_glide": 0.0,
+   "leg_1_under_board": 0.0,
+   "glide_2_on_floor": 0.0,
+   "leg_2_on_glide": 0.0,
+   "leg_2_under_board": 0.0,
+   "glide_3_on_floor": 0.0,
+   "leg_3_on_glide": 0.0,
+   "leg_3_under_board": 0.0,
+   "apron_under_board": 0.0,
+   "band_round_board": 0.0,
+   "band_lip_on_laminate": 0.0
+  },
+  "colliders": {
+   "top": {
+    "size": [
+     0.914,
+     0.0885,
+     0.762
+    ],
+    "centre": [
+     0.0,
+     0.7172,
+     -0.0
+    ]
+   },
+   "leg_0": {
+    "size": [
+     0.039,
+     0.738,
+     0.039
+    ],
+    "centre": [
+     -0.3682,
+     0.369,
+     0.2922
+    ]
+   },
+   "leg_1": {
+    "size": [
+     0.039,
+     0.738,
+     0.039
+    ],
+    "centre": [
+     -0.3682,
+     0.369,
+     -0.2922
+    ]
+   },
+   "leg_2": {
+    "size": [
+     0.039,
+     0.738,
+     0.039
+    ],
+    "centre": [
+     0.3682,
+     0.369,
+     0.2922
+    ]
+   },
+   "leg_3": {
+    "size": [
+     0.039,
+     0.738,
+     0.039
+    ],
+    "centre": [
+     0.3682,
+     0.369,
+     -0.2922
+    ]
+   }
+  },
+  "mesh_aabb_godot": {
+   "size": [
+    0.914,
+    0.7615,
+    0.762
+   ],
+   "centre": [
+    0.0,
+    0.3808,
+    -0.0
+   ]
+  },
+  "lods": {
+   "lod1": {
+    "tris": 300,
+    "parts": 7,
+    "loose_parts": [],
+    "sunk_into_mm": [],
+    "open_parts": [],
+    "topology_clean": {
+     "hidden_faces_dropped": 0,
+     "t_junctions_split": 0
+    },
+    "aabb_min": [
+     -0.457,
+     -0.381,
+     0.0
+    ],
+    "aabb_max": [
+     0.457,
+     0.381,
+     0.7615
+    ],
+    "size_m": [
+     0.914,
+     0.762,
+     0.7615
+    ],
+    "px_per_m": {
+     "dinette": {
+      "min": 60.8,
+      "max": 128.0,
+      "worst_at": [
+       0.452,
+       -0.11,
+       0.745
+      ],
+      "area_over_130": 0.0
+     },
+     "chrome": {
+      "min": 54.5,
+      "max": 128.0,
+      "worst_at": [
+       0.368,
+       -0.287,
+       0.738
+      ],
+      "area_over_130": 0.0
+     }
+    },
+    "tris_by_slot": {
+     "dinette": 76,
+     "chrome": 224
+    }
+   },
+   "lod2": {
+    "tris": 60,
+    "parts": 5,
+    "loose_parts": [],
+    "sunk_into_mm": [],
+    "open_parts": [],
+    "topology_clean": {
+     "hidden_faces_dropped": 0,
+     "t_junctions_split": 0
+    },
+    "aabb_min": [
+     -0.457,
+     -0.381,
+     0.0
+    ],
+    "aabb_max": [
+     0.457,
+     0.381,
+     0.762
+    ],
+    "size_m": [
+     0.914,
+     0.762,
+     0.762
+    ],
+    "px_per_m": {
+     "dinette": {
+      "min": 127.6,
+      "max": 128.0,
+      "worst_at": [
+       0.457,
+       0.127,
+       0.739
+      ],
+      "area_over_130": 0.0
+     },
+     "chrome": {
+      "min": 56.1,
+      "max": 128.0,
+      "worst_at": [
+       0.373,
+       0.297,
+       0.728
+      ],
+      "area_over_130": 0.0
+     }
+    },
+    "tris_by_slot": {
+     "dinette": 12,
+     "chrome": 48
+    }
+   }
+  },
+  "glb": "game/assets/models/furniture/furn_table_a.glb"
+ },
+ "furn_chair_a": {
+  "asset": "furn_chair_a",
+  "budget": "200-800 (Medium prop)",
+  "tris": 680,
+  "parts": 11,
+  "loose_parts": [],
+  "sunk_into_mm": [],
+  "open_parts": [],
+  "topology_clean": {
+   "hidden_faces_dropped": 0,
+   "t_junctions_split": 0
+  },
+  "aabb_min": [
+   -0.2185,
+   -0.218,
+   0.0
+  ],
+  "aabb_max": [
+   0.2185,
+   0.2607,
+   0.8729
+  ],
+  "size_m": [
+   0.437,
+   0.4787,
+   0.8729
+  ],
+  "px_per_m": {
+   "chrome": {
+    "min": 74.4,
+    "max": 140.3,
+    "worst_at": [
+     0.211,
+     -0.164,
+     0.386
+    ],
+    "area_over_130": 0.0133
+   },
+   "dinette": {
+    "min": 100.9,
+    "max": 128.0,
+    "worst_at": [
+     0.215,
+     0.042,
+     0.467
+    ],
+    "area_over_130": 0.0
+   }
+  },
+  "tris_by_slot": {
+   "dinette": 304,
+   "chrome": 376
+  },
+  "joints_mm": {
+   "glide_0_on_floor": 0.0,
+   "glide_1_on_floor": 0.0,
+   "glide_2_on_floor": 0.0,
+   "glide_3_on_floor": 0.0,
+   "frame_on_glides": 0.0,
+   "rails_on_glides": 0.0,
+   "rail_ends_in_posts": 0.0,
+   "stretcher_ends_in_legs": 0.0,
+   "pan_on_rails": 0.0,
+   "seat_on_pan": 0.0,
+   "pad_back_on_posts": 0.0
+  },
+  "colliders": {
+   "low": {
+    "size": [
+     0.4369,
+     0.481,
+     0.4296
+    ],
+    "centre": [
+     0.0,
+     0.2405,
+     0.0032
+    ]
+   },
+   "back": {
+    "size": [
+     0.43,
+     0.3919,
+     0.1091
+    ],
+    "centre": [
+     0.0,
+     0.677,
+     -0.2061
+    ]
+   }
+  },
+  "mesh_aabb_godot": {
+   "size": [
+    0.4369,
+    0.8729,
+    0.4787
+   ],
+   "centre": [
+    0.0,
+    0.4365,
+    -0.0213
+   ]
+  },
+  "lods": {
+   "lod1": {
+    "tris": 208,
+    "parts": 6,
+    "loose_parts": [
+     "pan",
+     "seat"
+    ],
+    "sunk_into_mm": [],
+    "open_parts": [],
+    "topology_clean": {
+     "hidden_faces_dropped": 0,
+     "t_junctions_split": 0
+    },
+    "aabb_min": [
+     -0.217,
+     -0.217,
+     0.0
+    ],
+    "aabb_max": [
+     0.217,
+     0.2592,
+     0.8707
+    ],
+    "size_m": [
+     0.434,
+     0.4762,
+     0.8707
+    ],
+    "px_per_m": {
+     "chrome": {
+      "min": 80.4,
+      "max": 135.4,
+      "worst_at": [
+       -0.207,
+       -0.165,
+       0.379
+      ],
+      "area_over_130": 0.0099
+     },
+     "dinette": {
+      "min": 106.5,
+      "max": 128.0,
+      "worst_at": [
+       0.136,
+       0.032,
+       0.479
+      ],
+      "area_over_130": 0.0
+     }
+    },
+    "tris_by_slot": {
+     "dinette": 76,
+     "chrome": 132
+    }
+   },
+   "lod2": {
+    "tris": 72,
+    "parts": 6,
+    "loose_parts": [
+     "back_pad"
+    ],
+    "sunk_into_mm": [],
+    "open_parts": [],
+    "topology_clean": {
+     "hidden_faces_dropped": 0,
+     "t_junctions_split": 0
+    },
+    "aabb_min": [
+     -0.215,
+     -0.215,
+     0.0
+    ],
+    "aabb_max": [
+     0.215,
+     0.2629,
+     0.873
+    ],
+    "size_m": [
+     0.43,
+     0.4779,
+     0.873
+    ],
+    "px_per_m": {
+     "dinette": {
+      "min": 127.5,
+      "max": 128.0,
+      "worst_at": [
+       0.215,
+       0.231,
+       0.782
+      ],
+      "area_over_130": 0.0
+     },
+     "chrome": {
+      "min": 77.1,
+      "max": 128.0,
+      "worst_at": [
+       0.208,
+       0.191,
+       0.0
+      ],
+      "area_over_130": 0.0
+     }
+    },
+    "tris_by_slot": {
+     "dinette": 24,
+     "chrome": 48
+    }
+   }
+  },
+  "glb": "game/assets/models/furniture/furn_chair_a.glb"
+ }
+}

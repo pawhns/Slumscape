@@ -149,6 +149,9 @@ static func furnish(shell: ShellMesh, rooms_node: Node3D, f: Frame, unit_id: Str
 			var tpl: RoomTemplate = load(InteriorAssembler.TEMPLATE_DIR + String(room.template) + ".tres")
 			pieces = tpl.furniture
 		var taken: Array[Rect2] = clear.duplicate()   # doorways, then each piece placed
+		var solid: Array[Rect2] = []   # what stands in a walk line: fitted runs, tables, chairs
+		var doors: Array[Vector2] = DiningSet.doors_of(r, clear)
+		var aisles: Array[Rect2] = []   # the floor in front of a fitted run
 		for fp: Dictionary in pieces:
 			if fp.has("run"):   # fitted pieces in a row on one wall (a kitchen), FixtureRun
 				var rw: Array = FixtureRun.walls_of(r, walls, bounds, t.partition_m * 0.5)
@@ -158,6 +161,28 @@ static func furnish(shell: ShellMesh, rooms_node: Node3D, f: Frame, unit_id: Str
 						"%s__%s__%s" % [unit_id, room.key, pc["name"]])
 					if pc.get("tint", &"") == &"china" and n.has_method("set_tint"):   # the flat's bath enamel
 						n.call("set_tint", household_china(unit_id, t))
+					rooms_node.add_child(n)
+					solid.append(pl.rect)
+					if float(fp.get("aisle", 0.0)) > 0.0:   # a table keeps out of the floor you work on
+						aisles.append(DiningSet.ahead(pl.rect, pl.front, float(fp["aisle"])))
+				continue
+			if fp.has("dining"):   # a table and its chairs, DiningSet, in the flat's dinette colour
+				var spec: Dictionary = fp["dining"]
+				var dinette: Color = household_dinette(unit_id, t)
+				var k: int = 0
+				# a leaf's swing side keeps its full clearance from a table, the other side and open
+				# doorways only a step's
+				var t_taken: Array[Rect2] = DiningSet.table_clearances(taken, walls, t.door_clear_m,
+					float(spec.get("open_clear", t.door_clear_m)), f.u_dir, f.d_dir)
+				for pl: Dictionary in DiningSet.place(r, inset, spec, t_taken, solid, doors, hash(String(unit_id) + ":dining"), aisles):
+					var key: String = pl.piece
+					var nm: String = "%s__%s__%s" % [unit_id, room.key, "table" if key == "table" else "chair_%d" % k]
+					if key == "chair":
+						k += 1
+					var n: Node3D = _piece_facing(String(spec[key]["scene"]), f, pl.u, y, pl.d, pl.front, nm)
+					n.basis = n.basis.rotated(Vector3.UP, float(pl.yaw))
+					if n.has_method("set_tint"):
+						n.call("set_tint", dinette)
 					rooms_node.add_child(n)
 				continue
 			var size: Vector3 = fp["size"]
@@ -175,11 +200,18 @@ static func furnish(shell: ShellMesh, rooms_node: Node3D, f: Frame, unit_id: Str
 			var placed: bool = false
 			var u: float = 0.0
 			var d: float = 0.0
+			# keep_path: the piece must leave a walk line between the room's doorways (DiningSet.connected)
+			var keep_path: bool = bool(fp.get("keep_path", false))
 			for rel: Vector2 in [base, Vector2(1.0 - base.x, base.y), Vector2(base.x, 1.0 - base.y), Vector2.ONE - base]:
 				u = clampf(r.position.x + rel.x * r.size.x, r.position.x + inset + sx * 0.5, r.end.x - inset - sx * 0.5)
 				d = clampf(r.position.y + rel.y * r.size.y, r.position.y + inset + sz * 0.5, r.end.y - inset - sz * 0.5)
 				var foot := Rect2(u - sx * 0.5, d - sz * 0.5, sx, sz)
 				if not taken.any(func(c: Rect2) -> bool: return c.intersects(foot)):
+					if keep_path:
+						var blocks: Array[Rect2] = solid.duplicate()
+						blocks.append(foot)
+						if not DiningSet.connected(r, inset - 0.05, blocks, doors):
+							continue
 					taken.append(foot)
 					placed = true
 					break
@@ -192,7 +224,8 @@ static func furnish(shell: ShellMesh, rooms_node: Node3D, f: Frame, unit_id: Str
 				var snapped: Vector2 = _snap_to_wall(r, u, d, sx, sz, inset, taken, face_d)
 				u = snapped.x
 				d = snapped.y
-				var tint: Color = c3 if overrides.has(room.key) else household_fabric(unit_id, t, c3)
+				solid.append(taken[taken.size() - 1])
+				var tint: Color = c3 if overrides.has(room.key) else household_fabric(unit_id, t, c3, String(fp.get("tint_key", "fabric")))
 				rooms_node.add_child(_piece(fp, f, r, u, y, d, face_d, tint, "%s__%s__%s" % [unit_id, room.key, fp["name"]]))
 			elif fp.get("movable", false):
 				var body := RigidBody3D.new()
@@ -222,17 +255,35 @@ static func _snap_to_wall(r: Rect2, u: float, d: float, sx: float, sz: float, in
 
 
 ## The household's upholstery colour: one per flat, picked from the tuning by its id.
-static func household_fabric(unit_id: StringName, t: HouseInteriorTuning, fallback: Color) -> Color:
+## key: another key picks another colour from the same list (the armchair's "armchair": it matches
+## the sofa only sometimes, as a secondhand chair would).
+static func household_fabric(unit_id: StringName, t: HouseInteriorTuning, fallback: Color, key: String = "fabric") -> Color:
 	if t.fabric_colors.is_empty():
 		return fallback
-	return t.fabric_colors[posmod(hash(String(unit_id) + ":fabric"), t.fabric_colors.size())]
+	return t.fabric_colors[household_pick(unit_id, key, t.fabric_colors.size())]
+
+
+## The household's dinette laminate and vinyl (table and chairs), one per flat.
+static func household_dinette(unit_id: StringName, t: HouseInteriorTuning) -> Color:
+	if t.dinette_colors.is_empty():
+		return Color.WHITE
+	return t.dinette_colors[household_pick(unit_id, "dinette", t.dinette_colors.size())]
+
+
+## One of n for this flat and key, the same every visit. The string hash alone is not enough: taken
+## modulo a short list it gave every floor of a building the same pick (and the sofa and armchair the
+## same colour), so it seeds a generator, which mixes it.
+static func household_pick(unit_id: StringName, key: String, n: int) -> int:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash(String(unit_id) + ":" + key)
+	return rng.randi_range(0, n - 1)
 
 
 ## The household's bath enamel: one per flat, so neighbouring flats' baths differ.
 static func household_china(unit_id: StringName, t: HouseInteriorTuning) -> Color:
 	if t.china_colors.is_empty():
 		return Color.WHITE
-	return t.china_colors[posmod(hash(String(unit_id) + ":china"), t.china_colors.size())]
+	return t.china_colors[household_pick(unit_id, "china", t.china_colors.size())]
 
 
 ## A modelled piece (fp.scene, a FurniturePiece with its front on +Z) at plan (u, d) on the floor at
