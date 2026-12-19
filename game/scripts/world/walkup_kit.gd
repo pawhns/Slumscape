@@ -141,6 +141,7 @@ static func furnish(shell: ShellMesh, rooms_node: Node3D, f: Frame, unit_id: Str
 	var bounds: Rect2 = (rooms[0].rect as Rect2) if not rooms.is_empty() else Rect2()
 	for room: Dictionary in rooms:   # the flat's outline: an edge on it is an outer wall
 		bounds = bounds.merge(room.rect)
+	var heat := FlatRadiators.new()   # every flat ends up with a radiator, if not in its kitchen then elsewhere
 	for room: Dictionary in rooms:
 		var r: Rect2 = room.rect
 		if room.get("template", &"") == &"" and not overrides.has(room.key):
@@ -153,6 +154,7 @@ static func furnish(shell: ShellMesh, rooms_node: Node3D, f: Frame, unit_id: Str
 		var solid: Array[Rect2] = []   # what stands in a walk line: fitted runs, tables, chairs
 		var doors: Array[Vector2] = DiningSet.doors_of(r, clear)
 		var aisles: Array[Rect2] = []   # the floor in front of a fitted run
+		heat.note(room, taken, solid, doors)   # the lists are shared: finish() sees every piece placed
 		for fp: Dictionary in pieces:
 			if fp.has("run"):   # fitted pieces in a row on one wall (a kitchen), FixtureRun
 				var rw: Array = FixtureRun.walls_of(r, walls, bounds, t.partition_m * 0.5)
@@ -190,29 +192,9 @@ static func furnish(shell: ShellMesh, rooms_node: Node3D, f: Frame, unit_id: Str
 					var e: float = maxf(ps.x, ps.z)
 					solid.append(Rect2(pl.u - e * 0.5, pl.d - e * 0.5, e, e))
 				continue
-			if fp.has("radiator"):   # under a window, RadiatorFit; painted in the flat's radiator colour
-				var all_windows: Array = windows + front_windows
-				var blocks: Array[Rect2] = taken.duplicate()
-				blocks.append_array(solid)
-				var keeps_path := func(foot: Rect2) -> bool:
-					var with_it: Array[Rect2] = solid.duplicate()
-					with_it.append(foot)
-					return DiningSet.connected(r, inset - 0.05, with_it, doors)
-				var rp: Dictionary = RadiatorFit.place(r, bounds, t.partition_m * 0.5, fp["radiator"], all_windows, blocks, keeps_path, doors)
-				if rp.is_empty():
-					# the plan's walk check is coarser than the colliders: in four tight kitchens it refused
-					# every spot that radiator_study's player cylinder still walks past. Take the spot farthest
-					# from the doors anyway; the study's collider walk check is the gate.
-					rp = RadiatorFit.place(r, bounds, t.partition_m * 0.5, fp["radiator"], all_windows, blocks, Callable(), doors)
-				if not rp.is_empty():
-					var rn: Node3D = _piece_facing(String(rp.scene), f, rp.u, y, rp.d, rp.front,
-						"%s__%s__%s" % [unit_id, room.key, fp["name"]])
-					if rn.has_method("set_tint"):
-						rn.call("set_tint", household_radiator(unit_id, t))
-					rn.set_meta("fit", rp.fit)   # where it went (studies count radiators under windows)
-					rooms_node.add_child(rn)
-					taken.append(rp.rect)
-					solid.append(rp.rect)
+			if fp.has("radiator"):   # under a window, FlatRadiators (RadiatorFit), in the flat's paint
+				heat.room(rooms_node, f, unit_id, room, bounds, fp["radiator"], windows + front_windows, taken, solid,
+					doors, y, t, String(fp["name"]))
 				continue
 			var size: Vector3 = fp["size"]
 			var fit := Vector2(r.size.x - inset * 2.0, r.size.y - inset * 2.0)
@@ -265,6 +247,7 @@ static func furnish(shell: ShellMesh, rooms_node: Node3D, f: Frame, unit_id: Str
 				rooms_node.add_child(body)
 			else:
 				f.box(shell, u - sx * 0.5, y, d - sz * 0.5, u + sx * 0.5, y + size.y, d + sz * 0.5, c3)
+	heat.finish(rooms_node, f, unit_id, bounds, windows + front_windows, y, t, "radiator")
 
 
 ## Moves a placed footprint (the last one in taken) back against the nearer wall across d when

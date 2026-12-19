@@ -8,7 +8,9 @@ extends RefCounted
 ## are in taken and stay free. Pure plan maths: returns the placement, the caller instances the scene.
 ##
 ## spec: {variants: [{scene, size: Vector3(length, height, depth)}] longest first, gap: metres between
-## the radiator's back and the wall (the pipes' room), min_area: rooms smaller than this get none}.
+## the radiator's back and the wall (the pipes' room), min_area: rooms smaller than this get none,
+## door_m: optional, a plain-wall radiator stands at least this far from every doorway (a kitchen's:
+## closer, it is in the way of the cook coming in; the flat's other rooms take it instead)}.
 ## windows: [{rect, sill}] in plan space, rect the
 ## window's span on its wall reaching into the room (OuterLining.window_spans, front_spans). bounds: the
 ## flat's outline (an edge on it is an outside wall). Returns {scene, u, d, front: Vector2, rect, fit: &"window", &"outer_wall" or &"inner_wall"} with
@@ -79,7 +81,10 @@ static func place(r: Rect2, bounds: Rect2, inset: float, spec: Dictionary, windo
 	# no window free: an outside wall, then an inside one; the plain-wall length, then the smallest. Of
 	# every free spot on those walls, the one farthest from the room's doorways (round 1 put some right
 	# beside the door, the first free spot from the wall's end)
+	if bool(spec.get("windows_only", false)):
+		return {}
 	var plain: Array = variants.slice(maxi(0, variants.size() - 2))
+	var door_m: float = float(spec.get("door_m", 0.0))
 	for want_outer: bool in [true, false]:
 		for v: Dictionary in plain:
 			var best: Dictionary = {}
@@ -94,7 +99,7 @@ static func place(r: Rect2, bounds: Rect2, inset: float, spec: Dictionary, windo
 					var res: Dictionary = _try(wl, s, v, gap, taken, keeps_path)
 					if not res.is_empty():
 						var far: float = _far_from(res.rect, doors)
-						if far > best_far + 1e-4:
+						if far >= door_m and far > best_far + 1e-4:
 							best_far = far
 							best = res
 					s += STEP_M

@@ -29,7 +29,7 @@ The single modelling queue (developer, 2026-12-12). One piece in progress at a t
    rooms. PR 8, branch `claude/project-thread-0u8mf7`, build scripts `assets/blender/furniture/
    furn_armchair_a.py` and `furn_dinette_a.py`. Proposed follow-up (not queued): a smaller table,
    `furn_table_b`, for the 2.46 m railroad kitchens (docs/IDEAS.md).
-4. **Radiator** (round 1 2026-12-19: model looks good, placement to fix; round 2 placement sent): `furn_radiator_a_s08/_s11/_s14`, build script
+4. **Radiator** (round 1 2026-12-19: model looks good, placement to fix; round 2 placement sent; round 3 2026-12-19: every flat heated, tight kitchens go without, second radiators in big parlors): `furn_radiator_a_s08/_s11/_s14`, build script
    `assets/blender/furniture/furn_radiator_a.py`, placed by `RadiatorFit`; sheet `docs/team/models/furn_radiator_a/1.jpg`.
 5. Nightstand
 6. Then the kit list: storefront, roof caps, hero exteriors, parked car shells

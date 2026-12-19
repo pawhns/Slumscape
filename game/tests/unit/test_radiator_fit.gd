@@ -91,3 +91,41 @@ func test_the_smallest_one_fits_where_the_eight_does_not() -> void:
 	var p: Dictionary = RadiatorFit.place(r, _bounds(), 0.05, _spec(), [], taken)
 	assert_false(p.is_empty())
 	assert_string_ends_with(String(p.scene), "_s05.tscn")
+
+
+func test_a_kitchen_spot_by_its_door_is_refused() -> void:
+	var spec: Dictionary = _spec().duplicate()
+	spec["door_m"] = 0.75
+	# a 2.4 x 1.6 m kitchen, its doorway mid-way along the inner (back) wall: every wall spot is close to it
+	var r := Rect2(0, 0, 2.4, 1.6)
+	var door := Rect2(0.7, 0.8, 1.0, 0.8)
+	var doors: Array = [Vector2(1.2, 1.6)]
+	var p: Dictionary = RadiatorFit.place(r, Rect2(0, 0, 2.4, 12), 0.05, spec, [], [door] as Array[Rect2], Callable(), doors)
+	if not p.is_empty():
+		assert_gte(RadiatorFit._far_from(p.rect, doors), 0.75)
+	spec["door_m"] = 5.0
+	assert_true(RadiatorFit.place(r, Rect2(0, 0, 2.4, 12), 0.05, spec, [], [door] as Array[Rect2], Callable(), doors).is_empty())
+
+
+func test_a_flat_whose_kitchen_goes_without_is_heated_elsewhere() -> void:
+	var spec: Dictionary = _spec().duplicate()
+	spec["door_m"] = 5.0       # no kitchen spot is far enough from its door
+	spec["optional"] = true
+	var node := Node3D.new()
+	add_child_autofree(node)
+	var f := WalkupKit.Frame.new(Vector3.ZERO, Vector3.RIGHT, Vector3.BACK)
+	var t := HouseInteriorTuning.new()
+	var kitchen: Dictionary = {"key": "kitchen", "template": &"kitchen", "rect": Rect2(0, 0, 3, 3), "flat": "rear"}
+	var bed: Dictionary = {"key": "bedroom", "template": &"bedroom", "rect": Rect2(0, 3, 3, 3), "flat": "rear"}
+	var heat := FlatRadiators.new()
+	var kt: Array[Rect2] = []
+	var ks: Array[Rect2] = []
+	var bt: Array[Rect2] = []
+	var bs: Array[Rect2] = []
+	heat.note(kitchen, kt, ks, [Vector2(1.5, 3)] as Array[Vector2])
+	heat.room(node, f, &"u", kitchen, Rect2(0, 0, 3, 6), spec, [], kt, ks, [Vector2(1.5, 3)] as Array[Vector2], 0.0, t, "radiator")
+	assert_eq(node.get_child_count(), 0, "the tight kitchen goes without")
+	heat.note(bed, bt, bs, [Vector2(1.5, 3)] as Array[Vector2])
+	heat.finish(node, f, &"u", Rect2(0, 0, 3, 6), [], 0.0, t, "radiator")
+	assert_eq(node.get_child_count(), 1, "the flat still gets one")
+	assert_true(node.get_child(0).name.begins_with("u__bedroom__"), "in the bedroom, ahead of the kitchen")

@@ -175,6 +175,8 @@ func _rooms() -> void:
 	var tints_by_house: Dictionary = {}
 	var tune := HouseInteriorTuning.new()
 	var near_door: int = 0
+	var flats: Dictionary = {}   # "<unit>/<flat>" -> radiators in it
+	var seconds: int = 0
 	for unit: Node in world.find_children("*_f*", "Node3D", true, false):
 		if not unit.has_meta("plan") or not (unit.get_meta("plan") as Dictionary).has("frame"):
 			continue
@@ -186,67 +188,80 @@ func _rooms() -> void:
 		for room: Dictionary in plan.rooms:
 			var key: String = room.key
 			var tpl: StringName = room.get("template", &"")
-			if not tpl in [&"living_room", &"kitchen", &"bedroom"]:
+			if not tpl in [&"living_room", &"kitchen", &"bedroom", &"bathroom"]:
 				continue
 			var r: Rect2 = room.rect
-			if r.get_area() < 3.0:   # a studio's kitchenette: min_area in the templates, heated by the studio
+			var fk: String = "%s/%s" % [unit.name, room.get("flat", "")]
+			flats[fk] = int(flats.get(fk, 0))
+			if r.get_area() < 3.0 and tpl == &"kitchen":
 				print("%-24s %-14s %.2f x %.2f  kitchenette, none by design" % [unit.name, key, r.size.x, r.size.y])
 				continue
-			var mine: Node3D = null
-			if rooms_node != null:
-				mine = rooms_node.get_node_or_null(NodePath("%s__%s__radiator" % [unit.name, key]))
-			var stat: Array = rooms_seen.get_or_add(String(tpl), [0, 0])
-			stat[0] += 1
-			var line: String = "%-24s %-14s %.2f x %.2f" % [unit.name, key, r.size.x, r.size.y]
-			var bad: bool = false
-			if mine == null:
-				none.append("%s/%s %.2fx%.2f" % [unit.name, key, r.size.x, r.size.y])
-				line += "  no radiator"
-			else:
-				stat[1] += 1
-				placed.append(mine)
-				var fit: String = String(mine.get_meta("fit", &"?"))
-				fits[fit] = fits.get(fit, 0) + 1
-				var ln: String = _length_of(mine)
-				lengths[ln] = lengths.get(ln, 0) + 1
-				line += "  %s %s" % [ln, fit]
-				if fit != "window":
-					var fr0: Array = plan.frame
-					var f0 := WalkupKit.Frame.new(fr0[0], fr0[1], fr0[2])
-					var rel: Vector3 = mine.global_position - (unit as Node3D).global_transform * f0.origin
-					var pu: Vector2 = Vector2(rel.dot(f0.u_dir), rel.dot(f0.d_dir))
-					var clear0: Array[Rect2] = []
-					for c0: Rect2 in plan.clear:
-						clear0.append(c0)
-					var near: float = INF
-					for dp: Vector2 in DiningSet.doors_of(r, clear0):
-						near = minf(near, dp.distance_to(pu))
-					line += " %.2f m from a door" % near
-					if near < 1.0:
-						near_door += 1
-				var hit: Array[String] = _clips(space, mine)
-				if not hit.is_empty():
-					clips += 1
-					bad = true
-					var frc: Array = plan.frame
-					var fc := WalkupKit.Frame.new(frc[0], frc[1], frc[2])
-					var relc: Vector3 = mine.global_position - (unit as Node3D).global_transform * fc.origin
-					line += "  CLIP -> %s at plan (%.2f, %.2f) room %s facing %s" % [", ".join(hit), relc.dot(fc.u_dir), relc.dot(fc.d_dir), r, mine.global_transform.basis.z]
-				if not _walk(space, unit, plan, r):
-					if not _walk(space, unit, plan, r, _rids(mine)):
-						before += 1
-						line += "  WALK BLOCKED WITHOUT IT TOO"
+			for suffix: String in ["radiator", "radiator_2"]:
+				var mine: Node3D = null
+				if rooms_node != null:
+					mine = rooms_node.get_node_or_null(NodePath("%s__%s__%s" % [unit.name, key, suffix]))
+				if mine == null and (suffix != "radiator" or tpl == &"bathroom"):
+					continue   # a second radiator, or one in a bathroom, only counts where there is one
+				var stat: Array = rooms_seen.get_or_add(String(tpl), [0, 0])
+				if suffix == "radiator":
+					stat[0] += 1
+				var line: String = "%-24s %-14s %.2f x %.2f" % [unit.name, key, r.size.x, r.size.y]
+				if suffix != "radiator":
+					line += "  second"
+				var bad: bool = false
+				if mine == null:
+					none.append("%s/%s %.2fx%.2f" % [unit.name, key, r.size.x, r.size.y])
+					line += "  no radiator"
+				else:
+					flats[fk] = int(flats[fk]) + 1
+					if suffix == "radiator":
+						stat[1] += 1
 					else:
-						blocked += 1
+						seconds += 1
+					placed.append(mine)
+					var fit: String = String(mine.get_meta("fit", &"?"))
+					fits[fit] = fits.get(fit, 0) + 1
+					var ln: String = _length_of(mine)
+					lengths[ln] = lengths.get(ln, 0) + 1
+					line += "  %s %s" % [ln, fit]
+					if fit != "window":
+						var fr0: Array = plan.frame
+						var f0 := WalkupKit.Frame.new(fr0[0], fr0[1], fr0[2])
+						var rel: Vector3 = mine.global_position - (unit as Node3D).global_transform * f0.origin
+						var pu: Vector2 = Vector2(rel.dot(f0.u_dir), rel.dot(f0.d_dir))
+						var clear0: Array[Rect2] = []
+						for c0: Rect2 in plan.clear:
+							clear0.append(c0)
+						var near: float = INF
+						for dp: Vector2 in DiningSet.doors_of(r, clear0):
+							near = minf(near, dp.distance_to(pu))
+						line += " %.2f m from a door" % near
+						if near < 1.0:
+							near_door += 1
+					var hit: Array[String] = _clips(space, mine)
+					if not hit.is_empty():
+						clips += 1
 						bad = true
-						line += "  WALK BLOCKED BY IT"
-				# kitchens: the tight ones whose radiator went on a plain wall, the rest under windows
-				var want: bool = (fit != "window") if tpl == &"kitchen" else (fit == "window")
-				if want and shots.size() < 6 and shots.filter(func(s: Array) -> bool: return s[2] == tpl).size() < 2:
-					var fr: Array = plan.frame
-					var ff := WalkupKit.Frame.new(fr[0], fr[1], fr[2])
-					shots.append([mine, (unit as Node3D).global_transform * ff.p(r.get_center().x, plan.y, r.get_center().y), tpl, r.size])
-			print(line + ("  BAD" if bad else ""))
+						var frc: Array = plan.frame
+						var fc := WalkupKit.Frame.new(frc[0], frc[1], frc[2])
+						var relc: Vector3 = mine.global_position - (unit as Node3D).global_transform * fc.origin
+						line += "  CLIP -> %s at plan (%.2f, %.2f) room %s facing %s" % [", ".join(hit), relc.dot(fc.u_dir), relc.dot(fc.d_dir), r, mine.global_transform.basis.z]
+					if not _walk(space, unit, plan, r):
+						if not _walk(space, unit, plan, r, _rids(mine)):
+							before += 1
+							line += "  WALK BLOCKED WITHOUT IT TOO"
+						else:
+							blocked += 1
+							bad = true
+							line += "  WALK BLOCKED BY IT"
+					# kitchens: the tight ones whose radiator went on a plain wall, the rest under windows
+					# living rooms: a second radiator, under the room's other window
+					var want: bool = (fit != "window") if tpl == &"kitchen" else (suffix == "radiator_2" if tpl == &"living_room" else fit == "window")
+					if want and shots.size() < 6 and shots.filter(func(s: Array) -> bool: return s[2] == tpl).size() < 2:
+						var fr: Array = plan.frame
+						var ff := WalkupKit.Frame.new(fr[0], fr[1], fr[2])
+						shots.append([mine, (unit as Node3D).global_transform * ff.p(r.get_center().x, plan.y, r.get_center().y), tpl, r.size])
+				print(line + ("  BAD" if bad else ""))
 	var halls: Array[Node] = world.find_children("hall_radiator", "Node3D", true, false)
 	var hall_clips: int = 0
 	for h: Node in halls:
@@ -273,6 +288,11 @@ func _rooms() -> void:
 	print("rooms without one: %s" % [none])
 	print("hall radiators %d, clipping %d" % [halls.size(), hall_clips])
 	print("plain-wall radiators centred within 1 m of a doorway: %d" % near_door)
+	var cold: Array = flats.keys().filter(func(k: String) -> bool: return int(flats[k]) == 0)
+	var by_count: Dictionary = {}
+	for fkey: String in flats:
+		by_count[flats[fkey]] = int(by_count.get(flats[fkey], 0)) + 1
+	print("flats %d, radiators per flat %s, second radiators %d, flats with none %s" % [flats.size(), by_count, seconds, cold])
 	var same: int = 0
 	for hk: String in tints_by_house:
 		var picks: Array = tints_by_house[hk]
@@ -282,7 +302,7 @@ func _rooms() -> void:
 				same += 1
 	print("neighbouring floors with the same paint: %d" % same)
 	print("rooms with no walk line before the radiator went in: %d (not counted against it)" % before)
-	var fails: int = clips + blocked + in_swing + hall_clips
+	var fails: int = clips + blocked + in_swing + hall_clips + cold.size()
 	print("clipping %d, blocking a walk line %d, in a door swing %d, hall clips %d -> %s" % [clips, blocked, in_swing, hall_clips,
 		"PASS" if fails == 0 else "FAIL"])
 	var k: int = 0

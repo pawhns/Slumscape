@@ -111,7 +111,8 @@ static func build_floor(house_id: StringName, house: Node3D, levels: Array[Dicti
 			WalkupKit.wall(shell, unit, f, Vector2(0, ls), Vector2(cw, ls), y, top, fd, t.hall_color, t, split_door_u(t))
 		else:
 			WalkupKit.wall(shell, unit, f, Vector2(0, ls), Vector2(cw, ls), y, top, [], t.hall_color, t)
-		rooms.append({"key": "hall_room", "template": &"bedroom", "rect": Rect2(0, 0, cw, ls - pw * 0.5)})
+		rooms.append({"key": "hall_room", "template": &"bedroom", "rect": Rect2(0, 0, cw, ls - pw * 0.5),
+			"flat": "front" if variant == &"split" else ""})
 	var hall_wall: Dictionary = {"a": Vector2(cw + pw * 0.5, 0), "b": Vector2(cw + pw * 0.5, ce), "doors": hall_doors}
 	WalkupKit.wall(shell, unit, f, hall_wall.a, hall_wall.b, y, top, hall_doors, t.hall_color, t, entry_d)
 	# the apartment

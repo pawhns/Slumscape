@@ -78,6 +78,9 @@ extends Resource
 ## paint sheet.
 @export var radiator_colors: PackedColorArray = PackedColorArray([Color(0.8, 0.82, 0.84), Color(0.8, 0.82, 0.84),
 	Color(1.0, 0.95, 0.82), Color(1, 1, 1), Color(0.78, 0.88, 0.76), Color(0.56, 0.43, 0.33)])
+## A front room of a radiator spec's pair_area or more, with a radiator under one window, gets a second
+## under another for this share of households (FlatRadiators): parlors were often fitted one per window.
+@export_range(0.0, 1.0) var radiator_pair_chance: float = 0.5
 
 @export_group("Plan variants")
 ## How each storey is cut up, picked per house and floor from the building id (same every visit).

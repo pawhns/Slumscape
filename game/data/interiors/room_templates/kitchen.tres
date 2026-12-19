@@ -60,8 +60,10 @@ furniture = Array[Dictionary]([{
 "movable": false,
 "name": &"radiator",
 "radiator": {
+"door_m": 0.75,
 "gap": 0.05,
 "min_area": 3.0,
+"optional": true,
 "variants": [{
 "scene": "res://scenes/furniture/furn_radiator_a_s14.tscn",
 "size": Vector3(1.034, 0.66, 0.2)
