@@ -21,7 +21,7 @@ func _new_parent() -> Node3D:
 
 
 func _chair_of(unit: Node3D, unit_id: StringName) -> RigidBody3D:
-	return unit.get_node("%s__chair" % unit_id)
+	return unit.get_node("%s__armchair" % unit_id)
 
 
 func test_same_unit_id_gives_identical_layout_twice() -> void:
@@ -59,7 +59,7 @@ func test_building_record_round_trips_interior_state_through_json() -> void:
 	var parsed: Variant = JSON.parse_string(JSON.stringify(record.to_dict()))
 	var back: BuildingRecord = BuildingRecord.new().from_dict(parsed)
 	assert_true(back.interior_state.has("unit_w"))
-	assert_has(back.interior_state["unit_w"], "unit_w__chair")
+	assert_has(back.interior_state["unit_w"], "unit_w__armchair")
 
 
 func _motel() -> Node3D:
