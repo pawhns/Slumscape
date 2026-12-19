@@ -95,6 +95,19 @@ static func window_spans(holes: Dictionary, f: WalkupKit.Frame, y: float, width:
 	return out
 
 
+## The front windows on this floor (the facade's holes, InteriorAssembler.front_wall) as window_spans
+## does the rear and side ones: {rect, sill} in plan space, the rect on the front wall (d = 0) reaching
+## 0.6 m into the room. Doors are left out.
+static func front_spans(holes: Array, f: WalkupKit.Frame, y: float) -> Array:
+	var out: Array = []
+	for h: Dictionary in holes:
+		if h.door:
+			continue
+		var u: float = (Vector3(float(h.x), 0.0, f.origin.z) - f.origin).dot(f.u_dir)
+		out.append({"rect": Rect2(u - float(h.w) * 0.5, 0.0, float(h.w), 0.6), "sill": float(h.bottom) - y})
+	return out
+
+
 static func fire_window_clearances(house: Node3D, holes: Dictionary, f: WalkupKit.Frame, d: float, depth: float) -> Array[Rect2]:
 	var keys: Array = (house.get_meta("fire_escape", {}) as Dictionary).get("window_keys", [])
 	var out: Array[Rect2] = []

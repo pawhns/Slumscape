@@ -14,7 +14,10 @@ const MAILBOX_D: float = 0.1
 
 ## Ground-floor entry: mailboxes (one per flat) and the buzzer on the party wall by the street
 ## door, a radiator further along under the flight's start. d_end is where the entry hall ends.
-static func entry(shell: ShellMesh, f: WalkupKit.Frame, y: float, flats: int, d_end: float, t: HouseInteriorTuning) -> void:
+## parent: where the modelled radiator goes (tuning hall_radiator_scene); without one it is drawn
+## into the shell as boxes.
+static func entry(shell: ShellMesh, f: WalkupKit.Frame, y: float, flats: int, d_end: float, t: HouseInteriorTuning,
+		parent: Node3D = null) -> void:
 	var d0: float = 0.5
 	var cols: int = mini(flats, 4)
 	var rows: int = ceili(float(flats) / cols)
@@ -36,7 +39,23 @@ static func entry(shell: ShellMesh, f: WalkupKit.Frame, y: float, flats: int, d_
 	# a radiator against the party wall, short of the stair
 	var rd0: float = maxf(bd + 0.4, d_end - 1.5)
 	if rd0 + 0.9 < d_end - 0.1:
-		radiator(shell, f, 0.05, y, rd0, rd0 + 0.9, t)
+		if parent != null and t.hall_radiator_scene != "":
+			radiator_piece(parent, f, 0.05, y, rd0, rd0 + 0.9, t)
+		else:
+			radiator(shell, f, 0.05, y, rd0, rd0 + 0.9, t)
+
+
+## The modelled radiator against the wall at plan u (its back u metres off it), centred between d0
+## and d1, its front into the hall, in the hall's paint.
+static func radiator_piece(parent: Node3D, f: WalkupKit.Frame, u: float, y: float, d0: float, d1: float, t: HouseInteriorTuning) -> void:
+	var n: Node3D = (load(t.hall_radiator_scene) as PackedScene).instantiate()
+	n.name = "hall_radiator"
+	var depth: float = 0.2   # furn_radiator_a's depth, front to back
+	n.basis = Basis.looking_at(-f.u_dir, Vector3.UP)
+	n.position = f.p(u + depth * 0.5, y, (d0 + d1) * 0.5)
+	if n.has_method("set_tint"):
+		n.call("set_tint", t.radiator_color)
+	parent.add_child(n)
 
 
 ## A cast-iron radiator against a wall at plan u (its back), running d0 to d1.

@@ -142,13 +142,13 @@ static func build_floor(house_id: StringName, house: Node3D, levels: Array[Dicti
 	rooms_node.name = "rooms"
 	unit.add_child(rooms_node)
 	WalkupKit.furnish(shell, rooms_node, f, unit_id, rooms, clear, y, t, {}, walls,
-		OuterLining.window_spans(outer, f, y, width, depth))
+		OuterLining.window_spans(outer, f, y, width, depth), OuterLining.front_spans(lv.holes, f, y))
 	# hall life: the entry's mailboxes and buzzer, a mat and number at the flat door, a landing bulb
 	if i == 0:
 		var flats: int = 0
 		for k: int in levels.size():
 			flats += 2 if plan_variant(house_id, house, levels, k, t) == &"split" else 1
-		HallDressing.entry(shell, f, y, flats, ls, t)
+		HallDressing.entry(shell, f, y, flats, ls, t, unit)
 	HallDressing.flat_door(shell, f, cw + pw * 0.5, y, entry_d, t.entry_door_w_m, i * 2 + 1, t)
 	if variant == &"split":
 		HallDressing.mat(shell, f, split_door_u(t) - 0.36, ls + 0.06, split_door_u(t) + 0.36, ls + 0.5, y, i * 2 + 2, t)

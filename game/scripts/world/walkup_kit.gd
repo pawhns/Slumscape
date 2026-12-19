@@ -135,7 +135,8 @@ static func leaf(parent: Node3D, f: Frame, h: Vector2, dir: Vector2, w: float, y
 ## walls: the planner's walls (so fitted runs sit on the wall faces), windows: [{rect, sill}] in plan
 ## space that tall pieces keep out of.
 static func furnish(shell: ShellMesh, rooms_node: Node3D, f: Frame, unit_id: StringName, rooms: Array, clear: Array[Rect2],
-		y: float, t: HouseInteriorTuning, overrides: Dictionary = {}, walls: Array = [], windows: Array = []) -> void:
+		y: float, t: HouseInteriorTuning, overrides: Dictionary = {}, walls: Array = [], windows: Array = [],
+		front_windows: Array = []) -> void:
 	var inset: float = t.partition_m * 0.5 + 0.05
 	var bounds: Rect2 = (rooms[0].rect as Rect2) if not rooms.is_empty() else Rect2()
 	for room: Dictionary in rooms:   # the flat's outline: an edge on it is an outer wall
@@ -184,6 +185,29 @@ static func furnish(shell: ShellMesh, rooms_node: Node3D, f: Frame, unit_id: Str
 					if n.has_method("set_tint"):
 						n.call("set_tint", dinette)
 					rooms_node.add_child(n)
+					# later wall pieces (the radiator) keep clear of it: a square over its turned footprint
+					var ps: Vector3 = spec[key]["size"]
+					var e: float = maxf(ps.x, ps.z)
+					solid.append(Rect2(pl.u - e * 0.5, pl.d - e * 0.5, e, e))
+				continue
+			if fp.has("radiator"):   # under a window, RadiatorFit; painted in the flat's radiator colour
+				var all_windows: Array = windows + front_windows
+				var blocks: Array[Rect2] = taken.duplicate()
+				blocks.append_array(solid)
+				var keeps_path := func(foot: Rect2) -> bool:
+					var with_it: Array[Rect2] = solid.duplicate()
+					with_it.append(foot)
+					return DiningSet.connected(r, inset - 0.05, with_it, doors)
+				var rp: Dictionary = RadiatorFit.place(r, bounds, t.partition_m * 0.5, fp["radiator"], all_windows, blocks, keeps_path)
+				if not rp.is_empty():
+					var rn: Node3D = _piece_facing(String(rp.scene), f, rp.u, y, rp.d, rp.front,
+						"%s__%s__%s" % [unit_id, room.key, fp["name"]])
+					if rn.has_method("set_tint"):
+						rn.call("set_tint", household_radiator(unit_id, t))
+					rn.set_meta("fit", rp.fit)   # where it went (studies count radiators under windows)
+					rooms_node.add_child(rn)
+					taken.append(rp.rect)
+					solid.append(rp.rect)
 				continue
 			var size: Vector3 = fp["size"]
 			var fit := Vector2(r.size.x - inset * 2.0, r.size.y - inset * 2.0)
@@ -284,6 +308,13 @@ static func household_china(unit_id: StringName, t: HouseInteriorTuning) -> Colo
 	if t.china_colors.is_empty():
 		return Color.WHITE
 	return t.china_colors[household_pick(unit_id, "china", t.china_colors.size())]
+
+
+## The household's radiator paint: one per flat (every radiator in it has had the same painter).
+static func household_radiator(unit_id: StringName, t: HouseInteriorTuning) -> Color:
+	if t.radiator_colors.is_empty():
+		return t.radiator_color
+	return t.radiator_colors[household_pick(unit_id, "radiator", t.radiator_colors.size())]
 
 
 ## A modelled piece (fp.scene, a FurniturePiece with its front on +Z) at plan (u, d) on the floor at

@@ -1,0 +1,25 @@
+{
+ "px_per_m": 128,
+ "paint": {
+  "texture": "furn_radiator_a.png",
+  "size_px": [
+   256,
+   128
+  ]
+ },
+ "metal": {
+  "texture": "furn_bath_a_metal.png",
+  "size_px": [
+   128,
+   128
+  ]
+ },
+ "verdicts": {
+  "furn_radiator_a.png": {
+   "preset": "interior",
+   "style_check": "pass",
+   "texel_px_per_m": 42.5,
+   "texel_ok": true
+  }
+ }
+}
