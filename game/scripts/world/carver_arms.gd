@@ -109,7 +109,7 @@ func _floor(floor_i: int) -> void:
 	# a bulb over every landing. mirror runs u from the B wall's face back across the core.
 	var mirror := WalkupKit.Frame.new(Vector3(UNIT_W + CORE_W - CORE_WALL, 0, 0), Vector3.LEFT, Vector3.BACK)
 	if floor_i == 0:
-		HallDressing.entry(shell, mirror, y, 8, STAIR_FZ - t.floor_landing_m, t)
+		HallDressing.entry(shell, mirror, y, 8, STAIR_FZ - t.floor_landing_m, t, self)
 	HallDressing.flat_door(shell, mirror, cw + CORE_WALL * 0.5, y, entry_d, t.entry_door_w_m, floor_i * 2 + 1, t)
 	HallDressing.flat_door(shell, core, cw + CORE_WALL * 0.5, y, entry_d, t.entry_door_w_m, floor_i * 2 + 2, t)
 	HallDressing.bulb(shell, self, core, cw * 0.5, (lobby_d + STAIR_FZ) * 0.5 if floor_i > 0 else STAIR_FZ * 0.5, top, t)

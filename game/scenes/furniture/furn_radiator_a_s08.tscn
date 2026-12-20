@@ -1,0 +1,70 @@
+[gd_scene load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://scripts/props/furniture_piece.gd" id="1"]
+[ext_resource type="PackedScene" path="res://assets/models/furniture/furn_radiator_a_s08.glb" id="2"]
+[ext_resource type="Texture2D" path="res://assets/textures/props/furn_radiator_a.png" id="3"]
+[ext_resource type="Texture2D" path="res://assets/textures/props/furn_bath_a_metal.png" id="4"]
+
+[sub_resource type="StandardMaterial3D" id="mat_paint"]
+resource_name = "paint"
+vertex_color_use_as_albedo = true
+albedo_texture = ExtResource("3")
+texture_filter = 2
+roughness = 1.0
+metallic_specular = 0.0
+diffuse_mode = 1
+
+[sub_resource type="StandardMaterial3D" id="mat_metal"]
+resource_name = "metal"
+vertex_color_use_as_albedo = true
+albedo_texture = ExtResource("4")
+texture_filter = 2
+roughness = 1.0
+metallic_specular = 0.0
+diffuse_mode = 1
+
+[sub_resource type="BoxShape3D" id="col_body"]
+size = Vector3(0.4905, 0.66, 0.2)
+
+[sub_resource type="BoxShape3D" id="col_valve"]
+size = Vector3(0.1127, 0.178, 0.0813)
+
+[sub_resource type="BoxShape3D" id="col_vent"]
+size = Vector3(0.0501, 0.065, 0.038)
+
+[node name="furn_radiator_a_s08" type="Node3D"]
+script = ExtResource("1")
+tint_surface = &"paint"
+
+[node name="model" parent="." instance=ExtResource("2")]
+
+[node name="furn_radiator_a_s08" parent="model" index="0"]
+surface_material_override/0 = SubResource("mat_paint")
+surface_material_override/1 = SubResource("mat_metal")
+visibility_range_end = 10.0
+
+[node name="furn_radiator_a_s08_lod1" parent="model" index="1"]
+surface_material_override/0 = SubResource("mat_paint")
+surface_material_override/1 = SubResource("mat_metal")
+visibility_range_begin = 10.0
+visibility_range_end = 20.0
+
+[node name="furn_radiator_a_s08_lod2" parent="model" index="2"]
+surface_material_override/0 = SubResource("mat_paint")
+surface_material_override/1 = SubResource("mat_metal")
+visibility_range_begin = 20.0
+
+[node name="StaticBody3D" type="StaticBody3D" parent="."]
+
+[node name="body" type="CollisionShape3D" parent="StaticBody3D"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0313, 0.33, -0.0)
+shape = SubResource("col_body")
+
+[node name="valve" type="CollisionShape3D" parent="StaticBody3D"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.2703, 0.089, -0.0)
+shape = SubResource("col_valve")
+
+[node name="vent" type="CollisionShape3D" parent="StaticBody3D"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.3016, 0.4565, -0.0)
+shape = SubResource("col_vent")
+

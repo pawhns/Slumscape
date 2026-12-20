@@ -135,11 +135,13 @@ static func leaf(parent: Node3D, f: Frame, h: Vector2, dir: Vector2, w: float, y
 ## walls: the planner's walls (so fitted runs sit on the wall faces), windows: [{rect, sill}] in plan
 ## space that tall pieces keep out of.
 static func furnish(shell: ShellMesh, rooms_node: Node3D, f: Frame, unit_id: StringName, rooms: Array, clear: Array[Rect2],
-		y: float, t: HouseInteriorTuning, overrides: Dictionary = {}, walls: Array = [], windows: Array = []) -> void:
+		y: float, t: HouseInteriorTuning, overrides: Dictionary = {}, walls: Array = [], windows: Array = [],
+		front_windows: Array = []) -> void:
 	var inset: float = t.partition_m * 0.5 + 0.05
 	var bounds: Rect2 = (rooms[0].rect as Rect2) if not rooms.is_empty() else Rect2()
 	for room: Dictionary in rooms:   # the flat's outline: an edge on it is an outer wall
 		bounds = bounds.merge(room.rect)
+	var heat := FlatRadiators.new()   # every flat ends up with a radiator, if not in its kitchen then elsewhere
 	for room: Dictionary in rooms:
 		var r: Rect2 = room.rect
 		if room.get("template", &"") == &"" and not overrides.has(room.key):
@@ -152,6 +154,7 @@ static func furnish(shell: ShellMesh, rooms_node: Node3D, f: Frame, unit_id: Str
 		var solid: Array[Rect2] = []   # what stands in a walk line: fitted runs, tables, chairs
 		var doors: Array[Vector2] = DiningSet.doors_of(r, clear)
 		var aisles: Array[Rect2] = []   # the floor in front of a fitted run
+		heat.note(room, taken, solid, doors)   # the lists are shared: finish() sees every piece placed
 		for fp: Dictionary in pieces:
 			if fp.has("run"):   # fitted pieces in a row on one wall (a kitchen), FixtureRun
 				var rw: Array = FixtureRun.walls_of(r, walls, bounds, t.partition_m * 0.5)
@@ -184,6 +187,14 @@ static func furnish(shell: ShellMesh, rooms_node: Node3D, f: Frame, unit_id: Str
 					if n.has_method("set_tint"):
 						n.call("set_tint", dinette)
 					rooms_node.add_child(n)
+					# later wall pieces (the radiator) keep clear of it: a square over its turned footprint
+					var ps: Vector3 = spec[key]["size"]
+					var e: float = maxf(ps.x, ps.z)
+					solid.append(Rect2(pl.u - e * 0.5, pl.d - e * 0.5, e, e))
+				continue
+			if fp.has("radiator"):   # under a window, FlatRadiators (RadiatorFit), in the flat's paint
+				heat.room(rooms_node, f, unit_id, room, bounds, fp["radiator"], windows + front_windows, taken, solid,
+					doors, y, t, String(fp["name"]))
 				continue
 			var size: Vector3 = fp["size"]
 			var fit := Vector2(r.size.x - inset * 2.0, r.size.y - inset * 2.0)
@@ -236,6 +247,7 @@ static func furnish(shell: ShellMesh, rooms_node: Node3D, f: Frame, unit_id: Str
 				rooms_node.add_child(body)
 			else:
 				f.box(shell, u - sx * 0.5, y, d - sz * 0.5, u + sx * 0.5, y + size.y, d + sz * 0.5, c3)
+	heat.finish(rooms_node, f, unit_id, bounds, windows + front_windows, y, t, "radiator")
 
 
 ## Moves a placed footprint (the last one in taken) back against the nearer wall across d when
@@ -284,6 +296,13 @@ static func household_china(unit_id: StringName, t: HouseInteriorTuning) -> Colo
 	if t.china_colors.is_empty():
 		return Color.WHITE
 	return t.china_colors[household_pick(unit_id, "china", t.china_colors.size())]
+
+
+## The household's radiator paint: one per flat (every radiator in it has had the same painter).
+static func household_radiator(unit_id: StringName, t: HouseInteriorTuning) -> Color:
+	if t.radiator_colors.is_empty():
+		return t.radiator_color
+	return t.radiator_colors[household_pick(unit_id, "radiator", t.radiator_colors.size())]
 
 
 ## A modelled piece (fp.scene, a FurniturePiece with its front on +Z) at plan (u, d) on the floor at

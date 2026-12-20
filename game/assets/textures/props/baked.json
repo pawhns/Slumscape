@@ -59,6 +59,11 @@
   "preset": "interior",
   "style": []
  },
+ "furn_radiator_a.png": {
+  "md5": "96415d1c8511da3db06ef90abe06e551",
+  "preset": "interior",
+  "style": []
+ },
  "furn_sofa_a_cloth.png": {
   "md5": "211b79f321db2617bf0e4c7c912bcd25",
   "preset": "clothing",

@@ -42,6 +42,8 @@ extends Resource
 @export var mailbox_color: Color = Color(0.55, 0.45, 0.25) ## old brass gone brown
 @export var mat_colors: PackedColorArray = PackedColorArray([Color(0.35, 0.22, 0.16), Color(0.24, 0.27, 0.22), Color(0.4, 0.33, 0.24), Color(0.22, 0.22, 0.26)])
 @export var radiator_color: Color = Color(0.7, 0.68, 0.62) ## painted over so often the fins blur
+## The entry hall's radiator (furn_radiator_a, 11 sections), tinted radiator_color.
+@export var hall_radiator_scene: String = "res://scenes/furniture/furn_radiator_a_s11.tscn"
 
 @export_group("Apartment")
 ## One floor-through apartment per storey, rooms in a line from the street back (the railroad
@@ -70,6 +72,15 @@ extends Resource
 ## 1950s set's red, yellow, aqua, grey and pale blue, and a cream one. Multiplies the light sheet.
 @export var dinette_colors: PackedColorArray = PackedColorArray([Color(0.86, 0.36, 0.32), Color(0.95, 0.84, 0.5),
 	Color(0.58, 0.82, 0.8), Color(0.74, 0.74, 0.72), Color(0.66, 0.76, 0.9), Color(1.0, 0.95, 0.84)])
+
+## Radiator paint households pick from (furn_radiator_a_*, one per flat, RadiatorFit): aluminium paint
+## most of all, then cream, landlord white, pale green and chocolate brown. Multiplies the near-white
+## paint sheet.
+@export var radiator_colors: PackedColorArray = PackedColorArray([Color(0.8, 0.82, 0.84), Color(0.8, 0.82, 0.84),
+	Color(1.0, 0.95, 0.82), Color(1, 1, 1), Color(0.78, 0.88, 0.76), Color(0.56, 0.43, 0.33)])
+## A front room of a radiator spec's pair_area or more, with a radiator under one window, gets a second
+## under another for this share of households (FlatRadiators): parlors were often fitted one per window.
+@export_range(0.0, 1.0) var radiator_pair_chance: float = 0.5
 
 @export_group("Plan variants")
 ## How each storey is cut up, picked per house and floor from the building id (same every visit).

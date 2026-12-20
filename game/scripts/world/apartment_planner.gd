@@ -56,7 +56,8 @@ static func railroad(w: float, depth: float, entry_d: float, t: HouseInteriorTun
 ## bedroom from the landing (the caller hangs that door), and a rear flat reached down a private
 ## corridor beside the stair hall from the entry door at entry_d (kitchen and bathroom, bedroom
 ## across the back). ls is where the landing starts (the corridor's front end); fz and bz as for
-## railroad. Room keys are unique per floor; the corridor has no template (nothing furnished).
+## railroad. Room keys are unique per floor and "flat" says which flat a room is in (FlatRadiators
+## heats each). The corridor has no template (nothing furnished).
 static func split(w: float, depth: float, entry_d: float, ls: float, t: HouseInteriorTuning, opts: Dictionary = {}) -> Dictionary:
 	var fz: float = float(opts.get("fz", clampf(depth * 0.36, t.front_room_m.x, t.front_room_m.y)))
 	var bz: float = float(opts.get("bz", depth - clampf(depth * 0.3, t.back_room_min_m, 4.2)))
@@ -72,13 +73,13 @@ static func split(w: float, depth: float, entry_d: float, ls: float, t: HouseInt
 	var dw: float = t.door_w_m
 	var cu: float = cor + pw * 0.5                    # the corridor wall's line
 	var rooms: Array[Dictionary] = [
-		{"key": "living", "template": &"living_room", "rect": Rect2(cu, 0, w - cu, sp - maxf(1.5, fb_d))},
-		{"key": "front_kitchen", "template": &"kitchen", "rect": Rect2(cu, sp - 1.5, w - bw - cu - pw * 0.5, 1.5)},
-		{"key": "front_bath", "template": &"bathroom", "rect": Rect2(w - bw, sp - fb_d, bw, fb_d)},
-		{"key": "corridor", "template": &"", "rect": Rect2(0, ls, cor, sp - ls)},
-		{"key": "kitchen", "template": &"kitchen", "rect": Rect2(0, sp, w - bw - pw * 0.5, bz - sp)},
-		{"key": "bath", "template": &"bathroom", "rect": Rect2(w - bw, sp, bw, rb_d)},
-		{"key": "bedroom", "template": &"bedroom", "rect": Rect2(0, bz, w, depth - bz)},
+		{"key": "living", "flat": "front", "template": &"living_room", "rect": Rect2(cu, 0, w - cu, sp - maxf(1.5, fb_d))},
+		{"key": "front_kitchen", "flat": "front", "template": &"kitchen", "rect": Rect2(cu, sp - 1.5, w - bw - cu - pw * 0.5, 1.5)},
+		{"key": "front_bath", "flat": "front", "template": &"bathroom", "rect": Rect2(w - bw, sp - fb_d, bw, fb_d)},
+		{"key": "corridor", "flat": "rear", "template": &"", "rect": Rect2(0, ls, cor, sp - ls)},
+		{"key": "kitchen", "flat": "rear", "template": &"kitchen", "rect": Rect2(0, sp, w - bw - pw * 0.5, bz - sp)},
+		{"key": "bath", "flat": "rear", "template": &"bathroom", "rect": Rect2(w - bw, sp, bw, rb_d)},
+		{"key": "bedroom", "flat": "rear", "template": &"bedroom", "rect": Rect2(0, bz, w, depth - bz)},
 	]
 	var walls: Array[Dictionary] = [
 		# the corridor: closed off from the front studio along its length and at its front end

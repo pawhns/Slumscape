@@ -111,7 +111,8 @@ static func build_floor(house_id: StringName, house: Node3D, levels: Array[Dicti
 			WalkupKit.wall(shell, unit, f, Vector2(0, ls), Vector2(cw, ls), y, top, fd, t.hall_color, t, split_door_u(t))
 		else:
 			WalkupKit.wall(shell, unit, f, Vector2(0, ls), Vector2(cw, ls), y, top, [], t.hall_color, t)
-		rooms.append({"key": "hall_room", "template": &"bedroom", "rect": Rect2(0, 0, cw, ls - pw * 0.5)})
+		rooms.append({"key": "hall_room", "template": &"bedroom", "rect": Rect2(0, 0, cw, ls - pw * 0.5),
+			"flat": "front" if variant == &"split" else ""})
 	var hall_wall: Dictionary = {"a": Vector2(cw + pw * 0.5, 0), "b": Vector2(cw + pw * 0.5, ce), "doors": hall_doors}
 	WalkupKit.wall(shell, unit, f, hall_wall.a, hall_wall.b, y, top, hall_doors, t.hall_color, t, entry_d)
 	# the apartment
@@ -142,13 +143,13 @@ static func build_floor(house_id: StringName, house: Node3D, levels: Array[Dicti
 	rooms_node.name = "rooms"
 	unit.add_child(rooms_node)
 	WalkupKit.furnish(shell, rooms_node, f, unit_id, rooms, clear, y, t, {}, walls,
-		OuterLining.window_spans(outer, f, y, width, depth))
+		OuterLining.window_spans(outer, f, y, width, depth), OuterLining.front_spans(lv.holes, f, y))
 	# hall life: the entry's mailboxes and buzzer, a mat and number at the flat door, a landing bulb
 	if i == 0:
 		var flats: int = 0
 		for k: int in levels.size():
 			flats += 2 if plan_variant(house_id, house, levels, k, t) == &"split" else 1
-		HallDressing.entry(shell, f, y, flats, ls, t)
+		HallDressing.entry(shell, f, y, flats, ls, t, unit)
 	HallDressing.flat_door(shell, f, cw + pw * 0.5, y, entry_d, t.entry_door_w_m, i * 2 + 1, t)
 	if variant == &"split":
 		HallDressing.mat(shell, f, split_door_u(t) - 0.36, ls + 0.06, split_door_u(t) + 0.36, ls + 0.5, y, i * 2 + 2, t)

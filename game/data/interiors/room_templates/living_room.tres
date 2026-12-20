@@ -23,4 +23,26 @@ furniture = Array[Dictionary]([{
 "scene": "res://scenes/furniture/furn_armchair_a.tscn",
 "size": Vector3(0.88, 0.82, 0.876),
 "tint_key": "armchair"
+}, {
+"color": Color(0.8, 0.82, 0.84, 1),
+"movable": false,
+"name": &"radiator",
+"radiator": {
+"gap": 0.05,
+"min_area": 3.0,
+"pair_area": 16.0,
+"variants": [{
+"scene": "res://scenes/furniture/furn_radiator_a_s14.tscn",
+"size": Vector3(1.034, 0.66, 0.2)
+}, {
+"scene": "res://scenes/furniture/furn_radiator_a_s11.tscn",
+"size": Vector3(0.844, 0.66, 0.2)
+}, {
+"scene": "res://scenes/furniture/furn_radiator_a_s08.tscn",
+"size": Vector3(0.653, 0.66, 0.2)
+}, {
+"scene": "res://scenes/furniture/furn_radiator_a_s05.tscn",
+"size": Vector3(0.463, 0.66, 0.2)
+}]
+}
 }])

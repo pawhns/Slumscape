@@ -29,8 +29,12 @@ The single modelling queue (developer, 2026-12-12). One piece in progress at a t
    rooms. PR 8, branch `claude/project-thread-0u8mf7`, build scripts `assets/blender/furniture/
    furn_armchair_a.py` and `furn_dinette_a.py`. Proposed follow-up (not queued): a smaller table,
    `furn_table_b`, for the 2.46 m railroad kitchens (docs/IDEAS.md).
-4. **Radiator** (next)
-5. Nightstand
+4. ~~Radiator~~: done. Approved in round 3, 2026-12-19 ("approved"); the model was liked in round 1, rounds
+   2 and 3 fixed placement. `furn_radiator_a_s05/_s08/_s11/_s14`, build script
+   `assets/blender/furniture/furn_radiator_a.py`, placed by `RadiatorFit` through `FlatRadiators` (every
+   flat heated; tight kitchens go without; second radiators in big parlors). PR 9, branch
+   `claude/project-thread-hu0jmx`; sheets `docs/team/models/furn_radiator_a/1-3.jpg`.
+5. **Nightstand** (next)
 6. Then the kit list: storefront, roof caps, hero exteriors, parked car shells
 
 Open QA find (older code, not in the queue): the open front door's hinge edge sinks about 45 mm into

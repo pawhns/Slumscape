@@ -143,6 +143,22 @@ Proof: `godot -s res://tools/dining_study.gd -- --what=pieces --out=<dir>` (the 
 LODs, tints) and `--what=rooms` (every kitchen and living room in 18 row houses: colliders against the house,
 every door leaf swung open, a walk line between doorways, counts).
 
+Radiator (round 1, 2026-12-19). `assets/blender/furniture/furn_radiator_a.py` builds a 1920s three-column
+cast-iron steam radiator in three lengths from shared measurements (`furn_radiator_a_layout.py`); paint sheet
+`furn_radiator_a.png` (`furn_radiator_a_tex.py`, tinted per flat through `tint_surface` &"paint"), metal from
+the bath set's sheet. Placed by `RadiatorFit` (scripts/world/radiator_fit.gd) from the `radiator` entry in
+the living room, kitchen and bedroom templates; the entry hall's radiator is `hall_radiator_scene`.
+
+| Piece | Dimensions (W x D x H, m) | Tris (LOD0 / 1 / 2) | Collision | Notes |
+| --- | --- | --- | --- | --- |
+| `furn_radiator_a_s05` | 0.46 x 0.20 x 0.66 | 538 / 354 / 124 | body, valve, vent boxes | 5 sections: the tightest kitchen walls |
+| `furn_radiator_a_s08` | 0.65 x 0.20 x 0.66 | 598 / 390 / 124 | body, valve, vent boxes | 8 sections: narrow bedroom windows and the fallback on a plain wall |
+| `furn_radiator_a_s11` | 0.84 x 0.20 x 0.66 | 658 / 426 / 124 | body, valve, vent boxes | 11 sections: middle windows and the entry hall |
+| `furn_radiator_a_s14` | 1.03 x 0.20 x 0.66 | 718 / 462 / 124 | body, valve, vent boxes | 14 sections: wide parlor windows |
+
+Proof: `godot -s res://tools/radiator_study.gd -- --what=pieces --out=<dir>` and `--what=rooms` (every living
+room, kitchen and bedroom in 18 row houses: clips, door leaves swung open, walk lines, where each went).
+
 ## items/ — stored for later
 
 `prop_pistol_a.glb` (Glock 17 style, 648 tris) and `prop_baggie_a.glb` (bag of Green, 284 tris),
