@@ -16,11 +16,21 @@ furniture = Array[Dictionary]([{
 "scene": "res://scenes/furniture/furn_bed_a.tscn",
 "size": Vector3(1.48, 0.95, 1.97)
 }, {
+"bedside": {
+"gap": 0.04,
+"of": &"bed",
+"pair_chance": 0.45,
+"variants": [{
+"scene": "res://scenes/furniture/furn_nightstand_a.tscn",
+"size": Vector3(0.476, 0.647, 0.371)
+}, {
+"scene": "res://scenes/furniture/furn_nightstand_b.tscn",
+"size": Vector3(0.51, 0.64, 0.434)
+}]
+},
 "color": Color(0.4, 0.3, 0.2, 1),
 "movable": false,
-"name": &"nightstand",
-"rel": Vector2(0.75, 0.25),
-"size": Vector3(0.5, 0.5, 0.5)
+"name": &"nightstand"
 }, {
 "color": Color(0.8, 0.82, 0.84, 1),
 "movable": false,

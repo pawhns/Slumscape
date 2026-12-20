@@ -78,6 +78,12 @@ extends Resource
 ## paint sheet.
 @export var radiator_colors: PackedColorArray = PackedColorArray([Color(0.8, 0.82, 0.84), Color(0.8, 0.82, 0.84),
 	Color(1.0, 0.95, 0.82), Color(1, 1, 1), Color(0.78, 0.88, 0.76), Color(0.56, 0.43, 0.33)])
+## Nightstand finishes households pick from (furn_nightstand_a, _b, one per flat, BedsideFit): maple,
+## walnut, dark oak, honey pine, teak, and the painted white and cream of a hand-me-down. Multiplies
+## the light wood sheet.
+@export var nightstand_colors: PackedColorArray = PackedColorArray([Color(0.95, 0.76, 0.52), Color(0.6, 0.42, 0.3),
+	Color(0.48, 0.36, 0.27), Color(1.0, 0.84, 0.58), Color(0.8, 0.55, 0.37), Color(1.0, 0.99, 0.96),
+	Color(0.99, 0.93, 0.8)])
 ## A front room of a radiator spec's pair_area or more, with a radiator under one window, gets a second
 ## under another for this share of households (FlatRadiators): parlors were often fitted one per window.
 @export_range(0.0, 1.0) var radiator_pair_chance: float = 0.5

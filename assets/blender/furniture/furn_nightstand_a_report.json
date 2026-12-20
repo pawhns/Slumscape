@@ -1,0 +1,355 @@
+{
+ "furn_nightstand_a": {
+  "asset": "furn_nightstand_a",
+  "budget": "200-800 (Medium prop)",
+  "tris": 542,
+  "parts": 19,
+  "loose_parts": [],
+  "sunk_into_mm": [],
+  "open_parts": [],
+  "topology_clean": {
+   "hidden_faces_dropped": 0,
+   "t_junctions_split": 0
+  },
+  "aabb_min": [
+   -0.238,
+   -0.191,
+   0.0
+  ],
+  "aabb_max": [
+   0.238,
+   0.18,
+   0.647
+  ],
+  "size_m": [
+   0.476,
+   0.371,
+   0.647
+  ],
+  "px_per_m": {
+   "min": 0.0,
+   "max": 128.0
+  },
+  "uv_outside_sheet": 0,
+  "tris_by_slot": {
+   "wood": 264,
+   "hardware": 278
+  },
+  "joints_mm": {
+   "legs_under_case_bottom": 0.0,
+   "legs_on_sabots": 0.0,
+   "sabots_on_floor": 0.0,
+   "sides_on_legs_level": 0.0,
+   "top_on_sides": 0.0,
+   "drawer_between_sides_l": 0.0,
+   "drawer_between_sides_r": 0.0,
+   "drawer_on_divider": 0.0,
+   "drawer_under_top": 0.0,
+   "knob_on_drawer": 0.0,
+   "divider_on_sides": 0.0,
+   "gallery_on_top": 0.0,
+   "gallery_sides_on_top": 0.0
+  },
+  "colliders": {
+   "case": {
+    "size": [
+     0.476,
+     0.457,
+     0.371
+    ],
+    "centre": [
+     0.0,
+     0.4185,
+     -0.0
+    ]
+   },
+   "leg_0": {
+    "size": [
+     0.044,
+     0.19,
+     0.044
+    ],
+    "centre": [
+     -0.194,
+     0.095,
+     0.1385
+    ]
+   },
+   "leg_1": {
+    "size": [
+     0.044,
+     0.19,
+     0.044
+    ],
+    "centre": [
+     0.194,
+     0.095,
+     0.1385
+    ]
+   },
+   "leg_2": {
+    "size": [
+     0.044,
+     0.19,
+     0.044
+    ],
+    "centre": [
+     -0.194,
+     0.095,
+     -0.1495
+    ]
+   },
+   "leg_3": {
+    "size": [
+     0.044,
+     0.19,
+     0.044
+    ],
+    "centre": [
+     0.194,
+     0.095,
+     -0.1495
+    ]
+   }
+  },
+  "mesh_aabb_godot": {
+   "size": [
+    0.476,
+    0.647,
+    0.371
+   ],
+   "centre": [
+    0.0,
+    0.3235,
+    -0.0
+   ]
+  },
+  "lods": {
+   "lod1": {
+    "tris": 210,
+    "parts": 16,
+    "loose_parts": [],
+    "sunk_into_mm": [],
+    "open_parts": [],
+    "topology_clean": {
+     "hidden_faces_dropped": 0,
+     "t_junctions_split": 0
+    },
+    "aabb_min": [
+     -0.238,
+     -0.191,
+     0.0
+    ],
+    "aabb_max": [
+     0.238,
+     0.18,
+     0.625
+    ],
+    "size_m": [
+     0.476,
+     0.371,
+     0.625
+    ],
+    "px_per_m": {
+     "min": 0.0,
+     "max": 128.0
+    },
+    "uv_outside_sheet": 0,
+    "tris_by_slot": {
+     "wood": 140,
+     "hardware": 70
+    }
+   },
+   "lod2": {
+    "tris": 132,
+    "parts": 11,
+    "loose_parts": [],
+    "sunk_into_mm": [],
+    "open_parts": [],
+    "topology_clean": {
+     "hidden_faces_dropped": 0,
+     "t_junctions_split": 0
+    },
+    "aabb_min": [
+     -0.238,
+     -0.188,
+     0.0
+    ],
+    "aabb_max": [
+     0.238,
+     0.18,
+     0.625
+    ],
+    "size_m": [
+     0.476,
+     0.368,
+     0.625
+    ],
+    "px_per_m": {
+     "min": 127.6,
+     "max": 128.0
+    },
+    "uv_outside_sheet": 0,
+    "tris_by_slot": {
+     "wood": 132,
+     "hardware": 0
+    }
+   }
+  },
+  "pivot_shift_m": [
+   -0.0,
+   0.0055
+  ],
+  "glb": "game/assets/models/furniture/furn_nightstand_a.glb"
+ },
+ "furn_nightstand_b": {
+  "asset": "furn_nightstand_b",
+  "budget": "200-800 (Medium prop)",
+  "tris": 628,
+  "parts": 11,
+  "loose_parts": [],
+  "sunk_into_mm": [],
+  "open_parts": [],
+  "topology_clean": {
+   "hidden_faces_dropped": 0,
+   "t_junctions_split": 0
+  },
+  "aabb_min": [
+   -0.255,
+   -0.244,
+   0.0
+  ],
+  "aabb_max": [
+   0.255,
+   0.19,
+   0.64
+  ],
+  "size_m": [
+   0.51,
+   0.434,
+   0.64
+  ],
+  "px_per_m": {
+   "min": 55.7,
+   "max": 128.0
+  },
+  "uv_outside_sheet": 0,
+  "tris_by_slot": {
+   "wood": 628,
+   "hardware": 0
+  },
+  "joints_mm": {
+   "apron_front_on_floor": 0.0,
+   "apron_sides_on_floor": 0.0,
+   "apron_sides_to_front": 0.0,
+   "plinth_on_apron": 0.0,
+   "case_on_plinth": 0.0,
+   "top_on_case": 0.0,
+   "drawers_on_case_front": 0.0,
+   "knobs_on_drawers": 0.0
+  },
+  "colliders": {
+   "body": {
+    "size": [
+     0.51,
+     0.64,
+     0.434
+    ],
+    "centre": [
+     0.0,
+     0.32,
+     -0.0
+    ]
+   }
+  },
+  "mesh_aabb_godot": {
+   "size": [
+    0.51,
+    0.64,
+    0.434
+   ],
+   "centre": [
+    0.0,
+    0.32,
+    -0.0
+   ]
+  },
+  "lods": {
+   "lod1": {
+    "tris": 292,
+    "parts": 11,
+    "loose_parts": [],
+    "sunk_into_mm": [],
+    "open_parts": [],
+    "topology_clean": {
+     "hidden_faces_dropped": 0,
+     "t_junctions_split": 0
+    },
+    "aabb_min": [
+     -0.255,
+     -0.244,
+     0.0
+    ],
+    "aabb_max": [
+     0.255,
+     0.19,
+     0.64
+    ],
+    "size_m": [
+     0.51,
+     0.434,
+     0.64
+    ],
+    "px_per_m": {
+     "min": 63.3,
+     "max": 128.0
+    },
+    "uv_outside_sheet": 0,
+    "tris_by_slot": {
+     "wood": 292,
+     "hardware": 0
+    }
+   },
+   "lod2": {
+    "tris": 72,
+    "parts": 6,
+    "loose_parts": [],
+    "sunk_into_mm": [],
+    "open_parts": [],
+    "topology_clean": {
+     "hidden_faces_dropped": 0,
+     "t_junctions_split": 0
+    },
+    "aabb_min": [
+     -0.255,
+     -0.21,
+     0.0
+    ],
+    "aabb_max": [
+     0.255,
+     0.19,
+     0.64
+    ],
+    "size_m": [
+     0.51,
+     0.4,
+     0.64
+    ],
+    "px_per_m": {
+     "min": 128.0,
+     "max": 128.0
+    },
+    "uv_outside_sheet": 0,
+    "tris_by_slot": {
+     "wood": 72,
+     "hardware": 0
+    }
+   }
+  },
+  "pivot_shift_m": [
+   -0.0,
+   0.027
+  ],
+  "glb": "game/assets/models/furniture/furn_nightstand_b.glb"
+ }
+}

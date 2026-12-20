@@ -133,10 +133,11 @@ static func leaf(parent: Node3D, f: Frame, h: Vector2, dir: Vector2, w: float, y
 ## "<unit>__<room>__<piece>" so their state saves per unit. rooms: planner rooms in this frame's
 ## plan space. overrides: room key -> furniture list (hero units), same shape as a template's.
 ## walls: the planner's walls (so fitted runs sit on the wall faces), windows: [{rect, sill}] in plan
-## space that tall pieces keep out of.
+## space that tall pieces keep out of. shut_doors: plan rects in front of the body's shut back doors
+## (OuterLining.rear_door_clearances); nightstands keep out of them (beds and fitted runs predate them).
 static func furnish(shell: ShellMesh, rooms_node: Node3D, f: Frame, unit_id: StringName, rooms: Array, clear: Array[Rect2],
 		y: float, t: HouseInteriorTuning, overrides: Dictionary = {}, walls: Array = [], windows: Array = [],
-		front_windows: Array = []) -> void:
+		front_windows: Array = [], shut_doors: Array[Rect2] = []) -> void:
 	var inset: float = t.partition_m * 0.5 + 0.05
 	var bounds: Rect2 = (rooms[0].rect as Rect2) if not rooms.is_empty() else Rect2()
 	for room: Dictionary in rooms:   # the flat's outline: an edge on it is an outer wall
@@ -154,6 +155,7 @@ static func furnish(shell: ShellMesh, rooms_node: Node3D, f: Frame, unit_id: Str
 		var solid: Array[Rect2] = []   # what stands in a walk line: fitted runs, tables, chairs
 		var doors: Array[Vector2] = DiningSet.doors_of(r, clear)
 		var aisles: Array[Rect2] = []   # the floor in front of a fitted run
+		var beside: Dictionary = {}   # piece name -> {rect, front}: what a later piece stands beside (a bed)
 		heat.note(room, taken, solid, doors)   # the lists are shared: finish() sees every piece placed
 		for fp: Dictionary in pieces:
 			if fp.has("run"):   # fitted pieces in a row on one wall (a kitchen), FixtureRun
@@ -191,6 +193,10 @@ static func furnish(shell: ShellMesh, rooms_node: Node3D, f: Frame, unit_id: Str
 					var ps: Vector3 = spec[key]["size"]
 					var e: float = maxf(ps.x, ps.z)
 					solid.append(Rect2(pl.u - e * 0.5, pl.d - e * 0.5, e, e))
+				continue
+			if fp.has("bedside"):   # beside the bed's head, one or a pair, BedsideFit, in the flat's wood
+				BedsideFit.add(rooms_node, f, unit_id, room, fp, beside, inset, taken, solid, doors,
+					windows + front_windows, y, t, shut_doors)
 				continue
 			if fp.has("radiator"):   # under a window, FlatRadiators (RadiatorFit), in the flat's paint
 				heat.room(rooms_node, f, unit_id, room, bounds, fp["radiator"], windows + front_windows, taken, solid,
@@ -236,6 +242,7 @@ static func furnish(shell: ShellMesh, rooms_node: Node3D, f: Frame, unit_id: Str
 				u = snapped.x
 				d = snapped.y
 				solid.append(taken[taken.size() - 1])
+				beside[String(fp["name"])] = {"rect": taken[taken.size() - 1], "front": _front_of(r, u, d, face_d)}
 				var tint: Color = c3 if overrides.has(room.key) else household_fabric(unit_id, t, c3, String(fp.get("tint_key", "fabric")))
 				rooms_node.add_child(_piece(fp, f, r, u, y, d, face_d, tint, "%s__%s__%s" % [unit_id, room.key, fp["name"]]))
 			elif fp.get("movable", false):
@@ -291,6 +298,20 @@ static func household_pick(unit_id: StringName, key: String, n: int) -> int:
 	return rng.randi_range(0, n - 1)
 
 
+## A roll in [0, 1) for this flat and key, the same every visit (a pair of nightstands or one).
+static func household_roll(unit_id: StringName, key: String) -> float:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash(String(unit_id) + ":" + key)
+	return rng.randf()
+
+
+## The household's nightstand wood or paint: one per flat (a pair always matches).
+static func household_nightstand(unit_id: StringName, t: HouseInteriorTuning) -> Color:
+	if t.nightstand_colors.is_empty():
+		return Color.WHITE
+	return t.nightstand_colors[household_pick(unit_id, "nightstand_wood", t.nightstand_colors.size())]
+
+
 ## The household's bath enamel: one per flat, so neighbouring flats' baths differ.
 static func household_china(unit_id: StringName, t: HouseInteriorTuning) -> Color:
 	if t.china_colors.is_empty():
@@ -310,16 +331,21 @@ static func household_radiator(unit_id: StringName, t: HouseInteriorTuning) -> C
 static func _piece(fp: Dictionary, f: Frame, r: Rect2, u: float, y: float, d: float, face_d: bool, tint: Color, node_name: String) -> Node3D:
 	var n: Node3D = (load(String(fp["scene"])) as PackedScene).instantiate()
 	n.name = node_name
-	var front: Vector3
-	if face_d:
-		front = f.d_dir if d - r.position.y < r.end.y - d else -f.d_dir
-	else:
-		front = f.u_dir if u - r.position.x < r.end.x - u else -f.u_dir
+	var pf: Vector2 = _front_of(r, u, d, face_d)
+	var front: Vector3 = f.u_dir * pf.x + f.d_dir * pf.y
 	n.basis = Basis.looking_at(-front, Vector3.UP)
 	n.position = f.p(u, y, d)
 	if n.has_method("set_tint"):
 		n.call("set_tint", tint)
 	return n
+
+
+## The plan direction a wall-backed piece at (u, d) faces: away from the nearer wall across d when
+## face_d (else across u).
+static func _front_of(r: Rect2, u: float, d: float, face_d: bool) -> Vector2:
+	if face_d:
+		return Vector2(0, 1) if d - r.position.y < r.end.y - d else Vector2(0, -1)
+	return Vector2(1, 0) if u - r.position.x < r.end.x - u else Vector2(-1, 0)
 
 
 ## A modelled piece with its pivot at plan (u, d) on the floor at y, its front (+Z) facing plan

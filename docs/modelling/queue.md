@@ -34,7 +34,9 @@ The single modelling queue (developer, 2026-12-12). One piece in progress at a t
    `assets/blender/furniture/furn_radiator_a.py`, placed by `RadiatorFit` through `FlatRadiators` (every
    flat heated; tight kitchens go without; second radiators in big parlors). PR 9, branch
    `claude/project-thread-hu0jmx`; sheets `docs/team/models/furn_radiator_a/1-3.jpg`.
-5. **Nightstand** (next)
+5. **Nightstand**: round 1 out 2026-12-20. `furn_nightstand_a` (1950s maple) and `furn_nightstand_b` (1970s
+   colonial pine), placed by `BedsideFit`; build script `assets/blender/furniture/furn_nightstand_a.py`, sheet
+   `docs/team/models/furn_nightstand_a/1.jpg`. Waiting on the developer's verdict.
 6. Then the kit list: storefront, roof caps, hero exteriors, parked car shells
 
 Open QA find (older code, not in the queue): the open front door's hinge edge sinks about 45 mm into

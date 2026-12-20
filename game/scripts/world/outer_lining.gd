@@ -118,6 +118,20 @@ static func fire_window_clearances(house: Node3D, holes: Dictionary, f: WalkupKi
 	return out
 
 
+## Plan rects in front of the body's back doors on this floor (the shut leaf OuterLining.back draws),
+## depth deep into the room from the back wall at d: a door no one uses still reads as a door, so
+## nightstands keep out of it (window_spans leaves doors to the doorway clearances, and the
+## planner's clearances only know its own walls' doors). Not in the doorway clearances: there it
+## cost four ground-floor bedrooms their bed.
+static func rear_door_clearances(holes: Dictionary, f: WalkupKit.Frame, d: float, depth: float) -> Array[Rect2]:
+	var out: Array[Rect2] = []
+	for a: Dictionary in holes.rear:
+		if a.get("kind", "") == "door":
+			var u: float = ((a.o as Vector3) - f.origin).dot(f.u_dir)
+			out.append(Rect2(u - float(a.w) * 0.5 - 0.1, d - depth, float(a.w) + 0.2, depth))
+	return out
+
+
 ## Each rear window that opens onto the fire escape (house meta fire_escape.window_keys) gets a real
 ## SashWindow: the body's collider is open there (sill to head), so the lower sash carries the
 ## collider and slides up to let the player climb out, and a fixed upper pane closes the rest. The
