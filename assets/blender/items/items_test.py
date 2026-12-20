@@ -1,4 +1,6 @@
 # Builds prop_pistol_a and prop_baggie_a, renders a review sheet, saves items_test.blend.
+# The pistol paint here is the 2026-12-09 noise paint: after a rebuild, run tools/texture_bake/author_items.py
+# to repaint and re-embed its flat textures (style fix 6c).
 # Runs in its own temporary scene, so whatever .blend is open is left as it was.
 import bpy, bmesh, math, random
 import numpy as np

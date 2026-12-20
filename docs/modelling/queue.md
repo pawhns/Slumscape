@@ -46,6 +46,7 @@ The single modelling queue (developer, 2026-12-12). One piece in progress at a t
    6e Mill and Trust cut to about 12k near. Base branch `claude/project-thread-u9fk1d`.
    6a APPROVED in round 1 on 2026-12-20 (branch `claude/project-thread-7gna3s`, which later steps should build on).
    6b APPROVED in round 1 on 2026-12-20 (branch `claude/project-thread-pmpaly`, PR 11, stacked on 7gna3s). Next: 6c pistol repaint, off pmpaly.
+   6c round 1 pushed 2026-12-20 (branch `claude/project-thread-9ewe5e`, stacked on pmpaly), waiting on the developer.
 7. Then the kit list: storefront, roof caps, hero exteriors, parked car shells
 
 Open QA find (older code, not in the queue): the open front door's hinge edge sinks about 45 mm into
