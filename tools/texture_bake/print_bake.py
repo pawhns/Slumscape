@@ -47,6 +47,10 @@ PRESETS = {   # line strength, edge threshold, grime, grain, saturation, softeni
     # flat painted door, so it is nearly off; the source paints its dirt as flat blotches where hands and
     # water go. Picked explicitly by the asset's texture script, never by name.
     'interior': dict(line=0.0, edge=0.32, grime=0.01, grain=0.01, sat=1.0, soft=1),
+    # Street props (style fix 6b): flat paint baked as painted. Their ground grime and occlusion are
+    # vertex colour from the Blender build, so a grime cloud or grain here would only break the flat
+    # fills back into noise. Picked explicitly by author_props.py, never by name.
+    'prop':     dict(line=0.0, edge=0.32, grime=0.0, grain=0.0, sat=1.0, soft=1),
 }
 INK = np.array([24, 23, 28], float)  # key ink #18171c
 HINTS = [(('brick',), 'brick'),  # first: brick_brown would read as an eyebrow

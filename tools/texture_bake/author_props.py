@@ -10,16 +10,26 @@ those gets its OWN small "_decal" texture on its own material slot, used only by
 two faces built for it (manually UV'd 0..1, never touched by cube_project) -- named with
 "decal" so style_check.py's ONE_OFF rule skips the tiling check on it.
 
-Usage: python author_props.py   (writes into game/assets/textures/props_src)
+Style fix 6b (2026-12-20) repainted the seven street props that still used sine ramps and noise
+(hydrant, dumpster, newsbox, mailbox, bench, pallet stack, AC unit) in flat paint, and bakes them
+here with print_bake's 'prop' preset, which adds no grime or grain (ground grime is vertex colour).
+
+Usage: python author_props.py [NAME.png ...]   (default: every texture; writes the sources into
+game/assets/textures/props_src; the 6b textures are also baked into game/assets/textures/props and
+merged into its baked.json)
 """
+import hashlib
 import json
 import os
+import sys
+import zlib
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
 import texel  # same dir: tools/texture_bake/texel.py
 import pixel_font
 import prop_decal_layout as layout
+from flat_paint import big_width, clusters, draw_big, fill, grain, patches, runs, wear_groups
 
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'game', 'assets', 'textures', 'props_src')
 
@@ -39,7 +49,7 @@ def save(name: str, rgb: np.ndarray, alpha=None) -> None:
         img = Image.fromarray(rgba.astype(np.uint8), 'RGBA')
     native = _NATIVE_PX_PER_M.get(name)
     if native and native > texel.MAX_PX_PER_M:
-        colors = 6 + abs(hash(name)) % 3  # 6-8, deterministic per texture
+        colors = 6 + zlib.crc32(name.encode()) % 3  # 6-8, the same on every run
         scale = texel.MAX_PX_PER_M / native
         img = texel.chunky(img, img.width * scale, img.height * scale, colors=colors)
         # chunky()'s own floor (9) sits close enough to style_check's 0.03 black floor that
@@ -107,82 +117,81 @@ def bold_text(draw, w, h, text, fg, bg, lines=1):
 
 
 # ---------------------------------------------------------------------------
-# prop_hydrant_a: East Coast fire hydrant, red body, yellow caps (own decal)
+# The street kit's flat paint (style fix 6b) uses flat_paint's helpers; ground grime is vertex colour
+# (props_pass5.py), so nothing here darkens toward the bottom.
+
+# ---------------------------------------------------------------------------
+# prop_hydrant_a: East Coast fire hydrant, red body, yellow caps (own decal). The casting's bands,
+# bonnet and nozzles are geometry; the paint is one red with a near-match repaint, primer chips at
+# the rims and a little rust low down.
 HYDRANT_SIZE = 128
+HYDRANT_RED = (150.0, 82.0, 75.0)  # fire-engine red, muted to clear style_check's 0.55 cap
 
 
 def hydrant(rng):
     size = HYDRANT_SIZE
-    yy, xx = grid(size)
-    red = np.array([150.0, 82.0, 75.0])  # fire-engine red, muted to clear style_check's 0.55 cap
-    rgb = np.ones((size, size, 3)) * red
-    rib = np.sin(xx * 2 * np.pi * 10) * 0.5 + 0.5
-    rgb *= (0.88 + rib[..., None] * 0.12)
-    low = np.clip((0.18 - (np.sin(yy * 2 * np.pi * 3) * 0.5 + 0.5)) * 6.0, 0, 1)[..., None]
-    rgb = rgb * (1 - low * 0.55) + np.array([82.0, 30.0, 26.0]) * (low * 0.55)
-    rgb = paint_wear(rgb, rng, (78.0, 60.0, 52.0), n=12)  # dark primer showing through at edges/rim
-    rgb += jitter(rng, rgb.shape, 5)
+    rgb = fill(size, HYDRANT_RED)
+    rgb = patches(rgb, rng, (140.0, 74.0, 68.0), 3, (10, 26), (8, 20))
+    rgb = wear_groups(rgb, rng, (96.0, 64.0, 56.0), 8)   # dark primer through the red
+    rgb = wear_groups(rgb, rng, (78.0, 60.0, 52.0), 6, (2, 4), 3, (1, 2))   # chips to the iron
+    rgb = runs(rgb, rng, 3, (112.0, 64.0, 44.0), (130.0, 74.0, 60.0), (6, 16))
     return rgb
 
 
 def hydrant_cap_decal(rng):
-    def draw(d, w, h):
-        d.rectangle((0, 0, w, h), fill=(190, 175, 120))
-        d.ellipse((w * 0.1, h * 0.1, w * 0.9, h * 0.9), outline=(130, 115, 75), width=3)
-    img = flat_decal(HYDRANT_SIZE, draw)
-    img += jitter(rng, img.shape, 10)
+    img = fill(HYDRANT_SIZE, (190.0, 175.0, 120.0))
+    yy, xx = np.mgrid[0:HYDRANT_SIZE, 0:HYDRANT_SIZE]
+    r = np.hypot(yy - 63.5, xx - 63.5)
+    img[(r > 48) & (r <= 51)] = (130.0, 115.0, 75.0)                # the cap's raised ring, flat
+    img = wear_groups(img, rng, (150.0, 132.0, 88.0), 6)
+    img = wear_groups(img, rng, (96.0, 80.0, 60.0), 4, (2, 4), 3, (1, 2))
     return img
 
 
 # ---------------------------------------------------------------------------
-# prop_dumpster_a: front-load dumpster, green chipped-to-rust steel, stencilled placard
-DUMPSTER_SIZE = 256
+# prop_dumpster_a: front-load dumpster. Ribs, fork pockets, lid lips and corner posts are geometry
+# now (props_6b.py); the steel is one municipal green with rust chips, a near-match repaint and a few
+# flat rust runs. The hauler's stencil is its own decal at 128 px/m; the lids are black plastic.
+DUMPSTER_SIZE = 128
+DUMPSTER_GREEN = (44.0, 78.0, 46.0)
 
 
 def dumpster(rng):
-    """One flat municipal green, not a multi-hue plaid: corrugation ribs are flat
-    floor-quantized light/dark stripes (not a sine gradient), a few dark grime streaks
-    run down, both edges (bottom and the lid hinge line) get a flat grime band, and rust
-    is a handful of flat blotches (paint_wear's own clustering), not a broad wash."""
     size = DUMPSTER_SIZE
-    yy, xx = grid(size)
-    green = np.array([44.0, 78.0, 46.0])
-    rgb = np.ones((size, size, 3)) * green
-    stripe = np.floor(xx * 18) % 2
-    rgb = rgb * (0.88 + stripe[..., None] * 0.12)
-    for _ in range(4):
-        cx = rng.random()
-        d = np.minimum(np.abs(xx - cx), 1 - np.abs(xx - cx))
-        streak = np.clip(1 - d * 60.0, 0, 1) * rng.uniform(0.3, 0.5)
-        rgb = rgb * (1 - streak[..., None]) + np.array([26.0, 32.0, 26.0]) * streak[..., None]
-    edge = np.clip(1.0 - np.minimum(yy, 1 - yy) * 10.0, 0, 1)[..., None]  # bottom and hinge-line edges
-    rgb = rgb * (1 - edge * 0.35) + np.array([30.0, 32.0, 28.0]) * (edge * 0.35)
-    rgb = paint_wear(rgb, rng, (112.0, 64.0, 34.0), n=7, r_range=(2.0, 4.0))
-    rgb += jitter(rng, rgb.shape, 4)
+    rgb = fill(size, DUMPSTER_GREEN)
+    rgb = patches(rgb, rng, (50.0, 84.0, 50.0), 2, (16, 34), (12, 26))
+    rgb = wear_groups(rgb, rng, (112.0, 64.0, 34.0), 8)  # rust where forks and bins hit
+    rgb = wear_groups(rgb, rng, (70.0, 46.0, 30.0), 6, (2, 4), 3, (1, 2))
+    rgb = runs(rgb, rng, 5, (88.0, 58.0, 34.0), (56.0, 70.0, 42.0), (12, 34))
     return rgb
+
+
+def dumpster_stencil_decal(rng):
+    """CARVER WASTE and the phone number stencilled in off-white, words 14 texels tall. Only the
+    letters are opaque (the scene cuts the rest with alpha scissor), so the green round them is the
+    body's own paint and grime, not a lighter panel standing 2 mm off it."""
+    w, h = layout.WIDE
+    img = fill(w, DUMPSTER_GREEN, h)
+    x0, y0, x1, y1 = layout.DUMPSTER_STENCIL
+    paint = (198.0, 196.0, 178.0)
+    for text, y in (('CARVER WASTE', y0 + 4), ('555-0143', y0 + 26)):
+        draw_big(img, text, x0 + (x1 - x0 - big_width(text)) // 2, y, paint)
+    # stencil bridges: one-texel gaps down the letters, as a cut stencil leaves
+    for x in range(x0 + 3, x1, 9):
+        col = img[y0:y1, x]
+        col[(col == paint).all(-1)] = DUMPSTER_GREEN
+    alpha = np.where((img == paint).all(-1), 255.0, 0.0)
+    return img, alpha
 
 
 def dumpster_lid_decal(rng):
-    """Black plastic lid, distinct from the green steel body: ribbed, flat-lit, a little
-    scuffing, no rust (solid black plastic, not steel)."""
+    """Black plastic lid, box-projected over the lid slabs and their moulded ribs: flat black with
+    grey scuffs where bags drag; no rust."""
     size = 128
-    yy, xx = grid(size)
-    black = np.array([26.0, 26.0, 28.0])
-    rgb = np.ones((size, size, 3)) * black
-    rib = np.sin(xx * 2 * np.pi * 6) * 0.5 + 0.5
-    rgb *= (0.82 + rib[..., None] * 0.18)
-    rgb = paint_wear(rgb, rng, (58.0, 58.0, 60.0), n=6, r_range=(1.5, 3.0))  # scuff marks, still dark
-    rgb += jitter(rng, rgb.shape, 6)
+    rgb = fill(size, (30.0, 30.0, 32.0))
+    rgb = wear_groups(rgb, rng, (48.0, 48.0, 50.0), 10)
+    rgb = grain(rgb, rng, (62.0, 62.0, 64.0), 10, (4, 12))          # straight drag scratches
     return rgb
-
-
-def dumpster_placard_decal(rng):
-    def draw(d, w, h):
-        d.rectangle((0, 0, w, h), fill=(210, 206, 190))
-        bold_text(d, w, h, "CARVER WASTE\n555-0143", (20, 20, 20), (210, 206, 190), lines=2)
-    img = flat_decal(128, draw)
-    img += jitter(rng, img.shape, 6)
-    return img
 
 
 # ---------------------------------------------------------------------------
@@ -255,10 +264,8 @@ def trashcan_lid(rng):
 
 # ---------------------------------------------------------------------------
 # prop_newsbox_a: The Carver Ledger coin-op paper box (rebuilt in pass 5)
-# Body is flat enamelled sheet steel (no ribs: a paper box is smooth panels), so the read comes
-# from the geometry (door frame, recessed window, coin box, cap) and from wear: chipped paint
-# along edges, two scraps of torn-off sticker, rust weeping from the top. Ground grime is vertex
-# colour, not texture, so the tile stays uniform top to bottom.
+# Flat enamelled sheet steel: the read comes from the geometry (door frame, recessed window, coin box,
+# cap) and from wear: primer chips along edges, two scraps of torn-off sticker, rust runs from the top.
 NEWSBOX_SIZE = 128
 LEDGER_RED = (146.0, 80.0, 72.0)  # muted to clear style_check's 0.55 saturation cap
 
@@ -276,32 +283,19 @@ def _stickers(rgb, rng, n, colors, w_range=(5, 11), h_range=(3, 7)):
     return rgb
 
 
-def _runs(rgb, rng, n, color, strength=(0.25, 0.45)):
-    """Rust weeping down from the top of a panel: 1-2 texel streaks that fade as they run."""
-    size = rgb.shape[0]
-    yy = np.arange(size)[:, None] / size
-    for _ in range(n):
-        x = rng.integers(0, size - 2)
-        length = rng.uniform(0.15, 0.4)
-        fade = np.clip(1.0 - yy / length, 0, 1) * rng.uniform(*strength)
-        w = rng.integers(1, 3)
-        rgb[:, x:x + w] = rgb[:, x:x + w] * (1 - fade[..., None]) + np.array(color) * fade[..., None]
-    return rgb
-
-
 def newsbox(rng):
     size = NEWSBOX_SIZE
-    rgb = np.ones((size, size, 3)) * np.array(LEDGER_RED)
-    rgb += _flat_blotches(size, rng, n_bands=3, swing=8.0)[..., None]
-    rgb = _runs(rgb, rng, 3, (96.0, 52.0, 34.0))
+    rgb = fill(size, LEDGER_RED)
+    rgb = patches(rgb, rng, (138.0, 74.0, 68.0), 2, (12, 28), (10, 22))
+    rgb = runs(rgb, rng, 3, (96.0, 52.0, 34.0), (122.0, 68.0, 56.0), (12, 30))
     rgb = _stickers(rgb, rng, 2, [(196.0, 190.0, 172.0), (178.0, 170.0, 120.0)])
-    rgb = paint_wear(rgb, rng, (70.0, 58.0, 54.0), n=14, r_range=(1.5, 2.8))  # grey primer at the edges
-    rgb += jitter(rng, rgb.shape, 4)
+    rgb = wear_groups(rgb, rng, (70.0, 58.0, 54.0), 8)   # grey primer through the red
+    rgb = wear_groups(rgb, rng, (104.0, 66.0, 58.0), 5, (2, 4), 3, (1, 2))
     return rgb
 
 
-def _decal_canvas(fill):
-    return np.ones((layout.SIZE, layout.SIZE, 3)) * np.array(fill, float)
+def _decal_canvas(fill_color):
+    return np.ones((layout.SIZE, layout.SIZE, 3)) * np.array(fill_color, float)
 
 
 def newsbox_masthead_decal(rng):
@@ -329,14 +323,13 @@ def newsbox_masthead_decal(rng):
     img[y0:y1, x0:x1] = ink
     img[y1 - 1, x0:x1] = red
     pixel_font.draw_centered(img, 'LEDGER', layout.NEWSBOX_SIDE, y0 + 1, paper, size=5)
-    img += jitter(rng, img.shape, 3)
     return img
 
 
 def newsbox_window_decal(rng):
     """Today's front page behind the door glass: a dark cabinet margin, the folded paper with a
-    small masthead, a two-line headline, a photo block and body columns, then a faint glass
-    tint and one diagonal glare band so it reads as glass, not a poster."""
+    small masthead, a two-line headline, a photo block and body columns, then one flat glass tint
+    and one diagonal glare band so it reads as glass, not a poster."""
     img = _decal_canvas((40.0, 40.0, 44.0))
     x0, y0, x1, y1 = layout.NEWSBOX_WINDOW
     paper, ink, grey = (214.0, 208.0, 192.0), (26.0, 26.0, 28.0), (150.0, 146.0, 136.0)
@@ -353,33 +346,33 @@ def newsbox_window_decal(rng):
     yy, xx = np.mgrid[0:layout.SIZE, 0:layout.SIZE]
     inside = (xx >= x0) & (xx < x1) & (yy >= y0) & (yy < y1)
     tint = np.array([118.0, 130.0, 138.0])
-    img[inside] = img[inside] * 0.84 + tint * 0.16
+    img[inside] = np.round(img[inside] * 0.84 + tint * 0.16)
     glare = inside & (np.abs((xx - x0) - (yy - y0) * 0.6 - 8) < 2.0)
-    img[glare] = img[glare] * 0.6 + np.array([226.0, 230.0, 232.0]) * 0.4
-    img += jitter(rng, img.shape, 3)
+    img[glare] = np.round(img[glare] * 0.6 + np.array([226.0, 230.0, 232.0]) * 0.4)
     return img
 
 
 # ---------------------------------------------------------------------------
 # prop_mailbox_a: curbside collection box (rebuilt in pass 5)
-# Postal blue enamel, scuffed, with the stickers every city mailbox collects (blank name tags,
-# a yellow flyer scrap) and a black marker tag. The arch, chute and legs carry the shape.
+# Postal blue enamel with a buffed-over tag in a near-match blue, the stickers every city mailbox
+# collects (blank name tags, a red and a yellow scrap) and a black marker tag. The arch, chute and
+# legs carry the shape.
 MAILBOX_SIZE = 128
 POSTAL_BLUE = (50.0, 64.0, 100.0)  # same cap
 
 
 def mailbox(rng):
     size = MAILBOX_SIZE
-    rgb = np.ones((size, size, 3)) * np.array(POSTAL_BLUE)
-    rgb += _flat_blotches(size, rng, n_bands=3, swing=7.0)[..., None]
+    rgb = fill(size, POSTAL_BLUE)
+    rgb = patches(rgb, rng, (44.0, 58.0, 92.0), 2, (14, 30), (8, 16))  # painted-over tags
     rgb = _stickers(rgb, rng, 4, [(212.0, 208.0, 196.0), (196.0, 60.0, 52.0), (190.0, 176.0, 96.0)],
                     w_range=(4, 9), h_range=(3, 6))
     for _ in range(2):  # marker tags: a short wobbly black stroke, a texel wide
         x, y = rng.integers(10, size - 30), rng.integers(10, size - 12)
         for i in range(rng.integers(10, 18)):
             rgb[y + int(3 * np.sin(i * 0.9)) + 4, x + i] = (24.0, 24.0, 30.0)
-    rgb = paint_wear(rgb, rng, (78.0, 82.0, 88.0), n=12, r_range=(1.5, 2.6))  # bare galvanised steel
-    rgb += jitter(rng, rgb.shape, 4)
+    rgb = wear_groups(rgb, rng, (78.0, 82.0, 88.0), 8)  # bare galvanised steel
+    rgb = wear_groups(rgb, rng, (36.0, 44.0, 66.0), 5, (2, 4), 3, (1, 2))
     return rgb
 
 
@@ -399,7 +392,6 @@ def mailbox_label_decal(rng):
     img[y0 + 2, x0:x1] = (70.0, 86.0, 124.0)         # light catch on the door's top edge
     pixel_font.draw_centered(img, 'MAIL', layout.MAILBOX_CHUTE, y0 + 8, white, size=5)
     img[y1 - 1, x0:x1] = dark
-    img += jitter(rng, img.shape, 3)
     return img
 
 
@@ -413,33 +405,54 @@ def mailbox_placard_decal(rng):
     pixel_font.draw_centered(img, 'PICKUP', layout.MAILBOX_PLACARD, y0 + 1, plate, size=3)
     pixel_font.draw(img, 'M-F 5', x0 + 2, y0 + 8, ink, size=3)
     img[y0 + 8:y0 + 13, x1 - 5:x1 - 2] = (196.0, 60.0, 52.0)  # the red "last pickup" tab
-    img += jitter(rng, img.shape, 3)
     return img
 
 
 # ---------------------------------------------------------------------------
-# prop_bench_a: bus bench, painted metal frame, ad panel on the backrest
+# prop_bench_a: bus bench. Cast-iron end frames painted near black (prop_bench_a.png), four painted
+# wooden seat slats (prop_bench_a_slat.png), the ad on the back of the backrest board (decal).
 BENCH_SIZE = 128
+BENCH_TEAL = (50.0, 92.0, 84.0)
 
 
 def bench(rng):
+    """The iron: near-black green paint, rust chips where shoes and the mower hit."""
     size = BENCH_SIZE
-    yy, xx = grid(size)
-    teal = np.array([38.0, 70.0, 66.0])
-    rgb = np.ones((size, size, 3)) * teal
-    slat = np.sin(yy * 2 * np.pi * 10) * 0.5 + 0.5
-    rgb *= (0.85 + slat[..., None] * 0.15)
-    rgb = paint_wear(rgb, rng, (58.0, 60.0, 56.0), n=9)
-    rgb += jitter(rng, rgb.shape, 5)
+    rgb = fill(size, (40.0, 50.0, 44.0))
+    rgb = wear_groups(rgb, rng, (96.0, 62.0, 40.0), 8)
+    rgb = wear_groups(rgb, rng, (66.0, 72.0, 66.0), 6, (2, 4), 3, (1, 2))
+    return rgb
+
+
+def bench_slat(rng):
+    """Teal paint over wood, box-projected so u runs along each slat: the grain shows through the
+    paint as long darker runs, and the paint has worn to grey wood in clusters where people sit."""
+    size = BENCH_SIZE
+    rgb = fill(size, BENCH_TEAL)
+    rgb = grain(rgb, rng, (44.0, 82.0, 75.0), 70, (8, 30))
+    rgb = wear_groups(rgb, rng, (122.0, 114.0, 98.0), 10, (4, 8), 3)  # bare weathered wood
+    rgb = wear_groups(rgb, rng, (92.0, 86.0, 74.0), 6, (2, 4), 3, (1, 2))
     return rgb
 
 
 def bench_ad_decal(rng):
-    def draw(d, w, h):
-        d.rectangle((0, 0, w, h), fill=(230, 226, 214))
-        bold_text(d, w, h, "CASH HUSTLE\nPAYDAY ADVANCE\nSHORT-TERM LOANS.\nLONG-TERM\nRELATIONSHIPS.",
-                   (30, 30, 30), (230, 226, 214), lines=5)
-    return flat_decal(128, draw)
+    """Cash Hustle's ad: cream board, the name twice size, then the pitch in the 5 x 7 font."""
+    w, h = layout.WIDE
+    img = fill(w, BENCH_TEAL, h)
+    x0, y0, x1, y1 = layout.BENCH_AD
+    cream, ink, red = (230.0, 226.0, 214.0), (30.0, 30.0, 30.0), (170.0, 50.0, 46.0)
+    img[y0:y1, x0:x1] = cream
+    img[y0:y0 + 2, x0:x1] = red
+    img[y1 - 2:y1, x0:x1] = red
+    draw_big(img, 'CASH HUSTLE', x0 + (x1 - x0 - big_width('CASH HUSTLE')) // 2, y0 + 5, red)
+    for text, y in (('PAYDAY ADVANCE', y0 + 22), ('SHORT-TERM LOANS.', y0 + 32),
+                    ('LONG-TERM RELATIONSHIPS.', y0 + 41)):
+        pixel_font.draw_centered(img, text, layout.BENCH_AD, y, ink, size=5)
+    board = np.zeros(img.shape[:2], bool)
+    board[y0:y1, x0:x1] = (img[y0:y1, x0:x1] == cream).all(-1)  # scuffs on the cream, never the letters
+    worn = wear_groups(img.copy(), rng, (204.0, 198.0, 180.0), 6)
+    img[board] = worn[board]
+    return img
 
 
 # ---------------------------------------------------------------------------
@@ -448,42 +461,39 @@ PALLET_SIZE = 128
 
 
 def pallet_stack(rng):
+    """Grey-brown pine: grain as hard runs along u, board joints as one dark texel line every 16
+    rows (the stack's boards are 12.5 cm), a few knots, grey weathering in clusters."""
     size = PALLET_SIZE
-    yy, xx = grid(size)
-    wood = np.array([112.0, 94.0, 74.0])  # weathered grey-brown
-    rgb = np.ones((size, size, 3)) * wood
-    grain = np.sin(xx * 2 * np.pi * 14 + np.sin(yy * 2 * np.pi * 4) * 1.5) * 0.5 + 0.5
-    rgb *= (0.85 + grain[..., None] * 0.15)
-    plank = np.sin(yy * 2 * np.pi * 8) * 0.5 + 0.5
-    plank = np.clip((plank - 0.82) * 6.0, 0, 1)[..., None]  # dark gap line between boards
-    rgb = rgb * (1 - plank * 0.7) + np.array([50.0, 42.0, 34.0]) * (plank * 0.7)
-    rgb = paint_wear(rgb, rng, (72.0, 62.0, 50.0), n=14)  # grey weathering, not paint, same clustering
-    rgb += jitter(rng, rgb.shape, 6)
+    rgb = fill(size, (112.0, 94.0, 74.0))
+    rgb = grain(rgb, rng, (98.0, 82.0, 64.0), 90, (8, 34))
+    rgb = grain(rgb, rng, (124.0, 106.0, 84.0), 30, (6, 20))
+    rgb[15::16, :] = (50.0, 42.0, 34.0)
+    rgb = clusters(rgb, rng, (72.0, 60.0, 46.0), 10, (3, 4))         # knots
+    rgb = wear_groups(rgb, rng, (128.0, 122.0, 110.0), 8, (4, 7), 4)  # sun-greyed wood
     return rgb
 
 
 # ---------------------------------------------------------------------------
 # prop_ac_unit_a: through-wall AC box, climbing step aid
 AC_SIZE = 128
+AC_BEIGE = (188.0, 180.0, 160.0)
 
 
 def ac_unit(rng):
-    """Beige enamelled sheet steel (round 2): one flat tone with faint panel blotches, rust weeping
-    from the top seams, primer chips at the edges. The louvres, guard bars and rails are geometry
-    now, so nothing here pretends to be a vent."""
+    """Beige enamelled sheet steel: one flat tone, rust weeping from the top seams in two flat steps,
+    primer chips at the edges. The louvres, guard bars and rails are geometry."""
     size = AC_SIZE
-    rgb = np.ones((size, size, 3)) * np.array([188.0, 180.0, 160.0])
-    rgb += _flat_blotches(size, rng, n_bands=3, swing=7.0)[..., None]
-    rgb = _runs(rgb, rng, 4, (128.0, 86.0, 54.0), strength=(0.3, 0.5))
-    rgb = paint_wear(rgb, rng, (120.0, 112.0, 96.0), n=10, r_range=(1.5, 2.6))
-    rgb += jitter(rng, rgb.shape, 4)
+    rgb = fill(size, AC_BEIGE)
+    rgb = runs(rgb, rng, 4, (128.0, 86.0, 54.0), (164.0, 136.0, 108.0), (12, 34))
+    rgb = wear_groups(rgb, rng, (120.0, 112.0, 96.0), 7)
+    rgb = wear_groups(rgb, rng, (146.0, 104.0, 70.0), 4, (2, 4), 3, (1, 2))
     return rgb
 
 
 def ac_unit_grille_decal(rng):
     """Condenser coil behind the guard: dark aluminium fins as 1-texel vertical lines on a darker
-    core, a little rust at the foot where water sits; and the rating sticker for the side."""
-    img = np.ones((layout.SIZE, layout.SIZE, 3)) * np.array([188.0, 180.0, 160.0])
+    core, rust in one flat band at the foot where water sits; and the rating sticker for the side."""
+    img = _decal_canvas(AC_BEIGE)
     x0, y0, x1, y1 = layout.AC_COIL
     img[y0:y1, x0:x1] = (58.0, 60.0, 62.0)
     img[y0:y1, x0:x1:2] = (92.0, 94.0, 94.0)                  # fins
@@ -491,13 +501,12 @@ def ac_unit_grille_decal(rng):
         row = y0 + 8 + k * 20
         img[row:row + 2, x0:x1] = (110.0, 82.0, 62.0)
     foot = img[y1 - 6:y1, x0:x1]
-    img[y1 - 6:y1, x0:x1] = foot * 0.7 + np.array([110.0, 72.0, 44.0]) * 0.3
+    img[y1 - 6:y1, x0:x1] = np.round(foot * 0.7 + np.array([110.0, 72.0, 44.0]) * 0.3)
     x0, y0, x1, y1 = layout.AC_STICKER
     img[y0:y1, x0:x1] = (214.0, 210.0, 196.0)
     img[y0 + 1, x0 + 1:x1 - 1] = (40.0, 40.0, 44.0)
     for r in (y0 + 3, y0 + 5):
         img[r, x0 + 1:x1 - 3] = (120.0, 118.0, 112.0)
-    img += jitter(rng, img.shape, 3)
     return img
 
 
@@ -524,12 +533,48 @@ def fence_chainlink(rng):
     return rgb, alpha
 
 
+# The textures style fix 6b repainted: baked here with the 'prop' preset, each at 128 px/m (box UVs at
+# one 128 px tile per metre, decals sized from prop_decal_layout's rects).
+FLAT_BAKED = ('prop_hydrant_a.png', 'prop_hydrant_a_decal.png', 'prop_dumpster_a.png',
+              'prop_dumpster_a_decal.png', 'prop_dumpster_a_decal2.png', 'prop_newsbox_a.png',
+              'prop_newsbox_a_decal.png', 'prop_newsbox_a_decal2.png', 'prop_mailbox_a.png',
+              'prop_mailbox_a_decal.png', 'prop_mailbox_a_decal2.png', 'prop_bench_a.png',
+              'prop_bench_a_slat.png', 'prop_bench_a_decal.png', 'prop_pallet_stack_a.png',
+              'prop_ac_unit_a.png', 'prop_ac_unit_a_decal.png')
+BAKED_DIR = os.path.join(os.path.dirname(OUT), 'props')
+
+
+def bake_flat(names):
+    """Bake each source alone (print_bake over the whole folder would rebake the furniture with the
+    wrong preset) and merge its verdict into baked.json, as the furniture scripts do."""
+    import print_bake
+    import style_check
+    p = print_bake.PRESETS['prop']
+    manifest_path = os.path.join(BAKED_DIR, print_bake.MANIFEST)
+    manifest = json.load(open(manifest_path))
+    problems = {}
+    for name in names:
+        src = Image.open(os.path.join(OUT, name))
+        baked, edges = print_bake.bake(src, p, 2, with_edges=True)
+        baked = baked.resize(src.size, Image.NEAREST)
+        out = os.path.join(BAKED_DIR, name)
+        baked.save(out)
+        style = style_check.check(name, src, baked, p, edges[::2, ::2])
+        manifest[name] = {'md5': hashlib.md5(open(out, 'rb').read()).hexdigest(), 'preset': 'prop',
+                          'style': style}
+        if style:
+            problems[name] = style
+    with open(manifest_path, 'w') as f:
+        json.dump(manifest, f, indent=1, sort_keys=True)
+    return problems
+
+
 if __name__ == '__main__':
     makers = {
         'prop_hydrant_a.png': hydrant,
         'prop_hydrant_a_decal.png': hydrant_cap_decal,
         'prop_dumpster_a.png': dumpster,
-        'prop_dumpster_a_decal.png': dumpster_placard_decal,
+        'prop_dumpster_a_decal.png': dumpster_stencil_decal,
         'prop_dumpster_a_decal2.png': dumpster_lid_decal,
         'prop_trashcan_a.png': trashcan,
         'prop_trashcan_a_decal.png': trashcan_lid,
@@ -540,16 +585,32 @@ if __name__ == '__main__':
         'prop_mailbox_a_decal.png': mailbox_label_decal,
         'prop_mailbox_a_decal2.png': mailbox_placard_decal,
         'prop_bench_a.png': bench,
+        'prop_bench_a_slat.png': bench_slat,
         'prop_bench_a_decal.png': bench_ad_decal,
         'prop_pallet_stack_a.png': pallet_stack,
         'prop_ac_unit_a.png': ac_unit,
         'prop_ac_unit_a_decal.png': ac_unit_grille_decal,
     }
-    for name, fn in makers.items():
-        rng = np.random.default_rng(abs(hash(name)) % (2 ** 32))
-        save(name, fn(rng))
+    wanted = sys.argv[1:] or list(makers) + ['prop_fence_chainlink_a.png']
+    for name in wanted:
+        rng = np.random.default_rng(zlib.crc32(name.encode()))
+        if name == 'prop_fence_chainlink_a.png':
+            rgb, alpha = fence_chainlink(rng)
+            save(name, rgb, alpha)
+        else:
+            if name in FLAT_BAKED:
+                _NATIVE_PX_PER_M[name] = float(texel.MAX_PX_PER_M)
+            made = makers[name](rng)
+            save(name, *made) if isinstance(made, tuple) else save(name, made)
         print('wrote', name)
-    rng = np.random.default_rng(abs(hash('prop_fence_chainlink_a.png')) % (2 ** 32))
-    rgb, alpha = fence_chainlink(rng)
-    save('prop_fence_chainlink_a.png', rgb, alpha)
-    print('wrote prop_fence_chainlink_a.png')
+    flat = [n for n in wanted if n in FLAT_BAKED]
+    if flat:
+        with open(_TEXEL_PATH, 'w') as f:
+            json.dump(_NATIVE_PX_PER_M, f, indent=2)
+            f.write('\n')
+        bad = bake_flat(flat)
+        for name, probs in bad.items():
+            print(f'  OFF STYLE {name}: ' + '; '.join(probs))
+        if bad:
+            sys.exit('Some street prop textures are off style.')
+        print(f'baked {len(flat)} with the prop preset')
