@@ -50,8 +50,8 @@
   "style": []
  },
  "brick_sooty.png": {
-  "md5": "095988e9887fd1d616d6d2b1645811cb",
-  "preset": "brick",
+  "md5": "3966ab3b78c54368efb98fad1789c162",
+  "preset": "wall",
   "style": []
  },
  "bridge_atlas.png": {
@@ -70,8 +70,8 @@
   "style": []
  },
  "cast_stone.png": {
-  "md5": "e6b2650fc327bcccdd8481eb9a2d4426",
-  "preset": "default",
+  "md5": "66b0fc02b17767323f81e35d942ef496",
+  "preset": "wall",
   "style": []
  },
  "church_atlas.png": {
@@ -110,8 +110,8 @@
   "style": []
  },
  "corrugated_metal.png": {
-  "md5": "7cd678bff9dff5d028a140c27f51de93",
-  "preset": "default",
+  "md5": "765ef2df820b6a341e263ac2acbd7de7",
+  "preset": "wall",
   "style": []
  },
  "curb_concrete.png": {
@@ -315,8 +315,8 @@
   "style": []
  },
  "plywood_boarded.png": {
-  "md5": "ccb72501a5dba6c271e0730aef8d4e30",
-  "preset": "default",
+  "md5": "4f08dbbb6c03d6d787c277d8651a39ad",
+  "preset": "wall",
   "style": []
  },
  "roof_gravel.png": {
@@ -360,8 +360,8 @@
   "style": []
  },
  "siding_weathered.png": {
-  "md5": "bbaf3323976188f50fd92ee30ac3715d",
-  "preset": "default",
+  "md5": "85de39b170504d34e56c68b866e9a0cd",
+  "preset": "wall",
   "style": []
  },
  "slate_roof.png": {
