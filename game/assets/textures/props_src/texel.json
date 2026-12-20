@@ -1,8 +1,8 @@
 {
-  "prop_hydrant_a.png": 123.1,
-  "prop_hydrant_a_decal.png": 125.8,
-  "prop_dumpster_a.png": 177.2,
-  "prop_dumpster_a_decal.png": 385.1,
+  "prop_hydrant_a.png": 128.0,
+  "prop_hydrant_a_decal.png": 128.0,
+  "prop_dumpster_a.png": 128.0,
+  "prop_dumpster_a_decal.png": 128.0,
   "prop_dumpster_a_decal2.png": 128.0,
   "prop_trashcan_a.png": 261.0,
   "prop_trashcan_a_decal.png": 196.5,
@@ -12,8 +12,8 @@
   "prop_mailbox_a.png": 128.0,
   "prop_mailbox_a_decal.png": 128.0,
   "prop_mailbox_a_decal2.png": 128.0,
-  "prop_bench_a.png": 127.8,
-  "prop_bench_a_decal.png": 153.0,
+  "prop_bench_a.png": 128.0,
+  "prop_bench_a_decal.png": 128.0,
   "prop_fence_chainlink_a.png": 200.5,
   "prop_pallet_stack_a.png": 128.0,
   "prop_ac_unit_a.png": 128.0,
@@ -34,5 +34,6 @@
   "furn_bath_a_metal.png": 128.0,
   "furn_dinette_a.png": 128.0,
   "furn_radiator_a.png": 128.0,
-  "furn_nightstand_a.png": 128.0
+  "furn_nightstand_a.png": 128.0,
+  "prop_bench_a_slat.png": 128.0
 }

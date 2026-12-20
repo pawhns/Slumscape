@@ -53,6 +53,19 @@ roof billboards, Rail Cut bridges, churchyard, lamp posts, curbs, fire escapes, 
    per part, wear as clustered 2 to 4 px blotches, no ramps; the dumpster's ribs, lid lips and
    corner posts and the bench's slats modelled (dumpster to about 400 tris, bench to about 300).
    Geometry of the newsbox, mailbox and AC unit stays as approved on 2026-12-11.
+   *Round 1 done 2026-12-20, waiting on the developer:* 17 textures repainted with `tools/texture_bake/flat_paint.py`
+   (flat fills, near-match repaint patches, grouped chips, two-step rust runs, hard grain runs): 3 to 11 colours
+   and 80 to 99% flat each, baked with print_bake's new `prop` preset (no grime cloud or grain; ground grime stays
+   vertex colour). Dumpster rebuilt in `assets/blender/props/props_6b.py` at 408 tris (LOD1 102): slant-bottom
+   bin, top rail as one ring, side and back hat-channel stiffeners, corner posts (the front pair follows the
+   slant), fork pockets with a dark bore, skids, two ribbed lids with skirt, handle and hinge knuckles; the
+   hauler's stencil is a 128 px/m alpha-scissor decal so the green round the letters is the body's own. Bench
+   rebuilt at 262 tris (LOD1 146): cast-iron end frames, four eased slats on their own painted-wood texture,
+   the ad as the backboard's street face. Footprints, heights and colliders unchanged; `mesh_audit.py` clean
+   apart from one same-material overlap (was 70 T-junctions before the attached parts were sunk 2 mm and the
+   rim built as a ring). Gate: `style_check.flat_problems` (prop_ and furn_ sources, at least 50% flat
+   neighbour pairs, at most 64 colours per 128 x 128). Proof: `tools/street_props_study.gd`, sheet
+   `docs/team/models/style_audit/6b_r1.jpg`.
 3. **Pistol repaint:** flat paint and clustered wear on its four 64 px textures.
 4. **Wall textures:** plywood, corrugated metal, sooty brick, cast stone and weathered siding
    re-authored with flat fills and clustered blotches; before and after on the same street.

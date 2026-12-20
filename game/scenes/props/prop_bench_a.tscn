@@ -1,8 +1,9 @@
-[gd_scene load_steps=6 format=3]
+[gd_scene load_steps=8 format=3]
 
 [ext_resource type="PackedScene" path="res://assets/models/props/prop_bench_a.glb" id="1"]
 [ext_resource type="Texture2D" path="res://assets/textures/props/prop_bench_a.png" id="2"]
 [ext_resource type="Texture2D" path="res://assets/textures/props/prop_bench_a_decal.png" id="3"]
+[ext_resource type="Texture2D" path="res://assets/textures/props/prop_bench_a_slat.png" id="4"]
 
 [sub_resource type="StandardMaterial3D" id="mat"]
 vertex_color_use_as_albedo = true
@@ -20,6 +21,14 @@ roughness = 1.0
 metallic_specular = 0.0
 diffuse_mode = 1
 
+[sub_resource type="StandardMaterial3D" id="mat_slat"]
+vertex_color_use_as_albedo = true
+albedo_texture = ExtResource("4")
+texture_filter = 2
+roughness = 1.0
+metallic_specular = 0.0
+diffuse_mode = 1
+
 [sub_resource type="BoxShape3D" id="col"]
 size = Vector3(1.42, 0.98, 0.6)
 
@@ -30,12 +39,14 @@ size = Vector3(1.42, 0.98, 0.6)
 [node name="prop_bench_a" parent="model" index="0"]
 surface_material_override/0 = SubResource("mat")
 surface_material_override/1 = SubResource("mat_ad")
+surface_material_override/2 = SubResource("mat_slat")
 visibility_range_end = 20.0
 visibility_range_end_margin = 1.0
 
 [node name="prop_bench_a_lod1" parent="model" index="1"]
 surface_material_override/0 = SubResource("mat")
 surface_material_override/1 = SubResource("mat_ad")
+surface_material_override/2 = SubResource("mat_slat")
 visibility_range_begin = 20.0
 visibility_range_begin_margin = 1.0
 

@@ -85,38 +85,43 @@
   "style": []
  },
  "prop_ac_unit_a.png": {
-  "md5": "b719db0e89d38b9433cdda1ffd6b690f",
-  "preset": "default",
+  "md5": "80bef1e5870c632171b30e4f90342be0",
+  "preset": "prop",
   "style": []
  },
  "prop_ac_unit_a_decal.png": {
-  "md5": "2e02d91a14c1a5cedca454d2914ac92b",
-  "preset": "default",
+  "md5": "b1f1a33819d1ab20edd2c03192fb1c1a",
+  "preset": "prop",
   "style": []
  },
  "prop_bench_a.png": {
-  "md5": "41bb17012905a1859455dc5256026d68",
-  "preset": "default",
+  "md5": "ab1eb8dbf6d45cf015c94fcdf5b4d2ff",
+  "preset": "prop",
   "style": []
  },
  "prop_bench_a_decal.png": {
-  "md5": "f1195673141fcfbbd9ccad0e53954621",
-  "preset": "default",
+  "md5": "f12aad1d5870da876d54c6d45267635b",
+  "preset": "prop",
+  "style": []
+ },
+ "prop_bench_a_slat.png": {
+  "md5": "8066463409512e43b9024838b5faea09",
+  "preset": "prop",
   "style": []
  },
  "prop_dumpster_a.png": {
-  "md5": "f8a6b071fa734fec68c79c18de5edee5",
-  "preset": "default",
+  "md5": "d0b8e9298257bdf98d0c7d83fe7df4e4",
+  "preset": "prop",
   "style": []
  },
  "prop_dumpster_a_decal.png": {
-  "md5": "ccf8795ba41f73480ad5d98d0618a607",
-  "preset": "default",
+  "md5": "7503deec8b0dd83edcb59945dd970d8c",
+  "preset": "prop",
   "style": []
  },
  "prop_dumpster_a_decal2.png": {
-  "md5": "36851c066cb72fb1c8bfdc032b9e255d",
-  "preset": "default",
+  "md5": "20d84701541127ea1396f9e876fd9713",
+  "preset": "prop",
   "style": []
  },
  "prop_fence_chainlink_a.png": {
@@ -125,48 +130,48 @@
   "style": []
  },
  "prop_hydrant_a.png": {
-  "md5": "da3f0b280ff8a51ba70342192dcf0209",
-  "preset": "default",
+  "md5": "2311fa8f637a1a69f37145c4df289e54",
+  "preset": "prop",
   "style": []
  },
  "prop_hydrant_a_decal.png": {
-  "md5": "fd73531be5d8cc4a4974eb88df307090",
-  "preset": "default",
+  "md5": "c71107435695185a01afe8e991158d35",
+  "preset": "prop",
   "style": []
  },
  "prop_mailbox_a.png": {
-  "md5": "a7e409c701d8a0bcc9e541f9b980485e",
-  "preset": "default",
+  "md5": "4ad5e97e4aa223f35a634510d18aff65",
+  "preset": "prop",
   "style": []
  },
  "prop_mailbox_a_decal.png": {
-  "md5": "3e57210c1ec593d923969460f2f54c62",
-  "preset": "default",
+  "md5": "503c1269ae7971a3d50f46d46ab0c9a8",
+  "preset": "prop",
   "style": []
  },
  "prop_mailbox_a_decal2.png": {
-  "md5": "1b83b79d05ec4a4aa6f2bf09414f4aab",
-  "preset": "default",
+  "md5": "e6164afa904a08bc80e035c2aa2bc5db",
+  "preset": "prop",
   "style": []
  },
  "prop_newsbox_a.png": {
-  "md5": "d2e6d4500796067da30c9eaf6d84e0c4",
-  "preset": "default",
+  "md5": "413e0539e7fb78c10869555fdff6f3fe",
+  "preset": "prop",
   "style": []
  },
  "prop_newsbox_a_decal.png": {
-  "md5": "714b00ff238f9b7772a4f06e2231c6d6",
-  "preset": "default",
+  "md5": "6a73b6d4c5d52a7e76611dc99a193474",
+  "preset": "prop",
   "style": []
  },
  "prop_newsbox_a_decal2.png": {
-  "md5": "7e7c20fb4711657af4fb17ac0f46d206",
-  "preset": "default",
+  "md5": "bfff76b21536d713376ffd65fa0af0df",
+  "preset": "prop",
   "style": []
  },
  "prop_pallet_stack_a.png": {
-  "md5": "382c01a21ca6d16fbdad96dd518b902b",
-  "preset": "default",
+  "md5": "a562d8460572432c1dc10f54bbb36376",
+  "preset": "prop",
   "style": []
  },
  "prop_trashcan_a.png": {

@@ -28,13 +28,22 @@ MAILBOX_PLACARD = (0, 0, 26, 15)    # 0.20 x 0.12 m
 AC_COIL = (0, 0, 79, 61)            # 0.62 x 0.48 m
 AC_STICKER = (84, 0, 94, 7)         # 0.08 x 0.055 m
 
+# Wide decals (256 x 128, still 128 px/m) for graphics over a metre across (style fix 6b):
+WIDE = (256, 128)
+# prop_dumpster_a_decal.png: the hauler's stencil on the dumpster's upright front panel
+DUMPSTER_STENCIL = (0, 0, 156, 48)  # 1.22 x 0.375 m
+# prop_bench_a_decal.png: the ad on the back of the bench's backrest board
+BENCH_AD = (0, 0, 172, 60)          # 1.34 x 0.47 m, the whole backboard
+
 
 def size_m(rect):
     x0, y0, x1, y1 = rect
     return (x1 - x0) / PX_PER_M, (y1 - y0) / PX_PER_M
 
 
-def uv_rect(rect):
-    """(u0, v0, u1, v1) in Blender's UV space (v up from the bottom of the image)."""
+def uv_rect(rect, size=(SIZE, SIZE)):
+    """(u0, v0, u1, v1) in Blender's UV space (v up from the bottom of the image) for an image of
+    size (w, h) texels."""
     x0, y0, x1, y1 = rect
-    return x0 / SIZE, 1 - y1 / SIZE, x1 / SIZE, 1 - y0 / SIZE
+    w, h = size
+    return x0 / w, 1 - y1 / h, x1 / w, 1 - y0 / h

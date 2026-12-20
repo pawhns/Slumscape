@@ -163,14 +163,15 @@ def _set_uv(face, uv_layer, uv):
             u, v = {0: (y * s, z), 1: (-x * s, z), 2: (x, y * s)}[ax]
             loop[uv_layer].uv = (u / TILE_M, v / TILE_M)
         return
-    _, rect = uv
+    rect = uv[1]
+    size = uv[2] if len(uv) > 2 else (layout.SIZE, layout.SIZE)  # wide decals pass their image size
     up = Vector((0, 0, 1))
     right = up.cross(n).normalized()
     upv = n.cross(right).normalized()
     pts = [(loop.vert.co.dot(right), loop.vert.co.dot(upv)) for loop in face.loops]
     r0, r1 = min(p[0] for p in pts), max(p[0] for p in pts)
     s0, s1 = min(p[1] for p in pts), max(p[1] for p in pts)
-    u0, v0, u1, v1 = layout.uv_rect(rect)
+    u0, v0, u1, v1 = layout.uv_rect(rect, size)
     for loop, (r, s) in zip(face.loops, pts):
         loop[uv_layer].uv = (u0 + (r - r0) / (r1 - r0) * (u1 - u0), v0 + (s - s0) / (s1 - s0) * (v1 - v0))
 

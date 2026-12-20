@@ -15,10 +15,42 @@ MAX_SATURATION = 0.55         # mean saturation of the bake: muted, like the con
 SEAM_RATIO = 1.25             # step across the wrap vs the sharpest step inside: above, it shows a seam
 ONE_OFF = ('window', 'door', 'sign', 'poster', 'paper', 'decal')  # single pieces, not tiled
 STRIPS = ('curb_side',)  # tile along only: the curb face spans the texture's height once
+# Flat paint (R4, style fix 6b): prop and furniture sources are painted in flat fills with clustered
+# wear, not ramps and noise. Share of neighbouring texel pairs that are identical, and colours per
+# 128 x 128 px. The furniture made after the lock measures 0.63 to 0.97 and 6 to 35 colours; the
+# street props painted with sine ramps measured 0.00 to 0.02 and 480 to 3,000.
+FLAT_PREFIXES = ('prop_', 'furn_')
+MIN_FLAT = 0.50
+MAX_COLOURS_PER_128 = 64
 
 
 def _lum(a):
     return (0.299 * a[..., 0] + 0.587 * a[..., 1] + 0.114 * a[..., 2]) / 255.0
+
+
+def flat_share(src):
+    """Share of horizontally and vertically neighbouring texel pairs (wrapping) that are identical."""
+    a = np.asarray(src.convert('RGB')).astype(np.int16)
+    same_x = (a == np.roll(a, -1, 1)).all(-1).mean()
+    same_y = (a == np.roll(a, -1, 0)).all(-1).mean()
+    return float((same_x + same_y) / 2)
+
+
+def flat_problems(name, src):
+    """The flat-paint gate, for prop and furniture sources only."""
+    if not name.lower().startswith(FLAT_PREFIXES):
+        return []
+    problems = []
+    flat = flat_share(src)
+    if flat < MIN_FLAT:
+        problems.append(f'{flat:.0%} flat texels: paint flat fills with clustered wear, no ramps or noise '
+                        f'(at least {MIN_FLAT:.0%})')
+    a = np.asarray(src.convert('RGB')).reshape(-1, 3)
+    colours = len(np.unique(a, axis=0))
+    cap = MAX_COLOURS_PER_128 * max(1.0, src.width * src.height / (128 * 128))
+    if colours > cap:
+        problems.append(f'{colours} colours: flat paint keeps under {cap:.0f} for this size')
+    return problems
 
 
 def ink_cover(src, p, edge_map, seen=None):
@@ -60,7 +92,7 @@ def check(name, src, baked, p, edge_map):
             worst = max(worst, wrap / (steps.max() + 1e-3))
         if worst > SEAM_RATIO:
             problems.append(f'seam at the wrap ({worst:.1f}x the sharpest step inside): make it tile')
-    return problems
+    return problems + flat_problems(name, src)
 
 
 if __name__ == '__main__':
@@ -75,4 +107,11 @@ if __name__ == '__main__':
         baked, e = pb.bake(img, pb.PRESETS['brick'], 2, with_edges=True)
         probs = check('brick_test.png', img, baked, pb.PRESETS['brick'], e)
         assert (not probs) == want, probs
+    # The flat-paint gate: a flat prop fill passes, the same fill under per-texel noise fails.
+    rng = np.random.default_rng(1)
+    flat = np.full((128, 128, 3), 120, np.uint8)
+    noisy = np.clip(flat + rng.integers(-6, 7, flat.shape), 0, 255).astype(np.uint8)
+    assert not flat_problems('prop_test.png', Image.fromarray(flat))
+    assert len(flat_problems('prop_test.png', Image.fromarray(noisy))) == 2
+    assert not flat_problems('brick_test.png', Image.fromarray(noisy))
     print('ok')
