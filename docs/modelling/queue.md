@@ -40,8 +40,10 @@ The single modelling queue (developer, 2026-12-12). One piece in progress at a t
    PR 10, branch `claude/project-thread-c95y1v`.
 6. **Style lineup audit** (developer, 2026-12-20): every current model in one big lineup, find any that don't
    match the Clean PS2 style and correct them; plan first and wait for the go. Lineup and plan done 2026-12-20
-   (`docs/modelling/style_audit.md`, `game/tools/style_lineup.gd`); waiting on the go. Fixes then run one per thread
-   in the plan's order.
+   (`docs/modelling/style_audit.md`, `game/tools/style_lineup.gd`); approved 2026-12-20 ("Approve all five steps"). Fixes run one per
+   thread in the plan's order: 6a material fixes (pistol, baggie, church plaques, fence), 6b street props repaint
+   (+ dumpster and bench geometry, flat-paint gate in style_check.py), 6c pistol repaint, 6d wall textures,
+   6e Mill and Trust cut to about 12k near. Base branch `claude/project-thread-u9fk1d`.
 7. Then the kit list: storefront, roof caps, hero exteriors, parked car shells
 
 Open QA find (older code, not in the queue): the open front door's hinge edge sinks about 45 mm into
