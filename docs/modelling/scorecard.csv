@@ -68,3 +68,4 @@ date,asset,class,round,verdict,tris,budget,tris_ok,texel_max,texel_ok,style_ok,n
 2026-12-20,prop_bench_a,Medium prop,1,approved,262,200-800,yes,128,yes,yes,"style fix 6b: approved in round 1 ('Those look much better now'); flat paint, 3-11 colours, prop preset; frames and 4 slats modelled, slat ends capped (found open in my own audit), ad as the backboard face"
 2026-12-20,prop_pallet_stack_a,Medium prop,1,approved,540,200-800,yes,128,yes,yes,"style fix 6b: approved in round 1 ('Those look much better now'); flat paint, 3-11 colours, prop preset"
 2026-12-20,prop_ac_unit_a,Small prop,3,approved,224,50-300,yes,128,yes,yes,"style fix 6b: approved in round 1 ('Those look much better now'); flat paint, 3-11 colours, prop preset"
+2026-12-20,prop_pistol_a,Medium prop,5,approved,648,200-800,yes,,,,"style fix 6c: approved in round 1 ('Looks good approved'); flat paint, 2-3 colours, 74-99% flat; PNGs re-embedded in the glb"

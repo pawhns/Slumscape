@@ -67,7 +67,7 @@ roof billboards, Rail Cut bridges, churchyard, lamp posts, curbs, fire escapes, 
    neighbour pairs, at most 64 colours per 128 x 128). Proof: `tools/street_props_study.gd`, sheet
    `docs/team/models/style_audit/6b_r1.jpg`.
 3. **Pistol repaint:** flat paint and clustered wear on its four 64 px textures.
-   *Round 1 done 2026-12-20, waiting on the developer:* `tools/texture_bake/author_items.py` repaints the four
+   *APPROVED in round 1 on 2026-12-20 ("Looks good approved").* `tools/texture_bake/author_items.py` repaints the four
    textures with `flat_paint.py`: slide flat nitride black with small groups of bare-steel holster chips, frame
    flat polymer with a few hard scuffs, grip a regular two-texel stipple lattice in one lighter shade (the
    cue at arm's length), steel parts flat with dark pits and bright chips. 2 to 3 colours and 74 to 99% flat
