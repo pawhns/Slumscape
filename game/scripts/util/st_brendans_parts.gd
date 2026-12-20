@@ -89,9 +89,7 @@ static func sign_board(root: Node3D) -> void:
 	face.position = at + Vector3(0.0, 1.6, 0.045)
 	var mat := StandardMaterial3D.new()
 	mat.albedo_texture = load(StBrendans.SIGN)
-	mat.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
-	mat.roughness = 1.0
-	mat.specular_mode = BaseMaterial3D.SPECULAR_DISABLED
+	_flat(mat)
 	face.material_override = mat
 	face.visibility_range_end = StBrendans.LOD_NEAR_M
 	face.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -132,11 +130,9 @@ static func plaques(root: Node3D) -> void:
 		mi.rotation.y = p[3]
 		var mat := StandardMaterial3D.new()
 		mat.albedo_texture = tex
-		mat.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
+		_flat(mat)
 		mat.uv1_scale = Vector3(1.0, p[5], 1.0)
 		mat.uv1_offset = Vector3(0.0, p[4], 0.0)
-		mat.roughness = 1.0
-		mat.specular_mode = BaseMaterial3D.SPECULAR_DISABLED
 		mi.material_override = mat
 		mi.visibility_range_end = 60.0
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -163,3 +159,14 @@ static func front(m: MassMesh, lod: int, lamps: Array, lamp_n: Array) -> void:
 		for n: Vector3 in [Vector3.BACK, Vector3.FORWARD, Vector3.RIGHT, Vector3.LEFT]:
 			lamps.append(b + Vector3.UP * 3.27 + n * 0.17)
 			lamp_n.append(n)
+
+
+## The props' material settings (Clean PS2 rendering rules): nearest with mipmaps so the lettering
+## doesn't shimmer from across the street, Lambert, no specular, no metal.
+static func _flat(mat: StandardMaterial3D) -> void:
+	mat.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST_WITH_MIPMAPS
+	mat.diffuse_mode = BaseMaterial3D.DIFFUSE_LAMBERT
+	mat.specular_mode = BaseMaterial3D.SPECULAR_DISABLED
+	mat.metallic_specular = 0.0
+	mat.metallic = 0.0
+	mat.roughness = 1.0

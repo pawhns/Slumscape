@@ -1,0 +1,49 @@
+[gd_scene load_steps=9 format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/items/prop_baggie_a.glb" id="1"]
+[ext_resource type="Texture2D" path="res://assets/models/items/prop_baggie_a_bag_plastic.png" id="2"]
+[ext_resource type="Texture2D" path="res://assets/models/items/prop_baggie_a_bud_dark.png" id="3"]
+[ext_resource type="Texture2D" path="res://assets/models/items/prop_baggie_a_bud_green.png" id="4"]
+
+[sub_resource type="StandardMaterial3D" id="plastic"]
+albedo_texture = ExtResource("2")
+texture_filter = 2
+roughness = 1.0
+metallic_specular = 0.0
+diffuse_mode = 1
+transparency = 4
+cull_mode = 2
+
+[sub_resource type="StandardMaterial3D" id="zip"]
+albedo_color = Color(0.7451, 0.1569, 0.1765, 1)
+texture_filter = 2
+roughness = 1.0
+metallic_specular = 0.0
+diffuse_mode = 1
+cull_mode = 2
+
+[sub_resource type="StandardMaterial3D" id="bud_dark"]
+albedo_texture = ExtResource("3")
+texture_filter = 2
+roughness = 1.0
+metallic_specular = 0.0
+diffuse_mode = 1
+cull_mode = 2
+
+[sub_resource type="StandardMaterial3D" id="bud_green"]
+albedo_texture = ExtResource("4")
+texture_filter = 2
+roughness = 1.0
+metallic_specular = 0.0
+diffuse_mode = 1
+cull_mode = 2
+
+[node name="prop_baggie_a" type="Node3D"]
+
+[node name="model" parent="." instance=ExtResource("1")]
+
+[node name="prop_baggie_a" parent="model" index="0"]
+surface_material_override/0 = SubResource("plastic")
+surface_material_override/1 = SubResource("zip")
+surface_material_override/2 = SubResource("bud_dark")
+surface_material_override/3 = SubResource("bud_green")

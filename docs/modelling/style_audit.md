@@ -41,6 +41,14 @@ roof billboards, Rail Cut bridges, churchyard, lamp posts, curbs, fire escapes, 
 1. **Material fixes, no new geometry:** pistol and baggie onto the props' material settings (Lambert,
    specular 0, metallic 0); St. Brendan's plaques the same plus mipmaps; fence on nearest with
    mipmaps and the wire thickened so it survives the mips, checked at 2, 5, 10 and 20 m. One round.
+   *Round 1 done 2026-12-20, waiting on the developer:* item scenes `scenes/items/prop_pistol_a.tscn` and
+   `prop_baggie_a.tscn` override every surface; the parish board face and the three dated stones share
+   `StBrendansParts._flat()`; the fence wire is two texels wide with flat galvanised RGB under the
+   cut-out, nearest with mipmaps, and the wire plane no longer casts a shadow (once the wire was thick
+   enough to survive the mips, the shadow map drew it as a solid wall). The fence keeps its alpha-blend
+   depth pre-pass: tried against alpha scissor at 2 to 20 m, scissor either drops the wire or turns it
+   into a solid sheet past 10 m, while the blend fades it to a grey veil. Proof: `tools/material_fix_study.gd`,
+   sheet `/mnt/project-files/style-audit/6a_material_fixes_r1.jpg`.
 2. **Street props repaint:** the seven textures repainted in `author_props.py` with one flat base hue
    per part, wear as clustered 2 to 4 px blotches, no ramps; the dumpster's ribs, lid lips and
    corner posts and the bench's slats modelled (dumpster to about 400 tris, bench to about 300).

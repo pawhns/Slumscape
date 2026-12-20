@@ -507,19 +507,20 @@ FENCE_SIZE = 128
 
 
 def fence_chainlink(rng):
+    # Style fix 6a (2026-12-20): hard-edged wire twice the old width, so after save()'s chunky pass the
+    # wire is two texels wide and still covers about half of each mip once the fence is 10 m off (the
+    # old one-texel wire averaged away and left moire). RGB is one flat galvanised hue everywhere,
+    # under the cut-out too, so mipmaps never pull a dark fringe into the wire.
     size = FENCE_SIZE
     yy, xx = grid(size)
     FREQ = 8  # diamonds per tile, integer so it wraps exactly
+    WIRE = 0.13  # half-width in diamond periods
     u = (xx + yy) * FREQ
     v = (xx - yy) * FREQ
     du = np.abs(((u + 0.5) % 1.0) - 0.5)
     dv = np.abs(((v + 0.5) % 1.0) - 0.5)
-    wire = np.clip(1 - np.minimum(du, dv) * 9.0, 0, 1)
-    alpha = np.clip(wire * 3.0, 0, 1) * 255.0
-    silver = np.array([176.0, 178.0, 180.0])
-    rgb = np.ones((size, size, 3)) * silver
-    rgb *= (0.75 + wire[..., None] * 0.25)
-    rgb += jitter(rng, rgb.shape, 6)
+    alpha = np.where(np.minimum(du, dv) < WIRE, 255.0, 0.0)
+    rgb = np.ones((size, size, 3)) * np.array([176.0, 178.0, 180.0])
     return rgb, alpha
 
 

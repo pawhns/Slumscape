@@ -9,7 +9,7 @@ extends SceneTree
 
 const PROPS: Array[String] = ["prop_ac_unit_a", "prop_bench_a", "prop_dumpster_a", "prop_fence_chainlink_a",
 	"prop_hydrant_a", "prop_mailbox_a", "prop_newsbox_a", "prop_pallet_stack_a", "prop_trashcan_a"]
-const ITEMS: Array[String] = ["res://assets/models/items/prop_pistol_a.glb", "res://assets/models/items/prop_baggie_a.glb"]
+const ITEMS: Array[String] = ["res://scenes/items/prop_pistol_a.tscn", "res://scenes/items/prop_baggie_a.tscn"]
 const DOORS: Array[String] = ["door_alu", "door_boarded", "door_brownstone", "door_flush", "door_panel4", "door_steel"]
 const DRESSING: Array[String] = ["dress_awning_alu", "dress_awning_canvas", "dress_board_up", "dress_box_fan",
 	"dress_buzzer", "dress_flag", "dress_grille", "dress_mailbox_1", "dress_mailbox_2", "dress_mailbox_3",

@@ -177,8 +177,10 @@ bedroom in 18 row houses: count per bed and flat, clips, door leaves swung open,
 ## items/ — stored for later
 
 `prop_pistol_a.glb` (Glock 17 style, 648 tris) and `prop_baggie_a.glb` (bag of Green, 284 tris),
-textures embedded. No scene or mechanic uses them yet, so they never appear in game. Built by
-`assets/blender/items/items_test.py`.
+64 px textures beside the glb. Place them through `scenes/items/prop_pistol_a.tscn` and
+`scenes/items/prop_baggie_a.tscn`, which put every surface on the props' material settings (nearest with
+mipmaps, Lambert, no specular, no metal; style fix 6a, 2026-12-20); the glb's own materials carry
+Blender's specular and metal. No mechanic uses them yet. Built by `assets/blender/items/items_test.py`.
 
 ## buildings/ — Phase 3B pass 3 facade kit
 
