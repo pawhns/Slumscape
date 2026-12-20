@@ -53,7 +53,7 @@ roof billboards, Rail Cut bridges, churchyard, lamp posts, curbs, fire escapes, 
    per part, wear as clustered 2 to 4 px blotches, no ramps; the dumpster's ribs, lid lips and
    corner posts and the bench's slats modelled (dumpster to about 400 tris, bench to about 300).
    Geometry of the newsbox, mailbox and AC unit stays as approved on 2026-12-11.
-   *Round 1 done 2026-12-20, waiting on the developer:* 17 textures repainted with `tools/texture_bake/flat_paint.py`
+   *APPROVED in round 1 on 2026-12-20 ("Those look much better now").* 17 textures repainted with `tools/texture_bake/flat_paint.py`
    (flat fills, near-match repaint patches, grouped chips, two-step rust runs, hard grain runs): 3 to 11 colours
    and 80 to 99% flat each, baked with print_bake's new `prop` preset (no grime cloud or grain; ground grime stays
    vertex colour). Dumpster rebuilt in `assets/blender/props/props_6b.py` at 408 tris (LOD1 102): slant-bottom
