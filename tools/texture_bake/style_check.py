@@ -20,6 +20,9 @@ STRIPS = ('curb_side',)  # tile along only: the curb face spans the texture's he
 # 128 x 128 px. The furniture made after the lock measures 0.63 to 0.97 and 6 to 35 colours; the
 # street props painted with sine ramps measured 0.00 to 0.02 and 480 to 3,000.
 FLAT_PREFIXES = ('prop_', 'furn_')
+# Wall textures repainted flat in style fix 6d (author_walls.py); the gate keeps them that way.
+FLAT_NAMES = ('brick_sooty.png', 'cast_stone.png', 'siding_weathered.png', 'plywood_boarded.png',
+              'corrugated_metal.png')
 MIN_FLAT = 0.50
 MAX_COLOURS_PER_128 = 64
 
@@ -38,7 +41,7 @@ def flat_share(src):
 
 def flat_problems(name, src):
     """The flat-paint gate, for prop and furniture sources only."""
-    if not name.lower().startswith(FLAT_PREFIXES):
+    if not (name.lower().startswith(FLAT_PREFIXES) or name.lower() in FLAT_NAMES):
         return []
     problems = []
     flat = flat_share(src)

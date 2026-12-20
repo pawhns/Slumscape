@@ -47,6 +47,7 @@ The single modelling queue (developer, 2026-12-12). One piece in progress at a t
    6a APPROVED in round 1 on 2026-12-20 (branch `claude/project-thread-7gna3s`, which later steps should build on).
    6b APPROVED in round 1 on 2026-12-20 (branch `claude/project-thread-pmpaly`, PR 11, stacked on 7gna3s). Next: 6c pistol repaint, off pmpaly.
    6c APPROVED in round 1 on 2026-12-20 (branch `claude/project-thread-9ewe5e`, PR 12, stacked on pmpaly). Next: 6d wall textures, off 9ewe5e.
+   6d round 1 pushed 2026-12-20 (branch `claude/project-thread-j4zis9`, stacked on 9ewe5e), waiting on the developer.
 7. Then the kit list: storefront, roof caps, hero exteriors, parked car shells
 
 Open QA find (older code, not in the queue): the open front door's hinge edge sinks about 45 mm into

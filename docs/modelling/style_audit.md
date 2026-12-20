@@ -77,6 +77,23 @@ roof billboards, Rail Cut bridges, churchyard, lamp posts, curbs, fire escapes, 
    arm's length 0.45 m, a 4x copy, day and night), sheet `docs/team/models/style_audit/6c_r1.jpg`.
 4. **Wall textures:** plywood, corrugated metal, sooty brick, cast stone and weathered siding
    re-authored with flat fills and clustered blotches; before and after on the same street.
+   *Round 1 done 2026-12-20, waiting on the developer:* `tools/texture_bake/author_walls.py` repaints all five
+   with `flat_paint.py`, same seeds and the same layouts (brick bond, 0.8 x 0.4 m blocks, 15 cm boards, sheet
+   seams), so `brick_normal` and `stone_normal` still line up. Sooty brick: soot set brick by brick in two flat
+   steps, in runs down the wall and a few blotches. Cast stone: one flat tone per block, two replaced blocks in
+   greyer cement, paler spalls in groups, a few dark pits. Siding: board lengths with butt joints, three silver
+   greys, hard grain runs, rot along some board bottoms, no white specks. Plywood: each sheet its own tan,
+   vertical grain runs, veneer patches, a stepped water stain at each sheet's foot. Corrugated: 64 ribs in four
+   flat steps, 1 m sheets in three galvanized tones, rust weeping from the screw lines in two flat steps that
+   keep the ribs. 7 to 18 colours and 61 to 94% flat each (were 213 to 3,596 colours and 7 to 17%). They bake
+   with print_bake's new `wall` preset (no grime cloud or grain; the street shader adds base and eave grime and
+   drips), and `style_check.flat_problems` now gates these five by name. Proof: `game/tools/wall_paint_study.gd`
+   (world fronts through `world_surface.tres` with the wall array stacked from disk, kit houses through
+   HouseAssembler; street by day and night, the row from 30 m, each wall at about 1.2 m), sheet
+   `docs/team/models/style_audit/6d_r1.jpg` (before and after side by side).
+   Found on the way: the other eleven wall layers are flat in their sources (19 to 70 colours) but the
+   default and brick presets add the grime cloud and grain at bake, so as shipped they measure 141 to 1,105
+   colours and 3 to 8% flat. Not changed here (`docs/IDEAS.md`).
 5. **Landmark budgets (optional):** cut the Mill and the Trust to about 12k near by merging repeated
    window bays and dropping hidden faces, silhouettes unchanged. Or keep them as approved exceptions.
 

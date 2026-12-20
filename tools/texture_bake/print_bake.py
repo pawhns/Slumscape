@@ -8,7 +8,7 @@ Usage:
   python print_bake.py SRC_DIR OUT_DIR                 # preset picked from the file name (see PRESETS)
   python print_bake.py SRC_DIR OUT_DIR --preset brick  # force one preset
 Name hints: *_skin*, *_face*, *_head* -> skin; *asphalt*, *road* -> asphalt; *sidewalk*, *concrete* -> sidewalk;
-*cloth*, *shirt*, *jeans*, *jacket* -> clothing; everything else -> default.
+*cloth*, *shirt*, *jeans*, *jacket* -> clothing; the five flat-painted walls (FLAT_WALLS) -> wall; everything else -> default.
 """
 import sys, os, argparse, hashlib, json
 import numpy as np
@@ -51,7 +51,11 @@ PRESETS = {   # line strength, edge threshold, grime, grain, saturation, softeni
     # vertex colour from the Blender build, so a grime cloud or grain here would only break the flat
     # fills back into noise. Picked explicitly by author_props.py, never by name.
     'prop':     dict(line=0.0, edge=0.32, grime=0.0, grain=0.0, sat=1.0, soft=1),
+    # Wall textures repainted in flat paint (style fix 6d, author_walls.py): their soot, stains and rust
+    # are painted as flat steps, and the street adds base grime, eave grime and drips in the shader.
+    'wall':     dict(line=0.0, edge=0.32, grime=0.0, grain=0.0, sat=1.0, soft=1),
 }
+FLAT_WALLS = ('brick_sooty', 'cast_stone', 'siding_weathered', 'plywood_boarded', 'corrugated_metal')
 INK = np.array([24, 23, 28], float)  # key ink #18171c
 HINTS = [(('brick',), 'brick'),  # first: brick_brown would read as an eyebrow
          (('skin', 'face', 'head', 'eye', 'brow', 'lash'), 'skin'), (('asphalt', 'road'), 'asphalt'),
@@ -60,6 +64,7 @@ HINTS = [(('brick',), 'brick'),  # first: brick_brown would read as an eyebrow
 
 def pick(name):
     n = name.lower()
+    if os.path.splitext(n)[0] in FLAT_WALLS: return 'wall'
     for keys, p in HINTS:
         if any(k in n for k in keys): return p
     return 'default'
