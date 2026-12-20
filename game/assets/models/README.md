@@ -159,6 +159,21 @@ the living room, kitchen and bedroom templates; the entry hall's radiator is `ha
 Proof: `godot -s res://tools/radiator_study.gd -- --what=pieces --out=<dir>` and `--what=rooms` (every living
 room, kitchen and bedroom in 18 row houses: clips, door leaves swung open, walk lines, where each went).
 
+Nightstands (round 1, 2026-12-20). `assets/blender/furniture/furn_nightstand_a.py` builds two real types
+from shared measurements (`furn_nightstand_a_layout.py`) on one sheet, `furn_nightstand_a.png`
+(`furn_nightstand_a_tex.py`): slot 'wood' tinted per flat through `tint_surface` &"wood"
+(`HouseInteriorTuning.nightstand_colors`), slot 'hardware' (brass) never tinted. Placed by `BedsideFit`
+(scripts/world/bedside_fit.gd) from the `bedside` entry in the bedroom template and the Carver Arms hero
+bedroom: beside the bed's head, one or a matching pair, type and finish per household.
+
+| Piece | Dimensions (W x D x H, m) | Tris (LOD0 / 1 / 2) | Collision | Notes |
+| --- | --- | --- | --- | --- |
+| `furn_nightstand_a` | 0.48 x 0.37 x 0.65 | 542 / 210 / 132 | case box, a box per leg | 1950s maple: drawer over a cubby, splayed tapered legs in brass sabots, gallery lip |
+| `furn_nightstand_b` | 0.51 x 0.43 x 0.64 | 628 / 292 / 72 | one body box | 1970s colonial pine: two lipped drawers, bracket-foot scalloped apron, ogee top |
+
+Proof: `godot -s res://tools/nightstand_study.gd -- --what=pieces --out=<dir>` and `--what=rooms` (every
+bedroom in 18 row houses: count per bed and flat, clips, door leaves swung open, walk lines, picks by floor).
+
 ## items/ — stored for later
 
 `prop_pistol_a.glb` (Glock 17 style, 648 tris) and `prop_baggie_a.glb` (bag of Green, 284 tris),

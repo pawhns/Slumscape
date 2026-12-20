@@ -1,0 +1,83 @@
+[gd_scene load_steps=9 format=3]
+
+[ext_resource type="Script" path="res://scripts/props/furniture_piece.gd" id="1"]
+[ext_resource type="PackedScene" path="res://assets/models/furniture/furn_nightstand_a.glb" id="2"]
+[ext_resource type="Texture2D" path="res://assets/textures/props/furn_nightstand_a.png" id="3"]
+
+[sub_resource type="StandardMaterial3D" id="mat_wood"]
+resource_name = "wood"
+vertex_color_use_as_albedo = true
+albedo_texture = ExtResource("3")
+texture_filter = 2
+roughness = 1.0
+metallic_specular = 0.0
+diffuse_mode = 1
+
+[sub_resource type="StandardMaterial3D" id="mat_hardware"]
+resource_name = "hardware"
+vertex_color_use_as_albedo = true
+albedo_texture = ExtResource("3")
+texture_filter = 2
+roughness = 1.0
+metallic_specular = 0.0
+diffuse_mode = 1
+
+[sub_resource type="BoxShape3D" id="col_case"]
+size = Vector3(0.476, 0.457, 0.371)
+
+[sub_resource type="BoxShape3D" id="col_leg_0"]
+size = Vector3(0.044, 0.19, 0.044)
+
+[sub_resource type="BoxShape3D" id="col_leg_1"]
+size = Vector3(0.044, 0.19, 0.044)
+
+[sub_resource type="BoxShape3D" id="col_leg_2"]
+size = Vector3(0.044, 0.19, 0.044)
+
+[sub_resource type="BoxShape3D" id="col_leg_3"]
+size = Vector3(0.044, 0.19, 0.044)
+
+[node name="furn_nightstand_a" type="Node3D"]
+script = ExtResource("1")
+tint_surface = &"wood"
+
+[node name="model" parent="." instance=ExtResource("2")]
+
+[node name="furn_nightstand_a" parent="model" index="0"]
+surface_material_override/0 = SubResource("mat_wood")
+surface_material_override/1 = SubResource("mat_hardware")
+visibility_range_end = 10.0
+
+[node name="furn_nightstand_a_lod1" parent="model" index="1"]
+surface_material_override/0 = SubResource("mat_wood")
+surface_material_override/1 = SubResource("mat_hardware")
+visibility_range_begin = 10.0
+visibility_range_end = 20.0
+
+[node name="furn_nightstand_a_lod2" parent="model" index="2"]
+surface_material_override/0 = SubResource("mat_wood")
+surface_material_override/1 = SubResource("mat_hardware")
+visibility_range_begin = 20.0
+
+[node name="StaticBody3D" type="StaticBody3D" parent="."]
+
+[node name="case" type="CollisionShape3D" parent="StaticBody3D"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0, 0.4185, -0.0)
+shape = SubResource("col_case")
+
+[node name="leg_0" type="CollisionShape3D" parent="StaticBody3D"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.194, 0.095, 0.1385)
+shape = SubResource("col_leg_0")
+
+[node name="leg_1" type="CollisionShape3D" parent="StaticBody3D"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.194, 0.095, 0.1385)
+shape = SubResource("col_leg_1")
+
+[node name="leg_2" type="CollisionShape3D" parent="StaticBody3D"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.194, 0.095, -0.1495)
+shape = SubResource("col_leg_2")
+
+[node name="leg_3" type="CollisionShape3D" parent="StaticBody3D"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.194, 0.095, -0.1495)
+shape = SubResource("col_leg_3")
+

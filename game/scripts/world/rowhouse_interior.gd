@@ -143,7 +143,8 @@ static func build_floor(house_id: StringName, house: Node3D, levels: Array[Dicti
 	rooms_node.name = "rooms"
 	unit.add_child(rooms_node)
 	WalkupKit.furnish(shell, rooms_node, f, unit_id, rooms, clear, y, t, {}, walls,
-		OuterLining.window_spans(outer, f, y, width, depth), OuterLining.front_spans(lv.holes, f, y))
+		OuterLining.window_spans(outer, f, y, width, depth), OuterLining.front_spans(lv.holes, f, y),
+		OuterLining.rear_door_clearances(outer, f, depth, t.door_clear_m))
 	# hall life: the entry's mailboxes and buzzer, a mat and number at the flat door, a landing bulb
 	if i == 0:
 		var flats: int = 0

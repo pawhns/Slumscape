@@ -1,0 +1,25 @@
+{
+ "px_per_m": 128,
+ "wood": {
+  "texture": "furn_nightstand_a.png",
+  "size_px": [
+   256,
+   128
+  ]
+ },
+ "hardware": {
+  "texture": "furn_nightstand_a.png",
+  "size_px": [
+   256,
+   128
+  ]
+ },
+ "verdicts": {
+  "furn_nightstand_a.png": {
+   "preset": "interior",
+   "style_check": "pass",
+   "texel_px_per_m": 128.0,
+   "texel_ok": true
+  }
+ }
+}

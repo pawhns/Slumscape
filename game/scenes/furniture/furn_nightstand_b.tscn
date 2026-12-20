@@ -1,0 +1,55 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/props/furniture_piece.gd" id="1"]
+[ext_resource type="PackedScene" path="res://assets/models/furniture/furn_nightstand_b.glb" id="2"]
+[ext_resource type="Texture2D" path="res://assets/textures/props/furn_nightstand_a.png" id="3"]
+
+[sub_resource type="StandardMaterial3D" id="mat_wood"]
+resource_name = "wood"
+vertex_color_use_as_albedo = true
+albedo_texture = ExtResource("3")
+texture_filter = 2
+roughness = 1.0
+metallic_specular = 0.0
+diffuse_mode = 1
+
+[sub_resource type="StandardMaterial3D" id="mat_hardware"]
+resource_name = "hardware"
+vertex_color_use_as_albedo = true
+albedo_texture = ExtResource("3")
+texture_filter = 2
+roughness = 1.0
+metallic_specular = 0.0
+diffuse_mode = 1
+
+[sub_resource type="BoxShape3D" id="col_body"]
+size = Vector3(0.51, 0.64, 0.434)
+
+[node name="furn_nightstand_b" type="Node3D"]
+script = ExtResource("1")
+tint_surface = &"wood"
+
+[node name="model" parent="." instance=ExtResource("2")]
+
+[node name="furn_nightstand_b" parent="model" index="0"]
+surface_material_override/0 = SubResource("mat_wood")
+surface_material_override/1 = SubResource("mat_hardware")
+visibility_range_end = 10.0
+
+[node name="furn_nightstand_b_lod1" parent="model" index="1"]
+surface_material_override/0 = SubResource("mat_wood")
+surface_material_override/1 = SubResource("mat_hardware")
+visibility_range_begin = 10.0
+visibility_range_end = 20.0
+
+[node name="furn_nightstand_b_lod2" parent="model" index="2"]
+surface_material_override/0 = SubResource("mat_wood")
+surface_material_override/1 = SubResource("mat_hardware")
+visibility_range_begin = 20.0
+
+[node name="StaticBody3D" type="StaticBody3D" parent="."]
+
+[node name="body" type="CollisionShape3D" parent="StaticBody3D"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0, 0.32, -0.0)
+shape = SubResource("col_body")
+
